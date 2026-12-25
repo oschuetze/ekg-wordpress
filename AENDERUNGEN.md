@@ -2,6 +2,11 @@
 
 Neueste Fassung je Paket zuerst. Die Überschrift muss genau „## paket version“ lauten, die Punkte erscheinen in WordPress unter „Details der Version ansehen“ und in der Veröffentlichung auf GitHub.
 
+## ekg-kirchenfenster 0.9.7
+- Kitas: Die Wegzeile über der Überschrift beginnt jetzt bei der Kita statt bei der Kirchengemeinde. Auf der Startseite der Kita entfällt sie.
+- Nachrichten, Termine und Personen einer Kita führen in der Wegzeile zurück zu den Seiten dieser Kita.
+- Zur Kirchengemeinde geht es weiterhin über den Link ganz oben auf jeder Kita-Seite.
+
 ## ekg-gemeindebrief 1.1.0
 - Faltblätter werden richtig verarbeitet: Stehen mehrere Abschnitte auf einer langen PDF-Seite, erkennt das Plugin sie und behandelt jeden wie eine eigene Seite.
 - Neuer Knopf „Ansehen und auswählen“: Alle Seiten oder Abschnitte erscheinen als kleine Bilder. Ein Klick bestimmt, woraus das Titelbild und woraus die Einleitung entsteht. Die nächste Ausgabe schlägt dieselbe Auswahl vor.
