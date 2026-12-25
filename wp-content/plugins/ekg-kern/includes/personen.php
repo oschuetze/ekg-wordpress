@@ -118,7 +118,7 @@ function ekg_funktionen( bool $nur_benutzte = true ): array {
 const EKG_REIHE_HILFE = 'Kleine Zahlen stehen auf der Seite weiter oben. Ohne Zahl folgen die Gruppen danach in der Reihenfolge, in der sie angelegt wurden.';
 const EKG_FUNKTION_BEREICH_HILFE = 'Eine Gruppe steht nur bei Personen dieses Bereichs zur Auswahl. Haben zwei Einrichtungen eine Gruppe mit demselben Namen, braucht die zweite eine eigene Titelform, zum Beispiel „fuechse-“ und dahinter der Name der Einrichtung.';
 
-/** Auswahl „Gehört zu“. Beschränkte Rollen sehen nur ihre Bereiche, dazu den bisherigen Stand. */
+/** Auswahl „Bereich“. Beschränkte Rollen sehen nur ihre Bereiche, dazu den bisherigen Stand. */
 function ekg_funktion_bereich_auswahl( ?int $id ): string {
 	$wahl    = $id ? ekg_funktion_bereich( $id ) : '';
 	$namen   = array( '' => 'alle Bereiche', EKG_HAUPTBEREICH => ekg_bereich_daten( EKG_HAUPTBEREICH )['name'] ) + ekg_weitere_bereiche();
@@ -131,11 +131,11 @@ function ekg_funktion_bereich_auswahl( ?int $id ): string {
 	return '<select id="ekg-funktion-bereich" name="ekg_bereich">' . $html . '</select>';
 }
 add_action( 'funktion_add_form_fields', static function (): void {
-	echo '<div class="form-field"><label for="ekg-funktion-bereich">Gehört zu</label>' . ekg_funktion_bereich_auswahl( null ) . '<p>' . esc_html( EKG_FUNKTION_BEREICH_HILFE ) . '</p></div>';
+	echo '<div class="form-field"><label for="ekg-funktion-bereich">Bereich</label>' . ekg_funktion_bereich_auswahl( null ) . '<p>' . esc_html( EKG_FUNKTION_BEREICH_HILFE ) . '</p></div>';
 	echo '<div class="form-field"><label for="ekg-reihe">Reihenfolge</label><input type="number" id="ekg-reihe" name="ekg_reihe" min="0" max="999" style="width:6rem"><p>' . esc_html( EKG_REIHE_HILFE ) . '</p></div>';
 } );
 add_action( 'funktion_edit_form_fields', static function ( WP_Term $t ): void {
-	echo '<tr class="form-field"><th scope="row"><label for="ekg-funktion-bereich">Gehört zu</label></th><td>' . ekg_funktion_bereich_auswahl( $t->term_id ) . '<p class="description">' . esc_html( EKG_FUNKTION_BEREICH_HILFE ) . '</p></td></tr>';
+	echo '<tr class="form-field"><th scope="row"><label for="ekg-funktion-bereich">Bereich</label></th><td>' . ekg_funktion_bereich_auswahl( $t->term_id ) . '<p class="description">' . esc_html( EKG_FUNKTION_BEREICH_HILFE ) . '</p></td></tr>';
 	echo '<tr class="form-field"><th scope="row"><label for="ekg-reihe">Reihenfolge</label></th><td><input type="number" id="ekg-reihe" name="ekg_reihe" min="0" max="999" style="width:6rem" value="' . esc_attr( (string) get_term_meta( $t->term_id, 'ekg_reihe', true ) ) . '"><p class="description">' . esc_html( EKG_REIHE_HILFE ) . '</p></td></tr>';
 } );
 /** Läuft nur nach den Formularen von WordPress, die Nonce und Recht schon geprüft haben. */
@@ -169,7 +169,7 @@ add_action( 'created_funktion', static fn( int $id ) => $ekg_funktion_bereich_sp
 add_action( 'edited_funktion', static fn( int $id ) => $ekg_funktion_bereich_speichern( $id, false ) );
 add_action( 'created_funktion', $ekg_reihe_speichern );
 add_action( 'edited_funktion', $ekg_reihe_speichern );
-add_filter( 'manage_edit-funktion_columns', static fn( array $s ): array => $s + array( 'ekg_bereich' => 'Gehört zu', 'ekg_reihe' => 'Reihenfolge' ) );
+add_filter( 'manage_edit-funktion_columns', static fn( array $s ): array => $s + array( 'ekg_bereich' => 'Bereiche', 'ekg_reihe' => 'Reihenfolge' ) );
 add_filter( 'manage_funktion_custom_column', static function ( $html, string $spalte, int $id ) {
 	if ( 'ekg_bereich' === $spalte ) {
 		$bereich = ekg_funktion_bereich( $id );
@@ -178,7 +178,7 @@ add_filter( 'manage_funktion_custom_column', static function ( $html, string $sp
 	return 'ekg_reihe' === $spalte ? esc_html( (string) get_term_meta( $id, 'ekg_reihe', true ) ?: '–' ) : $html;
 }, 10, 3 );
 
-/** Funktionen je Bereich, wie in der Spalte „Gehört zu“: Kürzel => Nummern, „-“ = für alle Bereiche. */
+/** Funktionen je Bereich, wie in der Spalte „Bereiche“: Kürzel => Nummern, „-“ = für alle Bereiche. */
 function ekg_funktionen_je_bereich(): array {
 	$liste = array( '-' => array(), EKG_HAUPTBEREICH => array() ) + array_fill_keys( array_keys( ekg_weitere_bereiche() ), array() );
 	foreach ( ekg_funktionen( false ) as $t ) {
@@ -193,17 +193,14 @@ function ekg_funktion_filter(): string {
 	return '' !== $wahl && isset( ekg_funktionen_je_bereich()[ $wahl ] ) ? $wahl : '';
 }
 
-/** Filter „Gehört zu“ über der Übersicht der Funktionen. */
+/** Zeile „Bereiche“ über der Übersicht der Funktionen. */
 add_filter( 'views_edit-funktion', static function ( array $links ): array {
 	$gruppen = ekg_funktionen_je_bereich();
-	$wahl    = ekg_funktion_filter();
-	$adresse = admin_url( 'edit-tags.php?taxonomy=funktion&post_type=person' );
-	$link    = static fn( string $slug, string $name, int $zahl ): string => '<a href="' . esc_url( $slug ? add_query_arg( 'ekg_bereich', $slug, $adresse ) : $adresse ) . '"'
-		. ( $slug === $wahl ? ' class="current" aria-current="page"' : '' ) . '>' . esc_html( $name ) . ' <span class="count">(' . $zahl . ')</span></a>';
-	$links['alle'] = $link( '', 'Alle Funktionen', array_sum( array_map( 'count', $gruppen ) ) );
-	foreach ( $gruppen as $slug => $nummern ) {
-		$links[ 'bereich' . $slug ] = $link( (string) $slug, '-' === $slug ? 'Gehört zu: alle Bereiche' : ekg_bereich_daten( (string) $slug )['name'], count( $nummern ) );
+	$punkte  = array( '' => array( 'Alle', array_sum( array_map( 'count', $gruppen ) ) ) );
+	foreach ( array( '-' => 'für alle Bereiche' ) + ekg_bereich_namen() as $slug => $name ) {
+		$punkte[ $slug ] = array( $name, count( $gruppen[ $slug ] ) );
 	}
+	echo ekg_bereich_zeile_html( $punkte, ekg_funktion_filter(), 'ekg_bereich' ); // phpcs:ignore WordPress.Security.EscapeOutput
 	return $links;
 } );
 add_action( 'load-edit-tags.php', static function (): void {

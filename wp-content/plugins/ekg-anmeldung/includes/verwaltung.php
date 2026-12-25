@@ -81,15 +81,33 @@ function ekg_anm_uebersicht(): void {
 		echo '<p>Noch gibt es keine Anmeldung.</p></div>';
 		return;
 	}
-	echo '<table class="widefat striped ekg-anm-tabelle" style="margin-top:1.2rem"><thead><tr><th>Termin</th><th>Beginn</th><th>Lage</th><th>Angemeldet</th><th>Warteliste</th><th></th></tr></thead><tbody>';
+	$mit_bereich = function_exists( 'ekg_bereich_zeile_html' ) && ekg_weitere_bereiche();   // ab EKG Kern 0.17.0
+	if ( $mit_bereich ) {
+		$von    = array_map( static fn( array $z ): string => ekg_bereich_von( $z[0] ), $zeilen );
+		$anzahl = array_count_values( $von );
+		$wahl   = isset( $_GET['bereich'] ) && is_string( $_GET['bereich'] ) ? sanitize_title( wp_unslash( $_GET['bereich'] ) ) : '';
+		$wahl   = isset( ekg_bereich_namen()[ $wahl ] ) ? $wahl : '';
+		$punkte = array( '' => array( 'Alle', count( $zeilen ) ) );
+		foreach ( ekg_bereich_namen() as $slug => $name ) {
+			$punkte[ $slug ] = array( $name, $anzahl[ $slug ] ?? 0 );
+		}
+		echo '<div style="margin-top:1.2rem">' . ekg_bereich_zeile_html( $punkte, $wahl, 'bereich' ) . '</div>'; // phpcs:ignore WordPress.Security.EscapeOutput
+		$zeilen = array_filter( $zeilen, static fn( array $z, int $i ): bool => ! $wahl || $von[ $i ] === $wahl, ARRAY_FILTER_USE_BOTH );
+		if ( ! $zeilen ) {
+			echo '<p>In diesem Bereich gibt es noch keine Anmeldung.</p></div>';
+			return;
+		}
+	}
+	echo '<table class="widefat striped ekg-anm-tabelle" style="margin-top:' . ( $mit_bereich ? '.4rem' : '1.2rem' ) . '"><thead><tr><th>Termin</th>' . ( $mit_bereich ? '<th>Bereiche</th>' : '' ) . '<th>Beginn</th><th>Lage</th><th>Angemeldet</th><th>Warteliste</th><th></th></tr></thead><tbody>';
 	foreach ( $zeilen as [ $id, $z ] ) {
 		$k     = ekg_anm_konfig( $id );
 		$s     = ekg_anm_stand( $id );
 		$archiv = get_post_meta( $id, '_ekg_anm_statistik', true );
 		$darf  = ekg_anm_darf( $id );
 		$zahl  = $archiv && ! $s['angemeldet'] ? $archiv['personen'] . ' (gelöscht)' : $s['angemeldet'] . ( $k['plaetze'] ? ' von ' . $k['plaetze'] : '' );
-		printf( '<tr><td><strong>%s</strong></td><td>%s</td><td>%s</td><td>%s</td><td>%s</td><td>%s</td></tr>',
+		printf( '<tr><td><strong>%s</strong></td>%s<td>%s</td><td>%s</td><td>%s</td><td>%s</td><td>%s</td></tr>',
 			$darf ? '<a href="' . esc_url( ekg_anm_admin_url( $id ) ) . '">' . esc_html( ekg_anm_titel( $id ) ) . '</a>' : esc_html( ekg_anm_titel( $id ) ),
+			$mit_bereich ? '<td>' . esc_html( ekg_bereich_namen()[ ekg_bereich_von( $id ) ] ?? '' ) . '</td>' : '',
 			esc_html( $z['beginn'] ? ekg_datum_text( $z['beginn'], 'j. M Y' ) : 'ohne Datum' ), esc_html( ekg_anm_lage_kurz( $id, $k, $s ) ), esc_html( $zahl ), esc_html( (string) ( $archiv && ! $s['warteliste'] ? $archiv['warteliste'] : $s['warteliste'] ) ),
 			ekg_anm_darf_einrichten( $id ) ? '<a href="' . esc_url( ekg_anm_admin_url( $id, 'einrichten' ) ) . '">Einrichten</a>' : '' );
 	}

@@ -218,12 +218,17 @@ add_action( 'pre_get_posts', static function ( WP_Query $q ): void {
 	}
 } );
 
-/** Auswahl „Alle Bereiche“ über den Listen der Verwaltung, zum Beispiel bei Personen und Seiten. Die Abfrage selbst erledigt WordPress. */
+/** Inhalte, über deren Liste die Zeile „Bereiche“ steht. */
+function ekg_bereich_zeile_typen(): array {
+	return array_merge( ekg_teilbare_typen(), array( 'page', 'person' ) );
+}
+
+/** Auswahl „Alle Bereiche“ über den übrigen Listen der Verwaltung. Die Abfrage selbst erledigt WordPress. */
 add_action( 'restrict_manage_posts', static function ( string $typ ): void {
 	if ( ! in_array( $typ, ekg_bereich_typen(), true ) || ! ekg_weitere_bereiche() ) {
 		return;
 	}
-	if ( in_array( $typ, ekg_teilbare_typen(), true ) ) {   // dort steht die Auswahl als Zeile über der Liste, siehe unten
+	if ( in_array( $typ, ekg_bereich_zeile_typen(), true ) ) {   // dort steht die Auswahl als Zeile über der Liste, siehe unten
 		$wahl = sanitize_title( (string) get_query_var( 'bereich' ) );
 		echo $wahl ? '<input type="hidden" name="bereich" value="' . esc_attr( $wahl ) . '">' : '';
 		return;
@@ -242,26 +247,42 @@ add_action( 'restrict_manage_posts', static function ( string $typ ): void {
 	) );
 } );
 
-/** Zeile „Bereich: Alle | Kirchengemeinde (5) | …“ über Nachrichten und Terminen. Suche, Status und Monat bleiben beim Wechsel erhalten und zählen mit. */
+/**
+ * Zeile „Bereiche: Alle (9) | Kirchengemeinde (5) | …“ über einer Liste der Verwaltung.
+ *
+ * @param array  $punkte Kürzel => array( Name, Zahl ), das leere Kürzel steht für alles.
+ * @param string $wahl   Gewähltes Kürzel.
+ * @param string $feld   Name in der Adresse.
+ */
+function ekg_bereich_zeile_html( array $punkte, string $wahl, string $feld ): string {
+	$adresse = remove_query_arg( array( $feld, 'paged', 'filter_action', 'action', 'action2', '_wpnonce', '_wp_http_referer', 'trashed', 'untrashed', 'deleted', 'updated', 'locked', 'skipped', 'ids', 'message', 'error' ) );
+	$teile   = array();
+	foreach ( $punkte as $slug => [ $name, $zahl ] ) {
+		$slug    = (string) $slug;
+		$teile[] = '<li><a href="' . esc_url( '' !== $slug ? add_query_arg( $feld, $slug, $adresse ) : $adresse ) . '"' . ( $slug === $wahl ? ' class="current" aria-current="page"' : '' ) . '>'
+			. esc_html( $name ) . ' <span class="count">(' . number_format_i18n( $zahl ) . ')</span></a>';
+	}
+	return '<nav aria-label="Nach Bereichen filtern"><ul class="subsubsub ekg-bereich-zeile" style="float:none"><li>Bereiche:&nbsp;</li>' . implode( " |</li>\n", $teile ) . '</li></ul></nav>';
+}
+
+/** Alle Bereiche für die Zeile: Kürzel => Name, die Kirchengemeinde zuerst. */
+function ekg_bereich_namen(): array {
+	return array( EKG_HAUPTBEREICH => html_entity_decode( ekg_bereich_daten( EKG_HAUPTBEREICH )['name'], ENT_QUOTES | ENT_HTML5, 'UTF-8' ) ) + ekg_weitere_bereiche();
+}
+
+/** Die Zeile für Inhalte wie Nachrichten und Termine. Suche, Status und Monat bleiben beim Wechsel erhalten und zählen mit. */
 function ekg_bereich_zeile(): string {
 	global $wp_query;
-	$wahl    = sanitize_title( (string) get_query_var( 'bereich' ) );
-	$adresse = remove_query_arg( array( 'bereich', 'paged', 'filter_action', 'action', 'action2', '_wpnonce', '_wp_http_referer', 'trashed', 'untrashed', 'deleted', 'updated', 'locked', 'skipped', 'ids' ) );
-	$zahl    = static function ( string $slug ) use ( $wp_query ): int {
-		$abfrage = array( 'bereich' => $slug, 'meta_query' => $wp_query->get( 'meta_query' ) ?: array(), 'posts_per_page' => 1, 'paged' => 1, 'fields' => 'ids', 'update_post_meta_cache' => false, 'update_post_term_cache' => false );
-		return ( new WP_Query( $abfrage + $wp_query->query ) )->found_posts;
-	};
-	$link = static fn( string $slug, string $name ): string => '<li><a href="' . esc_url( $slug ? add_query_arg( 'bereich', $slug, $adresse ) : $adresse ) . '"'
-		. ( $slug === $wahl ? ' class="current" aria-current="page"' : '' ) . '>' . esc_html( $name ) . ' <span class="count">(' . number_format_i18n( $zahl( $slug ) ) . ')</span></a>';
-	$teile = array( $link( '', 'Alle' ) );
-	foreach ( array( EKG_HAUPTBEREICH => ekg_bereich_daten( EKG_HAUPTBEREICH )['name'] ) + ekg_weitere_bereiche() as $slug => $name ) {
-		$teile[] = $link( (string) $slug, $name );
+	$punkte = array();
+	foreach ( array( '' => 'Alle' ) + ekg_bereich_namen() as $slug => $name ) {
+		$abfrage         = array( 'bereich' => (string) $slug, 'meta_query' => $wp_query->get( 'meta_query' ) ?: array(), 'posts_per_page' => 1, 'paged' => 1, 'fields' => 'ids', 'update_post_meta_cache' => false, 'update_post_term_cache' => false );
+		$punkte[ $slug ] = array( $name, ( new WP_Query( $abfrage + $wp_query->query ) )->found_posts );
 	}
-	return '<nav aria-label="Nach Bereich filtern"><ul class="subsubsub ekg-bereich-zeile" style="float:none"><li>Bereich:&nbsp;</li>' . implode( " |</li>\n", $teile ) . '</li></ul></nav>';
+	return ekg_bereich_zeile_html( $punkte, sanitize_title( (string) get_query_var( 'bereich' ) ), 'bereich' );
 }
 add_action( 'load-edit.php', static function (): void {
 	$typ = get_current_screen()->post_type;
-	if ( in_array( $typ, ekg_teilbare_typen(), true ) && ekg_weitere_bereiche() ) {
+	if ( in_array( $typ, ekg_bereich_zeile_typen(), true ) && ekg_weitere_bereiche() ) {
 		// WordPress hat dort keine Stelle für eine zweite Zeile, deshalb die Ausgabe direkt vor „Alle | Veröffentlicht | …“.
 		add_filter( "views_edit-$typ", static function ( array $links ): array {
 			echo ekg_bereich_zeile(); // phpcs:ignore WordPress.Security.EscapeOutput

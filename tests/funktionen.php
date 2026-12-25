@@ -265,10 +265,10 @@ $ok( ekg_logo_id() === $neu_starten( ekg_logo_id() ), 'Ein schon gewähltes Icon
 ekg_icon_setzen( 0 ); $m = get_option( 'ekg_startwerte' ); unset( $m['stand'] ); update_option( 'ekg_startwerte', $m ); ekg_startwerte_uebernehmen(); $ok( ! get_option( 'site_icon' ), 'Ein entferntes Icon kommt nicht zurück' );
 wp_delete_attachment( $i1, true ); update_option( 'ekg_startwerte', $merker ); update_option( 'site_icon', $alt );
 
-/* Zeile „Bereich“ über Terminen und Beiträgen */
+/* Zeile „Bereiche“ über Terminen und Beiträgen */
 $alt = $GLOBALS['wp_query']; $uri = $_SERVER['REQUEST_URI'] ?? ''; $_SERVER['REQUEST_URI'] = '/wp-admin/edit.php?post_type=veranstaltung&s=Beispiel&bereich=hirtenweg&paged=2';
 $GLOBALS['wp_query'] = new WP_Query( array( 'post_type' => 'veranstaltung', 's' => 'Beispiel', 'bereich' => 'hirtenweg' ) ); $x = ekg_bereich_zeile();
-$ok( 1 === substr_count( $x, 'aria-current' ) && preg_match( '/aria-current="page">[^<]*Hirtenweg <span class="count">\(' . $GLOBALS['wp_query']->found_posts . '\)/', $x ) && str_contains( $x, 's=Beispiel&#038;bereich=kirchengemeinde' ) && ! str_contains( $x, 'paged' ), 'Zeile „Bereich“ zählt wie die Liste und behält die Suche', $x );
+$ok( 1 === substr_count( $x, 'aria-current' ) && preg_match( '/aria-current="page">[^<]*Hirtenweg <span class="count">\(' . $GLOBALS['wp_query']->found_posts . '\)/', $x ) && str_contains( $x, 's=Beispiel&#038;bereich=kirchengemeinde' ) && ! str_contains( $x, 'paged' ), 'Zeile „Bereiche“ zählt wie die Liste und behält die Suche', $x );
 $GLOBALS['wp_query'] = $alt; $_SERVER['REQUEST_URI'] = $uri;
 
 /* Teams der weiteren Bereiche */
@@ -291,7 +291,7 @@ $x = do_blocks( '<!-- wp:ekg/personen {"bereich":"' . $kita . '"} /-->' ); $z = 
 $ok( strpos( $z, 'Prüfperson Eins' ) < strpos( $z, 'Aaron Prüf' ) && str_contains( $z, '<p class="aufgabe">Gruppenleitung</p>' ) && str_contains( $z, 'Erzieher' ) && 1 === substr_count( $x, 'Gruppenleitung' ) && str_contains( $x, '<p class="aufgabe">Leitung</p>' ), 'Gruppenleitung steht nur in ihrer Gruppe und dort zuerst', $x );
 $ok( 'Gruppenleitung' === ekg_person_aufgabe( $p1, $ga ) && 'Leitung' === ekg_person_aufgabe( $p1, $gc ), 'Aufgabe je Gruppe' );
 $andere = array_keys( ekg_weitere_bereiche() )[1] ?? EKG_HAUPTBEREICH; update_term_meta( $gc, 'ekg_bereich', $andere );
-$j = ekg_funktionen_je_bereich(); $ok( in_array( $gc, $j[ $andere ], true ) && ! in_array( $gc, $j['-'], true ) && in_array( $ga, $j['-'], true ), 'Filter „Gehört zu“ ordnet Funktionen wie die Spalte zu', $j );
+$j = ekg_funktionen_je_bereich(); $ok( in_array( $gc, $j[ $andere ], true ) && ! in_array( $gc, $j['-'], true ) && in_array( $ga, $j['-'], true ), 'Filter „Bereiche“ ordnet Funktionen wie die Spalte zu', $j );
 $ok( $andere === ekg_funktion_bereich( $gc ) && ! user_can( $kf, 'edit_term', $gc ) && user_can( $kf, 'edit_term', $ga ), 'Gruppe einer anderen Einrichtung bleibt für das Kita-Konto gesperrt' );
 wp_set_current_user( $kf ); $_POST['ekg_bereich'] = $andere; $gd = $gruppe( 'Prüfgruppe Neu' ); unset( $_POST['ekg_bereich'] ); wp_set_current_user( 0 );
 $ok( $kita === ekg_funktion_bereich( $gd ), 'Neue Gruppe eines Kita-Kontos gehört zu seiner Kita' );
