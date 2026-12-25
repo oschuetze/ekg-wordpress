@@ -285,6 +285,7 @@ $x = do_blocks( '<!-- wp:ekg/personen {"bereich":"' . $kita . '"} /-->' ); $z = 
 $ok( strpos( $z, 'Prüfperson Eins' ) < strpos( $z, 'Aaron Prüf' ) && str_contains( $z, '<p class="aufgabe">Gruppenleitung</p>' ) && str_contains( $z, 'Erzieher' ) && 1 === substr_count( $x, 'Gruppenleitung' ) && str_contains( $x, '<p class="aufgabe">Leitung</p>' ), 'Gruppenleitung steht nur in ihrer Gruppe und dort zuerst', $x );
 $ok( 'Gruppenleitung' === ekg_person_aufgabe( $p1, $ga ) && 'Leitung' === ekg_person_aufgabe( $p1, $gc ), 'Aufgabe je Gruppe' );
 $andere = array_keys( ekg_weitere_bereiche() )[1] ?? EKG_HAUPTBEREICH; update_term_meta( $gc, 'ekg_bereich', $andere );
+$j = ekg_funktionen_je_bereich(); $ok( in_array( $gc, $j[ $andere ], true ) && ! in_array( $gc, $j['-'], true ) && in_array( $ga, $j['-'], true ), 'Filter „Gehört zu“ ordnet Funktionen wie die Spalte zu', $j );
 $ok( $andere === ekg_funktion_bereich( $gc ) && ! user_can( $kf, 'edit_term', $gc ) && user_can( $kf, 'edit_term', $ga ), 'Gruppe einer anderen Einrichtung bleibt für das Kita-Konto gesperrt' );
 wp_set_current_user( $kf ); $_POST['ekg_bereich'] = $andere; $gd = $gruppe( 'Prüfgruppe Neu' ); unset( $_POST['ekg_bereich'] ); wp_set_current_user( 0 );
 $ok( $kita === ekg_funktion_bereich( $gd ), 'Neue Gruppe eines Kita-Kontos gehört zu seiner Kita' );
