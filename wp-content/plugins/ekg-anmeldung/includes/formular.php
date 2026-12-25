@@ -113,6 +113,15 @@ function ekg_anm_eingaben( array $p, int $termin, array $k ): array {
 		++$nr;
 	}
 	$w['felder'] = $lesen( ekg_anm_felder( $k, 'anmeldung' ), $p['felder'] ?? array(), 'f-', '' );
+	if ( ekg_anm_gesundheit_felder( $k ) ) {
+		$beantwortet = ekg_anm_gesundheit_beantwortet( $k, $w );
+		if ( ! empty( $p['gesundheit'] ) ) {
+			// Der Wortlaut gehört zum Nachweis, denn der Text in den Einstellungen kann sich später ändern.
+			$w['gesundheit'] = array( 'text' => $k['einwilligung_gesundheit'], 'felder' => $beantwortet );
+		} elseif ( $beantwortet ) {
+			$fehler['gesundheit'] = 'Bitte willigen Sie in das Speichern der Gesundheitsangaben ein oder lassen Sie diese Felder leer.';
+		}
+	}
 	if ( empty( $p['einwilligung'] ) ) {
 		$fehler['einwilligung'] = 'Bitte bestätigen Sie den Hinweis zum Datenschutz.';
 	}
@@ -312,6 +321,9 @@ function ekg_anm_formular_html( int $termin, array $k, string $lage ): string {
 	}
 	foreach ( ekg_anm_felder( $k, 'anmeldung' ) as $f ) {
 		$html .= ekg_anm_feld_html( $f, 'f-' . $f['key'], 'ekg_anm[felder][' . $f['key'] . ']', $w['felder'][ $f['key'] ] ?? '', $fehler[ 'f-' . $f['key'] ] ?? '' );
+	}
+	if ( $gesund = ekg_anm_gesundheit_felder( $k ) ) {
+		$html .= '<div class="feld"><label class="haken"><input type="checkbox" id="anm-gesundheit" name="ekg_anm[gesundheit]" value="1"' . checked( ! empty( $w['gesundheit'] ), true, false ) . ' aria-describedby="anm-gesundheit-hilfe' . ( isset( $fehler['gesundheit'] ) ? ' anm-gesundheit-fehler" aria-invalid="true' : '' ) . '"><span>' . nl2br( esc_html( $k['einwilligung_gesundheit'] ) ) . '</span></label><p class="hilfe" id="anm-gesundheit-hilfe">Nur nötig, wenn Sie hier etwas eintragen: ' . esc_html( implode( ', ', array_unique( array_column( $gesund, 'name' ) ) ) ) . '</p>' . ( isset( $fehler['gesundheit'] ) ? '<p class="fehler" id="anm-gesundheit-fehler">' . esc_html( $fehler['gesundheit'] ) . '</p>' : '' ) . '</div>';
 	}
 	return $html
 		. '<div class="ekg-leer" aria-hidden="true"><label>Bitte leer lassen <input type="text" name="ekg_webseite" tabindex="-1" autocomplete="off"></label></div>'

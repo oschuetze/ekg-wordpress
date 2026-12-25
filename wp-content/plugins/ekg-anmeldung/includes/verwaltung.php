@@ -173,6 +173,10 @@ function ekg_anm_zeile( object $z, int $nr, array $k, array $stand ): void {
 	foreach ( $z->d['personen'] as $p ) {
 		echo '<div class="ekg-anm-person"><strong>' . esc_html( $p['name'] ) . '</strong>' . $felder( ekg_anm_felder( $k, 'person', true ), $p['felder'] ) . '</div>';   // phpcs:ignore
 	}
+	$gesund = ! empty( $z->d['gesundheit'] ) || ekg_anm_gesundheit_beantwortet( $k, $z->d );
+	if ( $gesund ) {
+		echo '<p class="ekg-anm-notiz">Gesundheitsangaben: ' . ( empty( $z->d['gesundheit'] ) ? '<strong>keine Einwilligung gespeichert</strong>' : 'Einwilligung liegt vor' ) . '</p>';
+	}
 	if ( $z->d['verlauf'] && str_starts_with( (string) end( $z->d['verlauf'] )[1], 'FEHLER' ) ) {
 		echo '<p class="ekg-anm-notiz"><strong>Die letzte E-Mail an diese Person wurde nicht verschickt.</strong></p>';
 	}
@@ -201,6 +205,9 @@ function ekg_anm_zeile( object $z, int $nr, array $k, array $stand ): void {
 	}
 	if ( $z->betrag ) {
 		echo '<p>' . $knopf( 'bezahlt', $z->bezahlt ? 'Doch nicht bezahlt' : 'Als bezahlt markieren' ) . '</p>';   // phpcs:ignore
+	}
+	if ( $gesund ) {
+		echo '<p>' . $knopf( 'gesundheit', 'Gesundheitsangaben löschen', 'Die Gesundheitsangaben dieser Anmeldung löschen? Das lässt sich nicht rückgängig machen, die Anmeldung bleibt bestehen.' ) . '<br>Zum Beispiel, wenn die Einwilligung widerrufen wird.</p>';   // phpcs:ignore
 	}
 	echo '<p><label for="n-' . (int) $z->id . '">Notiz (sieht nur das Team)</label><textarea id="n-' . (int) $z->id . '" name="notiz" rows="2">' . esc_textarea( $z->d['notiz'] ) . '</textarea>' . $knopf( 'notiz', 'Notiz speichern' ) . '</p><p>Verlauf:<br>';   // phpcs:ignore
 	foreach ( $z->d['verlauf'] as [ $wann, $was ] ) {
@@ -234,6 +241,9 @@ add_action( 'admin_post_ekg_anm_aktion', static function (): void {
 			break;
 		case 'notiz':
 			ekg_anm_aendern( $id, array(), array( 'notiz' => mb_substr( trim( sanitize_textarea_field( wp_unslash( (string) ( $_POST['notiz'] ?? '' ) ) ) ), 0, 2000 ) ) );
+			break;
+		case 'gesundheit':
+			$ok = ekg_anm_gesundheit_loeschen( $id, 'Gesundheitsangaben gelöscht von ' . $wer );
 			break;
 		case 'loeschen':
 			$ok = in_array( $z->status, array( 'storniert', 'abgemeldet' ), true ) && $GLOBALS['wpdb']->delete( ekg_anm_tabelle(), array( 'id' => $id ) );

@@ -127,6 +127,22 @@ function ekg_anm_aendern( int $id, array $spalten, array $angaben = array(), str
 	}
 }
 
+/** Widerruf der Einwilligung: löscht die Gesundheitsangaben, die Anmeldung selbst bleibt. */
+function ekg_anm_gesundheit_loeschen( int $id, string $verlauf ): bool {
+	$z = ekg_anm_lesen( $id );
+	if ( ! $z || ! $z->lesbar ) {
+		return false;
+	}
+	// Auch Fragen, die erst nach der Anmeldung anders eingestellt wurden.
+	$weg = array_flip( array_merge( $z->d['gesundheit']['felder'] ?? array(), ekg_anm_gesundheit_beantwortet( ekg_anm_konfig( $z->termin ) ?? ekg_anm_vorgabe(), $z->d ) ) );
+	if ( ! $weg ) {
+		return false;
+	}
+	$personen = array_map( static fn( array $p ): array => array( 'felder' => array_diff_key( $p['felder'], $weg ) ) + $p, $z->d['personen'] );
+	ekg_anm_aendern( $id, array(), array( 'felder' => array_diff_key( $z->d['felder'], $weg ), 'personen' => $personen, 'gesundheit' => array() ), $verlauf );
+	return true;
+}
+
 /** Erster und letzter Zeitpunkt des Termins. Bei Reihen ohne Ende ist „ende“ leer. */
 function ekg_anm_zeitraum( int $termin ): array {
 	$beginn = (string) get_post_meta( $termin, 'ekg_beginn', true );
@@ -187,6 +203,13 @@ function ekg_anm_eintragen( int $termin, array $k, array $d ): array {
 		if ( $wpdb->get_var( $wpdb->prepare( 'SELECT 1 FROM ' . ekg_anm_tabelle() . " WHERE termin = %d AND doppelt = %s AND status IN ('angemeldet','warteliste') LIMIT 1", $termin, $doppelt ) ) ) {   // phpcs:ignore
 			return array( 'doppelt', 0 );
 		}
+		if ( empty( $d['gesundheit']['felder'] ) ) {
+			unset( $d['gesundheit'] );   // angekreuzt, aber nichts eingetragen
+		}
+		$verlauf = array( array( wp_date( 'Y-m-d H:i' ), 'offen' === $lage ? 'angemeldet' : 'auf die Warteliste gesetzt' ) );
+		if ( isset( $d['gesundheit'] ) ) {
+			$verlauf[] = array( wp_date( 'Y-m-d H:i' ), 'in das Speichern der Gesundheitsangaben eingewilligt: ' . $d['gesundheit']['text'] );
+		}
 		$token   = bin2hex( random_bytes( 20 ) );
 		$anzahl  = max( 1, count( $d['personen'] ) );
 		$geklappt = $wpdb->insert( ekg_anm_tabelle(), array(
@@ -194,7 +217,7 @@ function ekg_anm_eintragen( int $termin, array $k, array $d ): array {
 			'status'     => 'offen' === $lage ? 'angemeldet' : 'warteliste',
 			'anzahl'     => $anzahl,
 			'eingang'    => wp_date( 'Y-m-d H:i:s' ),
-			'daten'      => EKG_Krypt::verschluesseln( (string) wp_json_encode( $d + array( 'token' => $token, 'notiz' => '', 'verlauf' => array( array( wp_date( 'Y-m-d H:i' ), 'offen' === $lage ? 'angemeldet' : 'auf die Warteliste gesetzt' ) ) ) ) ),
+			'daten'      => EKG_Krypt::verschluesseln( (string) wp_json_encode( $d + array( 'token' => $token, 'notiz' => '', 'verlauf' => $verlauf ) ) ),
 			'schluessel' => hash( 'sha256', $token ),
 			'doppelt'    => $doppelt,
 			'betrag'     => ekg_anm_betrag( $k, $anzahl ),

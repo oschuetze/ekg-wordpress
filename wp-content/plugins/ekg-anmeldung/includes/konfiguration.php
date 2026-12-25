@@ -50,6 +50,7 @@ function ekg_anm_vorgabe(): array {
 		'felder'          => array(),
 		'hinweis'         => '',
 		'einwilligung'    => 'Meine Angaben werden für diese Veranstaltung verschlüsselt gespeichert und danach gelöscht.',
+		'einwilligung_gesundheit' => 'Ich willige ausdrücklich ein, dass die Gesundheitsangaben, die ich hier eintrage, für diese Veranstaltung gespeichert und danach gelöscht werden. Bei Angaben zu anderen Personen bin ich sorgeberechtigt oder habe deren Einverständnis. Ich kann die Einwilligung jederzeit widerrufen, dann werden diese Angaben gelöscht.',
 		'absender'        => '',
 		'antwort'         => '',
 		'kontakt'         => '',
@@ -104,6 +105,24 @@ function ekg_anm_felder( array $k, string $je = '', bool $auch_alte = false ): a
 	return array_values( array_filter( $k['felder'], static fn( array $f ): bool => ( '' === $je || $f['je'] === $je ) && ( $auch_alte || empty( $f['weg'] ) ) ) );
 }
 
+/** Fragen nach der Gesundheit. Sie sind immer freiwillig und brauchen eine eigene ausdrückliche Einwilligung. */
+function ekg_anm_gesundheit_felder( array $k, bool $auch_alte = false ): array {
+	return array_values( array_filter( ekg_anm_felder( $k, '', $auch_alte ), static fn( array $f ): bool => ! empty( $f['gesundheit'] ) ) );
+}
+
+/** Schlüssel der Gesundheitsfragen, die in einer Anmeldung beantwortet sind. */
+function ekg_anm_gesundheit_beantwortet( array $k, array $d ): array {
+	$antworten = array_merge( array( $d['felder'] ?? array() ), array_column( $d['personen'] ?? array(), 'felder' ) );
+	return array_values( array_filter( array_column( ekg_anm_gesundheit_felder( $k, true ), 'key' ), static function ( string $key ) use ( $antworten ): bool {
+		foreach ( $antworten as $a ) {
+			if ( '' !== (string) ( $a[ $key ] ?? '' ) ) {
+				return true;
+			}
+		}
+		return false;
+	} ) );
+}
+
 /** Liest Einstellungen aus einem Formular. $alt liefert die Schlüssel der bisherigen Felder. */
 function ekg_anm_konfig_lesen( array $ein, array $alt, bool $hat_anmeldungen, array &$fehler ): array {
 	$text  = static fn( string $n ): string => trim( sanitize_text_field( is_string( $ein[ $n ] ?? null ) ? $ein[ $n ] : '' ) );
@@ -150,6 +169,7 @@ function ekg_anm_konfig_lesen( array $ein, array $alt, bool $hat_anmeldungen, ar
 		'nachruecken'     => $eins( 'nachruecken', array( 'auto', 'hand' ) ),
 		'hinweis'         => $lang( $ein['hinweis'] ?? '' ),
 		'einwilligung'    => $lang( $ein['einwilligung'] ?? '' ) ?: ekg_anm_vorgabe()['einwilligung'],
+		'einwilligung_gesundheit' => $lang( $ein['einwilligung_gesundheit'] ?? '' ) ?: ekg_anm_vorgabe()['einwilligung_gesundheit'],
 		'absender'        => isset( ekg_anm_absender()[ $text( 'absender' ) ] ) ? $text( 'absender' ) : '',
 		'antwort'         => $mail( 'antwort', 'Antworten an' ),
 		'kontakt'         => $text( 'kontakt' ),
@@ -176,7 +196,8 @@ function ekg_anm_konfig_lesen( array $ein, array $alt, bool $hat_anmeldungen, ar
 		if ( 'auswahl' === $art && count( $opt ) < 2 ) {
 			$fehler[] = 'Das Feld „' . $name . '“ braucht mindestens zwei Antworten zur Auswahl.';
 		}
-		$k['felder'][] = array( 'key' => $key, 'name' => $name, 'art' => $art, 'je' => 'person' === ( $f['je'] ?? '' ) ? 'person' : 'anmeldung', 'pflicht' => ! empty( $f['pflicht'] ), 'optionen' => $opt, 'min' => $grenze( 'min' ), 'max' => $grenze( 'max' ) );
+		$gesund = ! empty( $f['gesundheit'] );
+		$k['felder'][] = array( 'key' => $key, 'name' => $name, 'art' => $art, 'je' => 'person' === ( $f['je'] ?? '' ) ? 'person' : 'anmeldung', 'pflicht' => ! empty( $f['pflicht'] ) && ! $gesund, 'gesundheit' => $gesund, 'optionen' => $opt, 'min' => $grenze( 'min' ), 'max' => $grenze( 'max' ) );
 	}
 	if ( $hat_anmeldungen ) {
 		foreach ( array_diff_key( $bekannt, array_column( $k['felder'], null, 'key' ) ) as $f ) {

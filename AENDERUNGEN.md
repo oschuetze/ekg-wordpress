@@ -5,6 +5,16 @@ Neueste Fassung je Paket zuerst. Die Überschrift muss genau „## paket version
 ## ekg-kirchenfenster 0.9.4
 - Suche im Kopf: Der Rahmen um das ausgewählte Feld ragt nicht mehr in den Knopf „Suchen“.
 
+## ekg-anmeldung 1.1.0
+- Fragen im Anmeldeformular lassen sich als „Gesundheitsangabe“ ankreuzen, zum Beispiel Allergien. Sie sind dann immer freiwillig.
+- Trägt jemand dort etwas ein, verlangt das Formular eine eigene ausdrückliche Einwilligung. Der Text steht unter „Einrichten“ und lässt sich ändern.
+- Die Liste zeigt, ob die Einwilligung vorliegt. Bei einem Widerruf löscht ein Knopf nur die Gesundheitsangaben, die Anmeldung bleibt.
+- Bestehende Fragen bleiben unverändert. Wer schon nach Allergien oder Ähnlichem fragt, kreuzt „Gesundheitsangabe“ dort bitte selbst an.
+
+## ekg-gemeinde-neuhausen 1.6.1
+- Datenschutzerklärung ergänzt: Einwilligung bei Gesundheitsangaben, Besuchsstatistik mit IONOS WebAnalytics, Speicherdauer der Server-Protokolle.
+- Eine schon gefüllte Seite „Datenschutz“ ändert sich dadurch nicht, sie wird in WordPress bearbeitet.
+
 ## ekg-kern 0.14.0
 - Das Icon im Browser-Tab lässt sich unter Gemeinde > Einrichtung auswählen. Ein Gemeinde-Plugin kann es als Startwert mitbringen.
 

@@ -73,14 +73,15 @@ function ekg_anm_konfig_felder( array $k, int $termin = 0 ): void {
 	$zeile( 'preis_weitere', 'Jede weitere Person', $ein( 'preis_weitere', 'text', $geld( $k['preis_weitere'] ), 'inputmode="decimal" class="small-text" style="width:6rem"' ) . ' Euro', 'Leer: wie die erste Person.' );
 	$konto = function_exists( 'ekg_spenden_konto_text' ) ? ekg_spenden_konto_text() : '';
 	$zeile( 'konto', 'Konto', '<textarea id="k-konto" name="k[konto]" rows="4" class="regular-text">' . esc_textarea( $k['konto'] ) . '</textarea>', $konto ? 'Leer: das Konto der Gemeinde, ' . str_replace( "\n", ', ', $konto ) : 'Inhaber, Bank und IBAN. Steht in der Bestätigungsmail.' );
-	echo '</table><h2>Fragen im Formular</h2><p>Name und E-Mail-Adresse werden immer abgefragt. Bitte nur ergänzen, was Sie wirklich brauchen.</p><div class="ekg-anm-felder" data-felder>';
+	echo '</table><h2>Fragen im Formular</h2><p>Name und E-Mail-Adresse werden immer abgefragt. Bitte nur ergänzen, was Sie wirklich brauchen.</p><p>Fragen nach Allergien, Unverträglichkeiten, Medikamenten, Krankheiten oder Behinderungen bitte als <strong>Gesundheitsangabe</strong> ankreuzen. Sie sind dann immer freiwillig, und das Formular verlangt eine eigene Einwilligung, sobald jemand etwas einträgt.</p><div class="ekg-anm-felder" data-felder>';
 	foreach ( ekg_anm_felder( $k ) as $i => $f ) {
 		echo ekg_anm_feld_zeile( (string) $i, $f );   // phpcs:ignore
 	}
-	echo '</div><template data-feldvorlage>' . ekg_anm_feld_zeile( '__N__', array( 'key' => '', 'name' => '', 'art' => 'text', 'je' => 'person', 'pflicht' => false, 'optionen' => array(), 'min' => null, 'max' => null ) ) . '</template><p><button type="button" class="button" data-neues-feld>Frage hinzufügen</button></p>';   // phpcs:ignore
+	echo '</div><template data-feldvorlage>' . ekg_anm_feld_zeile( '__N__', array( 'key' => '', 'name' => '', 'art' => 'text', 'je' => 'person', 'pflicht' => false, 'gesundheit' => false, 'optionen' => array(), 'min' => null, 'max' => null ) ) . '</template><p><button type="button" class="button" data-neues-feld>Frage hinzufügen</button></p>';   // phpcs:ignore
 	echo '<h2>Texte und Zuständigkeit</h2><table class="form-table">';
 	$zeile( 'hinweis', 'Hinweis über dem Formular', '<textarea id="k-hinweis" name="k[hinweis]" rows="3" class="large-text">' . esc_textarea( $k['hinweis'] ) . '</textarea>' );
 	$zeile( 'einwilligung', 'Hinweis zum Datenschutz', '<textarea id="k-einwilligung" name="k[einwilligung]" rows="3" class="large-text">' . esc_textarea( $k['einwilligung'] ) . '</textarea>', 'Muss beim Anmelden angekreuzt werden. Der Link zur Datenschutzseite steht automatisch dahinter.' );
+	$zeile( 'einwilligung_gesundheit', 'Einwilligung für Gesundheitsangaben', '<textarea id="k-einwilligung_gesundheit" name="k[einwilligung_gesundheit]" rows="4" class="large-text">' . esc_textarea( $k['einwilligung_gesundheit'] ) . '</textarea>', 'Erscheint nur, wenn oben eine Frage als Gesundheitsangabe angekreuzt ist. Leer: der vorgegebene Text.' );
 	$zeile( 'kontakt', 'Ansprechperson', $ein( 'kontakt', 'text', $k['kontakt'], 'class="regular-text" placeholder="Name, Telefon oder E-Mail"' ), 'Steht auf der Seite und in den Mails.' );
 	$absender = array( '' => ekg_mail_optionen()['absender_name'] . ' (Standard)' );
 	foreach ( ekg_anm_absender() as $id => $a ) {
@@ -115,7 +116,8 @@ function ekg_anm_feld_zeile( string $i, array $f ): string {
 		. '<label>Gilt<select name="' . $n . '[je]"><option value="person"' . selected( $f['je'], 'person', false ) . '>je Person</option><option value="anmeldung"' . selected( $f['je'], 'anmeldung', false ) . '>einmal je Anmeldung</option></select></label>'
 		. '<label data-nur="auswahl">Antworten, eine je Zeile<textarea name="' . $n . '[optionen]" rows="3">' . esc_textarea( implode( "\n", $f['optionen'] ) ) . '</textarea></label>'
 		. '<label data-nur="zahl geburtsdatum"><span data-min>Mindestens</span><input type="number" name="' . $n . '[min]" value="' . esc_attr( (string) $f['min'] ) . '"></label><label data-nur="zahl geburtsdatum"><span data-max>Höchstens</span><input type="number" name="' . $n . '[max]" value="' . esc_attr( (string) $f['max'] ) . '"></label>'
-		. '<label class="pflicht"><input type="checkbox" name="' . $n . '[pflicht]" value="1"' . checked( $f['pflicht'], true, false ) . '> Pflicht</label>'
+		. '<label class="pflicht"><input type="checkbox" name="' . $n . '[pflicht]" value="1"' . checked( $f['pflicht'], true, false ) . ' data-pflicht> Pflicht</label>'
+		. '<label class="pflicht"><input type="checkbox" name="' . $n . '[gesundheit]" value="1"' . checked( ! empty( $f['gesundheit'] ), true, false ) . ' data-gesundheit> Gesundheitsangabe</label>'
 		. '<button type="button" class="button-link button-link-delete" data-feld-weg>Entfernen</button></fieldset>';
 }
 

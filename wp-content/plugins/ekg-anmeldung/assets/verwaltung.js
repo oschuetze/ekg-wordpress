@@ -4,6 +4,9 @@
 	const zeigen = ( feld ) => {
 		const art = feld.querySelector( '[data-art]' ).value;
 		feld.querySelectorAll( '[data-nur]' ).forEach( ( e ) => { e.hidden = ! e.dataset.nur.split( ' ' ).includes( art ); } );
+		const pflicht = feld.querySelector( '[data-pflicht]' );
+		pflicht.disabled = feld.querySelector( '[data-gesundheit]' ).checked;   // Gesundheitsangaben sind immer freiwillig
+		pflicht.checked = pflicht.checked && ! pflicht.disabled;
 		feld.querySelector( '[data-min]' ).textContent = art === 'geburtsdatum' ? 'Mindestalter' : 'Mindestens';
 		feld.querySelector( '[data-max]' ).textContent = art === 'geburtsdatum' ? 'Höchstalter' : 'Höchstens';
 	};
@@ -11,7 +14,7 @@
 	if ( felder ) {
 		let nr = 1000;
 		felder.querySelectorAll( '[data-feld]' ).forEach( zeigen );
-		felder.addEventListener( 'change', ( e ) => e.target.matches( '[data-art]' ) && zeigen( e.target.closest( '[data-feld]' ) ) );
+		felder.addEventListener( 'change', ( e ) => e.target.matches( '[data-art],[data-gesundheit]' ) && zeigen( e.target.closest( '[data-feld]' ) ) );
 		felder.addEventListener( 'click', ( e ) => {
 			if ( e.target.matches( '[data-feld-weg]' ) ) {
 				e.target.closest( '[data-feld]' ).remove();
