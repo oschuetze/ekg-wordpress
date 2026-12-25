@@ -2,6 +2,9 @@
 
 Neueste Fassung je Paket zuerst. Die Überschrift muss genau „## paket version“ lauten, die Punkte erscheinen in WordPress unter „Details der Version ansehen“ und in der Veröffentlichung auf GitHub.
 
+## ekg-gemeindebrief 1.1.2
+- Startseite: Das Titelbild beginnt auf gleicher Höhe wie das Video daneben. Die helle Fläche um den Gemeindebrief entfällt dort, auf der Seite mit allen Ausgaben bleibt sie.
+
 ## ekg-kern 0.16.0
 - Kurzbeschreibung für Google: Unter dem Treffer kann jetzt der Auszug der Seite stehen. Fehlt er, nimmt die Website den Anfang des Textes. Den Auszug tragen Sie im Editor rechts bei der Seite ein.
 - Für die Startseite gibt es das neue Feld „Beschreibung der Website“ unter Gemeinde > Einrichtung.
