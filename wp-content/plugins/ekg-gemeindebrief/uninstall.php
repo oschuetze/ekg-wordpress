@@ -3,3 +3,4 @@
 defined( 'WP_UNINSTALL_PLUGIN' ) || exit;
 delete_option( 'rewrite_rules' );
 delete_option( 'ekg_gemeindebrief_version' );
+delete_option( 'ekg_gemeindebrief' );
