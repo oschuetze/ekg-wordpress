@@ -220,5 +220,8 @@
 			)
 		);
 	}
+	if ( G.bereichFest ) {
+		wp.data.dispatch( 'core/editor' ).removeEditorPanel( 'taxonomy-panel-bereich' );   // Der Server setzt immer die Kirchengemeinde.
+	}
 	wp.plugins.registerPlugin( 'ekg-gemeindebrief', { render: Kasten } );
 }( window.wp ) );

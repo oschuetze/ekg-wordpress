@@ -13,6 +13,34 @@ add_action( 'init', static function (): void {
 	}
 }, 99 );
 
+/**
+ * Der Gemeindebrief gehört immer der Kirchengemeinde. Daran hängen Bearbeiten, Freigabe und Push-Nachrichten, eine Auswahl gibt es nicht.
+ * Eine Gemeinde mit eigenen Briefen je Bereich schaltet die Auswahl ein: add_filter( 'ekg_gemeindebrief_bereich_waehlbar', '__return_true' );
+ */
+function ekg_gemeindebrief_bereich_fest(): bool {
+	return ! apply_filters( 'ekg_gemeindebrief_bereich_waehlbar', false );
+}
+
+/** Läuft vor der Vorgabe von EKG Kern, vor den Mails zur Freigabe und vor dem Versand von Push-Nachrichten. */
+add_action( 'wp_after_insert_post', static function ( int $id, WP_Post $post ): void {
+	if ( 'gemeindebrief' === $post->post_type && 'auto-draft' !== $post->post_status && ekg_gemeindebrief_bereich_fest() && array( EKG_HAUPTBEREICH ) !== ekg_bereiche_des_inhalts( $id ) ) {
+		wp_set_object_terms( $id, EKG_HAUPTBEREICH, 'bereich' );
+	}
+}, 4, 2 );
+
+/** Neu anlegen darf nur, wer für die Kirchengemeinde zuständig ist. Sonst dürfte die Person ihre eigene Ausgabe nach dem Speichern nicht mehr öffnen. */
+add_filter( 'map_meta_cap', static function ( array $rechte, string $recht, int $person ): array {
+	if ( 'ekg_gemeindebrief_anlegen' !== $recht ) {
+		return $rechte;
+	}
+	return ! ekg_gemeindebrief_bereich_fest() || ekg_darf_bereich( $person, array( EKG_HAUPTBEREICH ) ) ? array( 'edit_posts' ) : array( 'do_not_allow' );
+}, 10, 3 );
+
+/** In der Liste der Ausgaben entfällt auch der Filter nach Bereich. */
+add_filter( 'wp_dropdown_cats', static function ( string $html, array $a ): string {
+	return 'ekg-bereich-filter' === ( $a['id'] ?? '' ) && 'gemeindebrief' === ( $GLOBALS['typenow'] ?? '' ) && ekg_gemeindebrief_bereich_fest() ? '' : $html;
+}, 10, 2 );
+
 function ekg_ausgabe_saeubern( $wert ): string {
 	return is_string( $wert ) && preg_match( '/^20\d{2}-(0[1-9]|1[0-2])$/', $wert ) ? $wert : '';
 }
@@ -35,6 +63,8 @@ add_action( 'init', static function (): void {
 		'menu_icon'    => 'dashicons-media-document',
 		'show_in_rest' => true,
 		'supports'     => array( 'title', 'editor', 'thumbnail', 'custom-fields', 'revisions' ),
+		'map_meta_cap' => true,
+		'capabilities' => array( 'create_posts' => 'ekg_gemeindebrief_anlegen' ),
 	) );
 	$darf = static fn( $e, $k, $id ) => current_user_can( 'edit_post', $id );
 	register_post_meta( 'gemeindebrief', 'ekg_ausgabe', array( 'type' => 'string', 'single' => true, 'default' => '', 'show_in_rest' => true, 'sanitize_callback' => 'ekg_ausgabe_saeubern', 'auth_callback' => $darf ) );
@@ -98,7 +128,7 @@ function ekg_ausgabe_text( int $id ): string {
 	return $a ? ekg_datum_text( $a . '-01', 'F Y' ) : '';
 }
 
-add_filter( 'manage_gemeindebrief_posts_columns', static fn( array $s ): array => array_slice( $s, 0, 2, true ) + array( 'ekg_ausgabe' => 'Ausgabe' ) + $s );
+add_filter( 'manage_gemeindebrief_posts_columns', static fn( array $s ): array => array_diff_key( array_slice( $s, 0, 2, true ) + array( 'ekg_ausgabe' => 'Ausgabe' ) + $s, ekg_gemeindebrief_bereich_fest() ? array( 'taxonomy-bereich' => 1 ) : array() ) );
 add_action( 'manage_gemeindebrief_posts_custom_column', static function ( string $spalte, int $id ): void {
 	if ( 'ekg_ausgabe' === $spalte ) {
 		echo esc_html( ekg_ausgabe_text( $id ) ?: '—' );
@@ -117,6 +147,7 @@ add_action( 'enqueue_block_editor_assets', static function (): void {
 		'pdfjs'     => $ordner . 'pdfjs/',
 		'version'   => EKG_GEMEINDEBRIEF_VERSION,
 		'copyright' => ekg_profil( 'kurzname' ),
+		'bereichFest' => ekg_gemeindebrief_bereich_fest(),
 		'auswahl'   => ekg_pdf_auswahl_vorschlag(),
 	) ) . ';', 'before' );
 } );

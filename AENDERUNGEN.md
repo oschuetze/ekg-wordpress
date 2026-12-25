@@ -5,6 +5,11 @@ Neueste Fassung je Paket zuerst. Die Überschrift muss genau „## paket version
 ## ekg-kern 0.16.1
 - Personen > Funktionen: Die Tabelle lässt sich jetzt nach „Gehört zu“ filtern, zum Beispiel nur die Gruppen einer Kita. Die Auswahl steht über der Tabelle, dahinter die Zahl der Funktionen.
 
+## ekg-gemeindebrief 1.1.3
+- Das Feld „Bereiche“ entfällt beim Bearbeiten einer Ausgabe und in der Liste. Ein Gemeindebrief gehört jetzt immer der Kirchengemeinde.
+- Bearbeiten, freigeben und neu anlegen kann ihn, wer für die Kirchengemeinde zuständig ist. Push-Nachrichten dazu gehen an alle, die die Kirchengemeinde abonniert haben.
+- Steht bei einer vorhandenen Ausgabe ein anderer Bereich, wechselt er beim nächsten Speichern.
+
 ## ekg-newsletter 1.0.0
 - Neues Plugin für Newsletter. Es muss einmal von Hand hochgeladen werden, danach kommen Updates von selbst.
 - Jede Liste hat zuständige Personen. Nur sie schreiben und versenden, ohne sie lässt sich eine Liste nicht einschalten.
