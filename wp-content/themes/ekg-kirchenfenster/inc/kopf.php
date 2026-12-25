@@ -63,6 +63,12 @@ function ekg_menue_html( array $baum ): string {
 	return $html . '</ul>';
 }
 
+/** Unterseite einer Kita als Brotkrume, etwa „aktuelles“. Fehlt die Seite, bleibt die Liste leer. */
+function ekg_kita_krume( string $startseite, string $name ): array {
+	$seite = get_page_by_path( trim( $startseite, '/' ) . '/' . $name );
+	return $seite && 'publish' === $seite->post_status ? array( array( get_the_title( $seite ), get_permalink( $seite ) ) ) : array();
+}
+
 /** Titel, Einleitung und Brotkrumen der aktuellen Seite. */
 function ekg_titeldaten(): array {
 	// Zusatz-Plugins liefern Titel, Einleitung und Brotkrumen für ihre eigenen Inhalte.
@@ -70,8 +76,11 @@ function ekg_titeldaten(): array {
 	if ( is_array( $eigene ) ) {
 		return $eigene;
 	}
-	// In den Kitas heißt der erste Schritt „Kirchengemeinde“, denn „Start“ ist dort die Startseite der Kita.
-	$start  = array( array( EKG_HAUPTBEREICH === ekg_bereich() ? 'Start' : 'Kirchengemeinde', home_url( '/' ) ) );
+	// In den Kitas beginnt der Weg bei der Kita. Zur Kirchengemeinde führt der Link ganz oben im Kopf.
+	$kita   = EKG_HAUPTBEREICH !== ekg_bereich();
+	$d      = ekg_bereich_daten( ekg_bereich() );
+	$wurzel = home_url( $kita ? $d['startseite'] : '/' );
+	$start  = array( array( $kita ? $d['name'] : 'Start', $wurzel ) );
 	$termine = array( 'Termine & Aktuelles', get_post_type_archive_link( 'veranstaltung' ) );
 	$id     = get_queried_object_id();
 	if ( is_search() ) {
@@ -95,23 +104,30 @@ function ekg_titeldaten(): array {
 	$intro = is_page() && has_excerpt( $id ) ? get_the_excerpt( $id ) : '';
 	if ( is_singular( 'post' ) ) {
 		$intro = get_the_date( 'j. F Y', $id );
-		$start[] = array( 'Aktuelles', get_permalink( (int) get_option( 'page_for_posts' ) ) );
+		$start = array_merge( $start, $kita ? ekg_kita_krume( $d['startseite'], 'aktuelles' ) : array( array( 'Aktuelles', get_permalink( (int) get_option( 'page_for_posts' ) ) ) ) );
 	} elseif ( is_singular( 'veranstaltung' ) ) {
 		$t     = ekg_termin_einzeln( $id );
 		$intro = $t ? ekg_termin_zeit_lang( $t ) : '';
-		$start[] = array( 'Kalender', get_post_type_archive_link( 'veranstaltung' ) );
+		$start = array_merge( $start, $kita ? ekg_kita_krume( $d['startseite'], 'aktuelles' ) : array( array( 'Kalender', get_post_type_archive_link( 'veranstaltung' ) ) ) );
 	} elseif ( is_singular( 'jahreslosung' ) ) {
 		$start[] = array( 'Jahreslosung', get_post_type_archive_link( 'jahreslosung' ) );
 		return array( 'Jahreslosung ' . (int) get_post_meta( $id, 'ekg_jahr', true ), '', $start );
 	} elseif ( is_singular( 'person' ) ) {
 		$intro = (string) get_post_meta( $id, 'ekg_aufgabe', true );
 		$seite = get_page_by_path( 'ueber-uns/ansprechpartner' );
-		if ( $seite ) {
+		if ( $kita ) {
+			$start = array_merge( $start, ekg_kita_krume( $d['startseite'], 'team' ) );
+		} elseif ( $seite ) {
 			$start[] = array( get_the_title( $seite ), get_permalink( $seite ) );
 		}
 	}
+	if ( $kita && untrailingslashit( get_permalink( $id ) ) === untrailingslashit( $wurzel ) ) {
+		return array( get_the_title( $id ), $intro, array() );   // Startseite der Kita: Es gibt keinen Weg zurück.
+	}
 	foreach ( array_reverse( get_post_ancestors( $id ) ) as $ober ) {
-		$start[] = array( get_the_title( $ober ), get_permalink( $ober ) );
+		if ( ! $kita || untrailingslashit( get_permalink( $ober ) ) !== untrailingslashit( $wurzel ) ) {
+			$start[] = array( get_the_title( $ober ), get_permalink( $ober ) );
+		}
 	}
 	return array( get_the_title( $id ), $intro, $start );
 }
@@ -119,11 +135,15 @@ function ekg_titeldaten(): array {
 function ekg_titelscheibe( array $baum ): string {
 	[ $titel, $intro, $krumen ] = ekg_titeldaten();
 	$titel = html_entity_decode( $titel, ENT_QUOTES | ENT_HTML5, 'UTF-8' );
-	$html  = '<div class="titelscheibe"><nav class="krumen" aria-label="Brotkrumen"><ol>';
-	foreach ( $krumen as [ $name, $url ] ) {
-		$html .= '<li><a href="' . esc_url( $url ) . '">' . esc_html( html_entity_decode( $name, ENT_QUOTES | ENT_HTML5, 'UTF-8' ) ) . '</a></li>';
+	$html  = '<div class="titelscheibe">';
+	if ( $krumen ) {
+		$html .= '<nav class="krumen" aria-label="Brotkrumen"><ol>';
+		foreach ( $krumen as [ $name, $url ] ) {
+			$html .= '<li><a href="' . esc_url( $url ) . '">' . esc_html( html_entity_decode( $name, ENT_QUOTES | ENT_HTML5, 'UTF-8' ) ) . '</a></li>';
+		}
+		$html .= '<li aria-current="page">' . esc_html( $titel ) . '</li></ol></nav>';
 	}
-	$html .= '<li aria-current="page">' . esc_html( $titel ) . '</li></ol></nav><div><h1>' . esc_html( $titel ) . '</h1>' . ( $intro ? '<p class="intro">' . esc_html( $intro ) . '</p>' : '' ) . '</div>';
+	$html .= '<div><h1>' . esc_html( $titel ) . '</h1>' . ( $intro ? '<p class="intro">' . esc_html( $intro ) . '</p>' : '' ) . '</div>';
 	// Rechts stehen die Nachbarseiten aus dem Menü. Lange Listen werden zweispaltig.
 	foreach ( $baum as $p ) {
 		if ( $p['unter'] && ( ekg_ist_aktuell( $p ) || array_filter( $p['unter'], 'ekg_ist_aktuell' ) ) ) {
