@@ -50,8 +50,9 @@ function ekg_test_inhalt( array $e ): int {
 	ekg_test_merken( $id );
 	foreach ( ( $e['tax'] ?? array() ) + ( isset( $e['bereich'] ) ? array( 'bereich' => $e['bereich'] ) : array() ) as $tax => $slug ) {
 		// Nur vorhandene Begriffe verwenden, sonst blieben neue Begriffe nach dem Entfernen übrig.
-		if ( $slug && taxonomy_exists( $tax ) && term_exists( $slug, $tax ) ) {
-			wp_set_object_terms( $id, $slug, $tax );
+		$slugs = taxonomy_exists( $tax ) ? array_filter( (array) $slug, static fn( $s ) => $s && term_exists( $s, $tax ) ) : array();
+		if ( $slugs ) {
+			wp_set_object_terms( $id, $slugs, $tax );
 		}
 	}
 	foreach ( $e['meta'] ?? array() as $feld => $wert ) {
@@ -143,6 +144,29 @@ function ekg_test_datei( string $name, string $inhalt, string $copyright, string
 	return $id;
 }
 
+/**
+ * Gruppen einer Einrichtung für das Beispielteam. Fehlen eigene, entstehen zwei Testgruppen, die das Entfernen wieder mitnimmt.
+ *
+ * @return WP_Term[]
+ */
+function ekg_test_gruppen( string $bereich ): array {
+	if ( ! function_exists( 'ekg_funktion_bereich' ) ) {
+		return array();   // EKG Kern vor 0.13.0
+	}
+	$gruppen = array_values( array_filter( ekg_funktionen( false ), static fn( WP_Term $t ): bool => $bereich === ekg_funktion_bereich( $t->term_id ) ) );
+	foreach ( $gruppen ? array() : array( 'Sonne' => 20, 'Mond' => 30 ) as $name => $reihe ) {
+		$neu = wp_insert_term( 'Test: Gruppe ' . $name, 'funktion', array( 'slug' => sanitize_title( 'test-' . $name . '-' . $bereich ) ) );
+		if ( is_wp_error( $neu ) ) {
+			continue;
+		}
+		update_term_meta( $neu['term_id'], EKG_TEST_MARKE, get_option( EKG_TEST_OPTION )['schluessel'] );
+		update_term_meta( $neu['term_id'], 'ekg_bereich', $bereich );
+		update_term_meta( $neu['term_id'], 'ekg_reihe', $reihe );
+		$gruppen[] = get_term( $neu['term_id'], 'funktion' );
+	}
+	return array_slice( $gruppen, 0, 3 );
+}
+
 function ekg_test_anlegen(): int {
 	$haupt = EKG_HAUPTBEREICH;
 	$kopf  = ekg_test_umriss();
@@ -180,7 +204,7 @@ function ekg_test_anlegen(): int {
 	}
 
 	/* Personen, alle erfunden */
-	$person = static fn( string $name, string $funktion, string $aufgabe, array $e = array() ): int => ekg_test_inhalt( array_replace_recursive( array( 'typ' => 'person', 'titel' => $name, 'bereich' => $haupt, 'text' => array(), 'tax' => array( 'funktion' => $funktion ), 'meta' => array( 'ekg_aufgabe' => $aufgabe ) ), $e ) );
+	$person = static fn( string $name, string|array $funktion, string $aufgabe, array $e = array() ): int => ekg_test_inhalt( array_replace_recursive( array( 'typ' => 'person', 'titel' => $name, 'bereich' => $haupt, 'text' => array(), 'tax' => array( 'funktion' => $funktion ), 'meta' => array( 'ekg_aufgabe' => $aufgabe ) ), $e ) );
 	$offen  = array( 'bild' => $kopf, 'meta' => array( 'ekg_einwilligung' => true, 'ekg_einwilligung_am' => ekg_heute(), 'ekg_telefon' => '00000 000000', 'ekg_telefon_zeigen' => true, 'ekg_mail' => 'test@example.org', 'ekg_mail_zeigen' => true ) );
 	$person( 'Kim Beispiel', 'pfarramt', 'Pfarramt', $offen + array( 'reihe' => 1, 'auszug' => 'Mit Bild, Telefon und Mailadresse, weil die Einwilligung eingetragen ist.', 'text' => array( $blind ) ) );
 	$person( 'Toni Muster', 'gemeindebuero', 'Gemeindebüro', array( 'reihe' => 2, 'auszug' => 'Ohne Einwilligung, deshalb nur mit Knopf zum Kontaktformular.' ) );
@@ -197,8 +221,24 @@ function ekg_test_anlegen(): int {
 			$termin( 'kinder-familie', ekg_test_tag( '+' . ( 9 + $i ) . ' days', '19:30' ), ekg_test_tag( '+' . ( 9 + $i ) . ' days', '21:00' ), array( 'titel' => 'Elternabend', 'auszug' => 'Dieser Termin steht nur in diesem Bereich.', 'bereich' => $slug, 'tax' => array( 'raum' => '' ) ) );
 			$termin( 'kinder-familie', ekg_test_tag( '+' . ( 40 + $i ) . ' days', '14:00' ), ekg_test_tag( '+' . ( 40 + $i ) . ' days', '17:00' ), array( 'titel' => 'Fest', 'auszug' => 'Eine besondere Veranstaltung dieses Bereichs, zusätzlich bei der Kirchengemeinde.', 'bereich' => $slug, 'auch_in' => array( $haupt ), 'bild' => ekg_test_foto( $i % 2 ? 'brotkorb' : 'spielplatz' ), 'tax' => array( 'raum' => '' ), 'meta' => array( 'ekg_besonders' => true ) ) );
 		}
-		$person( array( 'Mika Beispiel', 'Luca Beispiel' )[ $i % 2 ], 'kita-leitung', 'Leitung', $offen + array( 'reihe' => 1, 'bereich' => $slug ) );
-		$person( array( 'Noa Muster', 'Jona Muster' )[ $i % 2 ], 'kita-team', 'Gruppe Regenbogen', array( 'reihe' => 2, 'bereich' => $slug ) );
+		/* Team: eine Person leitet die Einrichtung und die erste Gruppe, jede weitere Gruppe hat eine eigene Leitung */
+		$gruppen = ekg_test_gruppen( $slug );
+		$namen   = array( array( 'Mika Beispiel', 'Noa Muster', 'Ela Probe', 'Sam Muster', 'Ida Beispiel', 'Jo Probe' ), array( 'Luca Beispiel', 'Jona Muster', 'Nils Probe', 'Lou Muster', 'Ben Beispiel', 'Pia Probe' ) )[ $i % 2 ];
+		$leitet  = static fn( int $nr ): array => isset( $gruppen[ $nr ] ) ? array( 'ekg_leitet' => $gruppen[ $nr ]->term_id ) : array();
+		$in      = static fn( int $nr ): string => $gruppen[ $nr ]->slug ?? 'kita-team';
+		$team    = static fn( int $nr, array $funktion, string $aufgabe, array $e = array(), array $meta = array() ): int => $person( $namen[ $nr ], $funktion, $aufgabe, array_replace_recursive( $e, array( 'reihe' => $nr + 1, 'bereich' => $slug, 'meta' => $meta ) ) );
+		$team( 0, $gruppen ? array( 'kita-leitung', $in( 0 ) ) : array( 'kita-leitung' ), 'Leitung', $offen, $leitet( 0 ) );
+		$team( 1, array( $in( 0 ) ), 'Pädagogische Fachkraft' );
+		if ( isset( $gruppen[1] ) ) {
+			$team( 2, array( $in( 1 ) ), 'Stellvertretende Kita-Leitung', $offen, $leitet( 1 ) );
+			$team( 3, array( $in( 1 ) ), 'Pädagogische Fachkraft' );
+		}
+		if ( isset( $gruppen[2] ) ) {
+			$team( 4, array( $in( 2 ) ), '', array(), $leitet( 2 ) );
+		}
+		if ( term_exists( 'kita-fsj', 'funktion' ) ) {
+			$team( 5, array( 'kita-fsj' ), '' );
+		}
 		++$i;
 	}
 

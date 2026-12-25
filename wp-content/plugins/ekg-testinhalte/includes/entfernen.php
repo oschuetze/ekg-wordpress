@@ -38,6 +38,20 @@ function ekg_test_bild_gebraucht( int $bild ): bool {
 		|| ( $datei && $wpdb->get_var( $wpdb->prepare( "SELECT ID FROM $wpdb->posts WHERE post_type <> 'attachment' AND post_content LIKE %s LIMIT 1", '%' . $wpdb->esc_like( $datei ) . '%' ) ) );
 }
 
+/** Testgruppen löschen. Umbenannte und solche, in denen noch jemand steht, bleiben. */
+function ekg_test_gruppen_entfernen(): void {
+	$schluessel = (string) ( ( (array) get_option( EKG_TEST_OPTION, array() ) )['schluessel'] ?? '' );
+	if ( ! $schluessel || ! taxonomy_exists( 'funktion' ) ) {
+		return;
+	}
+	$gruppen = get_terms( array( 'taxonomy' => 'funktion', 'hide_empty' => false, 'meta_key' => EKG_TEST_MARKE, 'meta_value' => $schluessel ) );
+	foreach ( is_array( $gruppen ) ? $gruppen : array() as $t ) {
+		if ( str_starts_with( $t->name, 'Test: ' ) && ! get_objects_in_term( $t->term_id, 'funktion' ) ) {
+			wp_delete_term( $t->term_id, 'funktion' );
+		}
+	}
+}
+
 /** @return array{entfernt:int, geblieben:int} */
 function ekg_test_entfernen( bool $auch_geaenderte = false ): array {
 	$n      = 0;
@@ -54,6 +68,7 @@ function ekg_test_entfernen( bool $auch_geaenderte = false ): array {
 			$n += wp_delete_attachment( $id, true ) ? 1 : 0;
 		}
 	}
+	ekg_test_gruppen_entfernen();
 	$rest = ekg_test_ids();
 	if ( $rest ) {
 		update_option( EKG_TEST_OPTION, array( 'ids' => $rest ) + (array) get_option( EKG_TEST_OPTION ), false );

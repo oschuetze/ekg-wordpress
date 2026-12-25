@@ -2,6 +2,14 @@
 
 Neueste Fassung je Paket zuerst. Die Überschrift muss genau „## paket version“ lauten, die Punkte erscheinen in WordPress unter „Details der Version ansehen“ und in der Veröffentlichung auf GitHub.
 
+## ekg-losungen 1.0.3
+- Über den beiden Versen stehen keine Überschriften mehr („Losung“, „Lehrtext“). Bibelstellen und Quellenangabe bleiben.
+
+## ekg-testinhalte 1.2.0
+- Beide Kitas haben ein erfundenes Team mit Gruppen, darunter eine Person, die die Kita und eine Gruppe leitet.
+- Hat eine Einrichtung noch keine eigenen Gruppen, entstehen zwei Testgruppen. Beim Entfernen der Testinhalte verschwinden sie wieder.
+- Damit alles erscheint: unter Gemeinde > Testinhalte die alten Testinhalte entfernen und neu anlegen.
+
 ## ekg-kern 0.13.0
 - Bei Personen im Kita-Team lässt sich je Gruppe „leitet diese Gruppe“ ankreuzen. Auf der Teamseite steht die Person dann dort ganz oben, mit „Gruppenleitung“ unter dem Namen.
 - Eine Gruppe kann zu einer Einrichtung gehören. Die Spalte „Gehört zu“ unter Personen > Funktionen zeigt es an.

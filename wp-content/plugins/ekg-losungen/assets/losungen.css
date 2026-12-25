@@ -4,7 +4,6 @@
 .tageslosung .tag{margin-top:.2rem;font-weight:600}
 .tageslosung .verse{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,20rem),1fr));gap:1.4rem clamp(1.6rem,4vw,3.5rem);margin-top:1.2rem}
 .tageslosung blockquote{margin:0;padding:0;border:0}
-.tageslosung h3,.text .tageslosung h3{margin:0 0 .3rem;font-size:1.05rem;font-weight:600;color:inherit}
 .tageslosung blockquote p{font-size:clamp(1.2rem,1.9vw,1.45rem);line-height:1.4}
 .tageslosung cite{display:block;margin-top:.5rem;font-style:normal;font-weight:600}
 .tageslosung .rechte{max-width:none;margin-top:1.4rem;font-size:.9rem;line-height:1.5}

@@ -12,9 +12,9 @@ function ekg_losung_html( string $datum ): string {
 	if ( ! $l ) {
 		return '';
 	}
-	$vers = static fn( string $name, string $text, string $stelle ): string => '<blockquote><h3>' . $name . '</h3><p>' . ekg_losung_text( $text ) . '</p><cite>' . esc_html( $stelle ) . '</cite></blockquote>';
+	$vers = static fn( string $text, string $stelle ): string => '<blockquote><p>' . ekg_losung_text( $text ) . '</p><cite>' . esc_html( $stelle ) . '</cite></blockquote>';
 	return '<h2>Die Losungen</h2><p class="tag"><time datetime="' . esc_attr( $datum ) . '">' . esc_html( ekg_datum_text( $datum, 'l, j. F Y' ) ) . '</time>' . ( $l['tag'] ? ' · ' . esc_html( $l['tag'] ) : '' ) . '</p>'
-		. '<div class="verse">' . $vers( 'Losung', $l['losung'], $l['losung_stelle'] ) . $vers( 'Lehrtext', $l['lehrtext'], $l['lehrtext_stelle'] ) . '</div>'
+		. '<div class="verse">' . $vers( $l['losung'], $l['losung_stelle'] ) . $vers( $l['lehrtext'], $l['lehrtext_stelle'] ) . '</div>'
 		. '<p class="rechte">© <a href="https://www.herrnhuter.de" rel="noopener">Evangelische Brüder-Unität – Herrnhuter Brüdergemeine</a>. Weitere Informationen: <a href="https://www.losungen.de" rel="noopener">www.losungen.de</a>. Bibeltexte: Lutherbibel, © Deutsche Bibelgesellschaft, Stuttgart.</p>';
 }
 
