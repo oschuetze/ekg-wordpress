@@ -227,6 +227,19 @@ function ekg_kachel( string $url, string $titel, string $text = '', string $klas
 	return '<li class="kachel ' . esc_attr( $klasse ) . '"><h3><a href="' . esc_url( $url ) . '">' . esc_html( $titel ) . '</a></h3>' . ( $text ? '<p>' . esc_html( $text ) . '</p>' : '' ) . '</li>';
 }
 
+/**
+ * Unterer Link auf der Kachel eines Bereichs, einstellbar unter Gemeinde > Öffnungszeiten & Kontakt.
+ * Ohne Angabe führt er zur Kontaktseite. Ist die gewählte Seite nicht mehr öffentlich, gilt wieder dieser Link samt Text.
+ */
+function ekg_kachel_link( array $d ): array {
+	$text  = (string) get_term_meta( $d['id'], 'ekg_kachel_text', true );
+	$seite = (int) get_term_meta( $d['id'], 'ekg_kachel_seite', true );
+	if ( $seite && 'publish' === get_post_status( $seite ) ) {
+		return array( 'text' => $text ?: wp_strip_all_tags( get_the_title( $seite ) ), 'url' => get_permalink( $seite ) );
+	}
+	return array( 'text' => $seite || ! $text ? 'Anmeldung & Kontakt' : $text, 'url' => home_url( $d['startseite'] . 'kontakt/' ) );
+}
+
 add_action( 'init', static function (): void {
 	ekg_block( 'nachrichten', 'Nachrichten', 'Die neuesten Nachrichten als farbige Scheiben, die jüngste mit Foto groß.', 'format-aside',
 		array( 'anzahl' => array( 'type' => 'integer', 'label' => 'Anzahl', 'default' => 6 ), 'bereich' => ekg_bereich_attribut_schema() ),
@@ -244,7 +257,7 @@ add_action( 'init', static function (): void {
 			return $seiten ? '<div ' . get_block_wrapper_attributes() . '><ul class="kacheln">' . implode( '', array_map( static fn( $p ) => ekg_kachel( get_permalink( $p ), get_the_title( $p ), has_excerpt( $p ) ? get_the_excerpt( $p ) : '' ), $seiten ) ) . '</ul></div>' : ekg_leerhinweis( 'Diese Seite hat keine Unterseiten.' );
 		}
 	);
-	ekg_block( 'kita-kacheln', 'Kacheln der Kitas', 'Links zu allen weiteren Bereichen in ihren Farben. Den Satz darunter liefert der Auszug der jeweiligen Startseite.', 'smiley',
+	ekg_block( 'kita-kacheln', 'Kacheln der Kitas', 'Links zu allen weiteren Bereichen in ihren Farben. Den Satz darunter liefert der Auszug der jeweiligen Startseite, den Link stellen Sie unter Gemeinde > Öffnungszeiten & Kontakt ein.', 'smiley',
 		array( 'titel' => array( 'type' => 'string', 'label' => 'Überschrift (freiwillig)', 'default' => '' ) ),
 		static function ( array $a ): string {
 			$html = '';
@@ -252,7 +265,8 @@ add_action( 'init', static function (): void {
 				$d     = ekg_bereich_daten( $slug );
 				$seite = get_page_by_path( trim( $d['startseite'], '/' ) );
 				$satz  = $seite && has_excerpt( $seite ) ? get_the_excerpt( $seite ) : 'Unsere Kita, das Team, Aktuelles und Termine.';
-				$html .= str_replace( '</li>', '<p class="mehr"><a href="' . esc_url( home_url( $d['startseite'] . 'kontakt/' ) ) . '">Anmeldung &amp; Kontakt<span class="sr-only"> ' . esc_html( $d['name'] ) . '</span></a></p></li>', ekg_kachel( home_url( $d['startseite'] ), $d['name'], $satz, ekg_bereich_klassen( $slug ) ) );
+				$link  = ekg_kachel_link( $d );
+				$html .= str_replace( '</li>', '<p class="mehr"><a href="' . esc_url( $link['url'] ) . '">' . esc_html( $link['text'] ) . '<span class="sr-only"> ' . esc_html( $d['name'] ) . '</span></a></p></li>', ekg_kachel( home_url( $d['startseite'] ), $d['name'], $satz, ekg_bereich_klassen( $slug ) ) );
 			}
 			if ( ! $html ) {
 				return ekg_leerhinweis( 'Hier erscheinen weitere Bereiche wie Kitas, sobald es welche gibt.' );

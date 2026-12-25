@@ -2,6 +2,10 @@
 
 Neueste Fassung je Paket zuerst. Die Überschrift muss genau „## paket version“ lauten, die Punkte erscheinen in WordPress unter „Details der Version ansehen“ und in der Veröffentlichung auf GitHub.
 
+## ekg-kern 0.15.1
+- Der untere Link auf den Kacheln der Kitas („Anmeldung & Kontakt“) lässt sich je Kita ändern, mit eigenem Text und einer Seite zur Auswahl. Sie finden das unter Gemeinde > Öffnungszeiten & Kontakt bei der Kita im Abschnitt „Kachel in der Übersicht“.
+- Ohne Eingabe bleibt alles, wie es war.
+
 ## ekg-kirchenfenster 0.9.7
 - Kitas: Die Wegzeile über der Überschrift beginnt jetzt bei der Kita statt bei der Kirchengemeinde. Auf der Startseite der Kita entfällt sie.
 - Nachrichten, Termine und Personen einer Kita führen in der Wegzeile zurück zu den Seiten dieser Kita.
