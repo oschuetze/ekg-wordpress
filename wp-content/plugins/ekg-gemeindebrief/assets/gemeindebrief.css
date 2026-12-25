@@ -1,5 +1,6 @@
 .gemeindebrief-aktuell,.gemeindebrief-archiv{container-type:inline-size}   /* Die Anordnung richtet sich nach dem Platz im Block, auf der Startseite ist er schmal. */
-.gemeindebrief{display:grid;grid-template-columns:minmax(0,1fr);gap:clamp(1.2rem,3vw,2.6rem);align-items:start;padding:clamp(1.2rem,2.5vw,2rem);background:var(--ruhig,#f5edf3);color:var(--tafel,#2b0a28)}
+.gemeindebrief{display:grid;grid-template-columns:minmax(0,1fr);gap:1.1rem clamp(1.2rem,3vw,2.6rem);align-items:start;padding:clamp(1.2rem,2.5vw,2rem);background:var(--ruhig,#f5edf3);color:var(--tafel,#2b0a28)}
+.gemeindebrief-aktuell .gemeindebrief{padding:0;background:none}   /* Startseite: ohne Fläche, damit das Titelbild auf gleicher Höhe beginnt wie das Video daneben. */
 .gemeindebrief .titelbild{display:block} .gemeindebrief img,.gemeindebriefe img,.gemeindebrief-kopf img{width:100%;height:auto;border:1px solid var(--grau,#d8dbde);background:#fff}
 .gemeindebrief .ausgabe{font-weight:600}
 .gemeindebrief h2,.gemeindebrief h3,.text .gemeindebrief h2,.text .gemeindebrief h3{margin:.1rem 0 .6rem;font-size:clamp(1.5rem,2.6vw,2rem);font-weight:700;color:var(--aubergine,#591855)}

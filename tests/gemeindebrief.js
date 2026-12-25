@@ -92,7 +92,11 @@ const faltblatt = '<style>@page{size:210mm 910mm;margin:0}body{margin:0;font:10p
     for (const breite of [1440, 1024, 390]) {
       const p3 = await c.newPage(); await p3.setViewportSize({ width: breite, height: 900 }); await p3.goto(basis + '/');
       const m = await p3.locator('.gemeindebrief-aktuell .gemeindebrief').evaluate((x) => { const [b, t] = [...x.children].map((k) => k.getBoundingClientRect().width); return { quer: x.classList.contains('quer'), bild: b, text: t, raus: [...x.querySelectorAll('h3, p')].some((k) => k.scrollWidth > k.clientWidth + 1) }; });
-      ok(m.quer && m.bild >= 250 && m.text >= 250 && !m.raus, 'Startseite ' + breite + ': Titelbild und Text haben Platz', m); await p3.close();
+      ok(m.quer && m.bild >= 250 && m.text >= 250 && !m.raus, 'Startseite ' + breite + ': Titelbild und Text haben Platz', m)
+      const h = await p3.evaluate(() => ['.neuestes-video .flaeche', '.gemeindebrief-aktuell .titelbild img'].map((w) => document.querySelector(w)?.getBoundingClientRect()).map((r) => r && [Math.round(r.top), Math.round(r.left), Math.round(r.width)]));
+      if (h[0] && h[0][1] !== h[1][1] && await p3.locator('.neuestes-video .leiste-kopf a').count())   // braucht ein Video und die Seite „Predigten“
+         ok(Math.abs(h[0][0] - h[1][0]) <= 1, 'Startseite ' + breite + ': Video und Titelbild auf gleicher Höhe', h);
+      await p3.close();
     }
     await p2.evaluate((id) => wp.apiFetch({ path: '/wp/v2/gemeindebrief/' + id + '?force=true', method: 'DELETE' }), nr);
     await p2.close();
