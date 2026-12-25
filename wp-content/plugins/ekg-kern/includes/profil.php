@@ -11,6 +11,7 @@ function ekg_profil_felder(): array {
 		'kurzname'      => array( 'Kurzer Name', 'Steht unter dem Namen einer Kita. Leer = Name der Gemeinde.' ),
 		'ortsname'      => array( 'Ort in der Begrüßung', 'Für „Neu in …?“ auf der Startseite. Leer = „Neu hier?“' ),
 		'kartenadresse' => array( 'Adresse für die Anfahrt', 'Leer = Anschrift aus Öffnungszeiten & Kontakt.' ),
+		'kartenpunkt'   => array( 'Punkt auf der Karte', ekg_kartenpunkt_hilfe() ),
 	);
 }
 
@@ -103,6 +104,11 @@ function ekg_gemeinde_pruefen( array $d ): array {
 	foreach ( $felder as $abschnitt => $erlaubt ) {
 		foreach ( array_diff( array_keys( (array) ( $d[ $abschnitt ] ?? array() ) ), $erlaubt ) as $k ) {
 			$fehler[] = $abschnitt . ': unbekanntes Feld „' . $k . '“.' . ( preg_match( '/token|passw|smtp/i', (string) $k ) ? ' Zugangsdaten gehören nicht in das Gemeinde-Plugin.' : '' );
+		}
+	}
+	foreach ( array( 'gemeinde' => (array) ( $d['gemeinde'] ?? array() ) ) + array_filter( (array) ( $d['bereiche'] ?? array() ), 'is_array' ) as $wo => $e ) {
+		if ( ! empty( $e['kartenpunkt'] ) && ! ekg_kartenpunkt( $e['kartenpunkt'] ) ) {
+			$fehler[] = ( 'gemeinde' === $wo ? 'gemeinde' : 'bereiche, „' . ( $e['slug'] ?? '' ) . '“' ) . ': „kartenpunkt“ braucht Breite und Länge, zum Beispiel 48.12345, 9.12345.';
 		}
 	}
 	foreach ( array( 'bereiche', 'gottesdienstformen', 'raeume', 'funktionen' ) as $abschnitt ) {
@@ -248,6 +254,7 @@ function ekg_startwerte_uebernehmen(): void {
 		$da['icon'] = get_option( 'site_icon' ) ? 1 : 0;
 	}
 
+	$adresse = array( 'strasse', 'plz', 'ort' );
 	// Satz und Zeiten gehören zusammen: Wer schon Zeiten eingetragen hat, bekommt beides nicht.
 	$zeiten_setzen = static function ( string $slug, int $id, array $angaben ) use ( $erstmals, $text ): void {
 		$zeiten = ekg_startzeiten( $angaben );
@@ -278,6 +285,14 @@ function ekg_startwerte_uebernehmen(): void {
 		foreach ( array( 'startseite', 'farben' ) as $feld ) {
 			$wert = $text( $b[ $feld ] ?? '' );
 			if ( '' !== $wert && $erstmals( 'bereich.' . $slug . '.' . $feld ) && ! get_term_meta( $t->term_id, 'ekg_' . $feld, true ) ) {
+				update_term_meta( $t->term_id, 'ekg_' . $feld, $wert );
+			}
+		}
+		// Straße, PLZ und Ort gehören zusammen: Steht schon etwas davon in WordPress, kommt nichts dazu.
+		$ohne_adresse = ! array_filter( $adresse, static fn( $feld ) => '' !== (string) get_term_meta( $t->term_id, 'ekg_' . $feld, true ) );
+		foreach ( array( ...$adresse, 'kartenpunkt' ) as $feld ) {
+			$wert = $text( $b[ $feld ] ?? '' );
+			if ( '' !== $wert && $erstmals( 'bereich.' . $slug . '.' . $feld ) && ( 'kartenpunkt' === $feld ? ! get_term_meta( $t->term_id, 'ekg_kartenpunkt', true ) : $ohne_adresse ) ) {
 				update_term_meta( $t->term_id, 'ekg_' . $feld, $wert );
 			}
 		}
@@ -407,7 +422,7 @@ function ekg_profil_formular(): void {
 	wp_nonce_field( 'ekg_profil' );
 	echo '<table class="form-table">';
 	foreach ( ekg_profil_felder() as $feld => [ $name, $hilfe ] ) {
-		printf( '<tr><th><label for="p-%1$s">%2$s</label></th><td><input type="text" class="regular-text" style="width:100%%;max-width:34rem" id="p-%1$s" name="profil[%1$s]" value="%3$s"><p class="description">%4$s</p></td></tr>', esc_attr( $feld ), esc_html( $name ), esc_attr( $p[ $feld ] ?? '' ), esc_html( $hilfe ) );
+		printf( '<tr><th><label for="p-%1$s">%2$s</label></th><td><input type="text" class="regular-text" style="width:100%%;max-width:34rem" id="p-%1$s" name="profil[%1$s]" value="%3$s"><p class="description">%4$s</p></td></tr>', esc_attr( $feld ), esc_html( $name ), esc_attr( $p[ $feld ] ?? '' ), esc_html( 'kartenpunkt' === $feld ? ekg_kartenpunkt_hilfe( (string) ( $p[ $feld ] ?? '' ) ) : $hilfe ) );
 	}
 	$logo = ekg_logo_id() ? (string) wp_get_attachment_image_url( ekg_logo_id(), 'full' ) : '';
 	echo '<tr><th>Logo</th><td><input type="hidden" id="p-logo" name="profil[logo]" value="' . esc_attr( (string) ekg_logo_id() ) . '"><img id="p-logo-bild" src="' . esc_url( $logo ) . '" alt="" style="max-width:278px;max-height:90px;background:#fff;padding:8px"' . ( $logo ? '' : ' hidden' ) . '><p><button type="button" class="button" id="p-logo-waehlen">Logo auswählen</button> <button type="button" class="button" id="p-logo-weg">Ohne Logo</button></p><p class="description">Steht im Kopf der Website und in allen Mails. Ohne Logo steht dort der Name.</p></td></tr>';

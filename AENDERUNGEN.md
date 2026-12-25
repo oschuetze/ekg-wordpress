@@ -13,6 +13,15 @@ Neueste Fassung je Paket zuerst. Die Überschrift muss genau „## paket version
 ## ekg-gemeinde-neuhausen 1.7.1
 - Gemeindebrief: Vorschlag für die erste Ausgabe ist Abschnitt 2 als Titelbild und Abschnitt 3 als Einleitung.
 
+## ekg-kern 0.15.0
+- Karte von OpenStreetMap bei der Anfahrt, für die Kirchengemeinde und für jede Kita mit eigener Adresse. Sie lädt erst nach einem Klick auf „Karte laden“.
+- Auf den Seiten „Anmeldung & Kontakt“ der Kitas kommt der Abschnitt „Anfahrt“ dazu. Eine schon bearbeitete Seite bleibt, wie sie ist: Dort bitte im Editor den Block „Karte (Zwei-Klick)“ einfügen.
+- Der Punkt auf der Karte steht bei der Kirchengemeinde unter Gemeinde > Einrichtung, bei den Kitas unter Gemeinde > Öffnungszeiten & Kontakt.
+- Adresse und Link zu OpenStreetMap bleiben stehen, wenn die Karte geladen ist.
+
+## ekg-gemeinde-neuhausen 1.7.0
+- Kartenpunkte für Christuskirche, Kita Hirtenweg und Kindergarten Horber Wald, dazu die Anschriften der beiden Kitas. Schon eingetragene Angaben bleiben.
+
 ## ekg-kirchenfenster 0.9.6
 - Personenlisten: Die Namen nebeneinander stehen auf einer Linie, auch wenn nur manche Fotos einen Bildnachweis haben.
 
