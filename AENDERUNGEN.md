@@ -2,6 +2,10 @@
 
 Neueste Fassung je Paket zuerst. Die Überschrift muss genau „## paket version“ lauten, die Punkte erscheinen in WordPress unter „Details der Version ansehen“ und in der Veröffentlichung auf GitHub.
 
+## ekg-kern 0.16.2
+- Beiträge und Termine: Über der Liste steht jetzt eine Zeile „Bereich“ mit der Kirchengemeinde und den Kitas, dahinter die Zahl der Einträge. Ein Klick zeigt nur diesen Bereich. Das bisherige Auswahlfeld „Alle Bereiche“ entfällt dort.
+- Suche, Status und Monat lassen sich damit kombinieren.
+
 ## ekg-kern 0.16.1
 - Personen > Funktionen: Die Tabelle lässt sich jetzt nach „Gehört zu“ filtern, zum Beispiel nur die Gruppen einer Kita. Die Auswahl steht über der Tabelle, dahinter die Zahl der Funktionen.
 
