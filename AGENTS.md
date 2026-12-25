@@ -1,0 +1,30 @@
+# Regeln für die Arbeit an diesem Repo
+
+Es gibt keinen Build-Schritt. Texte, Namen und Kommentare sind deutsch.
+
+## Dieses Repo ist öffentlich
+
+- Keine Zugangsdaten, Tokens, internen Adressen oder Angaben zum Server. Solche Werte trägt ein Mensch in WordPress ein.
+- Keine Namen, Mailadressen oder Fotos von Personen. Ausnahme sind Pflichtangaben im Impressum und in der Datenschutzerklärung. Tests benutzen `example.org`.
+- Bilder und Schriften nur mit freier Lizenz und Quellenangabe.
+- Was einmal hochgeladen ist, bleibt im Verlauf sichtbar. Vor dem Commit prüfen.
+
+## Aufbau
+
+- `wp-content/plugins/ekg-*` und `wp-content/themes/ekg-kirchenfenster` sind neutral. Alles, was nur zu Neuhausen gehört, steht in `ekg-gemeinde-neuhausen`.
+- Eine Website läuft bereits damit. Updates dürfen Eingaben nie verändern oder löschen. Startwerte werden genau einmal übernommen.
+- Neue Seiten oder Menüpunkte meldet ein Plugin über den Filter `ekg_bausteine` an.
+
+## Jede Änderung an einem Paket
+
+1. `Version` im Kopf erhöhen, dazu die Konstante `…_VERSION`, falls es sie gibt.
+2. In `AENDERUNGEN.md` oben einen Abschnitt `## paket version` mit Punkten ergänzen. Sie erscheinen in WordPress, also für Leserinnen und Leser ohne Technikwissen schreiben.
+3. `php werkzeuge/pakete.php /tmp/pakete` prüft beides und packt die ZIP-Dateien.
+
+Sobald die Änderung auf `main` ist, veröffentlicht `.github/workflows/veroeffentlichen.yml` von selbst. **Alles auf `main` wird damit der echten Website als Update angeboten.** Nur Getestetes zusammenführen.
+
+`werkzeuge/getestet-bis.txt` nennt die WordPress-Version, mit der zuletzt getestet wurde.
+
+## Tests
+
+Nur in einem Test-WordPress ausführen. Zuerst `php -S localhost:9100 tests/mock-churchtools.php` starten, dann `wp eval-file tests/demo.php` (erfundene Beispieldaten), danach `funktionen.php`, `youtube.php` und `anmeldung.php` ebenso. Im Browser mit Playwright: `ansicht.js`, `kontrast.js`, `browser.js`, `abkuerzungen.js`, `gemeindebrief.js`, `anmeldung.js`. `funktionen.php` erwartet frische Beispieldaten.

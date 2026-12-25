@@ -1,0 +1,19 @@
+.ekg-social .ekg-social-vorschau { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px; }
+.ekg-social .ekg-social-vorschau figure { margin: 0; }
+.ekg-social .ekg-social-vorschau figcaption { font-size: 11px; color: #50575e; margin-top: 2px; }
+.ekg-social .ekg-social-ausschnitt { background-repeat: no-repeat; border: 1px solid #dcdcde; border-radius: 2px; }
+.ekg-social .ekg-social-zaehler { font-size: 11px; color: #50575e; text-align: right; margin-top: -16px; margin-bottom: 12px; }
+.ekg-social .ekg-social-zaehler.is-zu-lang { color: #b32d2e; font-weight: 600; }
+.ekg-social .ekg-social-zuletzt { font-size: 12px; color: #50575e; margin: 0 0 12px; }
+.ekg-social .ekg-social-aktionen { display: flex; gap: 8px; flex-wrap: wrap; }
+.ekg-social .ekg-social-ergebnis { margin: 8px 0 0; }
+.ekg-social .ekg-social-ergebnis img { max-width: 100%; height: auto; display: block; margin-top: 6px; border: 1px solid #dcdcde; }
+.ekg-social .ekg-social-ergebnis pre { white-space: pre-wrap; word-break: break-word; font-size: 11px; background: #f6f7f7; padding: 6px; max-height: 14rem; overflow: auto; }
+.ekg-social .ekg-social-hinweis { font-size: 12px; color: #50575e; margin: -8px 0 12px; }
+.ekg-social .components-panel__body.is-opened.ekg-social-senden { background: #f6f7f7; }
+.ekg-social .ekg-social-kanalbild { margin: 0 0 16px; padding: 8px; background: #f6f7f7; border-radius: 2px; }
+.ekg-social .ekg-social-kanalbild img { width: 100%; height: auto; object-fit: cover; display: block; margin-bottom: 6px; border: 1px solid #dcdcde; }
+.ekg-social .ekg-social-kanalbild .ekg-social-hinweis { margin: 0 0 8px; }
+.ekg-social .ekg-social-igvorschau img { width: 100%; height: auto; display: block; border: 1px solid #dcdcde; }
+.ekg-social .ekg-social-igvorschau .components-spinner { margin: 0 0 0 6px; }
+.ekg-social .ekg-social-kanalbild .ekg-social-aktionen + .ekg-social-aktionen { margin-top: 8px; }

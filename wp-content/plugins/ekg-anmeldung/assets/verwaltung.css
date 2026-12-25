@@ -1,0 +1,9 @@
+.ekg-anm-zeit{font-size:14px;margin:.2rem 0 1rem} .ekg-anm-zahlen{font-size:15px}
+.ekg-anm-tabelle td{vertical-align:top} .ekg-anm-frage{color:#50575e} .ekg-anm-person+.ekg-anm-person{margin-top:.6rem;padding-top:.6rem;border-top:1px solid #dcdcde} .ekg-anm-notiz{margin:.6rem 0 0;padding-left:.6rem;border-left:3px solid #8d197c}
+.ekg-anm summary{cursor:pointer} .ekg-anm summary h2{display:inline-block;margin:.8rem 0} .ekg-anm-tabelle textarea{display:block;width:100%;min-width:14rem;margin:.2rem 0 .4rem} .ekg-anm-tabelle form .button{margin-bottom:4px}
+.ekg-anm-form h2{margin-top:2rem} .ekg-anm-vorlage{margin:1.2rem 0;padding:1rem;background:#fff;border:1px solid #c3c4c7}
+.ekg-anm-felder{display:grid;gap:.8rem} .ekg-anm-felder fieldset{display:flex;flex-wrap:wrap;gap:.6rem 1rem;align-items:flex-end;padding:.9rem 1rem;background:#fff;border:1px solid #c3c4c7}
+.ekg-anm-felder label{display:grid;gap:.2rem} .ekg-anm-felder label.pflicht{display:flex;align-items:center;min-height:30px} .ekg-anm-felder input[type=number]{width:6rem} .ekg-anm-felder input[type=text]{width:16rem;max-width:100%} .ekg-anm-felder [hidden]{display:none} .ekg-anm-felder [data-feld-weg]{margin-left:auto;min-height:30px}
+.ekg-anm-personen{display:grid;gap:.35rem;max-height:14rem;overflow:auto} .ekg-anm-hilfe dl{display:grid;grid-template-columns:max-content 1fr;gap:.3rem 1rem} .ekg-anm-hilfe dd{margin:0}
+.ekg-anm-mail{margin:.6rem 0;padding:.7rem 1rem;background:#fff;border:1px solid #c3c4c7;max-width:52rem} .ekg-anm-mail summary{font-weight:600}
+@media print{#adminmenumain,#wpadminbar,#wpfooter,.ekg-nicht-drucken,.notice{display:none!important} #wpcontent{margin:0!important;padding:0!important} .ekg-anm-tabelle{font-size:11pt} .ekg-anm-tabelle tr{break-inside:avoid} .ekg-anm-tabelle a{text-decoration:none;color:inherit}}

@@ -1,0 +1,9 @@
+<?php
+// Beim Löschen des Plugins: Zugangsdaten und Verbindungen entfernen. Protokolle an den Beiträgen bleiben.
+defined( 'WP_UNINSTALL_PLUGIN' ) || exit;
+delete_option( 'ekg_social_settings' );
+delete_option( 'ekg_social_meta' );
+delete_option( 'ekg_social_google' );
+delete_transient( 'ekg_social_google_access' );
+delete_metadata( 'user', 0, 'ekg_social_canva_token', '', true );
+delete_transient( 'ekg_social_canva_jwks' );

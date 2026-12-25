@@ -1,0 +1,40 @@
+# Prüft jede Änderung. Auf main entsteht daraus eine Veröffentlichung, sobald ein Paket eine neue Version hat.
+# WordPress findet sie über versionen.json, siehe wp-content/plugins/ekg-kern/includes/updates.php.
+name: Pakete
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+concurrency:
+  group: pakete-${{ github.ref }}
+jobs:
+  pakete:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: PHP-Syntax prüfen
+        run: |
+          php -v | head -1
+          find wp-content werkzeuge tests -name '*.php' -print0 | xargs -0 -n1 php -l | grep -v '^No syntax errors' && exit 1 || true
+      - name: Letzte Veröffentlichung holen
+        run: |
+          if [ "$(gh api "repos/$GH_REPO/releases?per_page=1" --jq length)" != 0 ]; then
+            gh release download --pattern versionen.json --output alt.json
+          fi
+      - name: Pakete prüfen und packen
+        run: |
+          stand="v$(TZ=Europe/Berlin date +%Y.%m.%d)-$GITHUB_RUN_NUMBER"
+          echo "stand=$stand" >> "$GITHUB_ENV"
+          php werkzeuge/pakete.php dist alt.json "$stand"
+      - name: Veröffentlichen
+        if: github.event_name == 'push'
+        run: |
+          [ -s dist/neu.md ] || exit 0
+          gh release create "$stand" dist/*.zip dist/versionen.json --target "$GITHUB_SHA" --title "Stand $(TZ=Europe/Berlin date +%d.%m.%Y)" --notes-file dist/neu.md --latest

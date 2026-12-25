@@ -1,0 +1,7 @@
+.anmeldung{margin-top:2.4rem;scroll-margin-top:1rem} .anmeldung>p+p{margin-top:.6rem} .anmeldung .hinweis{margin-block:1rem}
+.anmeldeformular fieldset.person{border:0;border-top:1px solid var(--text-leise,#4d4350);margin:0;padding:.9rem 0 0;display:grid;gap:1rem;min-width:0}
+.anmeldeformular .person legend{float:left;width:100%;padding:0;font-weight:700;font-size:1.15rem;color:var(--aubergine,#591855)} .anmeldeformular .person legend+*{clear:both}
+.anmeldeformular .teilnehmende{display:grid;gap:1.4rem} .anmeldeformular .teilnehmende:empty{display:none}
+.anmeldeformular .freiwillig{font-weight:400} .anmeldeformular .hilfe{margin:0 0 .3rem;font-size:1rem;color:var(--text-leise,#4d4350)}
+.anmeldeformular .weg{min-height:2.75rem;padding:0;border:0;background:none;font:inherit;font-weight:600;color:var(--magenta,#8d197c);text-decoration:underline;cursor:pointer} .anmeldeformular .weg:hover{color:var(--aubergine,#591855)}
+.anmeldeformular [hidden]{display:none!important}

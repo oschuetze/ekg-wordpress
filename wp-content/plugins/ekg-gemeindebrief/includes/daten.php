@@ -1,0 +1,123 @@
+<?php
+/** Inhaltstyp „Gemeindebrief“: Titel, Ausgabe (JJJJ-MM), PDF, Titelbild (Beitragsbild) und Einleitung (Inhalt). */
+defined( 'ABSPATH' ) || exit;
+
+add_filter( 'ekg_bereich_typen', static fn( array $t ): array => array_merge( $t, array( 'gemeindebrief' ) ) );   // Freigabe wie bei Nachrichten
+add_filter( 'ekg_suchtypen', static fn( array $t ): array => array_merge( $t, array( 'gemeindebrief' ) ) );
+
+/** Die Adresse /gemeindebrief/ einmal bekannt machen. Der nächste Aufruf baut die Adressregeln neu auf. */
+add_action( 'init', static function (): void {
+	if ( EKG_GEMEINDEBRIEF_VERSION !== get_option( 'ekg_gemeindebrief_version' ) ) {
+		update_option( 'ekg_gemeindebrief_version', EKG_GEMEINDEBRIEF_VERSION );
+		delete_option( 'rewrite_rules' );
+	}
+}, 99 );
+
+function ekg_ausgabe_saeubern( $wert ): string {
+	return is_string( $wert ) && preg_match( '/^20\d{2}-(0[1-9]|1[0-2])$/', $wert ) ? $wert : '';
+}
+
+add_action( 'init', static function (): void {
+	register_post_type( 'gemeindebrief', array(
+		'labels'       => array(
+			'name'          => 'Gemeindebriefe',
+			'singular_name' => 'Gemeindebrief',
+			'add_new'       => 'Neue Ausgabe',
+			'add_new_item'  => 'Neue Ausgabe anlegen',
+			'edit_item'     => 'Ausgabe bearbeiten',
+			'all_items'     => 'Alle Ausgaben',
+			'search_items'  => 'Ausgaben durchsuchen',
+			'not_found'     => 'Noch keine Ausgabe',
+		),
+		'public'       => true,
+		'has_archive'  => 'gemeindebrief',
+		'rewrite'      => array( 'slug' => 'gemeindebrief', 'with_front' => false ),
+		'menu_icon'    => 'dashicons-media-document',
+		'show_in_rest' => true,
+		'supports'     => array( 'title', 'editor', 'thumbnail', 'custom-fields', 'revisions' ),
+	) );
+	$darf = static fn( $e, $k, $id ) => current_user_can( 'edit_post', $id );
+	register_post_meta( 'gemeindebrief', 'ekg_ausgabe', array( 'type' => 'string', 'single' => true, 'default' => '', 'show_in_rest' => true, 'sanitize_callback' => 'ekg_ausgabe_saeubern', 'auth_callback' => $darf ) );
+	register_post_meta( 'gemeindebrief', 'ekg_pdf', array( 'type' => 'integer', 'single' => true, 'default' => 0, 'show_in_rest' => true, 'sanitize_callback' => 'absint', 'auth_callback' => $darf ) );
+}, 9 );
+
+/** Ohne Ausgabe und PDF lässt sich nichts veröffentlichen. Das Titelbild braucht wie jedes Bild ein Copyright. */
+add_action( 'init', static function (): void {
+	add_filter( 'rest_pre_insert_gemeindebrief', 'ekg_copyright_pruefen', 20, 2 );
+	add_filter( 'rest_pre_insert_gemeindebrief', static function ( $daten, WP_REST_Request $anfrage ) {
+		$id     = (int) ( $daten->ID ?? 0 );
+		$status = is_wp_error( $daten ) ? '' : ( $daten->post_status ?? ( $id ? get_post_status( $id ) : 'draft' ) );
+		if ( ! in_array( $status, array( 'publish', 'future', 'pending' ), true ) ) {
+			return $daten;
+		}
+		$m   = (array) $anfrage['meta'];
+		$aus = ekg_ausgabe_saeubern( $m['ekg_ausgabe'] ?? ( $id ? get_post_meta( $id, 'ekg_ausgabe', true ) : '' ) );
+		$pdf = (int) ( $m['ekg_pdf'] ?? ( $id ? get_post_meta( $id, 'ekg_pdf', true ) : 0 ) );
+		if ( ! $aus || 'application/pdf' !== get_post_mime_type( $pdf ) ) {
+			return new WP_Error( 'ekg_gemeindebrief', 'Bitte rechts im Kasten „Gemeindebrief“ die Ausgabe und das PDF wählen.', array( 'status' => 400 ) );
+		}
+		return $daten;
+	}, 20, 2 );
+}, 20 );
+
+/** Adresse nach Ausgabe: /gemeindebrief/2026-12/. Sie wird einmal beim Veröffentlichen gesetzt. */
+add_action( 'wp_after_insert_post', static function ( int $id, WP_Post $post ): void {
+	$ausgabe = (string) get_post_meta( $id, 'ekg_ausgabe', true );
+	if ( 'gemeindebrief' !== $post->post_type || ! in_array( $post->post_status, array( 'publish', 'future' ), true ) || ! $ausgabe || get_post_meta( $id, '_ekg_adresse', true ) ) {
+		return;
+	}
+	update_post_meta( $id, '_ekg_adresse', 1 );
+	wp_update_post( array( 'ID' => $id, 'post_name' => $ausgabe ) );
+}, 30, 2 );
+
+/** Ausgaben, neueste zuerst. */
+function ekg_gemeindebriefe( int $anzahl = -1 ): array {
+	return get_posts( array( 'post_type' => 'gemeindebrief', 'numberposts' => $anzahl, 'meta_key' => 'ekg_ausgabe', 'orderby' => 'meta_value', 'order' => 'DESC' ) );
+}
+
+function ekg_ausgabe_text( int $id ): string {
+	$a = (string) get_post_meta( $id, 'ekg_ausgabe', true );
+	return $a ? ekg_datum_text( $a . '-01', 'F Y' ) : '';
+}
+
+add_filter( 'manage_gemeindebrief_posts_columns', static fn( array $s ): array => array_slice( $s, 0, 2, true ) + array( 'ekg_ausgabe' => 'Ausgabe' ) + $s );
+add_action( 'manage_gemeindebrief_posts_custom_column', static function ( string $spalte, int $id ): void {
+	if ( 'ekg_ausgabe' === $spalte ) {
+		echo esc_html( ekg_ausgabe_text( $id ) ?: '—' );
+	}
+}, 10, 2 );
+
+add_action( 'enqueue_block_editor_assets', static function (): void {
+	if ( 'gemeindebrief' !== ( get_current_screen()->post_type ?? '' ) ) {
+		return;
+	}
+	$ordner = plugins_url( 'assets/', __DIR__ );
+	wp_enqueue_media();
+	wp_enqueue_script( 'ekg-gemeindebrief-text', $ordner . 'text.js', array(), EKG_GEMEINDEBRIEF_VERSION, true );
+	wp_enqueue_script( 'ekg-gemeindebrief-editor', $ordner . 'editor.js', array( 'ekg-gemeindebrief-text', 'wp-plugins', 'wp-editor', 'wp-element', 'wp-components', 'wp-data', 'wp-core-data', 'wp-blocks', 'wp-block-editor', 'wp-api-fetch', 'wp-escape-html' ), EKG_GEMEINDEBRIEF_VERSION, true );
+	wp_add_inline_script( 'ekg-gemeindebrief-editor', 'window.ekgGemeindebrief = ' . wp_json_encode( array(
+		'pdfjs'     => $ordner . 'pdfjs/',
+		'version'   => EKG_GEMEINDEBRIEF_VERSION,
+		'copyright' => ekg_profil( 'kurzname' ),
+		'seite'     => 3,
+	) ) . ';', 'before' );
+} );
+
+add_filter( 'ekg_abkuerzungen', static function ( array $a ): array {
+	if ( current_user_can( 'edit_posts' ) && in_array( EKG_HAUPTBEREICH, ekg_bereiche_der_person( get_current_user_id() ), true ) ) {
+		$a['Neu anlegen']['Gemeindebrief']       = admin_url( 'post-new.php?post_type=gemeindebrief' );
+		$a['Ansehen & ändern']['Gemeindebriefe'] = admin_url( 'edit.php?post_type=gemeindebrief' );
+		foreach ( array( 'pending' => 'Zur Freigabe', 'future' => 'Geplant' ) as $status => $wort ) {
+			$n = ekg_anzahl_mit_status( 'gemeindebrief', $status );
+			if ( $n ) {
+				$a['Offen'][ $wort . ': ' . $n . ' ' . ( 1 === $n ? 'Gemeindebrief' : 'Gemeindebriefe' ) ] = admin_url( 'edit.php?post_type=gemeindebrief&post_status=' . $status );
+			}
+		}
+	}
+	return $a;
+} );
+
+add_filter( 'ekg_bausteine', static function ( array $b ): array {
+	$b['gemeindebrief'] = array( 'menue' => array( 'unter' => '/termine/', 'ziel' => '/gemeindebrief/', 'titel' => 'Gemeindebrief' ) );
+	return $b;
+} );

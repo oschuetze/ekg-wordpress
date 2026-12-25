@@ -1,0 +1,1 @@
+PDF.js 6.5.438 von Mozilla (https://mozilla.github.io/pdf.js/), Lizenz Apache 2.0, unverändert aus dem Paket pdfjs-dist (legacy/build). Die Endung .mjs heißt hier .js, weil manche Webserver .mjs nicht als JavaScript ausliefern.

@@ -1,0 +1,8 @@
+.spendenformular iframe{display:block;width:100%;min-height:52rem;border:0}
+.spendenformular p+iframe{margin-top:.8rem}
+.spendenformular .klein{margin-top:.8rem;font-size:.95rem}
+.bankverbindung{max-width:44rem}
+.bankverbindung dl>div{display:grid;grid-template-columns:11rem minmax(0,1fr);gap:.2rem 1rem;padding:.6rem 0;border-top:1px solid var(--grau,#d8dbde)}
+.bankverbindung dl>div:last-child{border-bottom:1px solid var(--grau,#d8dbde)}
+.bankverbindung dl+p{margin-top:1rem}
+@media (max-width:560px){.bankverbindung dl>div{grid-template-columns:1fr}}

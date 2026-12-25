@@ -1,0 +1,221 @@
+<?php
+/**
+ * Verknüpfungen zwischen Inhalten: „Gehört zu Seite“, Hervorheben mit Ablaufdatum, Themenliste, A–Z, Karte.
+ */
+defined( 'ABSPATH' ) || exit;
+
+function ekg_verknuepfbare_typen(): array {
+	return apply_filters( 'ekg_verknuepfbare_typen', array( 'post' ) );
+}
+
+/** Nachrichten und Seiten werden bis zu einem Datum hervorgehoben. Termine haben dafür den Schalter „Besondere Veranstaltung“. */
+function ekg_hervorhebbare_typen(): array {
+	return array( 'post', 'page' );
+}
+
+/** Was das Fenster der Startseite schon zeigt, lassen die Listen darunter aus. Mit Nummer: merken, ohne: abfragen. */
+function ekg_im_fenster( int $id = 0 ): array {
+	static $ids = array();
+	if ( $id ) {
+		$ids[ $id ] = $id;
+	}
+	return array_values( $ids );
+}
+
+add_action( 'init', static function (): void {
+	$darf = static fn( $e, $k, $id ) => current_user_can( 'edit_post', $id );
+	foreach ( ekg_verknuepfbare_typen() as $typ ) {
+		// Eine Zeile pro Seite, damit sich danach suchen lässt.
+		register_post_meta( $typ, 'ekg_seite', array(
+			'type' => 'integer', 'single' => false, 'show_in_rest' => true, 'sanitize_callback' => 'absint', 'auth_callback' => $darf,
+		) );
+	}
+	foreach ( ekg_hervorhebbare_typen() as $typ ) {
+		register_post_meta( $typ, 'ekg_hervorheben_bis', array(
+			'type' => 'string', 'single' => true, 'default' => '', 'show_in_rest' => true, 'sanitize_callback' => 'ekg_datum', 'auth_callback' => $darf,
+		) );
+	}
+}, 11 );
+
+/** Hervorgehobene Nachrichten und Seiten der Kirchengemeinde (oder dort zusätzlich gezeigte), deren Ablaufdatum noch nicht vorbei ist. Was zuerst abläuft, steht vorn. */
+function ekg_highlights( int $anzahl = 2 ): array {
+	return ekg_posts_im_bereich( EKG_HAUPTBEREICH, array(
+		'post_type'   => ekg_hervorhebbare_typen(),
+		'numberposts' => $anzahl,
+		'meta_key'    => 'ekg_hervorheben_bis',
+		'orderby'     => 'meta_value',
+		'order'       => 'ASC',
+		'meta_query'  => array( array( 'key' => 'ekg_hervorheben_bis', 'value' => ekg_heute(), 'compare' => '>=' ) ),
+	) );
+}
+
+/** Dringende Meldung über dem Kopf, z. B. „Gottesdienst fällt aus“. */
+function ekg_meldung(): ?array {
+	$m = get_option( 'ekg_meldung', array() );
+	return is_array( $m ) && ! empty( $m['text'] ) && ( empty( $m['bis'] ) || $m['bis'] >= ekg_heute() ) ? $m : null;
+}
+
+function ekg_nachrichten_zu( int $seite, int $anzahl ): array {
+	return get_posts( array( 'post_type' => 'post', 'numberposts' => $anzahl, 'meta_query' => array( array( 'key' => 'ekg_seite', 'value' => $seite ) ) ) );
+}
+
+function ekg_nachricht_zeile( WP_Post $p ): string {
+	return '<li><time datetime="' . esc_attr( get_the_date( 'Y-m-d', $p ) ) . '">' . esc_html( get_the_date( 'j. F Y', $p ) ) . '</time><a href="' . esc_url( get_permalink( $p ) ) . '">' . esc_html( get_the_title( $p ) ) . '</a></li>';
+}
+
+add_action( 'init', static function (): void {
+	ekg_block( 'themenliste', 'Termine und Nachrichten zu dieser Seite', 'Zeigt alles, was über „Gehört zu Seite“ hierher verweist. Ohne Einträge bleibt der Block unsichtbar.', 'list-view',
+		array(
+			'termine'     => array( 'type' => 'integer', 'label' => 'Anzahl Termine', 'default' => 5 ),
+			'nachrichten' => array( 'type' => 'integer', 'label' => 'Anzahl Nachrichten', 'default' => 3 ),
+		),
+		static function ( array $a, string $inhalt, $block ): string {
+			$seite = ekg_block_inhalt( $block );
+			$html  = '';
+			if ( $a['termine'] > 0 && function_exists( 'ekg_termine_liste' ) ) {
+				$termine = ekg_termine_liste( array( 'seite' => $seite, 'anzahl' => min( 50, $a['termine'] ) ) );
+				if ( $termine ) {
+					$html .= '<h2>Nächste Termine</h2><ul class="terminliste">' . implode( '', array_map( 'ekg_termin_zeile', $termine ) ) . '</ul>';
+				}
+			}
+			$nachrichten = $a['nachrichten'] > 0 ? ekg_nachrichten_zu( $seite, min( 50, $a['nachrichten'] ) ) : array();
+			if ( $nachrichten ) {
+				$html .= '<h2>Aktuelles dazu</h2><ul class="mehr-nachr">' . implode( '', array_map( 'ekg_nachricht_zeile', $nachrichten ) ) . '</ul>';
+			}
+			$html = $html ?: ekg_leerhinweis( 'Hier erscheinen Termine und Nachrichten, die über „Gehört zu Seite“ auf diese Seite verweisen.' );
+			return $html ? '<section ' . get_block_wrapper_attributes( array( 'class' => 'themenliste' ) ) . '>' . $html . '</section>' : '';
+		}
+	);
+
+	ekg_block( 'a-z', 'A–Z-Index', 'Alle Seiten aller Bereiche, alphabetisch.', 'editor-ol', array(),
+		static function (): string {
+			$gruppen = array();
+			foreach ( get_posts( array( 'post_type' => 'page', 'numberposts' => -1, 'has_password' => false, 'exclude' => array( (int) get_option( 'page_on_front' ) ) ) ) as $p ) {
+				$titel = get_the_title( $p );
+				$a     = strtoupper( remove_accents( mb_substr( $titel, 0, 1 ) ) )[0] ?? '#';
+				$zusatz = ekg_bereich_von( $p->ID );
+				$gruppen[ ctype_alpha( $a ) ? $a : '#' ][] = array( remove_accents( mb_strtolower( $titel ) ), '<li><a href="' . esc_url( get_permalink( $p ) ) . '">' . esc_html( $titel ) . '</a>' . ( EKG_HAUPTBEREICH !== $zusatz ? ' <small>(' . esc_html( ekg_bereich_daten( $zusatz )['name'] ) . ')</small>' : '' ) . '</li>' );
+			}
+			ksort( $gruppen );
+			$sprung = '';
+			$html   = '';
+			foreach ( $gruppen as $buchstabe => $eintraege ) {
+				usort( $eintraege, static fn( $x, $y ) => strnatcmp( $x[0], $y[0] ) );
+				$anker   = 'az-' . ( '#' === $buchstabe ? 'sonst' : strtolower( $buchstabe ) );
+				$sprung .= '<li><a href="#' . $anker . '">' . $buchstabe . '</a></li>';
+				$html   .= '<h2 id="' . $anker . '">' . $buchstabe . '</h2><ul>' . implode( '', array_column( $eintraege, 1 ) ) . '</ul>';
+			}
+			return '<div ' . get_block_wrapper_attributes( array( 'class' => 'a-z' ) ) . '><nav aria-label="Buchstaben"><ul class="sprung">' . $sprung . '</ul></nav>' . $html . '</div>';
+		}
+	);
+
+	ekg_block( 'karte', 'Karte (Zwei-Klick)', 'OpenStreetMap-Karte, die erst nach einem Klick lädt.', 'location-alt',
+		array(
+			'breite'  => array( 'type' => 'string', 'label' => 'Breitengrad (z. B. 48.68)', 'default' => '' ),
+			'laenge'  => array( 'type' => 'string', 'label' => 'Längengrad (z. B. 9.27)', 'default' => '' ),
+			'adresse' => array( 'type' => 'string', 'label' => 'Adresse (leer = Adresse aus Gemeinde > Einrichtung)', 'default' => '' ),
+		),
+		static function ( array $a ): string {
+			$a['adresse'] = $a['adresse'] ?: ekg_profil( 'kartenadresse' );
+			if ( '' === $a['adresse'] ) {
+				return ekg_leerhinweis( 'Noch keine Adresse eingetragen.' );
+			}
+			$extern = 'https://www.openstreetmap.org/search?query=' . rawurlencode( $a['adresse'] );
+			$html   = '<p><strong>' . esc_html( $a['adresse'] ) . '</strong></p>';
+			if ( is_numeric( $a['breite'] ) && is_numeric( $a['laenge'] ) ) {
+				$b     = (float) $a['breite'];
+				$l     = (float) $a['laenge'];
+				$url   = sprintf( 'https://www.openstreetmap.org/export/embed.html?bbox=%F%%2C%F%%2C%F%%2C%F&layer=mapnik&marker=%F%%2C%F', $l - .006, $b - .003, $l + .006, $b + .003, $b, $l );
+				$html .= '<p>Beim Laden der Karte wird Ihre IP-Adresse an OpenStreetMap übertragen.</p><p><button class="btn" type="button" data-ekg-karte="' . esc_url( $url ) . '">Karte laden</button></p>';
+				wp_enqueue_script( 'ekg-karte', EKG_KERN_URL . 'assets/karte.js', array(), EKG_KERN_VERSION, array( 'in_footer' => true ) );
+			}
+			return '<div ' . get_block_wrapper_attributes( array( 'class' => 'zwei-klick' ) ) . '>' . $html . '<p><a href="' . esc_url( $extern ) . '" rel="noopener">Bei OpenStreetMap ansehen</a></p></div>';
+		}
+	);
+} );
+
+/** Mailadressen in Texten verschleiern. */
+add_filter( 'the_content', static function ( string $html ): string {
+	return preg_replace_callback( '/(mailto:)?[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/', static fn( $t ) => antispambot( $t[0] ), $html );
+}, 99 );
+
+/** Künftige Jahreslosungen sind bis zum 1. Januar nur für die Redaktion sichtbar. */
+add_action( 'template_redirect', static function (): void {
+	if ( is_singular( 'jahreslosung' ) && ! current_user_can( 'edit_posts' )
+		&& (int) get_post_meta( get_queried_object_id(), 'ekg_jahr', true ) > (int) substr( ekg_heute(), 0, 4 ) ) {
+		$GLOBALS['wp_query']->set_404();
+		status_header( 404 );
+		nocache_headers();
+	}
+}, 1 );
+
+/* ---------- Listen und Kacheln ---------- */
+
+/** Nachricht mit Datum, Titel, Kurztext und kleinem Foto für die Übersicht. */
+function ekg_nachricht_kurz( WP_Post $p ): string {
+	$bild = get_post_thumbnail_id( $p );
+	$text = has_excerpt( $p ) ? get_the_excerpt( $p ) : wp_strip_all_tags( strip_shortcodes( excerpt_remove_blocks( $p->post_content ) ) );
+	$foto = $bild ? '<div class="foto">' . wp_get_attachment_image( $bild, 'medium', false, array( 'alt' => '', 'sizes' => '210px' ) ) . ekg_bildnachweis_html( $bild ) . '</div>' : '';
+	return '<article class="nachricht"><div><time datetime="' . esc_attr( get_the_date( 'Y-m-d', $p ) ) . '">' . esc_html( get_the_date( 'j. F Y', $p ) ) . '</time><h3><a href="' . esc_url( get_permalink( $p ) ) . '">' . esc_html( get_the_title( $p ) ) . '</a></h3><p>' . esc_html( wp_trim_words( $text, 18, ' …' ) ) . '</p></div>' . $foto . '</article>';
+}
+
+/** Eine Scheibe im Nachrichtenfenster. Das Foto füllt die Scheibe, der Text steht auf einem farbigen Feld. */
+function ekg_nachricht_scheibe( WP_Post $p, bool $gross ): string {
+	$bild = get_post_thumbnail_id( $p );
+	$text = has_excerpt( $p ) ? get_the_excerpt( $p ) : wp_strip_all_tags( strip_shortcodes( excerpt_remove_blocks( $p->post_content ) ) );
+	$foto = $bild ? '<div class="foto">' . wp_get_attachment_image( $bild, 'large', false, array( 'alt' => '', 'sizes' => $gross ? '(max-width:900px) 100vw, 720px' : '(max-width:900px) 100vw, 500px' ) ) . ekg_bildnachweis_html( $bild ) . '</div>' : '';
+	return '<article class="glas-nachricht' . ( $gross ? ' gross' : '' ) . ( $bild ? ' mit-foto' : '' ) . '">' . $foto . '<div class="feld"><time datetime="' . esc_attr( get_the_date( 'Y-m-d', $p ) ) . '">' . esc_html( get_the_date( 'j. F Y', $p ) ) . '</time><h3><a href="' . esc_url( get_permalink( $p ) ) . '">' . esc_html( get_the_title( $p ) ) . '</a></h3><p>' . esc_html( wp_trim_words( $text, $gross ? 30 : 16, ' …' ) ) . '</p></div></article>';
+}
+
+/** Die neueste Nachricht mit Foto kommt in die große Scheibe, ohne Foto einfach die neueste. */
+function ekg_nachrichten_html( array $posts ): string {
+	$posts = array_values( $posts );
+	$gross = 0;
+	foreach ( $posts as $i => $p ) {
+		if ( has_post_thumbnail( $p ) ) {
+			$gross = $i;
+			break;
+		}
+	}
+	[ $haupt ] = array_splice( $posts, $gross, 1 );
+	return ekg_nachricht_scheibe( $haupt, true ) . implode( '', array_map( static fn( $p ) => ekg_nachricht_scheibe( $p, false ), $posts ) );
+}
+
+function ekg_kachel( string $url, string $titel, string $text = '', string $klasse = '' ): string {
+	return '<li class="kachel ' . esc_attr( $klasse ) . '"><h3><a href="' . esc_url( $url ) . '">' . esc_html( $titel ) . '</a></h3>' . ( $text ? '<p>' . esc_html( $text ) . '</p>' : '' ) . '</li>';
+}
+
+add_action( 'init', static function (): void {
+	ekg_block( 'nachrichten', 'Nachrichten', 'Die neuesten Nachrichten als farbige Scheiben, die jüngste mit Foto groß.', 'format-aside',
+		array( 'anzahl' => array( 'type' => 'integer', 'label' => 'Anzahl', 'default' => 6 ), 'bereich' => ekg_bereich_attribut_schema() ),
+		static function ( array $a, string $inhalt, $block ): string {
+			$posts = ekg_posts_im_bereich( ekg_bereich_attribut( $a, $block ), array( 'numberposts' => max( 1, min( 30, $a['anzahl'] ) ), 'post__not_in' => ekg_im_fenster() ) );
+			if ( ! $posts ) {
+				return '<p>Zurzeit gibt es keine Nachrichten.</p>';
+			}
+			return '<div ' . get_block_wrapper_attributes( array( 'class' => 'glasrahmen' ) ) . '><div class="nachrichten n' . min( 5, count( $posts ) ) . '">' . ekg_nachrichten_html( $posts ) . '</div></div>';
+		}
+	);
+	ekg_block( 'unterseiten', 'Kacheln der Unterseiten', 'Zeigt alle Unterseiten der aktuellen Seite als Kacheln.', 'grid-view', array(),
+		static function ( array $a, string $inhalt, $block ): string {
+			$seiten = get_pages( array( 'parent' => ekg_block_inhalt( $block ), 'sort_column' => 'menu_order,post_title' ) );
+			return $seiten ? '<div ' . get_block_wrapper_attributes() . '><ul class="kacheln">' . implode( '', array_map( static fn( $p ) => ekg_kachel( get_permalink( $p ), get_the_title( $p ), has_excerpt( $p ) ? get_the_excerpt( $p ) : '' ), $seiten ) ) . '</ul></div>' : ekg_leerhinweis( 'Diese Seite hat keine Unterseiten.' );
+		}
+	);
+	ekg_block( 'kita-kacheln', 'Kacheln der Kitas', 'Links zu allen weiteren Bereichen in ihren Farben. Den Satz darunter liefert der Auszug der jeweiligen Startseite.', 'smiley',
+		array( 'titel' => array( 'type' => 'string', 'label' => 'Überschrift (freiwillig)', 'default' => '' ) ),
+		static function ( array $a ): string {
+			$html = '';
+			foreach ( array_keys( ekg_weitere_bereiche() ) as $slug ) {
+				$d     = ekg_bereich_daten( $slug );
+				$seite = get_page_by_path( trim( $d['startseite'], '/' ) );
+				$satz  = $seite && has_excerpt( $seite ) ? get_the_excerpt( $seite ) : 'Unsere Kita, das Team, Aktuelles und Termine.';
+				$html .= str_replace( '</li>', '<p class="mehr"><a href="' . esc_url( home_url( $d['startseite'] . 'kontakt/' ) ) . '">Anmeldung &amp; Kontakt<span class="sr-only"> ' . esc_html( $d['name'] ) . '</span></a></p></li>', ekg_kachel( home_url( $d['startseite'] ), $d['name'], $satz, ekg_bereich_klassen( $slug ) ) );
+			}
+			if ( ! $html ) {
+				return ekg_leerhinweis( 'Hier erscheinen weitere Bereiche wie Kitas, sobald es welche gibt.' );
+			}
+			return '<div ' . get_block_wrapper_attributes() . '>' . ( $a['titel'] ? '<h2 class="titel">' . esc_html( $a['titel'] ) . '</h2>' : '' ) . '<ul class="kacheln">' . $html . '</ul></div>';
+		}
+	);
+} );

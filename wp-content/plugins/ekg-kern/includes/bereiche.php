@@ -1,0 +1,239 @@
+<?php
+/**
+ * Bereiche: die Kirchengemeinde und beliebig viele weitere, zum Beispiel Kitas.
+ * Eine Website, ein Satz Vorlagen. Menü, Farben, Kontakt und Öffnungszeiten hängen am Bereich.
+ */
+defined( 'ABSPATH' ) || exit;
+
+const EKG_HAUPTBEREICH = 'kirchengemeinde';
+
+function ekg_bereich_typen(): array {
+	return apply_filters( 'ekg_bereich_typen', array( 'post', 'page', 'person' ) );
+}
+
+function ekg_bereiche_registrieren(): void {
+	register_taxonomy(
+		'bereich',
+		ekg_bereich_typen(),
+		array(
+			'labels'             => array(
+				'name'          => 'Bereiche',
+				'singular_name' => 'Bereich',
+				'all_items'     => 'Alle Bereiche',
+				'edit_item'     => 'Bereich bearbeiten',
+				'add_new_item'  => 'Neuer Bereich',
+				'menu_name'     => 'Bereiche',
+			),
+			'public'             => true,
+			'publicly_queryable' => false,
+			'hierarchical'       => true,
+			'show_in_rest'       => true,
+			'show_admin_column'  => true,
+			'show_in_quick_edit' => false,   // dort ließe sich die Zuständigkeit umgehen
+			'rewrite'            => false,
+			'capabilities'       => array(
+				'manage_terms' => 'manage_options',
+				'edit_terms'   => 'manage_options',
+				'delete_terms' => 'manage_options',
+				'assign_terms' => 'edit_posts',
+			),
+		)
+	);
+}
+add_action( 'init', 'ekg_bereiche_registrieren', 9 );
+
+function ekg_bereiche_anlegen(): void {
+	if ( ! term_exists( EKG_HAUPTBEREICH, 'bereich' ) ) {
+		wp_insert_term( 'Kirchengemeinde', 'bereich', array( 'slug' => EKG_HAUPTBEREICH ) );
+	}
+}
+
+/** Alle Bereiche außer der Kirchengemeinde: Kürzel => Name, der älteste zuerst. */
+function ekg_weitere_bereiche(): array {
+	$begriffe = get_terms( array( 'taxonomy' => 'bereich', 'hide_empty' => false, 'orderby' => 'term_id' ) );
+	$liste    = array();
+	foreach ( is_array( $begriffe ) ? $begriffe : array() as $t ) {
+		if ( EKG_HAUPTBEREICH !== $t->slug ) {
+			$liste[ $t->slug ] = html_entity_decode( $t->name, ENT_QUOTES | ENT_HTML5, 'UTF-8' );
+		}
+	}
+	return $liste;
+}
+
+/** Farbreihen für weitere Bereiche. Das Theme kennt sie als Klasse „farben-…“. */
+function ekg_farbreihen(): array {
+	return array( 'petrol' => 'Petrol und Sand', 'wald' => 'Waldgrün und Lindgelb', 'gemeinde' => 'wie die Kirchengemeinde' );
+}
+
+/** Klassen eines Bereichs. Ohne eigene Wahl wechseln sich die beiden Farbreihen ab. */
+function ekg_bereich_klassen( string $slug ): string {
+	if ( EKG_HAUPTBEREICH === $slug ) {
+		return 'bereich-' . $slug;
+	}
+	$t      = get_term_by( 'slug', $slug, 'bereich' );
+	$farben = $t ? (string) get_term_meta( $t->term_id, 'ekg_farben', true ) : '';
+	if ( ! isset( ekg_farbreihen()[ $farben ] ) ) {
+		$farben = array( 'petrol', 'wald' )[ (int) array_search( $slug, array_keys( ekg_weitere_bereiche() ), true ) % 2 ];
+	}
+	return 'bereich-' . $slug . ' farben-' . $farben;
+}
+
+/** Kontaktfelder am Bereich, gepflegt unter Gemeinde > Öffnungszeiten & Kontakt. */
+function ekg_bereich_felder(): array {
+	return array(
+		'strasse'    => 'Straße und Hausnummer',
+		'plz'        => 'PLZ',
+		'ort'        => 'Ort',
+		'telefon'    => 'Telefon',
+		'mail'       => 'E-Mail',
+		'startseite' => 'Startseite des Bereichs (Adresse, z. B. /kita-sonnenschein/)',
+	);
+}
+
+function ekg_bereich_daten( string $slug ): array {
+	$term  = get_term_by( 'slug', $slug, 'bereich' );
+	$daten = array( 'slug' => $slug, 'id' => $term ? $term->term_id : 0, 'name' => $term ? $term->name : '' );
+	foreach ( array_keys( ekg_bereich_felder() ) as $feld ) {
+		$daten[ $feld ] = $term ? (string) get_term_meta( $term->term_id, 'ekg_' . $feld, true ) : '';
+	}
+	if ( $term && EKG_HAUPTBEREICH !== $slug ) {
+		$daten['startseite'] = '/' . trim( $daten['startseite'] ?: $slug, '/' ) . '/';
+	}
+	return $daten;
+}
+
+/** Bereich eines Inhalts. Seiten ohne eigene Angabe übernehmen den Bereich der übergeordneten Seite. */
+function ekg_bereich_von( int $post_id ): string {
+	$slugs = wp_get_post_terms( $post_id, 'bereich', array( 'fields' => 'slugs' ) );
+	if ( is_array( $slugs ) && $slugs ) {
+		// Gemeinsame Termine erscheinen im Rahmen der Kirchengemeinde.
+		return in_array( EKG_HAUPTBEREICH, $slugs, true ) ? EKG_HAUPTBEREICH : $slugs[0];
+	}
+	$eltern = wp_get_post_parent_id( $post_id );
+	return $eltern ? ekg_bereich_von( $eltern ) : EKG_HAUPTBEREICH;
+}
+
+/** Bereich der gerade aufgerufenen Seite. */
+function ekg_bereich(): string {
+	return is_singular() ? ekg_bereich_von( (int) get_queried_object_id() ) : EKG_HAUPTBEREICH;
+}
+
+/** Löst das Block-Attribut „bereich“ auf: leer bedeutet „Bereich der aktuellen Seite“. */
+function ekg_bereich_attribut( array $attribute, $block = null ): string {
+	if ( ! empty( $attribute['bereich'] ) && 'aktuell' !== $attribute['bereich'] ) {
+		return sanitize_title( $attribute['bereich'] );
+	}
+	$id = is_singular() ? 0 : ( $block ? ekg_block_inhalt( $block ) : 0 );
+	return $id ? ekg_bereich_von( $id ) : ekg_bereich();
+}
+
+function ekg_bereich_attribut_schema(): array {
+	return array(
+		'type'    => 'string',
+		'label'   => 'Bereich',
+		'enum'    => array_merge( array( 'aktuell', EKG_HAUPTBEREICH ), array_keys( ekg_weitere_bereiche() ) ),
+		'default' => 'aktuell',
+	);
+}
+
+add_filter( 'body_class', static function ( array $klassen ): array {
+	return array_merge( $klassen, explode( ' ', ekg_bereich_klassen( ekg_bereich() ) ) );
+} );
+
+/** Ohne gewählten Bereich gilt: Bereich der übergeordneten Seite, sonst der einzige Bereich der Person, sonst Kirchengemeinde. */
+add_action( 'wp_after_insert_post', static function ( int $post_id, WP_Post $post ): void {
+	if ( ! in_array( $post->post_type, ekg_bereich_typen(), true ) || 'auto-draft' === $post->post_status || wp_is_post_revision( $post_id ) ) {
+		return;
+	}
+	if ( wp_get_post_terms( $post_id, 'bereich', array( 'fields' => 'ids' ) ) ) {
+		return;
+	}
+	$slug = $post->post_parent ? ekg_bereich_von( $post->post_parent ) : '';
+	if ( ! $slug ) {
+		$slug = ekg_standardbereich( (int) $post->post_author );
+	}
+	wp_set_object_terms( $post_id, $slug, 'bereich' );
+}, 5, 2 );
+
+function ekg_standardbereich( int $person ): string {
+	$eigene = ekg_bereiche_der_person( $person );
+	return 1 === count( $eigene ) ? $eigene[0] : EKG_HAUPTBEREICH;
+}
+
+/* ---------- Sichtbarkeit in anderen Bereichen ---------- */
+
+/**
+ * Nachrichten und Termine gehören zu genau einem Bereich und stehen nur in dessen Übersichten.
+ * „Zusätzlich anzeigen in“ (Meta ekg_auch_in, eine Zeile pro Bereich) macht Ausnahmen für einzelne Inhalte.
+ */
+function ekg_teilbare_typen(): array {
+	return array_values( array_diff( ekg_verknuepfbare_typen(), array( 'page' ) ) );
+}
+
+function ekg_auch_in_saeubern( $slug ): string {
+	$slug = sanitize_title( (string) $slug );
+	return term_exists( $slug, 'bereich' ) ? $slug : '';
+}
+
+add_action( 'init', static function (): void {
+	foreach ( ekg_teilbare_typen() as $typ ) {
+		register_post_meta( $typ, 'ekg_auch_in', array(
+			'type' => 'string', 'single' => false, 'show_in_rest' => true, 'sanitize_callback' => 'ekg_auch_in_saeubern',
+			'auth_callback' => static fn( $e, $k, $id ) => current_user_can( 'edit_post', $id ),
+		) );
+	}
+}, 11 );
+
+/** SQL-Bedingung „Inhalt ist in diesem Bereich sichtbar“ für die Beitragstabelle mit dem Kürzel $p. */
+function ekg_bereich_sql( string $slug, string $p ): string {
+	global $wpdb;
+	return $wpdb->prepare( // phpcs:ignore WordPress.DB.PreparedSQL
+		"( EXISTS (SELECT 1 FROM $wpdb->term_relationships br JOIN $wpdb->term_taxonomy bx ON bx.term_taxonomy_id = br.term_taxonomy_id JOIN $wpdb->terms bt ON bt.term_id = bx.term_id WHERE br.object_id = $p.ID AND bx.taxonomy = 'bereich' AND bt.slug = %s)"
+		. " OR EXISTS (SELECT 1 FROM $wpdb->postmeta bm WHERE bm.post_id = $p.ID AND bm.meta_key = 'ekg_auch_in' AND bm.meta_value = %s) )",
+		$slug,
+		$slug
+	);
+}
+
+/** Jede Abfrage mit der Angabe „ekg_bereich“ zeigt nur, was in diesem Bereich sichtbar ist. */
+add_filter( 'posts_where', static function ( string $wo, WP_Query $q ): string {
+	global $wpdb;
+	$slug = (string) $q->get( 'ekg_bereich' );
+	return $slug ? $wo . ' AND ' . ekg_bereich_sql( $slug, $wpdb->posts ) : $wo;
+}, 10, 2 );
+
+/** Wie get_posts(), aber nur mit Inhalten, die im Bereich sichtbar sind. */
+function ekg_posts_im_bereich( string $bereich, array $abfrage ): array {
+	return get_posts( array( 'ekg_bereich' => $bereich, 'suppress_filters' => false ) + $abfrage );
+}
+
+/** Nachrichtenübersicht, Archive und Feed gehören der Kirchengemeinde. Die Suche findet weiterhin alles. */
+add_action( 'pre_get_posts', static function ( WP_Query $q ): void {
+	if ( is_admin() || ! $q->is_main_query() || $q->is_singular() || $q->is_search() ) {
+		return;
+	}
+	if ( $q->is_home() || ( $q->is_feed() && ! $q->is_post_type_archive() ) || $q->is_date() || $q->is_category() || $q->is_tag() || $q->is_author() || $q->is_post_type_archive( 'veranstaltung' ) ) {
+		$q->set( 'ekg_bereich', EKG_HAUPTBEREICH );
+	}
+} );
+
+/** Spalte „Auch in“ in den Übersichten der Verwaltung. */
+add_action( 'admin_init', static function (): void {
+	foreach ( ekg_teilbare_typen() as $typ ) {
+		add_filter( "manage_{$typ}_posts_columns", static function ( array $s ): array {
+			$neu = array();
+			foreach ( $s as $name => $titel ) {
+				$neu[ $name ] = $titel;
+				if ( 'taxonomy-bereich' === $name ) {
+					$neu['ekg_auch_in'] = 'Auch in';
+				}
+			}
+			return $neu;
+		}, 20 );
+		add_action( "manage_{$typ}_posts_custom_column", static function ( string $spalte, int $id ): void {
+			if ( 'ekg_auch_in' === $spalte ) {
+				echo esc_html( implode( ', ', array_map( static fn( $s ) => ekg_bereich_daten( $s )['name'], array_filter( get_post_meta( $id, 'ekg_auch_in' ) ) ) ) ?: '—' );
+			}
+		}, 10, 2 );
+	}
+} );

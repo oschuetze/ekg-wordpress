@@ -1,0 +1,140 @@
+/** EKG Kern – Kästen in der Dokument-Seitenleiste und Prüfung des Copyrights. Ohne Build-Schritt. */
+( function ( wp ) {
+	'use strict';
+	const el = wp.element.createElement;
+	const { useSelect, useDispatch, select, dispatch } = wp.data;
+	const { TextControl, ToggleControl, SelectControl, FormTokenField, Button } = wp.components;
+	const Panel = wp.editor.PluginDocumentSettingPanel;
+	const { decodeEntities } = wp.htmlEntities;
+	const K = window.ekgKern;
+
+	function useMeta() {
+		const meta = useSelect( ( s ) => s( 'core/editor' ).getEditedPostAttribute( 'meta' ) || {}, [] );
+		const { editPost } = useDispatch( 'core/editor' );
+		return [ meta, ( key ) => ( value ) => editPost( { meta: { [ key ]: value } } ) ];
+	}
+	const Zeile = ( props ) => el( 'div', { style: { marginBottom: 12 } }, props.children );
+	const Text = ( props ) => el( Zeile, {}, el( TextControl, Object.assign( { __nextHasNoMarginBottom: true, __next40pxDefaultSize: true }, props ) ) );
+	const Schalter = ( props ) => el( Zeile, {}, el( ToggleControl, Object.assign( { __nextHasNoMarginBottom: true }, props ) ) );
+
+	/* Ein Inhalt gehört zu einem Bereich. In anderen Bereichen erscheint er nur, wenn es hier angekreuzt ist. */
+	function Bereich() {
+		const [ meta, set ] = useMeta();
+		const ids = useSelect( ( s ) => s( 'core/editor' ).getEditedPostAttribute( 'bereich' ) || [], [] );
+		const { editPost } = useDispatch( 'core/editor' );
+		const aktuell = K.bereiche.find( ( b ) => ids.includes( b.id ) ) || K.bereiche.find( ( b ) => b.slug === K.standard );
+		if ( ! aktuell ) {
+			return null;
+		}
+		const auch = ( meta.ekg_auch_in || [] ).filter( ( s ) => s && s !== aktuell.slug );
+		return el( Panel, { name: 'ekg-bereich', title: 'Bereich' },
+			el( Zeile, {}, el( SelectControl, {
+				__nextHasNoMarginBottom: true, __next40pxDefaultSize: true, label: 'Gehört zu', value: String( aktuell.id ),
+				options: K.bereiche.filter( ( b ) => b.eigener || b === aktuell ).map( ( b ) => ( { value: String( b.id ), label: b.name } ) ),
+				onChange: ( id ) => {
+					const neu = K.bereiche.find( ( b ) => String( b.id ) === id );
+					editPost( { bereich: [ neu.id ], meta: { ekg_auch_in: auch.filter( ( s ) => s !== neu.slug ) } } );
+				}
+			} ) ),
+			el( 'p', { style: { marginBottom: 8 } }, 'Zusätzlich anzeigen in:' ),
+			K.bereiche.filter( ( b ) => b !== aktuell ).map( ( b ) => el( Schalter, {
+				key: b.slug, label: b.name, checked: auch.includes( b.slug ),
+				onChange: ( an ) => set( 'ekg_auch_in' )( an ? [ ...auch, b.slug ] : auch.filter( ( s ) => s !== b.slug ) )
+			} ) ),
+			el( 'p', { style: { fontSize: 12, color: '#50575e' } }, 'Ohne Auswahl erscheint der Inhalt nur im eigenen Bereich.' )
+		);
+	}
+
+	/* „Gehört zu Seite“ und „Hervorheben“ */
+	function Verknuepfung() {
+		const [ meta, set ] = useMeta();
+		const [ suche, setSuche ] = wp.element.useState( '' );
+		const ids = meta.ekg_seite || [];
+		const { gewaehlt, treffer } = useSelect( ( s ) => {
+			const hole = ( q ) => s( 'core' ).getEntityRecords( 'postType', 'page', Object.assign( { per_page: 20, _fields: 'id,title' }, q ) ) || [];
+			return { gewaehlt: ids.length ? hole( { include: ids, per_page: 100 } ) : [], treffer: suche ? hole( { search: suche } ) : [] };
+		}, [ ids.join(), suche ] );
+		// Titel können doppelt vorkommen, deshalb steht die Nummer dabei.
+		const name = ( p ) => decodeEntities( p.title.rendered ) + ' (' + p.id + ')';
+		return el( Panel, { name: 'ekg-verknuepfung', title: 'Zuordnung' },
+			K.verknuepfbar && el( Zeile, {},
+				el( FormTokenField, {
+					__nextHasNoMarginBottom: true, __next40pxDefaultSize: true,
+					label: 'Gehört zu Seite',
+					value: ids.map( ( id ) => { const p = gewaehlt.find( ( x ) => x.id === id ); return p ? name( p ) : 'Seite (' + id + ')'; } ),
+					suggestions: treffer.map( name ),
+					onInputChange: setSuche,
+					onChange: ( liste ) => set( 'ekg_seite' )( [ ...new Set( liste.map( ( t ) => parseInt( ( /\((\d+)\)$/.exec( t ) || [] )[ 1 ], 10 ) ).filter( Boolean ) ) ] ),
+					__experimentalShowHowTo: false
+				} ),
+				el( 'p', { style: { fontSize: 12, color: '#50575e' } }, 'Seitentitel eintippen und auswählen. Der Inhalt erscheint dann auch dort.' )
+			),
+			K.hervorhebbar && el( Text, { label: 'Auf der Startseite hervorheben bis', type: 'date', value: meta.ekg_hervorheben_bis || '', onChange: set( 'ekg_hervorheben_bis' ), help: 'Gilt für die Startseite der Kirchengemeinde. Inhalte der Kitas erscheinen dort nur, wenn sie zusätzlich in der Kirchengemeinde angezeigt werden.' } )
+		);
+	}
+
+	function Person() {
+		const [ meta, set ] = useMeta();
+		return el( Panel, { name: 'ekg-person', title: 'Person' },
+			el( Text, { label: 'Aufgabe', value: meta.ekg_aufgabe || '', onChange: set( 'ekg_aufgabe' ), help: 'z. B. Vorsitz oder Bauausschuss' } ),
+			el( Schalter, { label: 'Einwilligung für Foto und Kontaktdaten liegt vor', checked: !! meta.ekg_einwilligung, onChange: set( 'ekg_einwilligung' ), help: meta.ekg_einwilligung ? '' : 'Ohne Einwilligung bleiben Foto, Telefon und E-Mail verborgen.' } ),
+			meta.ekg_einwilligung && el( Text, { label: 'Einwilligung vom', type: 'date', value: meta.ekg_einwilligung_am || '', onChange: set( 'ekg_einwilligung_am' ) } ),
+			el( Text, { label: 'Telefon', value: meta.ekg_telefon || '', onChange: set( 'ekg_telefon' ) } ),
+			el( Schalter, { label: 'Telefon öffentlich zeigen', checked: !! meta.ekg_telefon_zeigen, onChange: set( 'ekg_telefon_zeigen' ) } ),
+			el( Text, { label: 'E-Mail', type: 'email', value: meta.ekg_mail || '', onChange: set( 'ekg_mail' ) } ),
+			el( Schalter, { label: 'E-Mail öffentlich zeigen', checked: !! meta.ekg_mail_zeigen, onChange: set( 'ekg_mail_zeigen' ) } ),
+			el( SelectControl, { __nextHasNoMarginBottom: true, __next40pxDefaultSize: true, label: 'Sonst Knopf zum Formular an', value: meta.ekg_kontakt_empfaenger, options: K.empfaenger, onChange: set( 'ekg_kontakt_empfaenger' ) } )
+		);
+	}
+
+	function Losung() {
+		const [ meta, set ] = useMeta();
+		return el( Panel, { name: 'ekg-losung', title: 'Jahreslosung' },
+			el( Text, { label: 'Jahr', type: 'number', value: meta.ekg_jahr || '', onChange: ( v ) => set( 'ekg_jahr' )( parseInt( v, 10 ) || 0 ) } ),
+			el( Text, { label: 'Bibelstelle', value: meta.ekg_stelle || '', onChange: set( 'ekg_stelle' ) } ),
+			el( 'p', { style: { fontSize: 12, color: '#50575e' } }, 'Der Titel ist der Losungstext. Der Textbereich ist für „Gedanken“ da und darf leer bleiben.' )
+		);
+	}
+
+	function Kopieren() {
+		const status = useSelect( ( s ) => s( 'core/editor' ).getCurrentPostAttribute( 'status' ), [] );
+		if ( ! K.kopierUrl || ! status || 'auto-draft' === status ) {
+			return null;
+		}
+		return el( Panel, { name: 'ekg-kopieren', title: 'Kopieren' },
+			el( 'p', {}, 'Bitte vorher speichern. Kopiert wird der gespeicherte Stand.' ),
+			el( Button, { variant: 'secondary', href: K.kopierUrl, __next40pxDefaultSize: true }, 'Als neuen Entwurf kopieren' ),
+			K.nachrichtUrl && el( 'div', { style: { marginTop: 8 } }, el( Button, { variant: 'secondary', href: K.nachrichtUrl, __next40pxDefaultSize: true }, 'Nachricht daraus erzeugen' ) )
+		);
+	}
+
+	const kaesten = [];
+	if ( K.teilbar ) {
+		kaesten.push( Bereich );
+		dispatch( 'core/editor' ).removeEditorPanel( 'taxonomy-panel-bereich' );
+	}
+	if ( K.verknuepfbar || K.hervorhebbar ) { kaesten.push( Verknuepfung ); }
+	if ( 'person' === K.typ ) { kaesten.push( Person ); }
+	if ( 'jahreslosung' === K.typ ) { kaesten.push( Losung ); }
+	kaesten.push( Kopieren );
+	wp.plugins.registerPlugin( 'ekg-kern', { render: () => el( wp.element.Fragment, {}, kaesten.map( ( T, i ) => el( T, { key: i } ) ) ) } );
+
+	/* Bilder ohne Copyright gar nicht erst einfügen. Der Server prüft beim Veröffentlichen noch einmal. */
+	wp.hooks.addFilter( 'editor.MediaUpload', 'ekg/copyright', ( Original ) => function ( props ) {
+		const onSelect = ( auswahl ) => {
+			const liste = Array.isArray( auswahl ) ? auswahl : [ auswahl ];
+			// Fehlt die Angabe im Objekt, entscheidet der Server beim Veröffentlichen.
+			const ohne = liste.filter( ( b ) => b && 'image' === b.type && '' === b.ekgCopyright );
+			if ( ohne.length ) {
+				dispatch( 'core/notices' ).createErrorNotice(
+					'Bild nicht eingefügt: Bei ' + ohne.map( ( b ) => '„' + ( b.title || b.filename ) + '“' ).join( ', ' ) + ' fehlt das Copyright. Bitte im Auswahlfenster rechts oben unter „Copyright“ eintragen und das Bild noch einmal wählen.',
+					{ id: 'ekg-copyright' }
+				);
+				return;
+			}
+			dispatch( 'core/notices' ).removeNotice( 'ekg-copyright' );
+			props.onSelect( auswahl );
+		};
+		return el( Original, Object.assign( {}, props, { onSelect } ) );
+	}, 20 );
+}( window.wp ) );

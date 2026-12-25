@@ -1,0 +1,49 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/theme.json",
+	"version": 3,
+	"settings": {
+		"appearanceTools": false,
+		"color": {
+			"custom": false, "customGradient": false, "defaultPalette": false, "defaultGradients": false, "defaultDuotone": false, "customDuotone": false,
+			"palette": [
+				{ "slug": "aubergine", "name": "Aubergine", "color": "#591855" },
+				{ "slug": "magenta", "name": "Magenta", "color": "#8d197c" },
+				{ "slug": "rose", "name": "Rosé", "color": "#ebbeac" },
+				{ "slug": "rose-hell", "name": "Rosé hell", "color": "#f6dfd4" },
+				{ "slug": "grau-hell", "name": "Grau hell", "color": "#eff0f2" },
+				{ "slug": "weiss", "name": "Weiß", "color": "#ffffff" },
+				{ "slug": "text", "name": "Text", "color": "#1b1219" }
+			]
+		},
+		"layout": { "contentSize": "56rem", "wideSize": "77.5rem" },
+		"typography": {
+			"customFontSize": false, "defaultFontSizes": false, "dropCap": false, "fluid": false,
+			"fontFamilies": [
+				{
+					"slug": "sarabun", "name": "Sarabun", "fontFamily": "Sarabun, system-ui, sans-serif",
+					"fontFace": [
+						{ "fontFamily": "Sarabun", "fontWeight": "300", "fontStyle": "normal", "fontDisplay": "swap", "src": [ "file:./assets/fonts/sarabun-300.woff2" ] },
+						{ "fontFamily": "Sarabun", "fontWeight": "400", "fontStyle": "normal", "fontDisplay": "swap", "src": [ "file:./assets/fonts/sarabun-400.woff2" ] },
+						{ "fontFamily": "Sarabun", "fontWeight": "600", "fontStyle": "normal", "fontDisplay": "swap", "src": [ "file:./assets/fonts/sarabun-600.woff2" ] },
+						{ "fontFamily": "Sarabun", "fontWeight": "700", "fontStyle": "normal", "fontDisplay": "swap", "src": [ "file:./assets/fonts/sarabun-700.woff2" ] }
+					]
+				}
+			],
+			"fontSizes": [
+				{ "slug": "klein", "name": "Klein", "size": "0.95rem" },
+				{ "slug": "normal", "name": "Normal", "size": "1.125rem" },
+				{ "slug": "einleitung", "name": "Einleitung", "size": "1.3rem" }
+			]
+		}
+	},
+	"styles": {
+		"color": { "background": "#ffffff", "text": "var(--wp--preset--color--text)" },
+		"typography": { "fontFamily": "var(--wp--preset--font-family--sarabun)", "fontSize": "1.125rem", "lineHeight": "1.65" },
+		"spacing": { "blockGap": "1rem" },
+		"elements": { "link": { "color": { "text": "var(--magenta)" } } }
+	},
+	"templateParts": [
+		{ "name": "header", "title": "Kopf", "area": "header" },
+		{ "name": "footer", "title": "Fuß", "area": "footer" }
+	]
+}

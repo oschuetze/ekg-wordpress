@@ -1,0 +1,313 @@
+{
+	"gemeinde": {
+		"name": "Evangelische Kirchengemeinde Neuhausen auf den Fildern",
+		"kurzname": "Evangelische Kirchengemeinde Neuhausen a.d.F.",
+		"ortsname": "Neuhausen",
+		"kartenadresse": "Dietrich-Bonhoeffer-Straße 7, 73765 Neuhausen auf den Fildern"
+	},
+	"kanaele": {
+		"youtube": "https://www.youtube.com/@ekg-neuhausen",
+		"instagram": "https://www.instagram.com/ekg_neuhausen/",
+		"facebook": "https://www.facebook.com/ekg.neuhausen/"
+	},
+	"gemeindebuero": {
+		"zeiten_text": "Das Gemeindebüro ist an folgenden Tagen besetzt:",
+		"zeiten": {
+			"dienstag": [
+				{
+					"von": "08:00",
+					"bis": "12:00"
+				},
+				{
+					"von": "16:00",
+					"bis": "18:00"
+				}
+			],
+			"donnerstag": [
+				{
+					"von": "08:00",
+					"bis": "12:00"
+				}
+			],
+			"freitag": [
+				{
+					"von": "08:00",
+					"bis": "12:00"
+				}
+			]
+		}
+	},
+	"bereiche": [
+		{
+			"slug": "hirtenweg",
+			"name": "Kindertagesstätte Hirtenweg",
+			"startseite": "/kita-hirtenweg/",
+			"farben": "petrol",
+			"formular": "Leitung der Kita Hirtenweg",
+			"zeiten_text": "Die Kindertagesstätte ist folgendermaßen geöffnet:",
+			"zeiten": {
+				"montag": [
+					{
+						"von": "08:00",
+						"bis": "14:00"
+					}
+				],
+				"dienstag": [
+					{
+						"von": "08:00",
+						"bis": "14:00"
+					}
+				],
+				"mittwoch": [
+					{
+						"von": "08:00",
+						"bis": "14:00"
+					}
+				],
+				"donnerstag": [
+					{
+						"von": "08:00",
+						"bis": "14:00"
+					}
+				],
+				"freitag": [
+					{
+						"von": "08:00",
+						"bis": "14:00"
+					}
+				]
+			}
+		},
+		{
+			"slug": "horber-wald",
+			"name": "Kindergarten Horber Wald",
+			"startseite": "/kiga-horber-wald/",
+			"farben": "wald",
+			"formular": "Leitung des Kindergartens Horber Wald",
+			"zeiten_text": "Der Kindergarten ist folgendermaßen geöffnet:",
+			"zeiten": {
+				"montag": [
+					{
+						"von": "07:15",
+						"bis": "13:30"
+					}
+				],
+				"dienstag": [
+					{
+						"name": "mit Mittagessen",
+						"von": "07:15",
+						"bis": "14:15"
+					},
+					{
+						"name": "ohne Mittagessen",
+						"von": "07:15",
+						"bis": "13:15"
+					}
+				],
+				"mittwoch": [
+					{
+						"name": "mit Mittagessen",
+						"von": "07:15",
+						"bis": "14:15"
+					},
+					{
+						"name": "ohne Mittagessen",
+						"von": "07:15",
+						"bis": "13:15"
+					}
+				],
+				"donnerstag": [
+					{
+						"name": "mit Mittagessen",
+						"von": "07:15",
+						"bis": "14:15"
+					},
+					{
+						"name": "ohne Mittagessen",
+						"von": "07:15",
+						"bis": "13:15"
+					}
+				],
+				"freitag": [
+					{
+						"von": "07:15",
+						"bis": "13:30"
+					}
+				]
+			}
+		}
+	],
+	"kontakt": {
+		"pfarrer": {
+			"name": "Pfarrer",
+			"hinweis": "Ihre Nachricht geht nur an den Pfarrer."
+		},
+		"gemeindebuero": {
+			"hinweis": "Ihre Nachricht geht an das Gemeindebüro, der Pfarrer erhält eine Kopie."
+		}
+	},
+	"gottesdienstformen": [
+		{
+			"slug": "aufwind",
+			"name": "Aufwind"
+		},
+		{
+			"slug": "der-dritte",
+			"name": "Der „Dritte“",
+			"erkennung": "dritte"
+		},
+		{
+			"slug": "im-gruenen",
+			"name": "Gottesdienst im Grünen"
+		},
+		{
+			"slug": "jugend",
+			"name": "Jugendgottesdienst"
+		},
+		{
+			"slug": "kinderkirche",
+			"name": "Kinderkirche"
+		},
+		{
+			"slug": "oekumenisch",
+			"name": "Ökumenisch"
+		},
+		{
+			"slug": "senioren",
+			"name": "Senioren"
+		},
+		{
+			"slug": "taufe",
+			"name": "Taufe"
+		}
+	],
+	"raeume": [
+		{
+			"slug": "christuskirche",
+			"name": "Christuskirche"
+		},
+		{
+			"slug": "clubraum",
+			"name": "Clubraum"
+		},
+		{
+			"slug": "gemeindesaal",
+			"name": "Gemeindesaal"
+		},
+		{
+			"slug": "jugendraum",
+			"name": "Jugendraum"
+		},
+		{
+			"slug": "jugendraum-unten",
+			"name": "Jugendraum unten"
+		},
+		{
+			"slug": "kueche",
+			"name": "Küche"
+		}
+	],
+	"churchtools": {
+		"url": "https://elkw5307.krz.tools",
+		"kalender": 2,
+		"dienste": "1,54",
+		"raum": "christuskirche"
+	},
+	"spenden": {
+		"twingle": "https://spenden.twingle.de/ev-kirchengemeinde-neuhausen-a-d-f/elk-wue/tw5fb5518f1be55/widget",
+		"inhaber": "Evangelische Kirchengemeinde Neuhausen",
+		"bank": "Kreissparkasse Esslingen-Nürtingen",
+		"iban": "DE85 6115 0020 0000 9417 36",
+		"bic": "ESSLDE66XXX",
+		"bar": "Bei der Kirchenpflege, Dietrich-Bonhoeffer-Straße 7, Telefon 07158 / 70 98 00."
+	},
+	"youtube": {
+		"kanal": "UCgc7PtX5kUHSvxPEo-YSyfg"
+	},
+	"seiten": {
+		"ueber-uns/kirche": false,
+		"ueber-uns/christuskirche": {
+			"titel": "Christuskirche & Räume",
+			"text": "Unsere Kirche und die Räume des Gemeindezentrums.",
+			"nach": "ueber-uns/kirchengemeinderat"
+		},
+		"ueber-uns/geschichte": {
+			"text": "Die Geschichte der Christuskirche und der Gemeinde."
+		},
+		"ueber-uns/stellenangebote": {
+			"text": "Offene Stellen in Gemeinde und Kitas."
+		},
+		"kitas": {
+			"text": "Zwei Einrichtungen unter dem Dach der Kirchengemeinde."
+		},
+		"hilfe/suchtkrankenhilfe": {
+			"titel": "Freundeskreis Suchtkrankenhilfe",
+			"text": "Selbsthilfe für Betroffene und Angehörige.",
+			"nach": "hilfe/besuchsdienst"
+		}
+	},
+	"menue": [
+		{
+			"ziel": "gottesdienste",
+			"unter": [
+				"gottesdienste/formen",
+				"gottesdienste/abendmahl",
+				"gottesdienste/kirche-im-gruenen"
+			]
+		},
+		{
+			"ziel": "/termine/",
+			"titel": "Termine & Aktuelles",
+			"unter": [
+				{
+					"ziel": "/termine/",
+					"titel": "Kalender"
+				},
+				"aktuelles",
+				{
+					"ziel": "/jahreslosung/",
+					"titel": "Jahreslosung"
+				}
+			]
+		},
+		{
+			"ziel": "gemeindeleben",
+			"unter": [
+				"gemeindeleben/kinder-familien",
+				"gemeindeleben/jugend",
+				"gemeindeleben/erwachsene",
+				"gemeindeleben/senioren",
+				"gemeindeleben/musik",
+				"gemeindeleben/feste",
+				"mitmachen",
+				"kitas"
+			]
+		},
+		{
+			"ziel": "lebensfeste",
+			"unter": [
+				"lebensfeste/taufe",
+				"lebensfeste/konfirmation",
+				"lebensfeste/trauung",
+				"lebensfeste/bestattung",
+				"lebensfeste/kircheneintritt",
+				"hilfe/seelsorge",
+				"hilfe"
+			]
+		},
+		{
+			"ziel": "ueber-uns",
+			"unter": [
+				"ueber-uns/ansprechpartner",
+				"ueber-uns/gemeindebuero",
+				"ueber-uns/kirchengemeinderat",
+				"ueber-uns/christuskirche",
+				"ueber-uns/geschichte",
+				"ueber-uns/partner",
+				"ueber-uns/stellenangebote",
+				"kontakt"
+			]
+		},
+		"spenden"
+	]
+}
