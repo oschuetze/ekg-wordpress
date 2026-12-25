@@ -265,6 +265,12 @@ $ok( ekg_logo_id() === $neu_starten( ekg_logo_id() ), 'Ein schon gewähltes Icon
 ekg_icon_setzen( 0 ); $m = get_option( 'ekg_startwerte' ); unset( $m['stand'] ); update_option( 'ekg_startwerte', $m ); ekg_startwerte_uebernehmen(); $ok( ! get_option( 'site_icon' ), 'Ein entferntes Icon kommt nicht zurück' );
 wp_delete_attachment( $i1, true ); update_option( 'ekg_startwerte', $merker ); update_option( 'site_icon', $alt );
 
+/* Zeile „Bereich“ über Terminen und Beiträgen */
+$alt = $GLOBALS['wp_query']; $uri = $_SERVER['REQUEST_URI'] ?? ''; $_SERVER['REQUEST_URI'] = '/wp-admin/edit.php?post_type=veranstaltung&s=Beispiel&bereich=hirtenweg&paged=2';
+$GLOBALS['wp_query'] = new WP_Query( array( 'post_type' => 'veranstaltung', 's' => 'Beispiel', 'bereich' => 'hirtenweg' ) ); $x = ekg_bereich_zeile();
+$ok( 1 === substr_count( $x, 'aria-current' ) && preg_match( '/aria-current="page">[^<]*Hirtenweg <span class="count">\(' . $GLOBALS['wp_query']->found_posts . '\)/', $x ) && str_contains( $x, 's=Beispiel&#038;bereich=kirchengemeinde' ) && ! str_contains( $x, 'paged' ), 'Zeile „Bereich“ zählt wie die Liste und behält die Suche', $x );
+$GLOBALS['wp_query'] = $alt; $_SERVER['REQUEST_URI'] = $uri;
+
 /* Teams der weiteren Bereiche */
 $weg = array(); $kita = array_key_first( ekg_weitere_bereiche() );
 $gruppe = static function ( string $name, string $reihe = '' ) use ( &$weg ): int { $t = wp_insert_term( $name, 'funktion' )['term_id']; '' === $reihe || update_term_meta( $t, 'ekg_reihe', $reihe ); $weg[] = static fn() => wp_delete_term( $t, 'funktion' ); return $t; };
