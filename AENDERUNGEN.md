@@ -2,6 +2,12 @@
 
 Neueste Fassung je Paket zuerst. Die Überschrift muss genau „## paket version“ lauten, die Punkte erscheinen in WordPress unter „Details der Version ansehen“ und in der Veröffentlichung auf GitHub.
 
+## ekg-testinhalte 1.3.0
+- Neues Beispiel: ein Termin mit Anmeldung, drei Plätzen und Warteliste. Dafür muss das Plugin EKG Anmeldungen aktiv sein.
+- Neues Beispiel: ein Newsletter mit Testliste, einer Ausgabe als Entwurf und einer Seite zum Bestellen. Dafür muss das Plugin EKG Newsletter aktiv sein.
+- Gibt es schon Testinhalte, kommen die neuen Beispiele unter Gemeinde > Testinhalte mit „Neue Beispiele ergänzen“ dazu. Die vorhandenen bleiben, wie sie sind.
+- „Alle Testinhalte entfernen“ löscht auch Probeanmeldungen und die Testliste samt Adressen.
+
 ## ekg-kern 0.16.0
 - Kurzbeschreibung für Google: Unter dem Treffer kann jetzt der Auszug der Seite stehen. Fehlt er, nimmt die Website den Anfang des Textes. Den Auszug tragen Sie im Editor rechts bei der Seite ein.
 - Für die Startseite gibt es das neue Feld „Beschreibung der Website“ unter Gemeinde > Einrichtung.

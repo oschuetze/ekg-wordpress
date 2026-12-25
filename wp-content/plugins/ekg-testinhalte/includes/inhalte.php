@@ -14,11 +14,13 @@ function ekg_test_tag( string $wann, string $uhr = '' ): string {
 	return wp_date( 'Y-m-d', strtotime( ekg_heute() . ' ' . $wann . ' 12:00 UTC' ) ) . ( $uhr ? 'T' . $uhr : '' );
 }
 
-/** @param string[] $absaetze Absätze, „## “ am Anfang macht eine Überschrift, „- “ eine Liste. */
+/** @param string[] $absaetze Absätze, „## “ am Anfang macht eine Überschrift, „- “ eine Liste. Fertige Blöcke bleiben, wie sie sind. */
 function ekg_test_text( array $absaetze ): string {
 	$html = '';
 	foreach ( $absaetze as $a ) {
-		if ( str_starts_with( $a, '## ' ) ) {
+		if ( str_starts_with( $a, '<!-- wp:' ) ) {
+			$html .= $a;
+		} elseif ( str_starts_with( $a, '## ' ) ) {
 			$html .= '<!-- wp:heading --><h2 class="wp-block-heading">' . esc_html( substr( $a, 3 ) ) . '</h2><!-- /wp:heading -->';
 		} elseif ( str_starts_with( $a, '- ' ) ) {
 			$punkte = array_map( static fn( string $p ): string => '<!-- wp:list-item --><li>' . esc_html( $p ) . '</li><!-- /wp:list-item -->', explode( '|', substr( $a, 2 ) ) );
@@ -95,11 +97,17 @@ const EKG_TEST_FOTOS = array(
 	'fachwerk'     => array( 'Fachwerkhäuser', 'Foto: Giftzwerg 88, CC BY-SA 3.0', 'https://commons.wikimedia.org/wiki/File:Ansichten_von_Neuhausen_auf_den_Fildern_10.jpg' ),
 );
 
-/** Legt ein Beispielfoto in die Mediathek, jedes nur einmal je Lauf. */
+/** Legt ein Beispielfoto in die Mediathek, jedes nur einmal. */
 function ekg_test_foto( string $name ): int {
 	static $ids = array();
 	if ( isset( $ids[ $name ] ) && get_post( $ids[ $name ] ) ) {
 		return $ids[ $name ];
+	}
+	// Beim Ergänzen liegt das Foto oft schon von früher in der Mediathek.
+	foreach ( ekg_test_ids() as $id ) {
+		if ( preg_match( '/^testbild-' . $name . '(-\d+)?(-scaled)?\.jpg$/', basename( (string) get_post_meta( $id, '_wp_attached_file', true ) ) ) ) {
+			return $ids[ $name ] = $id;
+		}
 	}
 	[ $alt, $copyright, $link ] = EKG_TEST_FOTOS[ $name ];
 	$ids[ $name ] = ekg_test_datei( $name, (string) file_get_contents( dirname( __DIR__ ) . '/bilder/' . $name . '.jpg' ), $copyright, $link, $alt );
@@ -165,6 +173,101 @@ function ekg_test_gruppen( string $bereich ): array {
 		$gruppen[] = get_term( $neu['term_id'], 'funktion' );
 	}
 	return array_slice( $gruppen, 0, 3 );
+}
+
+/** Beispiele, die ein Zusatz-Plugin brauchen: Schlüssel => [ Bezeichnung, Plugin, Plugin läuft, Funktion ]. */
+function ekg_test_zusaetze(): array {
+	return array(
+		'anmeldung'  => array( 'Termin mit Anmeldung', 'EKG Anmeldungen', function_exists( 'ekg_anm_vorgabe' ) && post_type_exists( 'veranstaltung' ), 'ekg_test_anmeldung' ),
+		'newsletter' => array( 'Newsletter', 'EKG Newsletter', function_exists( 'ekg_nl_vorgabe' ), 'ekg_test_newsletter' ),
+	);
+}
+
+/** Zusätze, die in diesen Testinhalten noch fehlen, auch wenn ihr Plugin noch nicht läuft. */
+function ekg_test_offen(): array {
+	return array_diff_key( ekg_test_zusaetze(), array_flip( (array) ( ( (array) get_option( EKG_TEST_OPTION, array() ) )['zusatz'] ?? array() ) ) );
+}
+
+/** Legt fehlende Zusätze an, deren Plugin läuft. Vorhandene Testinhalte bleiben unberührt. @return int Zahl der neuen Inhalte */
+function ekg_test_ergaenzen(): int {
+	$vorher = ekg_test_ids();
+	foreach ( ekg_test_offen() as $schluessel => [ , , $laeuft, $anlegen ] ) {
+		if ( $laeuft ) {
+			$o             = (array) get_option( EKG_TEST_OPTION, array() );
+			$o['zusatz'][] = $schluessel;   // zuerst merken, damit nach einem Abbruch nichts doppelt entsteht
+			update_option( EKG_TEST_OPTION, $o, false );
+			$anlegen();
+		}
+	}
+	$neu = array_diff( ekg_test_ids(), $vorher );
+	array_map( 'ekg_test_abdruck_merken', $neu );
+	return count( $neu );
+}
+
+function ekg_test_abdruck_merken( int $id ): void {
+	update_post_meta( $id, EKG_TEST_MARKE . '_abdruck', ekg_test_abdruck( $id ) );
+}
+
+function ekg_test_anmeldung(): void {
+	$feld = static fn( string $key, string $name, string $art, string $je, bool $pflicht, array $optionen = array() ): array => array( 'key' => $key, 'name' => $name, 'art' => $art, 'je' => $je, 'pflicht' => $pflicht, 'gesundheit' => false, 'optionen' => $optionen, 'min' => null, 'max' => null );
+	ekg_test_inhalt( array(
+		'typ'     => 'veranstaltung',
+		'titel'   => 'Termin mit Anmeldung',
+		'auszug'  => 'Ein Termin mit Anmeldeformular, drei Plätzen und Warteliste.',
+		'bereich' => EKG_HAUPTBEREICH,
+		'bild'    => ekg_test_foto( 'brotkorb' ),
+		'text'    => array( 'Hier lässt sich die Anmeldung ausprobieren. Es gibt nur drei Plätze, damit die Warteliste schnell zu sehen ist.', 'Wer sich anmeldet, bekommt eine Mail mit einem Link zum Abmelden. Der Betrag ist ein Beispiel, bitte nichts überweisen.' ),
+		'tax'     => array( 'terminart' => 'veranstaltung' ),
+		'meta'    => array(
+			'ekg_beginn'     => ekg_test_tag( '+25 days', '18:00' ),
+			'ekg_ende'       => ekg_test_tag( '+25 days', '20:30' ),
+			'ekg_ort'        => 'Beispielhaus',
+			'_ekg_anmeldung' => array(
+				'aktiv'        => true,
+				'ende'         => ekg_test_tag( '+23 days', '18:00' ),
+				'plaetze'      => 3,
+				'wer'          => 'weitere',
+				'max_personen' => 3,
+				'preis'        => 500,
+				'konto'        => 'Beispielkonto, bitte nichts überweisen.',
+				'felder'       => array( $feld( 'ftessen', 'Essen', 'auswahl', 'person', true, array( 'mit Fleisch', 'vegetarisch' ) ), $feld( 'ftnotiz', 'Möchten Sie uns etwas mitteilen?', 'mehrzeilig', 'anmeldung', false ) ),
+				'kontakt'      => 'Toni Muster, test@example.org',
+				'personen'     => array( get_current_user_id() ),
+			) + ekg_anm_vorgabe(),
+		),
+	) );
+}
+
+/** Eine Liste, ein Entwurf und eine eigene Seite zum Bestellen. Die echte Seite „Newsletter“ entsteht erst mit der ersten echten Liste. */
+function ekg_test_newsletter(): void {
+	$listen = ekg_nl_listen();
+	for ( $slug = 'test-newsletter', $i = 2; isset( $listen[ $slug ] ); ++$i ) {
+		$slug = 'test-newsletter-' . $i;
+	}
+	$o          = (array) get_option( EKG_TEST_OPTION, array() );
+	$o['liste'] = $slug;
+	update_option( EKG_TEST_OPTION, $o, false );
+	$listen[ $slug ] = array( 'name' => 'Test: Newsletter', 'text' => 'Beispiel zum Ausprobieren. Hier kommt kein echter Newsletter.', 'aktiv' => true, 'personen' => array( get_current_user_id() ) ) + ekg_nl_vorgabe();
+	update_option( 'ekg_newsletter_listen', $listen );
+
+	$foto = ekg_test_foto( 'adventskranz' );
+	$bild = $foto ? '<!-- wp:image {"id":' . $foto . ',"sizeSlug":"large"} --><figure class="wp-block-image size-large"><img src="' . esc_url( (string) wp_get_attachment_image_url( $foto, 'large' ) ) . '" alt="' . esc_attr( EKG_TEST_FOTOS['adventskranz'][0] ) . '" class="wp-image-' . $foto . '"/></figure><!-- /wp:image -->' : '';
+	ekg_test_inhalt( array(
+		'typ'    => 'ekg_ausgabe',
+		'titel'  => 'Newsletter mit Bild und Knopf',
+		'status' => 'private',
+		'meta'   => array( '_ekg_nl_liste' => $slug ),
+		'text'   => array_filter( array(
+			'Liebe Leserinnen und Leser,',
+			'dies ist ein Beispieltext. Er zeigt, wie ein Newsletter im Postfach aussieht.',
+			$bild,
+			'## Das steht an',
+			'- Erster Termin|Zweiter Termin|Dritter Termin',
+			'<!-- wp:buttons --><div class="wp-block-buttons"><!-- wp:button --><div class="wp-block-button"><a class="wp-block-button__link wp-element-button" href="' . esc_url( home_url( '/termine/' ) ) . '">Alle Termine ansehen</a></div><!-- /wp:button --></div><!-- /wp:buttons -->',
+			'Herzliche Grüße',
+		) ),
+	) );
+	ekg_test_inhalt( array( 'typ' => 'page', 'titel' => 'Newsletter bestellen', 'auszug' => 'Beispielseite mit dem Formular.', 'bereich' => EKG_HAUPTBEREICH, 'text' => array( '<!-- wp:ekg/newsletter {"liste":"' . $slug . '"} /-->' ) ) );
 }
 
 function ekg_test_anlegen(): int {
@@ -247,9 +350,7 @@ function ekg_test_anlegen(): int {
 		ekg_test_inhalt( array( 'typ' => 'jahreslosung', 'titel' => 'Hier steht die Jahreslosung', 'text' => array( 'Beispieltext für die Gedanken zur Jahreslosung.' ), 'bild' => ekg_test_foto( 'berge' ), 'meta' => array( 'ekg_jahr' => (int) substr( ekg_heute(), 0, 4 ), 'ekg_stelle' => 'Bibelstelle' ) ) );
 	}
 
-	$ids = ekg_test_ids();
-	foreach ( $ids as $id ) {
-		update_post_meta( $id, EKG_TEST_MARKE . '_abdruck', ekg_test_abdruck( $id ) );
-	}
-	return count( $ids );
+	array_map( 'ekg_test_abdruck_merken', ekg_test_ids() );
+	ekg_test_ergaenzen();
+	return count( ekg_test_ids() );
 }
