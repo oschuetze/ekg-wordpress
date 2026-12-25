@@ -5,6 +5,11 @@ Neueste Fassung je Paket zuerst. Die Überschrift muss genau „## paket version
 ## ekg-gemeindebrief 1.1.2
 - Startseite: Das Titelbild beginnt auf gleicher Höhe wie das Video daneben. Die helle Fläche um den Gemeindebrief entfällt dort, auf der Seite mit allen Ausgaben bleibt sie.
 
+## ekg-termine 0.8.0
+- Neue Seite Gemeinde > Räume & Adressen: Dort legen Sie für jeden Raum fest, wo er liegt. Zur Schnellauswahl stehen die Kirchengemeinde und die Kitas mit ihrer Adresse bereit, jede andere Adresse lässt sich eintippen. Räume ohne Adresse können Sie auf einmal zuordnen.
+- Die Adresse des Raums steht dann bei jedem Termin in diesem Raum, im Kalender-Abo und in den Angaben für Google. Das gilt auch für die Gottesdienste aus ChurchTools. Solange ein Raum keine Adresse hat, bleibt alles wie bisher.
+- Termin ohne Raum: Ort und Adresse tragen Sie wie gewohnt frei ein. Ist ein Raum gewählt, zeigt der Editor stattdessen dessen Adresse. Bereits eingetragene Adressen bleiben erhalten und haben Vorrang.
+
 ## ekg-kern 0.16.0
 - Kurzbeschreibung für Google: Unter dem Treffer kann jetzt der Auszug der Seite stehen. Fehlt er, nimmt die Website den Anfang des Textes. Den Auszug tragen Sie im Editor rechts bei der Seite ein.
 - Für die Startseite gibt es das neue Feld „Beschreibung der Website“ unter Gemeinde > Einrichtung.

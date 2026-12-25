@@ -2,7 +2,7 @@
 /**
  * Plugin Name:       EKG Termine
  * Description:       Termine mit Serien, Räumen, Kalender, Kalender-Abo und Gottesdienstangaben. Gibt schema.org-Event-Daten aus, damit Termine in der Google-Suche als Veranstaltung erscheinen können.
- * Version:           0.7.4
+ * Version:           0.8.0
  * Requires at least: 7.0
  * Requires Plugins:  ekg-kern
  * Requires PHP:      8.1
@@ -23,10 +23,11 @@ require_once __DIR__ . '/includes/serien.php';
 require_once __DIR__ . '/includes/daten.php';
 require_once __DIR__ . '/includes/taxonomien.php';
 require_once __DIR__ . '/includes/anzeige.php';
+require_once __DIR__ . '/includes/raumadressen.php';
 require_once __DIR__ . '/includes/ical.php';
 require_once __DIR__ . '/includes/raumpruefung.php';
 
-const EKG_TERMINE_VERSION = '0.7.4';
+const EKG_TERMINE_VERSION = '0.8.0';
 
 /** Felder: Name => [Typ, Standard] */
 function ekg_termine_felder(): array {
@@ -119,6 +120,12 @@ add_action( 'enqueue_block_editor_assets', static function () {
 		EKG_TERMINE_VERSION,
 		true
 	);
+	$adressen = array();
+	foreach ( (array) get_terms( array( 'taxonomy' => 'raum', 'hide_empty' => false, 'fields' => 'ids' ) ) as $raum ) {
+		$adresse                  = ekg_raum_adresse( (int) $raum );
+		$adressen[ (int) $raum ] = $adresse ? ekg_adresse_text( $adresse ) : '';
+	}
+	wp_localize_script( 'ekg-termine-editor', 'ekgRaeume', array( 'adressen' => (object) $adressen, 'pflege' => ekg_raeume_darf() ? admin_url( 'admin.php?page=ekg-raeume' ) : '' ) );
 } );
 
 /** Wandelt den gespeicherten Ortszeit-Wert in ISO 8601 mit Zeitzone, z. B. 2026-12-24T16:30:00+01:00. */
@@ -130,7 +137,7 @@ function ekg_termine_iso( string $value ): string {
 }
 
 /**
- * schema.org/Event als JSON-LD. Wird nur ausgegeben, wenn Beginn und Ort mit Adresse vorhanden sind,
+ * schema.org/Event als JSON-LD. Wird nur ausgegeben, wenn der Beginn und eine Adresse (am Termin oder am Raum) vorhanden sind,
  * denn ohne diese Angaben wertet Google den Termin nicht als Veranstaltung.
  */
 function ekg_termine_schema( WP_Post $post ): ?array {
@@ -139,7 +146,8 @@ function ekg_termine_schema( WP_Post $post ): ?array {
 	// Bei Serien zählt der angezeigte, sonst der nächste Einzeltermin.
 	$anzeige = ekg_termin_einzeln( $post->ID );
 	$start   = ekg_termine_iso( $anzeige['beginn'] ?? (string) $m( 'ekg_beginn' ) );
-	if ( '' === $start || '' === $m( 'ekg_ort' ) || '' === $m( 'ekg_stadt' ) ) {
+	$wo      = ekg_termin_adresse( $post->ID );
+	if ( '' === $start || '' === $wo['ort'] ) {
 		return null;
 	}
 
@@ -152,13 +160,13 @@ function ekg_termine_schema( WP_Post $post ): ?array {
 		'eventAttendanceMode' => 'https://schema.org/OfflineEventAttendanceMode',
 		'location'            => array(
 			'@type'   => 'Place',
-			'name'    => $m( 'ekg_ort' ),
+			'name'    => $wo['name'] ?: ( $wo['strasse'] ?: $wo['ort'] ),
 			'address' => array_filter(
 				array(
 					'@type'           => 'PostalAddress',
-					'streetAddress'   => $m( 'ekg_strasse' ),
-					'postalCode'      => $m( 'ekg_plz' ),
-					'addressLocality' => $m( 'ekg_stadt' ),
+					'streetAddress'   => $wo['strasse'],
+					'postalCode'      => $wo['plz'],
+					'addressLocality' => $wo['ort'],
 					'addressCountry'  => 'DE',
 				)
 			),

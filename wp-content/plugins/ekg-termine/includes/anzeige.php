@@ -447,17 +447,19 @@ add_action( 'init', static function (): void {
 				return '';
 			}
 			$m      = static fn( string $k ) => get_post_meta( $id, $k, true );
-			$adr    = array_filter( array( $m( 'ekg_strasse' ), trim( $m( 'ekg_plz' ) . ' ' . $m( 'ekg_stadt' ) ) ) );
+			$wo     = ekg_termin_adresse( $id );
+			$adr    = array_filter( array( $wo['strasse'], trim( $wo['plz'] . ' ' . $wo['ort'] ) ) );
 			$zeilen = array( 'Wann' => esc_html( ekg_termin_zeit_lang( $t ) ) );
 			if ( $m( 'ekg_serie' ) ) {
 				$zeilen['Wiederholung'] = esc_html( ekg_serie_text( $m( 'ekg_serie' ), $m( 'ekg_beginn' ) ) );
 			}
-			$ort = ekg_termin_ort( $id );
+			$ort = $wo['name'];
 			if ( $ort || $adr ) {
 				$zeilen['Wo'] = implode( '<br>', array_map( 'esc_html', array_filter( array_merge( array( $ort ), $adr ) ) ) );
-				// Eigene Räume liegen an der Adresse der Gemeinde. Zu fremden Orten führt die Adresse, ohne Adresse gibt es keinen Link.
-				$hin            = $adr ? 'https://www.openstreetmap.org/search?query=' . rawurlencode( implode( ', ', $adr ) ) : ( get_the_terms( $id, 'raum' ) && ! $m( 'ekg_ort' ) ? home_url( '/kontakt/#anfahrt' ) : '' );
-				$zeilen['Wo'] .= $hin ? '<br><a class="anfahrt" href="' . esc_url( $hin ) . '"' . ( $adr ? ' rel="noopener"' : '' ) . '>' . ( $adr ? 'Karte bei OpenStreetMap' : 'Anfahrt' ) . '</a>' : '';
+				// Zu Räumen an der Adresse der Gemeinde (und zu Räumen ohne Angabe) führt die eigene Anfahrtsseite, sonst die Adresse. Ein fremder Ort ohne Adresse bekommt keinen Link.
+				$karte          = $adr && EKG_HAUPTBEREICH !== $wo['bereich'];
+				$hin            = $karte ? 'https://www.openstreetmap.org/search?query=' . rawurlencode( implode( ', ', $adr ) ) : ( get_the_terms( $id, 'raum' ) && ! $m( 'ekg_ort' ) ? home_url( '/kontakt/#anfahrt' ) : '' );
+				$zeilen['Wo'] .= $hin ? '<br><a class="anfahrt" href="' . esc_url( $hin ) . '"' . ( $karte ? ' rel="noopener"' : '' ) . '>' . ( $karte ? 'Karte bei OpenStreetMap' : 'Anfahrt' ) . '</a>' : '';
 			}
 			$zeilen += ekg_gottesdienst_angaben( $id );
 			if ( $m( 'ekg_eintritt' ) ) {

@@ -60,6 +60,31 @@ $x = $seite( $serie . '?datum=2027-01-11' );
 $ok( str_contains( $x['titel'], 'Friedensgebet, 11. Januar 2027' ) && str_ends_with( $x['og:url'], '?datum=2027-01-11' ), 'Gewählter Tag einer Serie', $x );
 $ok( str_contains( $seite( $serie . '?datum=2027-01-12' )['titel'], 'jeden Montag' ), 'Tag ohne Termin' );
 
+/* Adressen der Räume */
+$t      = $id( 'beispiel-musical-der-kinder', 'veranstaltung' );
+$kirche = get_term_by( 'slug', 'christuskirche', 'raum' )->term_id;
+$saal   = get_term_by( 'slug', 'clubraum', 'raum' )->term_id;
+$html   = static fn( int $id ): string => wp_remote_retrieve_body( wp_remote_get( get_permalink( $id ) ) );
+$vorher = array(); foreach ( array( $kirche, $saal ) as $r ) { foreach ( array( 'ekg_adresse', 'ekg_strasse', 'ekg_plz', 'ekg_ort' ) as $k ) { $vorher[ $r ][ $k ] = get_term_meta( $r, $k, true ); delete_term_meta( $r, $k ); } }
+$ok( array() === $seite( $pfad( $t ) )['schema'] && str_contains( $html( $t ), '/kontakt/#anfahrt' ), 'Raum ohne Zuordnung: keine geratene Adresse, Seite wie bisher' );
+ekg_raeume_speichern( array( $kirche => array( 'quelle' => 'bereich:' . EKG_HAUPTBEREICH, 'strasse' => '', 'plz' => '', 'ort' => '' ) ) );
+$x = $seite( $pfad( $t ) )['schema'][0]['location'] ?? array(); $d = ekg_bereich_daten( EKG_HAUPTBEREICH );
+$ok( 'Christuskirche' === ( $x['name'] ?? '' ) && $d['strasse'] === $x['address']['streetAddress'] && $d['ort'] === $x['address']['addressLocality'], 'Raum mit Adresse der Gemeinde', $x );
+$ok( str_contains( $html( $t ), esc_html( $d['strasse'] ) ) && str_contains( $html( $t ), '/kontakt/#anfahrt' ), 'Adresse steht am Termin, Anfahrt führt zur eigenen Seite' );
+update_term_meta( $d['id'], 'ekg_strasse', 'Neue Straße 1' ); $ok( 'Neue Straße 1' === ekg_raum_adresse( $kirche )['strasse'], 'Neue Adresse des Bereichs gilt sofort' ); update_term_meta( $d['id'], 'ekg_strasse', $d['strasse'] );
+ekg_raeume_speichern( array( $kirche => array( 'quelle' => 'frei', 'strasse' => 'Am "Markt" 3 \\ <b>x</b>', 'plz' => '12345', 'ort' => 'Musterstadt' ) ) );
+$x = $seite( $pfad( $t ) )['schema'][0]['location']['address'] ?? array();
+$ok( 'Am "Markt" 3 \\ x' === ( $x['streetAddress'] ?? '' ) && '12345' === $x['postalCode'] && str_contains( $html( $t ), 'openstreetmap.org/search' ), 'Freie Adresse am Raum', $x );
+$ok( str_contains( ekg_ical( array( ekg_termin_einzeln( $t ) ) ), 'Musterstadt' ), 'Adresse im Kalender-Abo' );
+update_post_meta( $t, 'ekg_ort', 'Rathausplatz' ); update_post_meta( $t, 'ekg_stadt', 'Beispielhausen' );
+$x = $seite( $pfad( $t ) )['schema'][0]['location'] ?? array(); $ok( 'Rathausplatz' === ( $x['name'] ?? '' ) && 'Beispielhausen' === $x['address']['addressLocality'] && ! isset( $x['address']['postalCode'] ), 'Adresse am Termin hat Vorrang und mischt sich nicht mit dem Raum', $x );
+delete_post_meta( $t, 'ekg_stadt' ); $ok( array() === $seite( $pfad( $t ) )['schema'] && ! str_contains( $html( $t ), 'Musterstadt' ), 'Freier Ort ohne Stadt bekommt nicht die Adresse des Raums' ); delete_post_meta( $t, 'ekg_ort' );
+ekg_raeume_speichern( array( $kirche => array( 'quelle' => 'frei' ), $saal => array( 'quelle' => '' ) ), 'bereich:' . EKG_HAUPTBEREICH );
+$ok( 'Musterstadt' === ekg_raum_adresse( $kirche )['ort'] && EKG_HAUPTBEREICH === ekg_raum_adresse( $saal )['bereich'], 'Übrige Räume auf einmal, vorhandene bleiben' );
+ekg_raeume_speichern( array( $kirche => array( 'quelle' => 'bereich:gibtsnicht' ), $saal => array( 'quelle' => array( 'x' ) ), 999999 => array( 'quelle' => 'frei' ) ) );
+$ok( null === ekg_raum_adresse( $kirche ) && null === ekg_raum_adresse( $saal ), 'Unbekannte Auswahl wird verworfen' );
+foreach ( $vorher as $r => $werte ) { foreach ( $werte as $k => $w ) { '' === $w ? delete_term_meta( $r, $k ) : update_term_meta( $r, $k, $w ); } }
+
 /* Seiten und Personen */
 $bild = (int) get_post_thumbnail_id( $konzert );
 $lang = '<!-- wp:heading --><h2>Überschrift</h2><!-- /wp:heading --><!-- wp:paragraph --><p>Erster Satz.</p><!-- /wp:paragraph --><!-- wp:ekg/kontaktformular /--><!-- wp:paragraph --><p>' . str_repeat( 'Größe zählt ', 40 ) . '</p><!-- /wp:paragraph -->';
