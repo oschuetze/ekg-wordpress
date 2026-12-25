@@ -8,6 +8,7 @@ Plugins und Block-Theme für die Website einer evangelischen Kirchengemeinde mit
 | `ekg-termine` | Termine mit Wiederholung, Kalender, Kalender-Abo, Raumprüfung |
 | `ekg-churchtools` | Gottesdienste, Räume und Belegung aus ChurchTools lesen |
 | `ekg-anmeldung` | Anmeldung zu Terminen mit Warteliste, Kosten und Mails |
+| `ekg-newsletter` | Newsletter mit Zuständigen je Liste, Anmeldung mit Bestätigung, Versand in Paketen |
 | `ekg-gemeindebrief` | Ausgaben mit Archiv, Titelbild und Einleitung aus dem PDF |
 | `ekg-losungen` | Tageslosung aus dem Jahrgang auf dem eigenen Server |
 | `ekg-spenden` | Spendenseite mit Twingle-Formular und Bankverbindung |

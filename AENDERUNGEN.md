@@ -2,6 +2,13 @@
 
 Neueste Fassung je Paket zuerst. Die Überschrift muss genau „## paket version“ lauten, die Punkte erscheinen in WordPress unter „Details der Version ansehen“ und in der Veröffentlichung auf GitHub.
 
+## ekg-newsletter 1.0.0
+- Neues Plugin für Newsletter. Es muss einmal von Hand hochgeladen werden, danach kommen Updates von selbst.
+- Jede Liste hat zuständige Personen. Nur sie schreiben und versenden, ohne sie lässt sich eine Liste nicht einschalten.
+- Bestellt wird über ein Formular auf der Website, wirksam erst nach der Bestätigung per Mail. Jede Ausgabe enthält einen Link zum Abbestellen, danach ist die Adresse sofort gelöscht.
+- Eine Ausgabe entsteht im normalen Editor. Vor dem Versand gibt es Vorschau und Testmail, auf Wunsch einen Zeitpunkt.
+- Öffnungen und Klicks werden nicht ausgewertet.
+
 ## ekg-kirchenfenster 0.9.6
 - Personenlisten: Die Namen nebeneinander stehen auf einer Linie, auch wenn nur manche Fotos einen Bildnachweis haben.
 
