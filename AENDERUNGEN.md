@@ -9,6 +9,9 @@ Neueste Fassung je Paket zuerst. Die Überschrift muss genau „## paket version
 - Eine Ausgabe entsteht im normalen Editor. Vor dem Versand gibt es Vorschau und Testmail, auf Wunsch einen Zeitpunkt.
 - Öffnungen und Klicks werden nicht ausgewertet.
 
+## ekg-gemeinde-neuhausen 1.6.3
+- Datenschutzerklärung: neuer Abschnitt zum Newsletter. Er kommt nur auf neue Websites von selbst. Ist die Seite „Datenschutz“ schon gefüllt, bleibt sie unverändert und der Abschnitt muss dort eingefügt werden.
+
 ## ekg-kirchenfenster 0.9.6
 - Personenlisten: Die Namen nebeneinander stehen auf einer Linie, auch wenn nur manche Fotos einen Bildnachweis haben.
 
