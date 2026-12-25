@@ -2,7 +2,7 @@
 /**
  * Plugin Name:       EKG Gemeindebrief
  * Description:       Ausgaben des Gemeindebriefs mit Archiv. Titelbild und Einleitungstext entstehen beim Bearbeiten aus dem PDF, ohne Zusatzprogramme auf dem Server.
- * Version:           1.0.1
+ * Version:           1.1.0
  * Requires at least: 7.0
  * Requires Plugins:  ekg-kern
  * Requires PHP:      8.1
@@ -15,7 +15,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-const EKG_GEMEINDEBRIEF_VERSION = '1.0.1';
+const EKG_GEMEINDEBRIEF_VERSION = '1.1.0';
 
 /** Lädt das Plugin erst, wenn alles Nötige da ist. Mit einem zu alten EKG Kern bliebe sonst die ganze Website stehen. */
 $ekg_laden = static function (): void {
