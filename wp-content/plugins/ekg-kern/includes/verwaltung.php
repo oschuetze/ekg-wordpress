@@ -110,7 +110,11 @@ function ekg_seite_zeiten(): void {
 }() );" );
 	echo '<h2>Kontaktdaten</h2><table class="form-table">';
 	foreach ( ekg_bereich_felder() as $feld => $name ) {
-		printf( '<tr><th><label for="ekg-%1$s">%2$s</label></th><td><input type="text" class="regular-text" id="ekg-%1$s" name="kontakt[%1$s]" value="%3$s"></td></tr>', esc_attr( $feld ), esc_html( $name ), esc_attr( $daten[ $feld ] ) );
+		if ( 'kartenpunkt' === $feld && EKG_HAUPTBEREICH === $bereich ) {
+			continue;   // steht bei der Kirchengemeinde neben der Adresse für die Anfahrt unter Gemeinde > Einrichtung
+		}
+		$hilfe = 'kartenpunkt' === $feld ? '<p class="description">' . esc_html( ekg_kartenpunkt_hilfe( $daten[ $feld ] ) ) . '</p>' : '';
+		printf( '<tr><th><label for="ekg-%1$s">%2$s</label></th><td><input type="text" class="regular-text" id="ekg-%1$s" name="kontakt[%1$s]" value="%3$s">%4$s</td></tr>', esc_attr( $feld ), esc_html( $name ), esc_attr( $daten[ $feld ] ), $hilfe );
 	}
 	if ( EKG_HAUPTBEREICH !== $bereich ) {
 		$wahl = (string) get_term_meta( $daten['id'], 'ekg_farben', true );
@@ -147,6 +151,9 @@ add_action( 'admin_post_ekg_zeiten', static function (): void {
 	update_term_meta( $id, 'ekg_zeiten_text', sanitize_text_field( $p['zeiten_text'] ?? '' ) );
 	update_term_meta( $id, 'ekg_ausnahmen', ekg_ausnahmen_pruefen( $p['aus'] ?? array() ) );
 	foreach ( array_keys( ekg_bereich_felder() ) as $feld ) {
+		if ( 'kartenpunkt' === $feld && ! isset( $p['kontakt'][ $feld ] ) ) {
+			continue;
+		}
 		$wert = $p['kontakt'][ $feld ] ?? '';
 		update_term_meta( $id, 'ekg_' . $feld, 'mail' === $feld ? sanitize_email( $wert ) : sanitize_text_field( $wert ) );
 	}

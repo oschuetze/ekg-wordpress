@@ -86,6 +86,7 @@ function ekg_bereich_felder(): array {
 		'ort'        => 'Ort',
 		'telefon'    => 'Telefon',
 		'mail'       => 'E-Mail',
+		'kartenpunkt' => 'Punkt auf der Karte',
 		'startseite' => 'Startseite des Bereichs (Adresse, z. B. /kita-sonnenschein/)',
 	);
 }
