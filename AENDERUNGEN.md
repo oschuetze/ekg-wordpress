@@ -2,6 +2,18 @@
 
 Neueste Fassung je Paket zuerst. Die Überschrift muss genau „## paket version“ lauten, die Punkte erscheinen in WordPress unter „Details der Version ansehen“ und in der Veröffentlichung auf GitHub.
 
+## ekg-kern 0.12.0
+- Teamseiten der Kitas: Gruppen haben eine feste Reihenfolge, einstellbar unter Personen > Funktionen.
+- Konten mit der Rolle „Freigabe“ legen Gruppen selbst an.
+- Unter einem Kita-Team steht ein Knopf für eine Nachricht an die Kita, nicht mehr unter jeder Person einer an das Gemeindebüro.
+- Die Reihenfolge der Personen steht jetzt im Kasten „Person“.
+
+## ekg-gemeinde-neuhausen 1.4.0
+- Gruppen für die Teamseiten der Kitas: Füchse, Hasen, Eulen, Sprachförderung, Hauswirtschaftlicher Bereich, Freiwilliges Soziales Jahr.
+
+## ekg-kirchenfenster 0.9.3
+- Teamseiten der Kitas: auf dem Handy zwei Personen nebeneinander, ohne Fotos eine schlichte Namensliste.
+
 ## ekg-kern 0.11.0
 - Neue Fassungen aller EKG-Plugins und des Themes erscheinen unter Dashboard > Aktualisierungen.
 - Unter Gemeinde > Einrichtung steht, wann zuletzt nach Updates gesucht wurde.

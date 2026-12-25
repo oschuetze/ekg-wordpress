@@ -25,7 +25,7 @@ function ekg_abkuerzungen(): array {
 		'post'          => array( 'Nachricht', 'Nachrichten' ),
 		'veranstaltung' => array( 'Termin', 'Termine' ),
 		'page'          => array( 'Seite', 'Seiten' ),
-		'person'        => array( 'Ansprechpartner', 'Ansprechpartner' ),
+		'person'        => $gemeinde ? array( 'Ansprechpartner', 'Ansprechpartner' ) : array( 'Person im Team', 'Unser Team' ),
 	) + ( $gemeinde ? array( 'jahreslosung' => array( 'Jahreslosung', 'Jahreslosungen' ) ) : array() );
 
 	$neu   = array();

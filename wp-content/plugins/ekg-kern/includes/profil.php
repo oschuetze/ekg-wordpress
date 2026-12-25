@@ -273,10 +273,18 @@ function ekg_startwerte_uebernehmen(): void {
 	}
 	update_option( 'ekg_kanaele', $kanaele );
 
+	$reihen = array();
 	foreach ( array( 'gottesdienstformen' => 'gottesdiensttyp', 'raeume' => 'raum', 'funktionen' => 'funktion' ) as $k => $tax ) {
 		foreach ( taxonomy_exists( $tax ) ? $liste( $k ) : array() as $b ) {
 			$slug = sanitize_title( $text( $b['slug'] ?? '' ) );
-			if ( ! $slug || ! $erstmals( $tax . '.' . $slug ) ) {
+			if ( ! $slug ) {
+				continue;
+			}
+			$neu = $erstmals( $tax . '.' . $slug );
+			if ( ! empty( $b['reihe'] ) && 'funktion' === $tax ) {
+				$reihen[ $slug ] = absint( $b['reihe'] );
+			}
+			if ( ! $neu ) {
 				continue;
 			}
 			if ( ! $bestand && ! term_exists( $slug, $tax ) ) {
@@ -286,6 +294,12 @@ function ekg_startwerte_uebernehmen(): void {
 			if ( $t && $text( $b['erkennung'] ?? '' ) && ! get_term_meta( $t->term_id, 'ekg_erkennung', true ) ) {
 				update_term_meta( $t->term_id, 'ekg_erkennung', $text( $b['erkennung'] ) );
 			}
+		}
+	}
+	foreach ( $reihen as $slug => $reihe ) {
+		$t = get_term_by( 'slug', $slug, 'funktion' );
+		if ( $t && $erstmals( 'funktion.' . $slug . '.reihe' ) && '' === get_term_meta( $t->term_id, 'ekg_reihe', true ) ) {
+			update_term_meta( $t->term_id, 'ekg_reihe', $reihe );
 		}
 	}
 	foreach ( function_exists( 'ekg_terminarten' ) ? (array) ( $d['terminarten'] ?? array() ) : array() as $slug => $name ) {

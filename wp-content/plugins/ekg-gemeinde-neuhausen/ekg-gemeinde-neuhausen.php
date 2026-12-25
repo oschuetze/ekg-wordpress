@@ -2,7 +2,7 @@
 /**
  * Plugin Name:       EKG Gemeinde Neuhausen
  * Description:       Startwerte der Ev. Kirchengemeinde Neuhausen a.d.F. für „EKG Kern“: Name, Logo, soziale Medien, Kitas, Gottesdienstformen, Räume, ChurchTools-Nummern, Spendenkonto, YouTube-Kanal, Seiten und Menü, dazu Impressum und Datenschutzerklärung. Änderungen in WordPress haben Vorrang.
- * Version:           1.3.1
+ * Version:           1.4.0
  * Requires at least: 7.0
  * Requires PHP:      8.1
  * Author:            Ev. Kirchengemeinde Neuhausen a.d.F.

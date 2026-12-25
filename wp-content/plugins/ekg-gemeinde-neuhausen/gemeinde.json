@@ -224,6 +224,16 @@
 	"youtube": {
 		"kanal": "UCgc7PtX5kUHSvxPEo-YSyfg"
 	},
+	"funktionen": [
+		{ "slug": "kita-leitung", "name": "Kita-Leitung", "reihe": 10 },
+		{ "slug": "kita-fuechse", "name": "Füchse", "reihe": 20 },
+		{ "slug": "kita-hasen", "name": "Hasen", "reihe": 30 },
+		{ "slug": "kita-eulen", "name": "Eulen", "reihe": 40 },
+		{ "slug": "kita-sprachfoerderung", "name": "Sprachförderung", "reihe": 50 },
+		{ "slug": "kita-hauswirtschaft", "name": "Hauswirtschaftlicher Bereich", "reihe": 60 },
+		{ "slug": "kita-fsj", "name": "Freiwilliges Soziales Jahr", "reihe": 70 },
+		{ "slug": "kita-team", "name": "Kita-Team", "reihe": 80 }
+	],
 	"seiten": {
 		"ueber-uns/kirche": false,
 		"ueber-uns/christuskirche": {

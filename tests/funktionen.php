@@ -257,5 +257,22 @@ $ok( true === apply_filters( 'allowed_block_types_all', true, new WP_Block_Edito
 $ok( 1 === count( ekg_gemeinde_pruefen( array( 'bloecke' => array( 'post' => array( 'an' => array( 'core/columns' ) ), 'gibtsnicht' => array( 'an' => array( 'x' ) ) ) ) ) ), 'Blockauswahl im Gemeinde-Plugin wird geprüft' );
 false === $alt ? delete_option( 'ekg_bloecke' ) : update_option( 'ekg_bloecke', $alt );
 
+/* Teams der weiteren Bereiche */
+$weg = array(); $kita = array_key_first( ekg_weitere_bereiche() );
+$gruppe = static function ( string $name, string $reihe = '' ) use ( &$weg ): int { $t = wp_insert_term( $name, 'funktion' )['term_id']; '' === $reihe || update_term_meta( $t, 'ekg_reihe', $reihe ); $weg[] = static fn() => wp_delete_term( $t, 'funktion' ); return $t; };
+$person = static function ( string $name, string $bereich, array $gruppen, array $meta = array() ) use ( &$weg ): int { $id = wp_insert_post( array( 'post_type' => 'person', 'post_status' => 'publish', 'post_title' => $name, 'meta_input' => $meta ) ); wp_set_object_terms( $id, $bereich, 'bereich' ); wp_set_object_terms( $id, $gruppen, 'funktion' ); $weg[] = static fn() => wp_delete_post( $id, true ); return $id; };
+$konto = static function ( string $rolle ) use ( &$weg, $kita ): int { $id = wp_insert_user( array( 'user_login' => 'pruef-' . $rolle, 'user_pass' => wp_generate_password(), 'role' => $rolle ) ); update_user_meta( $id, 'ekg_bereiche', array( $kita ) ); $weg[] = static fn() => wp_delete_user( $id ); return $id; };
+$ga = $gruppe( 'Prüfgruppe Zebra' ); $gb = $gruppe( 'Prüfgruppe Affe' ); $gc = $gruppe( 'Prüfgruppe Vorn', '1' );
+$p1 = $person( 'Prüfperson Eins', $kita, array( $ga, $gc ) ); $p2 = $person( 'Prüfperson Zwei', $kita, array( $gb ), array( 'ekg_mail' => 'pruef@example.org', 'ekg_mail_zeigen' => true ) ); $p3 = $person( 'Prüfperson Drei', EKG_HAUPTBEREICH, array( $gb ) );
+$x = do_blocks( '<!-- wp:ekg/personen {"bereich":"' . $kita . '"} /-->' );
+$ok( strpos( $x, 'Prüfgruppe Vorn' ) < strpos( $x, 'Prüfgruppe Zebra' ) && strpos( $x, 'Prüfgruppe Zebra' ) < strpos( $x, 'Prüfgruppe Affe' ) && 2 === substr_count( $x, 'Prüfperson Eins' ) && ! str_contains( $x, 'Prüfperson Drei' ), 'Gruppen nach Zahl, dann nach Anlage; Person in zwei Gruppen', $x );
+$ok( 1 === substr_count( $x, '<a class="btn"' ) && str_contains( $x, esc_url( ekg_kontakt_url( $kita ) ) ) && ! str_contains( $x, 'pruef@example.org' ), 'Kita-Team: ein Knopf an die Kita, Mail nur mit Einwilligung', $x );
+$ok( $kita === ekg_person_empfaenger( $p1 ) && 'gemeindebuero' === ekg_person_empfaenger( $p3 ), 'Empfänger passt zum Bereich' );
+update_post_meta( $p1, 'ekg_kontakt_empfaenger', 'gemeindebuero' ); $ok( $kita === ekg_person_empfaenger( $p1 ), 'Auch der alte Vorgabewert führt zur Kita' );
+$kf = $konto( 'ekg_freigabe' ); $kr = $konto( 'ekg_redaktion' );
+$ok( user_can( $kf, 'edit_post', $p1 ) && user_can( $kf, 'publish_post', $p1 ) && ! user_can( $kf, 'edit_post', $p3 ) && ! user_can( $kr, 'publish_post', $p1 ), 'Kita-Konto ändert nur Personen der eigenen Kita' );
+$ok( user_can( $kf, 'edit_term', $ga ) && ! user_can( $kf, 'edit_term', $gb ) && ! user_can( $kf, 'delete_term', $ga ) && user_can( $kf, get_taxonomy( 'funktion' )->cap->edit_terms ) && ! user_can( $kr, get_taxonomy( 'funktion' )->cap->edit_terms ), 'Freigabe legt Gruppen an und ändert keine, die andere Bereiche nutzen' );
+array_map( static fn( $w ) => $w(), array_reverse( $weg ) );
+
 echo $f ? "$f von $n Prüfungen fehlgeschlagen\n" : "alle $n Prüfungen bestanden\n";
 exit( $f ? 1 : 0 );

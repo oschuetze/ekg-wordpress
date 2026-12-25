@@ -321,7 +321,9 @@ input:not([type=checkbox],[type=hidden]),select,textarea{font:inherit;font-weigh
 .entry-content .personen li{margin:0}
 .person-foto{margin:0 0 .7rem} .person-foto img{width:100%;aspect-ratio:1;object-fit:cover}
 .person-foto.leer{aspect-ratio:1;background:linear-gradient(var(--aubergine) 0 0) 28% 28%/22% 22% no-repeat,linear-gradient(var(--logo-rot) 0 0) 28% 60%/22% 22% no-repeat,linear-gradient(#b9aeb7 0 0) 60% 28%/22% 22% no-repeat,linear-gradient(var(--magenta) 0 0) 60% 60%/22% 22% no-repeat,var(--grau-hell)}
-.text .person h3{margin:0;font-size:1.25rem} .aufgabe{font-weight:600;color:var(--text-leise)} .person-kontakt{margin-top:.6rem}
+.text .person h3{margin:0;font-size:1.25rem} .aufgabe{font-weight:600;color:var(--text-leise)} .person-kontakt{margin-top:.6rem;overflow-wrap:anywhere}
+.team-knopf{margin-top:2.4rem} .wp-block-ekg-personen:has(.team-knopf):not(:has(.person-foto img)) .person-foto{display:none}
+@media (max-width:560px){.wp-block-ekg-personen:has(.team-knopf) .personen{grid-template-columns:repeat(2,minmax(0,1fr));gap:1.2rem .9rem}}
 .wp-block-ekg-person-kopf{display:grid;grid-template-columns:minmax(0,17rem) minmax(0,1fr);gap:1.6rem;margin-bottom:1.6rem}
 .zeiten .benannt{display:block} .zeiten .zeit{white-space:nowrap} .oeffnungszeiten .einleitung{margin-bottom:.8rem}
 .schliesszeiten{margin-top:1.6rem;display:grid;gap:1.6rem} .schliesszeiten table{border-collapse:collapse;width:100%;max-width:44rem} .schliesszeiten caption{text-align:left;font-weight:700;font-size:1.25rem;line-height:1.3;color:var(--tafel);padding-bottom:.5rem}

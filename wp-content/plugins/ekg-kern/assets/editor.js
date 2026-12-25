@@ -75,15 +75,18 @@
 
 	function Person() {
 		const [ meta, set ] = useMeta();
+		const reihe = useSelect( ( s ) => s( 'core/editor' ).getEditedPostAttribute( 'menu_order' ) || 0, [] );
+		const { editPost } = useDispatch( 'core/editor' );
 		return el( Panel, { name: 'ekg-person', title: 'Person' },
 			el( Text, { label: 'Aufgabe', value: meta.ekg_aufgabe || '', onChange: set( 'ekg_aufgabe' ), help: 'z. B. Vorsitz oder Bauausschuss' } ),
+			el( Text, { label: 'Reihenfolge', type: 'number', value: String( reihe ), onChange: ( v ) => editPost( { menu_order: parseInt( v, 10 ) || 0 } ), help: 'Kleine Zahlen stehen in der Gruppe weiter vorn, bei gleicher Zahl zählt das Alphabet.' } ),
 			el( Schalter, { label: 'Einwilligung für Foto und Kontaktdaten liegt vor', checked: !! meta.ekg_einwilligung, onChange: set( 'ekg_einwilligung' ), help: meta.ekg_einwilligung ? '' : 'Ohne Einwilligung bleiben Foto, Telefon und E-Mail verborgen.' } ),
 			meta.ekg_einwilligung && el( Text, { label: 'Einwilligung vom', type: 'date', value: meta.ekg_einwilligung_am || '', onChange: set( 'ekg_einwilligung_am' ) } ),
 			el( Text, { label: 'Telefon', value: meta.ekg_telefon || '', onChange: set( 'ekg_telefon' ) } ),
 			el( Schalter, { label: 'Telefon öffentlich zeigen', checked: !! meta.ekg_telefon_zeigen, onChange: set( 'ekg_telefon_zeigen' ) } ),
 			el( Text, { label: 'E-Mail', type: 'email', value: meta.ekg_mail || '', onChange: set( 'ekg_mail' ) } ),
 			el( Schalter, { label: 'E-Mail öffentlich zeigen', checked: !! meta.ekg_mail_zeigen, onChange: set( 'ekg_mail_zeigen' ) } ),
-			el( SelectControl, { __nextHasNoMarginBottom: true, __next40pxDefaultSize: true, label: 'Sonst Knopf zum Formular an', value: meta.ekg_kontakt_empfaenger, options: K.empfaenger, onChange: set( 'ekg_kontakt_empfaenger' ) } )
+			el( SelectControl, { __nextHasNoMarginBottom: true, __next40pxDefaultSize: true, label: 'Sonst Knopf zum Formular an', value: meta.ekg_kontakt_empfaenger || '', options: [ { value: '', label: 'passend zum Bereich' }, ...K.empfaenger ], onChange: set( 'ekg_kontakt_empfaenger' ) } )
 		);
 	}
 
