@@ -165,7 +165,7 @@ add_action( 'init', static function (): void {
 			if ( $punkt ) {
 				[ $b, $l ] = $punkt;
 				$extern    = sprintf( 'https://www.openstreetmap.org/?mlat=%1$.5F&mlon=%2$.5F#map=17/%1$.5F/%2$.5F', $b, $l );
-				$url       = sprintf( 'https://www.openstreetmap.org/export/embed.html?bbox=%.5F%%2C%.5F%%2C%.5F%%2C%.5F&layer=mapnik&marker=%.5F%%2C%.5F', $l - .006, $b - .003, $l + .006, $b + .003, $b, $l );
+				$url       = sprintf( 'https://www.openstreetmap.org/export/embed.html?bbox=%.5F%%2C%.5F%%2C%.5F%%2C%.5F&layer=mapnik&marker=%.5F%%2C%.5F', $l - .0032, $b - .0024, $l + .0032, $b + .0024, $b, $l );
 				$html     .= '<p data-ekg-karte-hinweis>Beim Laden der Karte wird Ihre IP-Adresse an OpenStreetMap übertragen.</p><p><button class="btn" type="button" data-ekg-karte="' . esc_url( $url ) . '" data-ekg-karte-titel="' . esc_attr( 'Karte von OpenStreetMap' . ( '' === $adresse ? '' : ': ' . $adresse ) ) . '">Karte laden</button></p>';
 				wp_enqueue_script( 'ekg-karte', EKG_KERN_URL . 'assets/karte.js', array(), EKG_KERN_VERSION, array( 'in_footer' => true ) );
 			} elseif ( ekg_ist_vorschau() ) {
