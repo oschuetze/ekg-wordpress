@@ -2,6 +2,9 @@
 
 Neueste Fassung je Paket zuerst. Die Überschrift muss genau „## paket version“ lauten, die Punkte erscheinen in WordPress unter „Details der Version ansehen“ und in der Veröffentlichung auf GitHub.
 
+## ekg-kirchenfenster 0.9.6
+- Personenlisten: Die Namen nebeneinander stehen auf einer Linie, auch wenn nur manche Fotos einen Bildnachweis haben.
+
 ## ekg-kirchenfenster 0.9.5
 - Vorschaubild in der Themenübersicht und bei den Aktualisierungen. Es zeigt eine erfundene Gemeinde, die Fotos sind gemeinfrei (CC0, StockSnap und PxHere).
 

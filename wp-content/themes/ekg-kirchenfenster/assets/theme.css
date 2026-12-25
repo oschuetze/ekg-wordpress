@@ -321,10 +321,12 @@ input:not([type=checkbox],[type=hidden]),select,textarea{font:inherit;font-weigh
 .start-losung{padding-bottom:clamp(2.2rem,4.5vw,4rem)} .start-losung .losung{margin:0;background:var(--magenta);color:var(--weiss)} .start-losung .losung h2{color:#fbe3f6} .start-losung .losung blockquote p{font-size:clamp(1.9rem,4vw,3.2rem)}
 .personen{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,17rem),1fr));gap:1.6rem}
 .entry-content .personen li{margin:0}
+/* Foto samt Bildnachweis und Text liegen in zwei gemeinsamen Zeilen. So stehen die Namen auf einer Linie, auch wenn nur manche Fotos einen Nachweis haben. */
+@supports (grid-template-rows:subgrid){.personen>.person{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:subgrid;grid-row:span 2;row-gap:0}}
 .person-foto{margin:0 0 .7rem} .person-foto img{width:100%;aspect-ratio:1;object-fit:cover}
 .person-foto.leer{aspect-ratio:1;background:linear-gradient(var(--aubergine) 0 0) 28% 28%/22% 22% no-repeat,linear-gradient(var(--logo-rot) 0 0) 28% 60%/22% 22% no-repeat,linear-gradient(#b9aeb7 0 0) 60% 28%/22% 22% no-repeat,linear-gradient(var(--magenta) 0 0) 60% 60%/22% 22% no-repeat,var(--grau-hell)}
 .text .person h3{margin:0;font-size:1.25rem} .aufgabe{font-weight:600;color:var(--text-leise)} .person-kontakt{margin-top:.6rem;overflow-wrap:anywhere}
-.team-knopf{margin-top:2.4rem} .wp-block-ekg-personen:has(.team-knopf):not(:has(.person-foto img)) .person-foto{display:none}
+.team-knopf{margin-top:2.4rem} .wp-block-ekg-personen:has(.team-knopf):not(:has(.person-foto img)) .person-foto{display:none} .wp-block-ekg-personen:has(.team-knopf):not(:has(.person-foto img)) .person{display:block;grid-row:auto}
 @media (max-width:560px){.wp-block-ekg-personen:has(.team-knopf) .personen{grid-template-columns:repeat(2,minmax(0,1fr));gap:1.2rem .9rem}}
 .wp-block-ekg-person-kopf{display:grid;grid-template-columns:minmax(0,17rem) minmax(0,1fr);gap:1.6rem;margin-bottom:1.6rem}
 .zeiten .benannt{display:block} .zeiten .zeit{white-space:nowrap} .oeffnungszeiten .einleitung{margin-bottom:.8rem}
