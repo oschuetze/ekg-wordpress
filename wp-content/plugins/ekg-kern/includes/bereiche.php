@@ -217,6 +217,25 @@ add_action( 'pre_get_posts', static function ( WP_Query $q ): void {
 	}
 } );
 
+/** Auswahl „Alle Bereiche“ über den Listen der Verwaltung, zum Beispiel bei Personen. Die Abfrage selbst erledigt WordPress. */
+add_action( 'restrict_manage_posts', static function ( string $typ ): void {
+	if ( ! in_array( $typ, ekg_bereich_typen(), true ) || ! ekg_weitere_bereiche() ) {
+		return;
+	}
+	echo '<label class="screen-reader-text" for="ekg-bereich-filter">Nach Bereich filtern</label>';
+	wp_dropdown_categories( array(
+		'taxonomy'          => 'bereich',
+		'name'              => 'bereich',
+		'id'                => 'ekg-bereich-filter',
+		'value_field'       => 'slug',
+		'selected'          => sanitize_title( (string) get_query_var( 'bereich' ) ),
+		'show_option_none'  => 'Alle Bereiche',
+		'option_none_value' => '',
+		'hide_empty'        => false,
+		'orderby'           => 'name',
+	) );
+} );
+
 /** Spalte „Auch in“ in den Übersichten der Verwaltung. */
 add_action( 'admin_init', static function (): void {
 	foreach ( ekg_teilbare_typen() as $typ ) {

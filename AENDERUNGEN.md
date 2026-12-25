@@ -2,6 +2,9 @@
 
 Neueste Fassung je Paket zuerst. Die Überschrift muss genau „## paket version“ lauten, die Punkte erscheinen in WordPress unter „Details der Version ansehen“ und in der Veröffentlichung auf GitHub.
 
+## ekg-kern 0.12.1
+- Personen, Beiträge, Termine und Seiten lassen sich in der Verwaltung nach Bereich filtern, zum Beispiel nur die Kita Hirtenweg.
+
 ## ekg-testinhalte 1.1.2
 - Neuer Testtermin „Ausflug mit Bild“, er steht unter „Was als Nächstes kommt“.
 - Damit er erscheint: unter Gemeinde > Testinhalte die alten Testinhalte entfernen und neu anlegen.
