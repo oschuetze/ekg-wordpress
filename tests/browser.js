@@ -62,7 +62,7 @@ const teil = async (name, fn) => { try { await fn(); } catch (e) { f++; console.
       await p.screenshot({ path: ziel + '/editor-termin.png' });
       const kopf = p.getByRole('button', { name: 'Bereich', exact: true }); if (await kopf.getAttribute('aria-expanded') !== 'true') await kopf.click(); await p.waitForTimeout(300);
       ok(await p.getByRole('button', { name: 'Bereiche', exact: true }).count() === 0, 'nur ein Kasten für den Bereich');
-      await p.getByLabel('Gehört zu', { exact: true }).selectOption({ label: 'Kindertagesstätte Hirtenweg' }); await p.getByLabel('Kirchengemeinde', { exact: true }).check(); await p.screenshot({ path: ziel + '/editor-bereich.png' });
+      await p.getByRole('combobox', { name: 'Bereich', exact: true }).selectOption({ label: 'Kindertagesstätte Hirtenweg' }); await p.getByLabel('Kirchengemeinde', { exact: true }).check(); await p.screenshot({ path: ziel + '/editor-bereich.png' });
       const gespeichert = await p.evaluate(async () => { const e = wp.data.dispatch('core/editor'); e.editPost({ title: 'Bereichstest' }); await e.savePost(); const x = wp.data.select('core/editor').getCurrentPost(); const r = [x.bereich.length, x.meta.ekg_auch_in.join()]; await wp.apiFetch({ path: '/wp/v2/veranstaltung/' + x.id + '?force=true', method: 'DELETE' }); return r.join('|'); });
       ok(gespeichert === '1|kirchengemeinde', 'Bereich und zusätzliche Anzeige gespeichert', gespeichert);
       const seite = await p.evaluate(() => wp.apiFetch({ path: '/wp/v2/pages?slug=gottesdienste' }).then(r => r[0].id));

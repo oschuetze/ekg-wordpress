@@ -29,7 +29,7 @@
 		const auch = ( meta.ekg_auch_in || [] ).filter( ( s ) => s && s !== aktuell.slug );
 		return el( Panel, { name: 'ekg-bereich', title: 'Bereich' },
 			el( Zeile, {}, el( SelectControl, {
-				__nextHasNoMarginBottom: true, __next40pxDefaultSize: true, label: 'Gehört zu', value: String( aktuell.id ),
+				__nextHasNoMarginBottom: true, __next40pxDefaultSize: true, label: 'Bereich', value: String( aktuell.id ),
 				options: K.bereiche.filter( ( b ) => b.eigener || b === aktuell ).map( ( b ) => ( { value: String( b.id ), label: b.name } ) ),
 				onChange: ( id ) => {
 					const neu = K.bereiche.find( ( b ) => String( b.id ) === id );

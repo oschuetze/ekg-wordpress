@@ -2,6 +2,14 @@
 
 Neueste Fassung je Paket zuerst. Die Überschrift muss genau „## paket version“ lauten, die Punkte erscheinen in WordPress unter „Details der Version ansehen“ und in der Veröffentlichung auf GitHub.
 
+## ekg-kern 0.17.0
+- Der Filter heißt jetzt in allen Listen „Bereiche“ und sieht überall gleich aus. Bei den Funktionen hieß er bisher „Gehört zu“, ebenso die Spalte dort.
+- Auch bei Seiten und Personen steht die Zeile „Bereiche“ jetzt über der Liste, mit der Zahl der Einträge. Sie ersetzt das Auswahlfeld „Alle Bereiche“.
+- Beim Bearbeiten heißt das Feld „Gehört zu“ jetzt „Bereich“, denn dort wird genau einer gewählt.
+
+## ekg-anmeldung 1.1.1
+- Anmeldungen: Die Übersicht zeigt jetzt den Bereich jedes Termins und lässt sich danach filtern. Dafür muss EKG Kern 0.17.0 installiert sein.
+
 ## ekg-kern 0.16.2
 - Beiträge und Termine: Über der Liste steht jetzt eine Zeile „Bereich“ mit der Kirchengemeinde und den Kitas, dahinter die Zahl der Einträge. Ein Klick zeigt nur diesen Bereich. Das bisherige Auswahlfeld „Alle Bereiche“ entfällt dort.
 - Suche, Status und Monat lassen sich damit kombinieren.
