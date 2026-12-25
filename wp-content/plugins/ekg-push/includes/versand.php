@@ -86,8 +86,15 @@ function ekg_push_vormerken( WP_Post $post ): bool {
 		'bis'      => (int) $wpdb->get_var( 'SELECT MAX(id) FROM ' . ekg_push_tabelle( 'abos' ) ),   // phpcs:ignore
 	) );
 	ekg_push_planen( 0 );
+	// WordPress startet seinen Cron höchstens einmal je Minute. Darauf allein ist kein Verlass, deshalb nach Möglichkeit gleich hier
+	// weitermachen, sobald die Antwort an den Browser draußen ist. Sonst übernimmt der Editor (assets/editor.js).
 	if ( wp_doing_cron() ) {
-		add_action( 'shutdown', 'ekg_push_weiter' );   // geplante Veröffentlichung: gleich hier weitermachen
+		add_action( 'shutdown', 'ekg_push_weiter' );   // geplante Veröffentlichung
+	} elseif ( function_exists( 'fastcgi_finish_request' ) ) {
+		add_action( 'shutdown', static function (): void {
+			fastcgi_finish_request();
+			ekg_push_weiter();
+		} );
 	} else {
 		spawn_cron();
 	}

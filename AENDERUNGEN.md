@@ -2,15 +2,27 @@
 
 Neueste Fassung je Paket zuerst. Die Überschrift muss genau „## paket version“ lauten, die Punkte erscheinen in WordPress unter „Details der Version ansehen“ und in der Veröffentlichung auf GitHub.
 
+## ekg-push 1.0.1
+- Push-Nachrichten gehen nach dem Veröffentlichen immer sofort hinaus. Bisher konnte es dauern, bis wieder jemand die Website aufrief.
+
 ## ekg-push 1.0.0
 - Neu: Push-Nachrichten aufs Handy und auf den Rechner, ohne App und ohne fremden Anbieter.
 - Beim Veröffentlichen von Nachrichten, Terminen, Gemeindebriefen und Seiten lässt sich eine Push-Nachricht mitschicken, mit eigenem Text und Bild. Voreingestellt ist aus.
 - Auf der neuen Seite „Push-Nachrichten“ schalten Besucherinnen und Besucher sie ein und wählen die Bereiche, zum Beispiel nur eine Kita.
 - Unter Gemeinde > Push-Nachrichten stehen die Zahl der Geräte und alle verschickten Nachrichten.
 
-## ekg-gemeinde-neuhausen 1.6.2
+## ekg-gemeinde-neuhausen 1.7.1
 - Datenschutzerklärung ergänzt: Abschnitt „Push-Nachrichten“.
 - Eine schon gefüllte Seite „Datenschutz“ ändert sich dadurch nicht, der Abschnitt wird dort in WordPress eingefügt.
+
+## ekg-kern 0.15.0
+- Karte von OpenStreetMap bei der Anfahrt, für die Kirchengemeinde und für jede Kita mit eigener Adresse. Sie lädt erst nach einem Klick auf „Karte laden“.
+- Auf den Seiten „Anmeldung & Kontakt“ der Kitas kommt der Abschnitt „Anfahrt“ dazu. Eine schon bearbeitete Seite bleibt, wie sie ist: Dort bitte im Editor den Block „Karte (Zwei-Klick)“ einfügen.
+- Der Punkt auf der Karte steht bei der Kirchengemeinde unter Gemeinde > Einrichtung, bei den Kitas unter Gemeinde > Öffnungszeiten & Kontakt.
+- Adresse und Link zu OpenStreetMap bleiben stehen, wenn die Karte geladen ist.
+
+## ekg-gemeinde-neuhausen 1.7.0
+- Kartenpunkte für Christuskirche, Kita Hirtenweg und Kindergarten Horber Wald, dazu die Anschriften der beiden Kitas. Schon eingetragene Angaben bleiben.
 
 ## ekg-kirchenfenster 0.9.6
 - Personenlisten: Die Namen nebeneinander stehen auf einer Linie, auch wenn nur manche Fotos einen Bildnachweis haben.

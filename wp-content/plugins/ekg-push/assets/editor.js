@@ -124,7 +124,25 @@
 		);
 	}
 
-	wp.plugins.registerPlugin( 'ekg-push', { icon: null, render: () => el( wp.element.Fragment, {},
+	/** Treibt den Versand nach dem Veröffentlichen an, auch wenn der Kasten zugeklappt ist. */
+	function Antrieb() {
+		const { id, los } = useSelect( ( s ) => {
+			const ed = s( 'core/editor' );
+			return { id: ed.getCurrentPostId(), los: ! ed.isSavingPost() && 'publish' === ed.getCurrentPost().status && !! ed.getCurrentPost().meta?.ekg_push?.an };
+		} );
+		useEffect( () => {
+			if ( ! los ) { return; }
+			let uhr, versuche = 0;
+			const weiter = () => wp.apiFetch( { path: '/ekg-push/v1/inhalt/' + id } ).then( ( s ) => s.nachrichten.some( ( n ) => ! n.fertig ), () => true ).then( ( offen ) => {
+				if ( offen && ++versuche < 100 && null !== uhr ) { uhr = setTimeout( weiter, 2000 ); }
+			} );
+			weiter();
+			return () => { clearTimeout( uhr ); uhr = null; };
+		}, [ id, los ] );
+		return null;
+	}
+
+	wp.plugins.registerPlugin( 'ekg-push', { icon: null, render: () => el( wp.element.Fragment, {}, el( Antrieb ),
 		el( wp.editor.PluginDocumentSettingPanel, { name: 'ekg-push', title: 'Push-Nachricht' }, el( Inhalt ) ),
 		el( wp.editor.PluginPrePublishPanel, { title: 'Push-Nachricht', initialOpen: true }, el( Inhalt ) )
 	) } );

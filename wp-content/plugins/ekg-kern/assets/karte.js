@@ -1,4 +1,4 @@
-/* Zwei-Klick-Karte: ersetzt den Hinweis erst nach dem Klick durch die Karte. */
+/* Zwei-Klick-Karte: ersetzt Hinweis und Knopf erst nach dem Klick durch die Karte. Adresse und Link bleiben stehen. */
 document.addEventListener( 'click', function ( e ) {
 	const knopf = e.target.closest( '[data-ekg-karte]' );
 	if ( ! knopf ) {
@@ -6,10 +6,10 @@ document.addEventListener( 'click', function ( e ) {
 	}
 	const rahmen = document.createElement( 'iframe' );
 	rahmen.src = knopf.dataset.ekgKarte;
-	rahmen.title = 'Karte von OpenStreetMap';
+	rahmen.title = knopf.dataset.ekgKarteTitel;
 	rahmen.className = 'karte';
-	const kasten = knopf.closest( '.zwei-klick' );
-	kasten.replaceChildren( rahmen );
 	rahmen.tabIndex = 0;
+	knopf.closest( '.zwei-klick' ).querySelector( '[data-ekg-karte-hinweis]' ).remove();
+	knopf.parentElement.replaceWith( rahmen );
 	rahmen.focus();
 } );
