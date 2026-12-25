@@ -12,6 +12,10 @@ Neueste Fassung je Paket zuerst. Die Überschrift muss genau „## paket version
 - Im Titel für Google und im Browser-Tab steht bei Terminen das Datum, zum Beispiel „Gottesdienst, 27. Dezember 2026“. Regelmäßige Termine nennen ihren Rhythmus, zum Beispiel „jeden Montag“. Auf der Seite selbst ändert sich nichts.
 - Die Kurzbeschreibung eines Termins nennt Zeit und Ort. Dafür ist ekg-kern 0.16.0 nötig.
 
+## ekg-gemeindebrief 1.1.1
+- Startseite: Titelbild und Text passen wieder in den Kasten. Ein querformatiges Titelbild steht dort über dem Text, ein hochformatiges daneben.
+- Titel der Ausgabe: Wird die Jahreszahl eingetippt, bleibt der Titel nicht mehr bei „Dezember 2“ stehen.
+
 ## ekg-kirchenfenster 0.9.7
 - Kitas: Die Wegzeile über der Überschrift beginnt jetzt bei der Kita statt bei der Kirchengemeinde. Auf der Startseite der Kita entfällt sie.
 - Nachrichten, Termine und Personen einer Kita führen in der Wegzeile zurück zu den Seiten dieser Kita.

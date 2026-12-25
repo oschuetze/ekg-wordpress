@@ -1,5 +1,5 @@
-.gemeindebrief{display:grid;grid-template-columns:minmax(0,15rem) minmax(0,1fr);gap:clamp(1.2rem,3vw,2.6rem);align-items:center;padding:clamp(1.2rem,2.5vw,2rem);background:var(--ruhig,#f5edf3);color:var(--tafel,#2b0a28)}
-.gemeindebrief.quer{grid-template-columns:minmax(0,26rem) minmax(0,1fr)}
+.gemeindebrief-aktuell,.gemeindebrief-archiv{container-type:inline-size}   /* Die Anordnung richtet sich nach dem Platz im Block, auf der Startseite ist er schmal. */
+.gemeindebrief{display:grid;grid-template-columns:minmax(0,1fr);gap:clamp(1.2rem,3vw,2.6rem);align-items:start;padding:clamp(1.2rem,2.5vw,2rem);background:var(--ruhig,#f5edf3);color:var(--tafel,#2b0a28)}
 .gemeindebrief .titelbild{display:block} .gemeindebrief img,.gemeindebriefe img,.gemeindebrief-kopf img{width:100%;height:auto;border:1px solid var(--grau,#d8dbde);background:#fff}
 .gemeindebrief .ausgabe{font-weight:600}
 .gemeindebrief h2,.gemeindebrief h3,.text .gemeindebrief h2,.text .gemeindebrief h3{margin:.1rem 0 .6rem;font-size:clamp(1.5rem,2.6vw,2rem);font-weight:700;color:var(--aubergine,#591855)}
@@ -9,5 +9,6 @@
 .gemeindebriefe li{margin:0} .gemeindebriefe a{display:block;color:var(--tafel,#2b0a28);text-decoration:none;line-height:1.35} .gemeindebriefe a:hover span{text-decoration:underline}
 .gemeindebriefe strong{display:block;margin-top:.6rem} .ohne-titelbild{display:grid!important;place-items:center;aspect-ratio:210/297;padding:1rem;background:var(--rose-hell,#f6dfd4);color:var(--tafel,#2b0a28);font-weight:600;text-align:center;text-decoration:none!important}
 .gemeindebrief-kopf{max-width:26rem}
-@media (max-width:760px){.gemeindebrief.quer{grid-template-columns:1fr}}
-@media (max-width:560px){.gemeindebrief{grid-template-columns:1fr} .gemeindebrief:not(.quer) .titelbild{max-width:12rem}}
+.gemeindebrief:not(.quer) .titelbild{max-width:15rem}
+@container (min-width:30rem){.gemeindebrief:not(.quer){grid-template-columns:minmax(0,2fr) minmax(0,3fr)}}
+@container (min-width:46rem){.gemeindebrief:not(.quer){grid-template-columns:15rem minmax(0,1fr)} .gemeindebrief.quer{grid-template-columns:minmax(0,2fr) minmax(0,3fr)}}
