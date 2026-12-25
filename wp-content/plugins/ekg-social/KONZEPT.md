@@ -1,10 +1,10 @@
 # Auf Social Media teilen: Konzept und Einrichtung
 
-Stand: 24.12.2026 · Prototyp 0.3.0 (Canva, Instagram-Bild mit Text, Formatfilter) · Plugins `ekg-social` und `ekg-termine`
+Stand: 26.12.2026 · Version 0.4.0 (Vorrat, Planen und Wiederholen) · Plugins `ekg-social` und `ekg-termine`
 
 ## 1. Ziel
 
-Etwa ein- bis zweimal pro Woche soll eine Seite, ein Beitrag oder ein Termin der Website auf **Facebook**, **Instagram** und im **Google-Unternehmensprofil** erscheinen. Pro Kanal lässt sich der Text anpassen, das Bild wird automatisch passend zugeschnitten. Es gibt keinen Redaktionskalender, keine Kosten und kein Abo. X ist bewusst weggelassen, weil das automatische Posten dort Geld kostet.
+Etwa ein- bis zweimal pro Woche soll eine Seite, ein Beitrag oder ein Termin der Website auf **Facebook**, **Instagram** und im **Google-Unternehmensprofil** erscheinen. Pro Kanal lässt sich der Text anpassen, das Bild wird automatisch passend zugeschnitten. Beiträge lassen sich vorbereiten, für Tag und Uhrzeit planen und später wiederholen. Es gibt keine Kosten und kein Abo. X ist bewusst weggelassen, weil das automatische Posten dort Geld kostet.
 
 Zusätzlich gibt das Plugin `ekg-termine` für jeden Termin strukturierte Daten nach schema.org aus. So kann Google ihn in der Suche als Veranstaltung zeigen, ganz ohne Social Media.
 
@@ -23,6 +23,11 @@ Oben rechts im Block-Editor gibt es ein neues Symbol **„Teilen“** (Pfeil-Sym
 5. **Eigenes Bild pro Kanal:** In jedem Kanal-Bereich gibt es „Bild aus der Mediathek“ (bei Instagram „Hintergrund …“). Im Auswahlfenster steht der neue Filter **„Alle Formate / Instagram Hochformat / …“** (siehe Abschnitt 3).
    **Mit Canva** (wenn eingerichtet): In jedem Kanal-Bereich gibt es **„In Canva gestalten“**. Canva öffnet sich in einem neuen Tab mit einem Design in genau der richtigen Größe. Als Startbild dient der Zuschnitt nach Fokuspunkt. Dort kann man Text aufs Bild setzen, Vorlagen und Markenfarben nutzen, Hintergründe entfernen oder KI-Bilder erzeugen. Mit **„Zurück zur Website“** oben in Canva kommt man wieder in den Editor, und das fertige Bild wird automatisch als Bild für diesen Kanal übernommen. „Aus Canva übernehmen“ holt den aktuellen Stand auch ohne diesen Knopf. „Wieder das gemeinsame Bild nehmen“ macht es rückgängig.
 6. **Senden:** Ein Knopf, „Jetzt teilen“, danach eine Rückfrage, an welche Kanäle gesendet wird. Danach erscheint pro Kanal das Ergebnis mit Link zum Beitrag oder eine verständliche Fehlermeldung.
+7. **Für später planen:** Tag und Uhrzeit wählen, „Einplanen“. Gesendet wird an die eingeschalteten Kanäle, und zwar mit dem Text und Bild, die dann am Beitrag stehen. Ein Entwurf lässt sich schon einplanen, muss bis dahin aber freigegeben sein.
+
+**Vorrat:** Unter „Social Media > Beitrag vorbereiten“ entstehen Beiträge, die nur auf Social Media erscheinen. Auf der Website sind sie nicht zu sehen. Ein Link ist freiwillig. „Freigeben“ heißt hier: darf gesendet werden.
+
+**Übersicht:** „Social Media > Geplant & gesendet“ zeigt Geplantes, Gesendetes und Fehlgeschlagenes. Dort lässt sich die Zeit ändern, eine Planung löschen und mit „Nochmal planen“ ein alter Beitrag wiederholen.
 
 Regeln:
 - Solange niemand einen Text ändert, folgt der Vorschlag automatisch Titel und Auszug. Wer einen Text ändert, behält seine Fassung. „Vorschlag wiederherstellen“ setzt sie zurück.
@@ -40,6 +45,8 @@ Regeln:
 | Verbindung Google | Option `ekg_social_google` | Refresh-Token, gewählter Standort `accounts/…/locations/…` |
 | Canva | Option `ekg_social_settings` (Client-ID, Secret), Benutzer-Meta `ekg_social_canva_token` (pro Person, verschlüsselt), Post-Meta `ekg_social_canva` | Je Kanal: Design-ID, Bearbeitungslink, Format, Person, übernommenes Bild |
 | Texte pro Beitrag | Post-Meta `ekg_social` (JSON) | Bild-ID, eigenes Bild je Kanal (`bilder`, z. B. aus Canva), je Kanal: an/aus, Text, Instagram-Format, Google-Typ, Event-Titel, Beginn, Ende, Schaltfläche. Leere Texte bedeuten „Vorschlag verwenden“. |
+| Vorrat | Inhaltstyp `ekg_social_beitrag`, Post-Meta `ekg_social_link` | Nicht öffentlich, auch nicht über REST |
+| Planung | Tabelle `ekg_social_sendungen`, Cron-Haken `ekg_social_faellig` und stündlich `ekg_social_nachsehen` | Beitrag, Zeitpunkt (UTC), Kanäle, Stand (geplant, laeuft, fertig, fehler, gestoppt), Ergebnis, Person |
 | Protokoll | Post-Meta `ekg_social_protokoll` (JSON) | Die letzten 30 Sendungen: Kanal, Zeit, Person, Erfolg, Link oder Fehler |
 | Instagram-Bild | Einstellungen `ig_hintergrund` (Medien-ID), `absender`; Felder in `ekg_social.instagram`: `overlay`, `bild_titel`, `bild_zeile`, `bild_ort`, `stil` | Fertige Bilder als `uploads/ekg-social/ig-<Beitrag>-<Prüfsumme>.jpg`, alte Vorschauen werden nach einer Stunde gelöscht. Schrift Sarabun (OFL-Lizenz) liegt im Plugin unter `assets/fonts`. |
 | Format | Medien-Meta `ekg_format` | `ig_hoch`, `ig_quadrat`, `facebook`, `google`, `quer`, `hoch`; beim Hochladen gesetzt, vorhandene Bilder werden einmalig nachgetragen |
@@ -133,7 +140,7 @@ Der Block erscheint nur, wenn **Beginn, Ort und Stadt** ausgefüllt sind. Ohne d
 
 ## 8. Was der Prototyp (noch) nicht kann
 
-- Planen auf einen späteren Zeitpunkt (bewusst weggelassen, kein Kalender). Wer später posten will, teilt später.
+- Auf die Minute genau senden. Geplantes geht beim ersten Seitenaufruf nach dem Zeitpunkt hinaus (WP-Cron), spätestens 12 Stunden danach, sonst gar nicht. Genauer wird es, wenn ein Dienst alle 5 bis 15 Minuten `/wp-cron.php` aufruft.
 - Mehrere Bilder (Karussell) und Videos/Reels.
 - Ein eingebautes Fokuspunkt-Feld in der Mediathek. Der Fokuspunkt wird in der Teilen-Seitenleiste gesetzt.
 - Einbettung ins Block-Theme: Die beiden Plugins sind eigenständig. Das spätere Theme kann den Termine-Typ übernehmen oder erweitern (Hervorheben, Kalenderfilter, Kalender-Abo).

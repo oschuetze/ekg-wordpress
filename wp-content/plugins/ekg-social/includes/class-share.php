@@ -155,17 +155,37 @@ final class EKG_Social_Share {
 	public static function rest_share( WP_REST_Request $r ) {
 		$post = get_post( (int) $r['id'] );
 		if ( 'publish' !== $post->post_status ) {
-			return new WP_Error( 'ekg_social_status', 'Bitte zuerst veröffentlichen. Erst dann funktionieren Link und Bild.', array( 'status' => 400 ) );
+			return new WP_Error( 'ekg_social_status', 'Bitte zuerst veröffentlichen oder freigeben.', array( 'status' => 400 ) );
 		}
+		// Die Angaben selbst speichert der Editor. Hier nicht überschreiben: Leere Felder sollen dem Beitrag weiter folgen.
+		$daten      = self::sanitize( (array) $r['daten'] );
+		$kanaele    = array_values( array_intersect( self::KANAELE, (array) $r['kanaele'] ) );
+		$ergebnisse = self::senden( $post, $kanaele, $daten, wp_get_current_user()->display_name );
+		if ( is_wp_error( $ergebnisse ) ) {
+			return $ergebnisse;
+		}
+		if ( $ergebnisse ) {
+			EKG_Social_Planung::merken( $post->ID, $ergebnisse, $daten );
+		}
+		return rest_ensure_response(
+			array(
+				'ergebnisse' => $ergebnisse,
+				'protokoll'  => self::log( $post->ID ),
+			)
+		);
+	}
+
+	/**
+	 * Sendet an die Kanäle und schreibt das Protokoll, für „Jetzt teilen“ und für geplante Beiträge.
+	 *
+	 * @return array|WP_Error Ergebnis je Kanal
+	 */
+	public static function senden( WP_Post $post, array $kanaele, array $daten, string $wer ) {
 		$lock = 'ekg_social_lock_' . $post->ID;
 		if ( get_transient( $lock ) ) {
 			return new WP_Error( 'ekg_social_busy', 'Dieser Beitrag wird gerade schon geteilt.', array( 'status' => 409 ) );
 		}
 		set_transient( $lock, 1, 2 * MINUTE_IN_SECONDS );
-
-		$daten   = self::sanitize( (array) $r['daten'] );
-		$kanaele = array_values( array_intersect( self::KANAELE, (array) $r['kanaele'] ) );
-		update_post_meta( $post->ID, self::META, wp_slash( wp_json_encode( $daten ) ) );
 
 		$ergebnisse = array();
 		foreach ( $kanaele as $kanal ) {
@@ -182,25 +202,19 @@ final class EKG_Social_Share {
 				'test'   => $e['test'],
 				'url'    => $e['url'] ?? '',
 				'fehler' => $e['fehler'] ?? '',
-				'nutzer' => wp_get_current_user()->display_name,
+				'nutzer' => $wer,
 			);
 		}
 		update_post_meta( $post->ID, self::LOG_META, wp_slash( wp_json_encode( array_slice( $log, -30 ) ) ) );
 		delete_transient( $lock );
-
-		return rest_ensure_response(
-			array(
-				'ergebnisse' => $ergebnisse,
-				'protokoll'  => array_slice( $log, -30 ),
-			)
-		);
+		return $ergebnisse;
 	}
 
 	private static function share_one( WP_Post $post, string $kanal, array $daten ): array {
 		$status = EKG_Social_Settings::status();
 		$test   = $status['testmodus'];
 		$d      = $daten[ $kanal ];
-		$link   = get_permalink( $post );
+		$link   = EKG_Social_Vorschlag::link( $post );
 
 		if ( ! $test && ! $status[ $kanal ]['bereit'] ) {
 			return array( 'ok' => false, 'test' => false, 'fehler' => 'Kanal ist nicht verbunden (Einstellungen → Social Media).' );
@@ -239,7 +253,7 @@ final class EKG_Social_Share {
 
 		// Was gesendet wird (für Testmodus und Fehlersuche)
 		$payload = match ( $kanal ) {
-			'facebook'  => array( 'message' => $d['text'], 'link' => $bild ? null : $link, 'bild' => $bild['url'] ?? null ),
+			'facebook'  => array( 'message' => $d['text'], 'link' => $bild || ! $link ? null : $link, 'bild' => $bild['url'] ?? null ),
 			'instagram' => array( 'caption' => $d['text'], 'image_url' => $bild['url'], 'alt_text' => $alt ),
 			'google'    => EKG_Social_Google::build_post( $d + array( 'link' => $link ), $bild['url'] ?? null ),
 		};
