@@ -226,9 +226,9 @@
 	},
 	"funktionen": [
 		{ "slug": "kita-leitung", "name": "Kita-Leitung", "reihe": 10 },
-		{ "slug": "kita-fuechse", "name": "Füchse", "reihe": 20 },
-		{ "slug": "kita-hasen", "name": "Hasen", "reihe": 30 },
-		{ "slug": "kita-eulen", "name": "Eulen", "reihe": 40 },
+		{ "slug": "kita-fuechse", "name": "Füchse", "reihe": 20, "bereich": "hirtenweg" },
+		{ "slug": "kita-hasen", "name": "Hasen", "reihe": 30, "bereich": "hirtenweg" },
+		{ "slug": "kita-eulen", "name": "Eulen", "reihe": 40, "bereich": "hirtenweg" },
 		{ "slug": "kita-sprachfoerderung", "name": "Sprachförderung", "reihe": 50 },
 		{ "slug": "kita-hauswirtschaft", "name": "Hauswirtschaftlicher Bereich", "reihe": 60 },
 		{ "slug": "kita-fsj", "name": "Freiwilliges Soziales Jahr", "reihe": 70 },

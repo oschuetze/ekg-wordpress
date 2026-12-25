@@ -105,7 +105,7 @@ Liste mit `slug` und `name`. Gleiche Namen wie in ChurchTools verwenden, dann ve
 
 ### `funktionen`
 
-Zusätzliche Funktionen für Ansprechpartner und Gruppen für Kita-Teams (zum Beispiel „Sternengruppe“), Liste mit `slug`, `name` und freiwillig `reihe`. Sie sind die Überschriften auf den Teamseiten. Kleine Zahlen bei `reihe` stehen oben, am besten in Zehnerschritten. Namen von Personen gehören nicht hierher, die werden in WordPress eingetragen. Schon vorhanden: `pfarramt`, `gemeindebuero`, `kirchengemeinderat`, `jugendreferent`, `mesnerdienst`, `hausmeister`, `kita-leitung`, `kita-team`.
+Zusätzliche Funktionen für Ansprechpartner und Gruppen für Kita-Teams (zum Beispiel „Sternengruppe“), Liste mit `slug`, `name` und freiwillig `reihe` und `bereich`. `bereich` ist der `slug` der Einrichtung, zu der eine Gruppe gehört, ohne Angabe steht sie überall zur Auswahl. Sie sind die Überschriften auf den Teamseiten. Kleine Zahlen bei `reihe` stehen oben, am besten in Zehnerschritten. Namen von Personen gehören nicht hierher, die werden in WordPress eingetragen. Schon vorhanden: `pfarramt`, `gemeindebuero`, `kirchengemeinderat`, `jugendreferent`, `mesnerdienst`, `hausmeister`, `kita-leitung`, `kita-team`.
 
 ### `churchtools`
 

@@ -272,6 +272,15 @@ update_post_meta( $p1, 'ekg_kontakt_empfaenger', 'gemeindebuero' ); $ok( $kita =
 $kf = $konto( 'ekg_freigabe' ); $kr = $konto( 'ekg_redaktion' );
 $ok( user_can( $kf, 'edit_post', $p1 ) && user_can( $kf, 'publish_post', $p1 ) && ! user_can( $kf, 'edit_post', $p3 ) && ! user_can( $kr, 'publish_post', $p1 ), 'Kita-Konto ändert nur Personen der eigenen Kita' );
 $ok( user_can( $kf, 'edit_term', $ga ) && ! user_can( $kf, 'edit_term', $gb ) && ! user_can( $kf, 'delete_term', $ga ) && user_can( $kf, get_taxonomy( 'funktion' )->cap->edit_terms ) && ! user_can( $kr, get_taxonomy( 'funktion' )->cap->edit_terms ), 'Freigabe legt Gruppen an und ändert keine, die andere Bereiche nutzen' );
+add_post_meta( $p1, 'ekg_leitet', $ga ); update_post_meta( $p1, 'ekg_aufgabe', 'Leitung' ); $person( 'Aaron Prüf', $kita, array( $ga ), array( 'ekg_aufgabe' => 'Erzieher' ) );
+$x = do_blocks( '<!-- wp:ekg/personen {"bereich":"' . $kita . '"} /-->' ); $z = strstr( strstr( $x, 'Prüfgruppe Zebra' ), 'Prüfgruppe Affe', true );
+$ok( strpos( $z, 'Prüfperson Eins' ) < strpos( $z, 'Aaron Prüf' ) && str_contains( $z, '<p class="aufgabe">Gruppenleitung</p>' ) && str_contains( $z, 'Erzieher' ) && 1 === substr_count( $x, 'Gruppenleitung' ) && str_contains( $x, '<p class="aufgabe">Leitung</p>' ), 'Gruppenleitung steht nur in ihrer Gruppe und dort zuerst', $x );
+$ok( 'Gruppenleitung' === ekg_person_aufgabe( $p1, $ga ) && 'Leitung' === ekg_person_aufgabe( $p1, $gc ), 'Aufgabe je Gruppe' );
+$andere = array_keys( ekg_weitere_bereiche() )[1] ?? EKG_HAUPTBEREICH; update_term_meta( $gc, 'ekg_bereich', $andere );
+$ok( $andere === ekg_funktion_bereich( $gc ) && ! user_can( $kf, 'edit_term', $gc ) && user_can( $kf, 'edit_term', $ga ), 'Gruppe einer anderen Einrichtung bleibt für das Kita-Konto gesperrt' );
+wp_set_current_user( $kf ); $_POST['ekg_bereich'] = $andere; $gd = $gruppe( 'Prüfgruppe Neu' ); unset( $_POST['ekg_bereich'] ); wp_set_current_user( 0 );
+$ok( $kita === ekg_funktion_bereich( $gd ), 'Neue Gruppe eines Kita-Kontos gehört zu seiner Kita' );
+$ok( 1 === count( ekg_gemeinde_pruefen( array( 'funktionen' => array( array( 'slug' => 'a', 'name' => 'A', 'bereich' => 'gibtsnicht' ) ) ) ) ), 'Unbekannter Bereich einer Gruppe wird erkannt' );
 array_map( static fn( $w ) => $w(), array_reverse( $weg ) );
 
 echo $f ? "$f von $n Prüfungen fehlgeschlagen\n" : "alle $n Prüfungen bestanden\n";

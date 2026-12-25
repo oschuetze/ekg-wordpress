@@ -114,6 +114,9 @@ function ekg_gemeinde_pruefen( array $d ): array {
 			if ( 'bereiche' === $abschnitt && is_array( $e ) ) {
 				$fehler = array_merge( $fehler, ekg_startzeiten_pruefen( $e, 'bereiche, „' . $slug . '“' ) );
 			}
+			if ( 'funktionen' === $abschnitt && ! empty( $e['bereich'] ) && ! in_array( $e['bereich'], array_merge( array( EKG_HAUPTBEREICH ), array_column( (array) ( $d['bereiche'] ?? array() ), 'slug' ) ), true ) ) {
+				$fehler[] = 'funktionen, „' . $slug . '“: Den Bereich „' . $e['bereich'] . '“ gibt es nicht.';
+			}
 			if ( 'bereiche' === $abschnitt && ! empty( $e['farben'] ) && ! isset( ekg_farbreihen()[ $e['farben'] ] ) ) {
 				$fehler[] = 'bereiche, „' . $slug . '“: Farben gibt es als ' . implode( ', ', array_keys( ekg_farbreihen() ) ) . '.';
 			}
@@ -274,6 +277,7 @@ function ekg_startwerte_uebernehmen(): void {
 	update_option( 'ekg_kanaele', $kanaele );
 
 	$reihen = array();
+	$gehoert = array();
 	foreach ( array( 'gottesdienstformen' => 'gottesdiensttyp', 'raeume' => 'raum', 'funktionen' => 'funktion' ) as $k => $tax ) {
 		foreach ( taxonomy_exists( $tax ) ? $liste( $k ) : array() as $b ) {
 			$slug = sanitize_title( $text( $b['slug'] ?? '' ) );
@@ -283,6 +287,9 @@ function ekg_startwerte_uebernehmen(): void {
 			$neu = $erstmals( $tax . '.' . $slug );
 			if ( ! empty( $b['reihe'] ) && 'funktion' === $tax ) {
 				$reihen[ $slug ] = absint( $b['reihe'] );
+			}
+			if ( ! empty( $b['bereich'] ) && 'funktion' === $tax ) {
+				$gehoert[ $slug ] = sanitize_title( $text( $b['bereich'] ) );
 			}
 			if ( ! $neu ) {
 				continue;
@@ -300,6 +307,20 @@ function ekg_startwerte_uebernehmen(): void {
 		$t = get_term_by( 'slug', $slug, 'funktion' );
 		if ( $t && $erstmals( 'funktion.' . $slug . '.reihe' ) && '' === get_term_meta( $t->term_id, 'ekg_reihe', true ) ) {
 			update_term_meta( $t->term_id, 'ekg_reihe', $reihe );
+		}
+	}
+	foreach ( $gehoert as $slug => $bereich ) {
+		$t = get_term_by( 'slug', $slug, 'funktion' );
+		if ( ! $t || ! term_exists( $bereich, 'bereich' ) || ! $erstmals( 'funktion.' . $slug . '.bereich' ) || get_term_meta( $t->term_id, 'ekg_bereich', true ) ) {
+			continue;
+		}
+		// Wird die Gruppe schon anderswo verwendet, bleibt sie für alle offen.
+		$fremde = get_posts( array( 'post_type' => 'person', 'post_status' => 'any', 'numberposts' => 1, 'fields' => 'ids', 'tax_query' => array(
+			array( 'taxonomy' => 'funktion', 'terms' => $t->term_id ),
+			array( 'taxonomy' => 'bereich', 'field' => 'slug', 'terms' => $bereich, 'operator' => 'NOT IN' ),
+		) ) );
+		if ( ! $fremde ) {
+			update_term_meta( $t->term_id, 'ekg_bereich', $bereich );
 		}
 	}
 	foreach ( function_exists( 'ekg_terminarten' ) ? (array) ( $d['terminarten'] ?? array() ) : array() as $slug => $name ) {

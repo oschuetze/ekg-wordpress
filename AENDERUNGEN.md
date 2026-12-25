@@ -2,6 +2,14 @@
 
 Neueste Fassung je Paket zuerst. Die Überschrift muss genau „## paket version“ lauten, die Punkte erscheinen in WordPress unter „Details der Version ansehen“ und in der Veröffentlichung auf GitHub.
 
+## ekg-kern 0.13.0
+- Bei Personen im Kita-Team lässt sich je Gruppe „leitet diese Gruppe“ ankreuzen. Auf der Teamseite steht die Person dann dort ganz oben, mit „Gruppenleitung“ unter dem Namen.
+- Eine Gruppe kann zu einer Einrichtung gehören. Die Spalte „Gehört zu“ unter Personen > Funktionen zeigt es an.
+- Bei einer Person stehen nur die Gruppen ihrer Einrichtung und die allgemeinen Funktionen zur Auswahl.
+
+## ekg-gemeinde-neuhausen 1.5.0
+- Füchse, Hasen und Eulen gehören zur Kindertagesstätte Hirtenweg.
+
 ## ekg-kern 0.12.1
 - Personen, Beiträge, Termine und Seiten lassen sich in der Verwaltung nach Bereich filtern, zum Beispiel nur die Kita Hirtenweg.
 

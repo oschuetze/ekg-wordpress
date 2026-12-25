@@ -279,6 +279,8 @@ add_action( 'enqueue_block_editor_assets', static function (): void {
 		'teilbar'       => in_array( $typ, ekg_teilbare_typen(), true ),
 		'bereiche'      => array_map( static fn( $t ) => array( 'id' => $t->term_id, 'slug' => $t->slug, 'name' => $t->name, 'eigener' => ekg_darf_bereich( get_current_user_id(), array( $t->slug ) ) ), get_terms( array( 'taxonomy' => 'bereich', 'hide_empty' => false, 'orderby' => 'term_id' ) ) ),
 		'standard'      => ekg_standardbereich( get_current_user_id() ),
+		'funktionen'    => 'person' === $typ ? array_map( static fn( WP_Term $t ): array => array( 'id' => $t->term_id, 'name' => html_entity_decode( $t->name, ENT_QUOTES, 'UTF-8' ), 'bereich' => ekg_funktion_bereich( $t->term_id ) ), ekg_funktionen( false ) ) : array(),
+		'funktionenUrl' => 'person' === $typ && current_user_can( 'publish_posts' ) ? admin_url( 'edit-tags.php?taxonomy=funktion&post_type=person' ) : '',
 		'hervorhebbar'  => in_array( $typ, ekg_hervorhebbare_typen(), true ),
 		'kopierUrl'     => $id && in_array( $typ, ekg_kopierbar(), true ) ? html_entity_decode( ekg_kopier_url( $id ) ) : '',
 		'nachrichtUrl'  => $id && 'veranstaltung' === $typ ? html_entity_decode( ekg_kopier_url( $id, 'post' ) ) : '',

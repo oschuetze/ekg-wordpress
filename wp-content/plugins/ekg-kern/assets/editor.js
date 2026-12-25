@@ -3,7 +3,7 @@
 	'use strict';
 	const el = wp.element.createElement;
 	const { useSelect, useDispatch, select, dispatch } = wp.data;
-	const { TextControl, ToggleControl, SelectControl, FormTokenField, Button } = wp.components;
+	const { TextControl, ToggleControl, CheckboxControl, SelectControl, FormTokenField, Button } = wp.components;
 	const Panel = wp.editor.PluginDocumentSettingPanel;
 	const { decodeEntities } = wp.htmlEntities;
 	const K = window.ekgKern;
@@ -78,7 +78,7 @@
 		const reihe = useSelect( ( s ) => s( 'core/editor' ).getEditedPostAttribute( 'menu_order' ) || 0, [] );
 		const { editPost } = useDispatch( 'core/editor' );
 		return el( Panel, { name: 'ekg-person', title: 'Person' },
-			el( Text, { label: 'Aufgabe', value: meta.ekg_aufgabe || '', onChange: set( 'ekg_aufgabe' ), help: 'z. B. Vorsitz oder Bauausschuss' } ),
+			el( Text, { label: 'Aufgabe', value: meta.ekg_aufgabe || '', onChange: set( 'ekg_aufgabe' ), help: 'z. B. Vorsitz oder Bauausschuss. Wer eine Kita-Gruppe leitet, wird unten bei „Funktionen“ angekreuzt.' } ),
 			el( Text, { label: 'Reihenfolge', type: 'number', value: String( reihe ), onChange: ( v ) => editPost( { menu_order: parseInt( v, 10 ) || 0 } ), help: 'Kleine Zahlen stehen in der Gruppe weiter vorn, bei gleicher Zahl zählt das Alphabet.' } ),
 			el( Schalter, { label: 'Einwilligung für Foto und Kontaktdaten liegt vor', checked: !! meta.ekg_einwilligung, onChange: set( 'ekg_einwilligung' ), help: meta.ekg_einwilligung ? '' : 'Ohne Einwilligung bleiben Foto, Telefon und E-Mail verborgen.' } ),
 			meta.ekg_einwilligung && el( Text, { label: 'Einwilligung vom', type: 'date', value: meta.ekg_einwilligung_am || '', onChange: set( 'ekg_einwilligung_am' ) } ),
@@ -87,6 +87,34 @@
 			el( Text, { label: 'E-Mail', type: 'email', value: meta.ekg_mail || '', onChange: set( 'ekg_mail' ) } ),
 			el( Schalter, { label: 'E-Mail öffentlich zeigen', checked: !! meta.ekg_mail_zeigen, onChange: set( 'ekg_mail_zeigen' ) } ),
 			el( SelectControl, { __nextHasNoMarginBottom: true, __next40pxDefaultSize: true, label: 'Sonst Knopf zum Formular an', value: meta.ekg_kontakt_empfaenger || '', options: [ { value: '', label: 'passend zum Bereich' }, ...K.empfaenger ], onChange: set( 'ekg_kontakt_empfaenger' ) } )
+		);
+	}
+
+	/* Gruppen und Funktionen: nur die des eigenen Bereichs, die allgemeinen und was schon angekreuzt ist. */
+	function Funktionen() {
+		const [ meta ] = useMeta();
+		const { gewaehlt, bereiche } = useSelect( ( s ) => ( {
+			gewaehlt: s( 'core/editor' ).getEditedPostAttribute( 'funktion' ),
+			bereiche: s( 'core/editor' ).getEditedPostAttribute( 'bereich' )
+		} ), [] );
+		const { editPost } = useDispatch( 'core/editor' );
+		const an = gewaehlt || [];
+		const leitet = meta.ekg_leitet || [];
+		const eigene = ( bereiche || [] ).length ? K.bereiche.filter( ( b ) => bereiche.includes( b.id ) ).map( ( b ) => b.slug ) : [ K.standard ];
+		const kita = eigene.some( ( s ) => 'kirchengemeinde' !== s );
+		const setze = ( funktion, neu ) => editPost( { funktion, meta: { ekg_leitet: neu.filter( ( id ) => funktion.includes( id ) ) } } );
+		return el( Panel, { name: 'ekg-funktionen', title: 'Funktionen' },
+			K.funktionen.filter( ( f ) => ! f.bereich || eigene.includes( f.bereich ) || an.includes( f.id ) ).map( ( f ) => {
+				const fremd = f.bereich && ! eigene.includes( f.bereich ) && K.bereiche.find( ( b ) => b.slug === f.bereich );
+				const dabei = an.includes( f.id );
+				return el( 'div', { key: f.id, style: { marginBottom: 8 } },
+					el( CheckboxControl, { __nextHasNoMarginBottom: true, label: f.name + ( fremd ? ' (' + fremd.name + ')' : '' ), checked: dabei, onChange: ( ja ) => setze( ja ? [ ...an, f.id ] : an.filter( ( id ) => id !== f.id ), leitet ) } ),
+					// „Kita-Leitung“ ist selbst schon eine Leitung.
+					dabei && ( ( kita && ! /leitung$/i.test( f.name ) ) || leitet.includes( f.id ) ) && el( 'div', { style: { margin: '6px 0 0 28px' } },
+						el( CheckboxControl, { __nextHasNoMarginBottom: true, label: 'leitet diese Gruppe', checked: leitet.includes( f.id ), onChange: ( ja ) => setze( an, ja ? [ ...leitet, f.id ] : leitet.filter( ( id ) => id !== f.id ) ) } ) )
+				);
+			} ),
+			K.funktionenUrl && el( 'p', { style: { marginTop: 12 } }, el( 'a', { href: K.funktionenUrl, target: '_blank', rel: 'noopener' }, 'Gruppen anlegen und ändern (neuer Tab)' ), '. Danach diese Seite neu laden.' )
 		);
 	}
 
@@ -117,7 +145,10 @@
 		dispatch( 'core/editor' ).removeEditorPanel( 'taxonomy-panel-bereich' );
 	}
 	if ( K.verknuepfbar || K.hervorhebbar ) { kaesten.push( Verknuepfung ); }
-	if ( 'person' === K.typ ) { kaesten.push( Person ); }
+	if ( 'person' === K.typ ) {
+		kaesten.push( Person, Funktionen );
+		dispatch( 'core/editor' ).removeEditorPanel( 'taxonomy-panel-funktion' );
+	}
 	if ( 'jahreslosung' === K.typ ) { kaesten.push( Losung ); }
 	kaesten.push( Kopieren );
 	wp.plugins.registerPlugin( 'ekg-kern', { render: () => el( wp.element.Fragment, {}, kaesten.map( ( T, i ) => el( T, { key: i } ) ) ) } );
