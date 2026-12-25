@@ -2,6 +2,9 @@
 
 Neueste Fassung je Paket zuerst. Die Überschrift muss genau „## paket version“ lauten, die Punkte erscheinen in WordPress unter „Details der Version ansehen“ und in der Veröffentlichung auf GitHub.
 
+## ekg-kirchenfenster 0.9.4
+- Suche im Kopf: Der Rahmen um das ausgewählte Feld ragt nicht mehr in den Knopf „Suchen“.
+
 ## ekg-kern 0.14.0
 - Das Icon im Browser-Tab lässt sich unter Gemeinde > Einrichtung auswählen. Ein Gemeinde-Plugin kann es als Startwert mitbringen.
 

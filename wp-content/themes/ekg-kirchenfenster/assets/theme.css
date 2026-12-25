@@ -70,6 +70,8 @@ address{font-style:normal}
 .hilfe .nur-schmal{display:none}
 .kopfsuche{display:flex} .kopfsuche input:not([type=checkbox],[type=hidden]){width:10.5rem;min-height:2.75rem;padding:.35rem .6rem;border:1px solid #6d5f6f;border-right:0;font-size:1rem}
 .kopfsuche button{min-height:2.75rem;padding:.35rem .8rem;border:1px solid #6d5f6f;background:var(--ruhig);color:var(--aubergine);font:600 1rem/1 "Sarabun",sans-serif;cursor:pointer} .kopfsuche button:hover{background:var(--aubergine);color:var(--weiss)}
+/* Feld und Knopf stoßen aneinander, deshalb liegt der Rahmen innen. */
+.kopfsuche :focus-visible{outline-offset:-3px;border-radius:0} .kopfsuche button:hover:focus-visible{outline-color:var(--weiss);outline-offset:-6px}
 .menueknopf{display:none}
 .hauptnav{list-style:none;margin:0;padding:0;display:flex;justify-content:space-between;border-block:1px solid var(--grau)}
 .hauptnav>li{position:relative;display:flex}
