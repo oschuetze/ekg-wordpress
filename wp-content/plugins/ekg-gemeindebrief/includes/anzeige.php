@@ -30,7 +30,9 @@ function ekg_gemeindebrief_gross( WP_Post $p, string $ebene, int $woerter ): str
 	$url   = get_permalink( $p );
 	$text  = trim( wp_strip_all_tags( strip_shortcodes( excerpt_remove_blocks( $p->post_content ) ) ) );
 	$titel = html_entity_decode( get_the_title( $p ), ENT_QUOTES | ENT_HTML5, 'UTF-8' );
-	return '<article class="gemeindebrief"><div class="titelbild">' . ekg_gemeindebrief_titelbild( $p->ID ) . '</div><div>' . ( ekg_gemeindebrief_eigener_titel( $p->ID ) ? '<p class="ausgabe">' . esc_html( ekg_ausgabe_text( $p->ID ) ) . '</p>' : '' ) . '<' . $ebene . '><a href="' . esc_url( $url ) . '">' . esc_html( $titel ) . '</a></' . $ebene . '>' . ( $text ? '<p>' . esc_html( wp_trim_words( $text, $woerter, ' …' ) ) . '</p>' : '' ) . ekg_gemeindebrief_knopf( $p->ID ) . '</div></article>';
+	$mass  = wp_get_attachment_metadata( get_post_thumbnail_id( $p ) ) ?: array();
+	$quer  = ( $mass['width'] ?? 0 ) > ( $mass['height'] ?? 0 ) ? ' quer' : '';
+	return '<article class="gemeindebrief' . $quer . '"><div class="titelbild">' . ekg_gemeindebrief_titelbild( $p->ID ) . '</div><div>' . ( ekg_gemeindebrief_eigener_titel( $p->ID ) ? '<p class="ausgabe">' . esc_html( ekg_ausgabe_text( $p->ID ) ) . '</p>' : '' ) . '<' . $ebene . '><a href="' . esc_url( $url ) . '">' . esc_html( $titel ) . '</a></' . $ebene . '>' . ( $text ? '<p>' . esc_html( wp_trim_words( $text, $woerter, ' …' ) ) . '</p>' : '' ) . ekg_gemeindebrief_knopf( $p->ID ) . '</div></article>';
 }
 
 add_action( 'init', static function (): void {

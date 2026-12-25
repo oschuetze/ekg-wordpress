@@ -230,6 +230,10 @@
 		"bic": "ESSLDE66XXX",
 		"bar": "Bei der Kirchenpflege, Dietrich-Bonhoeffer-Straße 7, Telefon 07158 / 70 98 00."
 	},
+	"gemeindebrief": {
+		"titelbild": 2,
+		"einleitung": 3
+	},
 	"youtube": {
 		"kanal": "UCgc7PtX5kUHSvxPEo-YSyfg"
 	},

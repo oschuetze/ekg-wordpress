@@ -39,7 +39,25 @@ add_action( 'init', static function (): void {
 	$darf = static fn( $e, $k, $id ) => current_user_can( 'edit_post', $id );
 	register_post_meta( 'gemeindebrief', 'ekg_ausgabe', array( 'type' => 'string', 'single' => true, 'default' => '', 'show_in_rest' => true, 'sanitize_callback' => 'ekg_ausgabe_saeubern', 'auth_callback' => $darf ) );
 	register_post_meta( 'gemeindebrief', 'ekg_pdf', array( 'type' => 'integer', 'single' => true, 'default' => 0, 'show_in_rest' => true, 'sanitize_callback' => 'absint', 'auth_callback' => $darf ) );
+	register_post_meta( 'gemeindebrief', 'ekg_pdf_auswahl', array( 'type' => 'string', 'single' => true, 'default' => '', 'show_in_rest' => true, 'sanitize_callback' => 'ekg_pdf_auswahl_saeubern', 'auth_callback' => $darf ) );
 }, 9 );
+
+/** „Teile-Titelbild-Einleitung“, zum Beispiel 7-2-3: Eine PDF-Seite hat 7 Abschnitte, der zweite ist das Titelbild, der dritte die Einleitung. Teile 0 = selbst erkennen. */
+function ekg_pdf_auswahl_saeubern( $wert ): string {
+	return is_string( $wert ) && preg_match( '/^(\d|1[0-6])-[1-9]\d{0,2}-[1-9]\d{0,2}$/', $wert ) ? $wert : '';
+}
+
+add_action( 'init', static fn() => ekg_abschnitt_startwerte( 'ekg_gemeindebrief', 'gemeindebrief', array( 'titelbild', 'einleitung' ) ), 12 );
+
+add_filter( 'ekg_gemeinde_abschnitte', static fn( array $a ): array => array( 'gemeindebrief' => array( 'titelbild', 'einleitung' ) ) + $a );
+
+/** Vorschlag für eine neue Ausgabe: wie bei der letzten, sonst nach den Startwerten der Gemeinde, sonst Seite 1 und 3. */
+function ekg_pdf_auswahl_vorschlag(): string {
+	$letzte = get_posts( array( 'post_type' => 'gemeindebrief', 'post_status' => array( 'publish', 'future', 'pending', 'draft' ), 'numberposts' => 1, 'orderby' => 'date', 'order' => 'DESC', 'meta_query' => array( array( 'key' => 'ekg_pdf_auswahl', 'value' => '', 'compare' => '!=' ) ) ) );
+	$start  = (array) get_option( 'ekg_gemeindebrief', array() );
+	return ( $letzte ? ekg_pdf_auswahl_saeubern( get_post_meta( $letzte[0]->ID, 'ekg_pdf_auswahl', true ) ) : '' )
+		?: ekg_pdf_auswahl_saeubern( '0-' . ( absint( $start['titelbild'] ?? 0 ) ?: 1 ) . '-' . ( absint( $start['einleitung'] ?? 0 ) ?: 3 ) ) ?: '0-1-3';
+}
 
 /** Ohne Ausgabe und PDF lässt sich nichts veröffentlichen. Das Titelbild braucht wie jedes Bild ein Copyright. */
 add_action( 'init', static function (): void {
@@ -99,7 +117,7 @@ add_action( 'enqueue_block_editor_assets', static function (): void {
 		'pdfjs'     => $ordner . 'pdfjs/',
 		'version'   => EKG_GEMEINDEBRIEF_VERSION,
 		'copyright' => ekg_profil( 'kurzname' ),
-		'seite'     => 3,
+		'auswahl'   => ekg_pdf_auswahl_vorschlag(),
 	) ) . ';', 'before' );
 } );
 
