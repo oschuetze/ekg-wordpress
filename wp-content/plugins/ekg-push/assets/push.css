@@ -3,3 +3,7 @@
 .push-knoepfe{display:flex;flex-wrap:wrap;gap:.8rem} .push-klein{font-size:1rem;color:var(--text-leise,#4d4350)}
 .push-meldung{margin-top:1rem;font-weight:600} .push-meldung.schlecht{color:var(--logo-rot,#a4201e)}
 .ekg-push .btn[disabled]{opacity:.6;cursor:wait}
+.push-hinweis{display:flex;align-items:center;gap:.9rem;max-width:44rem;padding:.9rem 1.1rem;background:var(--ruhig,#f5edf3);border-left:5px solid var(--magenta,#8d197c)}
+.push-hinweis svg{flex:none;color:var(--magenta,#8d197c)} .push-hinweis p{margin:0;font-size:1.05rem;line-height:1.4} .push-hinweis a{font-weight:600} .push-hinweis span{white-space:nowrap}
+.push-hinweis.schmal{display:none;margin-block:1.2rem}
+@media (max-width:900px){.push-hinweis.schmal{display:flex} body:has(.push-hinweis.schmal) .push-hinweis.breit{display:none}}

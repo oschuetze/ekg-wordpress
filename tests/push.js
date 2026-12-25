@@ -53,6 +53,17 @@ const nachbau = ({ p, a }) => { const b = (t) => Uint8Array.from(atob(t.replace(
     await g.bringToFront(); await aus.click(); await g.waitForFunction(() => /Ausgeschaltet/.test(document.querySelector('[data-meldung]').textContent)); ok(wp('eval', 'echo ekg_push_anzahl();') === '0', 'ausgeschaltet und gelöscht');
     await a.goto(basis + '/wp-admin/admin.php?page=ekg-push'); ok(/Push-Probe Gemeindefest/.test(await a.innerText('.wrap')), 'Übersicht in der Verwaltung'); await a.screenshot({ path: ziel + '/push-verwaltung.png', fullPage: true });
 
+    // Link im Fuß und Hinweis im Kalender, je einmal sichtbar, nicht bei Nachrichten.
+    const kita = wp('eval', `$k = array_key_first( ekg_weitere_bereiche() ); echo $k ? home_url( ekg_bereich_daten( $k )['startseite'] ) : '';`);
+    for (const [art, breite] of [['handy', 390], ['rechner', 1440]]) { const s = await (await b.newContext({ viewport: { width: breite, height: 900 } })).newPage(); s.on('pageerror', (e) => js.push(e.message));
+      await s.goto(basis + '/termine/'); const h = s.locator('.push-hinweis:visible'); ok(await h.count() === 1 && await h.locator('a').getAttribute('href') === seite, art + ': ein Hinweis im Kalender', await h.count());
+      const y = async (w) => (await s.locator(w).first().boundingBox()).y; ok((await h.boundingBox()).y < await y(art === 'handy' ? '.stand' : '.wp-block-ekg-kalender-abo'), art + ': Hinweis steht vor der Liste oder dem Abo'); await s.screenshot({ path: `${ziel}/push-kalender-${art}.png`, fullPage: false });
+      await h.scrollIntoViewIfNeeded(); await s.screenshot({ path: `${ziel}/push-hinweis-${art}.png` }); ok(await s.evaluate(() => document.documentElement.scrollWidth <= innerWidth), art + ': Kalender passt');
+      await s.goto(basis + '/'); ok(await s.locator('.fuss .kanaele a[href$="/push-nachrichten/"]').count() === 1, art + ': Link im Fuß'); await s.locator('.fuss').screenshot({ path: `${ziel}/push-fuss-${art}.png` });
+      if (kita) { await s.goto(kita); ok(await s.locator('.fuss a[href$="/push-nachrichten/"]').count() === 1, art + ': Link im Fuß einer Kita'); await s.locator('.fuss').screenshot({ path: `${ziel}/push-fuss-kita-${art}.png` });
+        await s.goto(kita + 'aktuelles/'); ok(await s.locator('.push-hinweis:visible').count() === 1, art + ': ein Hinweis im Kalender der Kita', await s.locator('.push-hinweis:visible').count()); await s.locator('.push-hinweis:visible').scrollIntoViewIfNeeded(); await s.screenshot({ path: `${ziel}/push-kita-kalender-${art}.png` }); }
+      await s.goto(wp('eval', `echo get_permalink( get_posts( array( 'numberposts' => 1 ) )[0] );`)); ok(await s.locator('.push-hinweis').count() === 0, art + ': kein Hinweis bei Nachrichten'); }
+
     const i = await (await b.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, userAgent: 'Mozilla/5.0 (iPhone; CPU iPhone OS 26_0 like Mac OS X) AppleWebKit/605.1.15 Version/26.0 Mobile/15E148 Safari/604.1' })).newPage(); await i.addInitScript(() => { delete window.PushManager; }); await i.goto(seite); ok(await i.locator('[data-zeigen=iphone]').isVisible(), 'iPhone im Browser: Anleitung'); await i.screenshot({ path: ziel + '/push-iphone.png', fullPage: true });
     wp('post', 'delete', id, '--force');
   } catch (e) { f++; console.log('FEHLER Abbruch', e.message); await a.screenshot({ path: ziel + '/push-abbruch.png' }).catch(() => {}); }

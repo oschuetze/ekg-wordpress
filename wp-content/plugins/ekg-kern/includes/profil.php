@@ -10,6 +10,7 @@ function ekg_profil_felder(): array {
 		'name'          => array( 'Name der Gemeinde', 'Steht im Fuß und als Beschreibung am Logo. Leer = Titel der Website.' ),
 		'kurzname'      => array( 'Kurzer Name', 'Steht unter dem Namen einer Kita. Leer = Name der Gemeinde.' ),
 		'ortsname'      => array( 'Ort in der Begrüßung', 'Für „Neu in …?“ auf der Startseite. Leer = „Neu hier?“' ),
+		'beschreibung'  => array( 'Beschreibung der Website', 'Ein bis zwei Sätze, höchstens 160 Zeichen. Google zeigt sie unter dem Treffer der Startseite, WhatsApp in der Vorschau. Leer = Untertitel der Website.' ),
 		'kartenadresse' => array( 'Adresse für die Anfahrt', 'Leer = Anschrift aus Öffnungszeiten & Kontakt.' ),
 		'kartenpunkt'   => array( 'Punkt auf der Karte', ekg_kartenpunkt_hilfe() ),
 	);

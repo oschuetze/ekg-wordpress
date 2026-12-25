@@ -10,11 +10,52 @@ add_filter( 'ekg_bausteine', static function ( array $b ): array {
 	return $b;
 } );
 
-/** Adresse der Seite mit dem Block. */
-function ekg_push_seite(): string {
+/** Adresse der Seite mit dem Block, leer, solange sie nicht veröffentlicht ist. */
+function ekg_push_link(): string {
 	$seite = get_page_by_path( 'push-nachrichten' );
-	return $seite && 'publish' === $seite->post_status ? (string) get_permalink( $seite ) : home_url( '/' );
+	return $seite && 'publish' === $seite->post_status ? (string) get_permalink( $seite ) : '';
 }
+
+function ekg_push_seite(): string {
+	return ekg_push_link() ?: home_url( '/' );
+}
+
+function ekg_push_glocke( int $groesse ): string {
+	return '<svg viewBox="0 0 24 24" width="' . $groesse . '" height="' . $groesse . '" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 8 3 8H3s3-1 3-8"/><path d="M10 20a2.2 2.2 0 0 0 4 0"/></svg>';
+}
+
+/** Link im Fuß: bei den Kanälen, sonst am Ende der ersten Linkliste. Fehlt beides, bleibt der Fuß, wie er ist. */
+add_filter( 'render_block_ekg/fuss', static function ( string $html ): string {
+	$link = ekg_push_link();
+	if ( ! $link ) {
+		return $html;
+	}
+	$kanaele = '<ul class="kanaele">';
+	$auf     = '<li><a href="' . esc_url( $link ) . '">';
+	$stelle  = strpos( $html, $kanaele );
+	if ( false !== $stelle ) {
+		return substr_replace( $html, $auf . ekg_push_glocke( 24 ) . 'Push-Nachrichten</a></li>', $stelle + strlen( $kanaele ), 0 );
+	}
+	$liste = strpos( $html, '<h2>Schnell gefunden</h2>' );
+	$ende  = false === $liste ? false : strpos( $html, '</ul>', $liste );
+	return false === $ende ? $html : substr_replace( $html, $auf . 'Push-Nachrichten</a></li>', $ende, 0 );
+} );
+
+function ekg_push_hinweis( string $klasse ): string {
+	$link = ekg_push_link();
+	if ( ! $link ) {
+		return '';
+	}
+	wp_enqueue_style( 'ekg-push' );
+	return '<div class="push-hinweis ' . $klasse . '">' . ekg_push_glocke( 28 ) . '<p>Neuigkeiten aufs Handy bekommen: <a href="' . esc_url( $link ) . '"><span>Push-Nachrichten</span> einschalten</a></p></div>';
+}
+
+/** Hinweis beim Kalender: am Rechner über „Kalender abonnieren“. Am Handy stünde er dort unter allen Terminen, deshalb über der Liste. push.css zeigt immer nur einen. */
+add_filter( 'render_block_ekg/kalender-abo', static fn( string $html ): string => ekg_push_hinweis( 'breit' ) . $html );
+add_filter( 'render_block_ekg/kalender', static function ( string $html ): string {
+	$stelle = strpos( $html, '<p class="stand">' );
+	return false === $stelle ? $html : substr_replace( $html, ekg_push_hinweis( 'schmal' ), $stelle, 0 );
+} );
 
 add_action( 'wp_head', static function (): void {
 	echo '<link rel="manifest" href="' . esc_url( rest_url( 'ekg-push/v1/manifest' ) ) . '">' . "\n";
