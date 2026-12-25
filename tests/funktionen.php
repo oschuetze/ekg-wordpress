@@ -309,6 +309,20 @@ $x = $alt_inhalt . '<!-- wp:paragraph --><p>Eigener Satz</p><!-- /wp:paragraph -
 wp_update_post( wp_slash( array( 'ID' => $ks->ID, 'post_content' => $alt_inhalt ) ) ); ekg_anfahrt_nachtragen(); $ok( $alt_inhalt === get_post( $ks->ID )->post_content, 'Eine wieder entfernte Karte kommt nicht zurück' );
 wp_update_post( wp_slash( array( 'ID' => $ks->ID, 'post_content' => $vorher ) ) ); update_option( 'ekg_anfahrt', $merk );
 $ok( 1 === count( ekg_gemeinde_pruefen( array( 'gemeinde' => array( 'kartenpunkt' => 'dort drüben' ) ) ) ), 'Unlesbarer Kartenpunkt im Gemeinde-Plugin wird erkannt' );
+
+/* Link auf den Kacheln der Kitas */
+$kd = ekg_bereich_daten( $kita ); $standard = array( 'text' => 'Anmeldung & Kontakt', 'url' => home_url( $kd['startseite'] . 'kontakt/' ) ); $merk = array();
+foreach ( array( 'ekg_kachel_text', 'ekg_kachel_seite' ) as $k ) { $merk[ $k ] = get_term_meta( $kid, $k, true ); delete_term_meta( $kid, $k ); }
+$ok( $standard === ekg_kachel_link( $kd ), 'Kachel ohne Eingabe führt wie bisher zur Kontaktseite' );
+update_term_meta( $kid, 'ekg_kachel_text', 'Platz <anfragen>' );
+$ok( array( 'text' => 'Platz <anfragen>' ) + $standard === ekg_kachel_link( $kd ), 'Eigener Linktext ohne Seite führt zur Kontaktseite' );
+$zs = wp_insert_post( array( 'post_type' => 'page', 'post_status' => 'publish', 'post_title' => 'Prüfziel' ) );
+update_term_meta( $kid, 'ekg_kachel_seite', $zs ); $x = do_blocks( '<!-- wp:ekg/kita-kacheln /-->' );
+$ok( str_contains( $x, '<a href="' . esc_url( get_permalink( $zs ) ) . '">Platz &lt;anfragen&gt;<span' ), 'Kachel zeigt eigenen Text und führt zur gewählten Seite', $x );
+delete_term_meta( $kid, 'ekg_kachel_text' ); $ok( 'Prüfziel' === ekg_kachel_link( $kd )['text'], 'Ohne Linktext steht der Titel der gewählten Seite da' );
+update_term_meta( $kid, 'ekg_kachel_text', 'Prüftext' ); wp_update_post( array( 'ID' => $zs, 'post_status' => 'draft' ) );
+$ok( $standard === ekg_kachel_link( $kd ) && str_contains( ekg_kachel_felder( $kd ), 'Prüfziel (nicht öffentlich)' ), 'Nicht öffentliche Zielseite: Standardlink, Hinweis in der Verwaltung' );
+wp_delete_post( $zs, true ); foreach ( $merk as $k => $w ) { '' === $w ? delete_term_meta( $kid, $k ) : update_term_meta( $kid, $k, $w ); }
 array_map( static fn( $w ) => $w(), array_reverse( $weg ) );
 
 echo $f ? "$f von $n Prüfungen fehlgeschlagen\n" : "alle $n Prüfungen bestanden\n";

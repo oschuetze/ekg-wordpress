@@ -2,6 +2,10 @@
 
 Neueste Fassung je Paket zuerst. Die Überschrift muss genau „## paket version“ lauten, die Punkte erscheinen in WordPress unter „Details der Version ansehen“ und in der Veröffentlichung auf GitHub.
 
+## ekg-kern 0.15.1
+- Der untere Link auf den Kacheln der Kitas („Anmeldung & Kontakt“) lässt sich je Kita ändern, mit eigenem Text und einer Seite zur Auswahl. Sie finden das unter Gemeinde > Öffnungszeiten & Kontakt bei der Kita im Abschnitt „Kachel in der Übersicht“.
+- Ohne Eingabe bleibt alles, wie es war.
+
 ## ekg-gemeindebrief 1.1.1
 - Startseite: Titelbild und Text passen wieder in den Kasten. Ein querformatiges Titelbild steht dort über dem Text, ein hochformatiges daneben.
 - Titel der Ausgabe: Wird die Jahreszahl eingetippt, bleibt der Titel nicht mehr bei „Dezember 2“ stehen.
