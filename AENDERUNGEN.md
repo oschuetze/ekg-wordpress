@@ -8,6 +8,10 @@ Neueste Fassung je Paket zuerst. Die Überschrift muss genau „## paket version
 - Auf der neuen Seite „Push-Nachrichten“ schalten Besucherinnen und Besucher sie ein und wählen die Bereiche, zum Beispiel nur eine Kita.
 - Unter Gemeinde > Push-Nachrichten stehen die Zahl der Geräte und alle verschickten Nachrichten.
 
+## ekg-gemeinde-neuhausen 1.6.2
+- Datenschutzerklärung ergänzt: Abschnitt „Push-Nachrichten“.
+- Eine schon gefüllte Seite „Datenschutz“ ändert sich dadurch nicht, der Abschnitt wird dort in WordPress eingefügt.
+
 ## ekg-kirchenfenster 0.9.6
 - Personenlisten: Die Namen nebeneinander stehen auf einer Linie, auch wenn nur manche Fotos einen Bildnachweis haben.
 
