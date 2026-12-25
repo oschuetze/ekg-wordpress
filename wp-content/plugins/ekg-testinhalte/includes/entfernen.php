@@ -19,7 +19,7 @@ function ekg_test_ids(): array {
 /** Fingerabdruck dessen, was jemand im Editor ändern würde. */
 function ekg_test_abdruck( int $id ): string {
 	$p    = get_post( $id );
-	$meta = array_filter( get_post_meta( $id ), static fn( string $k ): bool => str_starts_with( $k, 'ekg_' ) || '_thumbnail_id' === $k, ARRAY_FILTER_USE_KEY );
+	$meta = array_filter( get_post_meta( $id ), static fn( string $k ): bool => str_starts_with( $k, 'ekg_' ) || in_array( $k, array( '_thumbnail_id', '_ekg_anmeldung' ), true ), ARRAY_FILTER_USE_KEY );
 	$meta = array_filter( array_map( static fn( array $w ): array => array_values( array_filter( $w, static fn( $x ): bool => '' !== $x && '0' !== $x ) ), $meta ) );
 	ksort( $meta );
 	return md5( wp_json_encode( array( $p->post_title, $p->post_content, $p->post_excerpt, $meta ) ) );
@@ -52,6 +52,32 @@ function ekg_test_gruppen_entfernen(): void {
 	}
 }
 
+/** Probeanmeldungen zu einem Testtermin löschen. Sie liegen in einer eigenen Tabelle von EKG Anmeldungen. */
+function ekg_test_anmeldungen_entfernen( int $termin ): void {
+	global $wpdb;
+	$t = $wpdb->prefix . 'ekg_anmeldungen';
+	if ( $wpdb->get_var( $wpdb->prepare( 'SHOW TABLES LIKE %s', $wpdb->esc_like( $t ) ) ) === $t ) {
+		$wpdb->delete( $t, array( 'termin' => $termin ) );
+	}
+}
+
+/** Testliste samt Adressen löschen. Umbenannte Listen und solche mit übrigen Ausgaben bleiben. */
+function ekg_test_liste_entfernen(): void {
+	global $wpdb;
+	$slug   = (string) ( ( (array) get_option( EKG_TEST_OPTION, array() ) )['liste'] ?? '' );
+	$listen = (array) get_option( 'ekg_newsletter_listen', array() );
+	if ( '' === $slug || ! str_starts_with( (string) ( $listen[ $slug ]['name'] ?? '' ), 'Test: ' )
+		|| $wpdb->get_var( $wpdb->prepare( "SELECT post_id FROM $wpdb->postmeta WHERE meta_key = '_ekg_nl_liste' AND meta_value = %s LIMIT 1", $slug ) ) ) {
+		return;
+	}
+	unset( $listen[ $slug ] );
+	update_option( 'ekg_newsletter_listen', $listen );
+	$t = $wpdb->prefix . 'ekg_newsletter_abos';
+	if ( $wpdb->get_var( $wpdb->prepare( 'SHOW TABLES LIKE %s', $wpdb->esc_like( $t ) ) ) === $t ) {
+		$wpdb->delete( $t, array( 'liste' => $slug ) );
+	}
+}
+
 /** @return array{entfernt:int, geblieben:int} */
 function ekg_test_entfernen( bool $auch_geaenderte = false ): array {
 	$n      = 0;
@@ -60,7 +86,13 @@ function ekg_test_entfernen( bool $auch_geaenderte = false ): array {
 		if ( 'attachment' === get_post_type( $id ) ) {
 			$bilder[] = $id;   // Bilder zuletzt, dann steht fest, welche Inhalte bleiben
 		} elseif ( $auch_geaenderte || ! ekg_test_geaendert( $id ) ) {
-			$n += wp_delete_post( $id, true ) ? 1 : 0;
+			$termin = 'veranstaltung' === get_post_type( $id );
+			if ( wp_delete_post( $id, true ) ) {
+				++$n;
+				if ( $termin ) {
+					ekg_test_anmeldungen_entfernen( $id );
+				}
+			}
 		}
 	}
 	foreach ( $bilder as $id ) {
@@ -69,6 +101,7 @@ function ekg_test_entfernen( bool $auch_geaenderte = false ): array {
 		}
 	}
 	ekg_test_gruppen_entfernen();
+	ekg_test_liste_entfernen();
 	$rest = ekg_test_ids();
 	if ( $rest ) {
 		update_option( EKG_TEST_OPTION, array( 'ids' => $rest ) + (array) get_option( EKG_TEST_OPTION ), false );

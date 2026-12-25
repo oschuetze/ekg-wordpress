@@ -13,6 +13,7 @@ Plugins und Block-Theme für die Website einer evangelischen Kirchengemeinde mit
 | `ekg-losungen` | Tageslosung aus dem Jahrgang auf dem eigenen Server |
 | `ekg-spenden` | Spendenseite mit Twingle-Formular und Bankverbindung |
 | `ekg-youtube` | Neue Videos übernehmen, Predigten den Gottesdiensten zuordnen |
+| `ekg-push` | Push-Nachrichten beim Veröffentlichen, je Bereich abonnierbar, ohne fremden Anbieter |
 | `ekg-social` | Teilen auf Facebook, Instagram und im Google-Unternehmensprofil |
 | `ekg-testinhalte` | Beispielinhalte für den Aufbau, auf Knopfdruck wieder entfernt |
 | `ekg-kirchenfenster` | Theme mit eigenen Farben je Bereich |

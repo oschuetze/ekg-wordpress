@@ -42,6 +42,33 @@ function ekg_ausnahme_zeile( string $nr, array $a = array() ): string {
 	);
 }
 
+/** Abschnitt „Kachel in der Übersicht“: Linktext und Zielseite der Kachel eines weiteren Bereichs. */
+function ekg_kachel_felder( array $daten ): string {
+	$wahl    = (int) get_term_meta( $daten['id'], 'ekg_kachel_seite', true );
+	$start   = get_page_by_path( trim( $daten['startseite'], '/' ) );
+	$gruppen = array( $daten['name'] => '', 'Weitere Seiten' => '' );
+	$dabei   = false;
+	foreach ( get_pages( array( 'sort_column' => 'menu_order,post_title' ) ) as $s ) {
+		$ahnen   = get_post_ancestors( $s );
+		$eigene  = $start && ( $s->ID === $start->ID || in_array( $start->ID, $ahnen, true ) );
+		$dabei   = $dabei || $s->ID === $wahl;
+		$gruppen[ $eigene ? $daten['name'] : 'Weitere Seiten' ] .= sprintf( '<option value="%d" %s>%s</option>', $s->ID, selected( $wahl, $s->ID, false ), esc_html( str_repeat( '– ', count( $ahnen ) ) . wp_strip_all_tags( get_the_title( $s ) ) ) );
+	}
+	$html = '<h2>Kachel in der Übersicht</h2><p>So erscheint „' . esc_html( $daten['name'] ) . '“ auf der Seite mit allen Kitas. Der Name führt immer zur Startseite.</p><table class="form-table">';
+	if ( $start && current_user_can( 'edit_post', $start->ID ) ) {
+		$html .= '<tr><th>Satz unter dem Namen</th><td><a href="' . esc_url( (string) get_edit_post_link( $start->ID ) ) . '">Startseite bearbeiten</a><p class="description">Der Satz steht dort rechts unter „Auszug“.</p></td></tr>';
+	}
+	$html .= sprintf( '<tr><th><label for="ekg-kachel-text">Text des Links</label></th><td><input type="text" class="regular-text" id="ekg-kachel-text" name="kachel[text]" value="%s" placeholder="Anmeldung &amp; Kontakt"><p class="description">Leer: „Anmeldung &amp; Kontakt“ oder, wenn Sie unten eine Seite wählen, deren Titel.</p></td></tr>', esc_attr( (string) get_term_meta( $daten['id'], 'ekg_kachel_text', true ) ) );
+	$html .= '<tr><th><label for="ekg-kachel-seite">Link führt zu</label></th><td><select id="ekg-kachel-seite" name="kachel[seite]" style="max-width:100%"><option value="0">Kontaktseite dieser Einrichtung (Standard)</option>';
+	if ( $wahl && ! $dabei ) {
+		$html .= '<option value="' . $wahl . '" selected>' . esc_html( ( get_post( $wahl ) ? wp_strip_all_tags( get_the_title( $wahl ) ) : 'Gelöschte Seite' ) . ' (nicht öffentlich)' ) . '</option>';
+	}
+	foreach ( array_filter( $gruppen ) as $name => $optionen ) {
+		$html .= '<optgroup label="' . esc_attr( $name ) . '">' . $optionen . '</optgroup>';
+	}
+	return $html . '</select>' . ( $wahl && ! $dabei ? '<p class="description">Die gewählte Seite ist nicht öffentlich. Bis dahin steht auf der Kachel „Anmeldung &amp; Kontakt“.</p>' : '' ) . '</td></tr></table>';
+}
+
 function ekg_seite_zeiten(): void {
 	$erlaubt = ekg_bereiche_der_person( get_current_user_id() );
 	$bereich = sanitize_title( $_GET['bereich'] ?? '' );
@@ -125,6 +152,9 @@ function ekg_seite_zeiten(): void {
 		echo '</select></td></tr>';
 	}
 	echo '</table>';
+	if ( EKG_HAUPTBEREICH !== $bereich ) {
+		echo ekg_kachel_felder( $daten );
+	}
 	if ( EKG_HAUPTBEREICH === $bereich ) {
 		echo '<h2>Soziale Medien</h2><p>Die Links stehen im Fuß der Website. Ein leeres Feld blendet den Kanal aus.</p><table class="form-table">';
 		foreach ( ekg_kanaele() as $slug => $k ) {
@@ -159,6 +189,14 @@ add_action( 'admin_post_ekg_zeiten', static function (): void {
 	}
 	if ( EKG_HAUPTBEREICH !== $bereich && isset( $p['farben'] ) ) {
 		update_term_meta( $id, 'ekg_farben', isset( ekg_farbreihen()[ $p['farben'] ] ) ? $p['farben'] : '' );
+	}
+	if ( EKG_HAUPTBEREICH !== $bereich && isset( $p['kachel'] ) ) {
+		$seite = absint( $p['kachel']['seite'] ?? 0 );
+		update_term_meta( $id, 'ekg_kachel_text', sanitize_text_field( $p['kachel']['text'] ?? '' ) );
+		// Eine früher gewählte, zurzeit nicht öffentliche Seite bleibt beim Speichern erhalten.
+		if ( ! $seite || ( 'page' === get_post_type( $seite ) && 'publish' === get_post_status( $seite ) ) ) {
+			update_term_meta( $id, 'ekg_kachel_seite', $seite );
+		}
 	}
 	if ( EKG_HAUPTBEREICH === $bereich && isset( $p['meldung'] ) ) {
 		update_option( 'ekg_meldung', array(

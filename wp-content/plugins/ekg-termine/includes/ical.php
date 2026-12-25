@@ -43,7 +43,8 @@ function ekg_ical( array $termine, string $name = '' ): string {
 			}
 		}
 		$zeilen[] = 'SUMMARY:' . ekg_ical_text( get_the_title( $t['id'] ) );
-		$ort      = implode( ', ', array_filter( array( ekg_termin_ort( $t['id'] ), get_post_meta( $t['id'], 'ekg_strasse', true ), trim( get_post_meta( $t['id'], 'ekg_plz', true ) . ' ' . get_post_meta( $t['id'], 'ekg_stadt', true ) ) ) ) );
+		$wo       = ekg_termin_adresse( $t['id'] );
+		$ort      = implode( ', ', array_filter( array( $wo['name'], ekg_adresse_text( $wo ) ) ) );
 		if ( $ort ) {
 			$zeilen[] = 'LOCATION:' . ekg_ical_text( $ort );
 		}

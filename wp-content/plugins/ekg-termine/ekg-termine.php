@@ -2,7 +2,7 @@
 /**
  * Plugin Name:       EKG Termine
  * Description:       Termine mit Serien, Räumen, Kalender, Kalender-Abo und Gottesdienstangaben. Gibt schema.org-Event-Daten aus, damit Termine in der Google-Suche als Veranstaltung erscheinen können.
- * Version:           0.7.3
+ * Version:           0.8.0
  * Requires at least: 7.0
  * Requires Plugins:  ekg-kern
  * Requires PHP:      8.1
@@ -23,10 +23,11 @@ require_once __DIR__ . '/includes/serien.php';
 require_once __DIR__ . '/includes/daten.php';
 require_once __DIR__ . '/includes/taxonomien.php';
 require_once __DIR__ . '/includes/anzeige.php';
+require_once __DIR__ . '/includes/raumadressen.php';
 require_once __DIR__ . '/includes/ical.php';
 require_once __DIR__ . '/includes/raumpruefung.php';
 
-const EKG_TERMINE_VERSION = '0.7.3';
+const EKG_TERMINE_VERSION = '0.8.0';
 
 /** Felder: Name => [Typ, Standard] */
 function ekg_termine_felder(): array {
@@ -119,6 +120,12 @@ add_action( 'enqueue_block_editor_assets', static function () {
 		EKG_TERMINE_VERSION,
 		true
 	);
+	$adressen = array();
+	foreach ( (array) get_terms( array( 'taxonomy' => 'raum', 'hide_empty' => false, 'fields' => 'ids' ) ) as $raum ) {
+		$adresse                  = ekg_raum_adresse( (int) $raum );
+		$adressen[ (int) $raum ] = $adresse ? ekg_adresse_text( $adresse ) : '';
+	}
+	wp_localize_script( 'ekg-termine-editor', 'ekgRaeume', array( 'adressen' => (object) $adressen, 'pflege' => ekg_raeume_darf() ? admin_url( 'admin.php?page=ekg-raeume' ) : '' ) );
 } );
 
 /** Wandelt den gespeicherten Ortszeit-Wert in ISO 8601 mit Zeitzone, z. B. 2026-12-24T16:30:00+01:00. */
@@ -130,7 +137,7 @@ function ekg_termine_iso( string $value ): string {
 }
 
 /**
- * schema.org/Event als JSON-LD. Wird nur ausgegeben, wenn Beginn und Ort mit Adresse vorhanden sind,
+ * schema.org/Event als JSON-LD. Wird nur ausgegeben, wenn der Beginn und eine Adresse (am Termin oder am Raum) vorhanden sind,
  * denn ohne diese Angaben wertet Google den Termin nicht als Veranstaltung.
  */
 function ekg_termine_schema( WP_Post $post ): ?array {
@@ -139,7 +146,8 @@ function ekg_termine_schema( WP_Post $post ): ?array {
 	// Bei Serien zählt der angezeigte, sonst der nächste Einzeltermin.
 	$anzeige = ekg_termin_einzeln( $post->ID );
 	$start   = ekg_termine_iso( $anzeige['beginn'] ?? (string) $m( 'ekg_beginn' ) );
-	if ( '' === $start || '' === $m( 'ekg_ort' ) || '' === $m( 'ekg_stadt' ) ) {
+	$wo      = ekg_termin_adresse( $post->ID );
+	if ( '' === $start || '' === $wo['ort'] ) {
 		return null;
 	}
 
@@ -152,13 +160,13 @@ function ekg_termine_schema( WP_Post $post ): ?array {
 		'eventAttendanceMode' => 'https://schema.org/OfflineEventAttendanceMode',
 		'location'            => array(
 			'@type'   => 'Place',
-			'name'    => $m( 'ekg_ort' ),
+			'name'    => $wo['name'] ?: ( $wo['strasse'] ?: $wo['ort'] ),
 			'address' => array_filter(
 				array(
 					'@type'           => 'PostalAddress',
-					'streetAddress'   => $m( 'ekg_strasse' ),
-					'postalCode'      => $m( 'ekg_plz' ),
-					'addressLocality' => $m( 'ekg_stadt' ),
+					'streetAddress'   => $wo['strasse'],
+					'postalCode'      => $wo['plz'],
+					'addressLocality' => $wo['ort'],
 					'addressCountry'  => 'DE',
 				)
 			),
@@ -219,4 +227,55 @@ add_action( 'wp_head', static function () {
 	if ( $data ) {
 		echo "\n<script type=\"application/ld+json\">" . wp_json_encode( $data, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG ) . "</script>\n";
 	}
+} );
+
+/** Zusatz für den Seitentitel, denn viele Termine heißen gleich: „Gottesdienst, 27. Dezember 2026“. Eine Serie ohne gewählten Tag nennt ihren Rhythmus, ein Datum wäre bei Google bald veraltet. */
+function ekg_termin_titelzusatz( int $id ): string {
+	$t     = ekg_termin_einzeln( $id );
+	$serie = ekg_serie_lesen( (string) get_post_meta( $id, 'ekg_serie', true ) );
+	if ( ! $t ) {
+		return '';
+	}
+	if ( $serie && ! ekg_termin_gewaehlt( $t ) ) {
+		$serie['until'] = '';
+		return ', ' . ekg_serie_text( ekg_serie_schreiben( $serie ), $t['beginn'] );
+	}
+	return ', ' . ekg_datum_text( $t['beginn'] );
+}
+
+/** Zeigt die Adresse mit ?datum=… genau diesen Einzeltermin? */
+function ekg_termin_gewaehlt( array $t ): bool {
+	$datum = ekg_datum( $_GET['datum'] ?? '' );
+	return $datum && str_starts_with( $t['beginn'], $datum );
+}
+
+add_filter( 'document_title_parts', static function ( array $teile ): array {
+	if ( is_singular( 'veranstaltung' ) && isset( $teile['title'] ) ) {
+		$teile['title'] .= ekg_termin_titelzusatz( get_queried_object_id() );
+	}
+	return $teile;
+} );
+
+/** Kurzbeschreibung eines Termins: wann, wo und worum es geht. Bei einer Serie ohne gewählten Tag fehlt das Datum, siehe oben. */
+add_filter( 'ekg_beschreibung', static function ( string $text ): string {
+	if ( ! is_singular( 'veranstaltung' ) || post_password_required() ) {
+		return $text;
+	}
+	$id = get_queried_object_id();
+	$t  = ekg_termin_einzeln( $id );
+	if ( ! $t ) {
+		return $text;
+	}
+	$zeit  = ! get_post_meta( $id, 'ekg_serie', true ) || ekg_termin_gewaehlt( $t ) ? ekg_termin_zeit_lang( $t ) : '';
+	$teile = array_filter( array( get_post_meta( $id, 'ekg_abgesagt', true ) ? 'Abgesagt' : '', $zeit, ekg_termin_ort( $id ) ) );
+	return implode( ', ', $teile ) . ( $teile && $text ? '. ' : '' ) . $text;
+} );
+
+/** Wer einen einzelnen Tag einer Serie teilt, bekommt auch dessen Vorschau. */
+add_filter( 'ekg_teilen', static function ( array $werte ): array {
+	$t = is_singular( 'veranstaltung' ) ? ekg_termin_einzeln( get_queried_object_id() ) : null;
+	if ( $t && get_post_meta( $t['id'], 'ekg_serie', true ) && ekg_termin_gewaehlt( $t ) ) {
+		$werte['og:url'] = add_query_arg( 'datum', substr( $t['beginn'], 0, 10 ), $werte['og:url'] );
+	}
+	return $werte;
 } );

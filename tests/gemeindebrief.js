@@ -44,6 +44,8 @@ const faltblatt = '<style>@page{size:210mm 910mm;margin:0}body{margin:0;font:10p
     if (!await p.locator('input[type=month]').count()) await p.getByRole('button', { name: 'Gemeindebrief', exact: true }).click();
     await p.fill('input[type=month]', '2026-12');
     ok(await p.evaluate(() => wp.data.select('core/editor').getEditedPostAttribute('title')) === 'Gemeindebrief Dezember 2026', 'Titel vorgeschlagen');
+    await p.fill('input[type=month]', '0002-11'); await p.fill('input[type=month]', '2026-12');
+    ok(await p.evaluate(() => wp.data.select('core/editor').getEditedPostAttribute('title')) === 'Gemeindebrief Dezember 2026', 'Titel stimmt nach getippter Jahreszahl');
     await p.getByRole('button', { name: 'PDF hochladen oder wählen' }).click();
     const reiter = p.locator('#menu-item-browse:visible'); if (await reiter.count()) await reiter.click();
     await p.locator('.media-modal li.attachment[aria-label*="gemeindebrief-test"]').first().click();
@@ -84,6 +86,19 @@ const faltblatt = '<style>@page{size:210mm 910mm;margin:0}body{margin:0;font:10p
     await p2.getByRole('button', { name: 'Fertig' }).click(); await p2.getByRole('button', { name: 'Text übernehmen' }).click();
     const bl = await p2.evaluate(() => wp.data.select('core/block-editor').getBlocks().filter((x) => String(x.attributes.content || '')).map((x) => [x.name, String(x.attributes.content)]));
     ok(bl.length === 3 && bl[0][0] === 'core/heading' && bl[0][1] === 'ABSCHNITT NUMMER 10' && bl[1][1].split('Liebe').length === 7 && bl[2][1].startsWith('Ende 10. Liebe') && !/\s-|- /.test(bl[1][1]), 'ganzer Text mit Überschrift über alle Spalten', bl);
+    // Startseite: Der Block ist dort schmal, Text und querformatiges Titelbild brauchen trotzdem Platz.
+    await p2.evaluate(async () => { const d = wp.data.dispatch('core/editor'); d.editPost({ status: 'publish', meta: { ekg_ausgabe: '2098-11' } }); await d.savePost(); });
+    const nr = await p2.evaluate(() => wp.data.select('core/editor').getCurrentPostId());
+    for (const breite of [1440, 1024, 390]) {
+      const p3 = await c.newPage(); await p3.setViewportSize({ width: breite, height: 900 }); await p3.goto(basis + '/');
+      const m = await p3.locator('.gemeindebrief-aktuell .gemeindebrief').evaluate((x) => { const [b, t] = [...x.children].map((k) => k.getBoundingClientRect().width); return { quer: x.classList.contains('quer'), bild: b, text: t, raus: [...x.querySelectorAll('h3, p')].some((k) => k.scrollWidth > k.clientWidth + 1) }; });
+      ok(m.quer && m.bild >= 250 && m.text >= 250 && !m.raus, 'Startseite ' + breite + ': Titelbild und Text haben Platz', m)
+      const h = await p3.evaluate(() => ['.neuestes-video .flaeche', '.gemeindebrief-aktuell .titelbild img'].map((w) => document.querySelector(w)?.getBoundingClientRect()).map((r) => r && [Math.round(r.top), Math.round(r.left), Math.round(r.width)]));
+      if (h[0] && h[0][1] !== h[1][1] && await p3.locator('.neuestes-video .leiste-kopf a').count())   // braucht ein Video und die Seite „Predigten“
+         ok(Math.abs(h[0][0] - h[1][0]) <= 1, 'Startseite ' + breite + ': Video und Titelbild auf gleicher Höhe', h);
+      await p3.close();
+    }
+    await p2.evaluate((id) => wp.apiFetch({ path: '/wp/v2/gemeindebrief/' + id + '?force=true', method: 'DELETE' }), nr);
     await p2.close();
   } catch (e) { f++; console.log('FEHLER', e.message.slice(0, 600)); await p.screenshot({ path: ziel + '/gemeindebrief-fehler.png' }); }
   ok(!konsole.length, 'keine JavaScript-Fehler', konsole);
