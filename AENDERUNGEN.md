@@ -12,6 +12,10 @@ Neueste Fassung je Paket zuerst. Die Überschrift muss genau „## paket version
 ## ekg-gemeinde-neuhausen 1.7.3
 - Datenschutzerklärung: neuer Abschnitt zum Newsletter. Er kommt nur auf neue Websites von selbst. Ist die Seite „Datenschutz“ schon gefüllt, bleibt sie unverändert und der Abschnitt muss dort eingefügt werden.
 
+## ekg-youtube 1.0.3
+- Startseite: Der Knopf „Video ansehen“ steht beim neuesten Video jetzt unter dem Bild, so wie beim Gemeindebrief. Ein Klick auf das Bild startet das Video weiterhin.
+- Auf der Seite „Predigten“ und bei den Gottesdiensten bleibt der Knopf im Bild.
+
 ## ekg-testinhalte 1.3.0
 - Neues Beispiel: ein Termin mit Anmeldung, drei Plätzen und Warteliste. Dafür muss das Plugin EKG Anmeldungen aktiv sein.
 - Neues Beispiel: ein Newsletter mit Testliste, einer Ausgabe als Entwurf und einer Seite zum Bestellen. Dafür muss das Plugin EKG Newsletter aktiv sein.

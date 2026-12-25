@@ -2,27 +2,30 @@
 /** Videos auf der Website. Das Vorschaubild kommt vom eigenen Server, YouTube erst nach dem Klick. */
 defined( 'ABSPATH' ) || exit;
 
-function ekg_video_html( string $yt, string $titel, string $datum = '', string $ebene = 'h3', string $zusatz = '' ): string {
+/** $knopf_unten: „Video ansehen“ als Knopf unter dem Text statt im Bild. Das Bild startet das Video dann auch, aber nur für Maus und Finger, damit derselbe Link nicht zweimal vorgelesen wird. */
+function ekg_video_html( string $yt, string $titel, string $datum = '', string $ebene = 'h3', string $zusatz = '', bool $knopf_unten = false ): string {
 	wp_enqueue_style( 'ekg-youtube' );
 	wp_enqueue_script( 'ekg-youtube' );
 	$bild = ekg_video_bild_url( $yt );
+	$ziel = 'href="' . esc_url( 'https://www.youtube.com/watch?v=' . $yt ) . '" rel="noopener"';
+	$name = '<span>Video ansehen<span class="sr-only">: ' . esc_html( $titel ) . '</span></span>';
 	return '<article class="ekg-video"><div class="flaeche" data-ekg-video="' . esc_attr( $yt ) . '" data-titel="' . esc_attr( $titel ) . '">'
 		. ( $bild ? '<img src="' . esc_url( $bild ) . '" alt="" loading="lazy" width="1280" height="720">' : '' )
-		. '<a class="abspielen" href="' . esc_url( 'https://www.youtube.com/watch?v=' . $yt ) . '" rel="noopener"><span class="pfeil" aria-hidden="true"></span><span>Video ansehen<span class="sr-only">: ' . esc_html( $titel ) . '</span></span></a></div>'
-		. '<div class="ekg-video-text"><' . $ebene . '>' . esc_html( $titel ) . '</' . $ebene . '>' . ( $datum ? '<p class="wann">' . esc_html( $datum ) . '</p>' : '' ) . $zusatz . '</div></article>';
+		. ( $knopf_unten ? '<a class="abspielen-bild" ' . $ziel . ' tabindex="-1" aria-hidden="true"></a>' : '<a class="abspielen" ' . $ziel . '><span class="pfeil" aria-hidden="true"></span>' . $name . '</a>' ) . '</div>'
+		. '<div class="ekg-video-text"><' . $ebene . '>' . esc_html( $titel ) . '</' . $ebene . '>' . ( $datum ? '<p class="wann">' . esc_html( $datum ) . '</p>' : '' ) . $zusatz . ( $knopf_unten ? '<p class="knopf"><a class="btn abspielen-knopf" ' . $ziel . '>' . $name . '</a></p>' : '' ) . '</div></article>';
 }
 
 const EKG_VIDEO_HINWEIS = '<p class="ekg-video-hinweis">Erst wenn Sie ein Video starten, werden Daten an YouTube (Google) übertragen.</p>';
 
 /** Ein gespeichertes Video, mit Link zum Gottesdienst, wenn es einen gibt. */
-function ekg_video_eintrag( WP_Post $v, string $ebene = 'h3', bool $mit_termin = true ): string {
+function ekg_video_eintrag( WP_Post $v, string $ebene = 'h3', bool $mit_termin = true, bool $knopf_unten = false ): string {
 	$datum  = (string) get_post_meta( $v->ID, 'ekg_datum', true );
 	$termin = (int) get_post_meta( $v->ID, 'ekg_termin', true );
 	$zusatz = '';
 	if ( $mit_termin && $termin && 'publish' === get_post_status( $termin ) && 'vorschlag' !== get_post_meta( $v->ID, 'ekg_zuordnung', true ) ) {
 		$zusatz = '<p><a href="' . esc_url( ekg_termin_url( array( 'id' => $termin, 'beginn' => (string) get_post_meta( $v->ID, 'ekg_termin_datum', true ) ) ) ) . '">Zum Gottesdienst</a></p>';
 	}
-	return ekg_video_html( (string) get_post_meta( $v->ID, 'ekg_yt_id', true ), html_entity_decode( get_the_title( $v ), ENT_QUOTES | ENT_HTML5, 'UTF-8' ), ekg_datum_text( $datum ?: get_the_date( 'Y-m-d', $v ) ), $ebene, $zusatz );
+	return ekg_video_html( (string) get_post_meta( $v->ID, 'ekg_yt_id', true ), html_entity_decode( get_the_title( $v ), ENT_QUOTES | ENT_HTML5, 'UTF-8' ), ekg_datum_text( $datum ?: get_the_date( 'Y-m-d', $v ) ), $ebene, $zusatz, $knopf_unten );
 }
 
 add_action( 'init', static function (): void {
@@ -56,7 +59,7 @@ add_action( 'init', static function (): void {
 				return ekg_leerhinweis( 'Hier erscheint das neueste Video, sobald der YouTube-Abruf eingerichtet ist.' );
 			}
 			$alle = get_page_by_path( 'predigten' );
-			return '<section ' . get_block_wrapper_attributes( array( 'class' => 'neuestes-video' ) ) . '><div class="leiste-kopf"><h2 class="titel">' . esc_html( $a['titel'] ) . '</h2>' . ( $alle ? '<p><a href="' . esc_url( get_permalink( $alle ) ) . '">Alle Videos →</a></p>' : '' ) . '</div>' . ekg_video_eintrag( $v[0] ) . EKG_VIDEO_HINWEIS . '</section>';
+			return '<section ' . get_block_wrapper_attributes( array( 'class' => 'neuestes-video' ) ) . '><div class="leiste-kopf"><h2 class="titel">' . esc_html( $a['titel'] ) . '</h2>' . ( $alle ? '<p><a href="' . esc_url( get_permalink( $alle ) ) . '">Alle Videos →</a></p>' : '' ) . '</div>' . ekg_video_eintrag( $v[0], 'h3', true, true ) . EKG_VIDEO_HINWEIS . '</section>';
 		}
 	);
 
