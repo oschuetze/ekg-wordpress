@@ -50,6 +50,7 @@ function ekg_personen_registrieren(): void {
 				'singular_name' => 'Funktion',
 				'add_new_item'  => 'Neue Funktion',
 				'all_items'     => 'Alle Funktionen',
+				'not_found'     => 'Keine Funktionen gefunden',
 			),
 			'public'            => true,
 			'publicly_queryable' => false,
@@ -176,6 +177,49 @@ add_filter( 'manage_funktion_custom_column', static function ( $html, string $sp
 	}
 	return 'ekg_reihe' === $spalte ? esc_html( (string) get_term_meta( $id, 'ekg_reihe', true ) ?: '–' ) : $html;
 }, 10, 3 );
+
+/** Funktionen je Bereich, wie in der Spalte „Gehört zu“: Kürzel => Nummern, „-“ = für alle Bereiche. */
+function ekg_funktionen_je_bereich(): array {
+	$liste = array( '-' => array(), EKG_HAUPTBEREICH => array() ) + array_fill_keys( array_keys( ekg_weitere_bereiche() ), array() );
+	foreach ( ekg_funktionen( false ) as $t ) {
+		$liste[ ekg_funktion_bereich( $t->term_id ) ?: '-' ][] = $t->term_id;
+	}
+	return $liste;
+}
+
+/** In der Übersicht der Funktionen gewählter Filter, leer = alles zeigen. */
+function ekg_funktion_filter(): string {
+	$wahl = isset( $_GET['ekg_bereich'] ) && is_string( $_GET['ekg_bereich'] ) ? wp_unslash( $_GET['ekg_bereich'] ) : '';
+	return '' !== $wahl && isset( ekg_funktionen_je_bereich()[ $wahl ] ) ? $wahl : '';
+}
+
+/** Filter „Gehört zu“ über der Übersicht der Funktionen. */
+add_filter( 'views_edit-funktion', static function ( array $links ): array {
+	$gruppen = ekg_funktionen_je_bereich();
+	$wahl    = ekg_funktion_filter();
+	$adresse = admin_url( 'edit-tags.php?taxonomy=funktion&post_type=person' );
+	$link    = static fn( string $slug, string $name, int $zahl ): string => '<a href="' . esc_url( $slug ? add_query_arg( 'ekg_bereich', $slug, $adresse ) : $adresse ) . '"'
+		. ( $slug === $wahl ? ' class="current" aria-current="page"' : '' ) . '>' . esc_html( $name ) . ' <span class="count">(' . $zahl . ')</span></a>';
+	$links['alle'] = $link( '', 'Alle Funktionen', array_sum( array_map( 'count', $gruppen ) ) );
+	foreach ( $gruppen as $slug => $nummern ) {
+		$links[ 'bereich' . $slug ] = $link( (string) $slug, '-' === $slug ? 'Gehört zu: alle Bereiche' : ekg_bereich_daten( (string) $slug )['name'], count( $nummern ) );
+	}
+	return $links;
+} );
+add_action( 'load-edit-tags.php', static function (): void {
+	if ( 'edit-funktion' !== get_current_screen()->id || ! ekg_funktion_filter() ) {
+		return;
+	}
+	// Mit Sortierung zeigt WordPress eine flache Liste. Sonst fehlten Untergruppen, deren Obergruppe herausgefiltert ist.
+	$_REQUEST['orderby'] = empty( $_REQUEST['orderby'] ) ? 'name' : $_REQUEST['orderby'];
+	add_action( 'pre_get_terms', static function ( WP_Term_Query $q ): void {
+		$v = $q->query_vars;
+		// Nur die Tabelle („page“) und ihre Gesamtzahl, nicht die Auswahl „Übergeordnet“ und nicht den Zwischenspeicher der Rangfolge.
+		if ( array( 'funktion' ) === (array) $v['taxonomy'] && ( isset( $v['page'] ) || 'count' === $v['fields'] ) ) {
+			$q->query_vars['include'] = ekg_funktionen_je_bereich()[ ekg_funktion_filter() ] ?: array( 0 );
+		}
+	} );
+} );
 
 /** An wen der Knopf einer Person schreibt. In weiteren Bereichen immer an den Bereich selbst, nie an das Gemeindebüro. */
 function ekg_person_empfaenger( int $id ): string {
