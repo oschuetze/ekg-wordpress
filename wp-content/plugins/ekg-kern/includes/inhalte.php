@@ -63,6 +63,39 @@ function ekg_nachricht_zeile( WP_Post $p ): string {
 	return '<li><time datetime="' . esc_attr( get_the_date( 'Y-m-d', $p ) ) . '">' . esc_html( get_the_date( 'j. F Y', $p ) ) . '</time><a href="' . esc_url( get_permalink( $p ) ) . '">' . esc_html( get_the_title( $p ) ) . '</a></li>';
 }
 
+/**
+ * Breite und Länge aus einer Eingabe: „48.68, 9.27“, auch mit deutschem Komma, oder ein kopierter Link von OpenStreetMap.
+ *
+ * @return array{0:float,1:float}|null
+ */
+function ekg_kartenpunkt( $eingabe ): ?array {
+	$text = is_scalar( $eingabe ) ? trim( (string) $eingabe ) : '';
+	$zahl = '(-?\d{1,3}(?:[.,]\d+)?)';
+	if ( ! preg_match( '~[?&]m?lat=' . $zahl . '&(?:amp;)?m?lon=' . $zahl . '~', $text, $t )
+		&& ! preg_match( '~#map=[\d.]+/' . $zahl . '/' . $zahl . '~', $text, $t )
+		&& ! preg_match( '~^' . $zahl . '(?:\s*[,;/]\s+|\s+|[;/])' . $zahl . '$~', $text, $t )
+		&& ! preg_match( '~^(-?\d{1,3}\.\d+),(-?\d{1,3}\.\d+)$~', $text, $t ) ) {
+		return null;
+	}
+	$b = (float) str_replace( ',', '.', $t[1] );
+	$l = (float) str_replace( ',', '.', $t[2] );
+	return abs( $b ) <= 90 && abs( $l ) <= 180 ? array( $b, $l ) : null;
+}
+
+function ekg_kartenpunkt_hilfe( string $wert = '' ): string {
+	return ( '' !== $wert && ! ekg_kartenpunkt( $wert ) ? 'Diese Angabe ist nicht lesbar, die Karte fehlt deshalb. ' : '' )
+		. 'Breite und Länge, zum Beispiel 48.12345, 9.12345, oder ein Link von openstreetmap.org. Dort den Ort mit der rechten Maustaste anklicken und „Adresse anzeigen“ wählen. Bei einer neuen Adresse auch diesen Punkt ändern. Leer = nur Adresse und Link.';
+}
+
+/** Adresse und Punkt für die Anfahrt zu einem Bereich. */
+function ekg_kartenziel( string $bereich ): array {
+	if ( EKG_HAUPTBEREICH === $bereich ) {
+		return array( 'adresse' => ekg_profil( 'kartenadresse' ), 'punkt' => ekg_kartenpunkt( ekg_profil( 'kartenpunkt' ) ) );
+	}
+	$d = ekg_bereich_daten( $bereich );
+	return array( 'adresse' => implode( ', ', array_filter( array( $d['strasse'], trim( $d['plz'] . ' ' . $d['ort'] ) ) ) ), 'punkt' => ekg_kartenpunkt( $d['kartenpunkt'] ) );
+}
+
 add_action( 'init', static function (): void {
 	ekg_block( 'themenliste', 'Termine und Nachrichten zu dieser Seite', 'Zeigt alles, was über „Gehört zu Seite“ hierher verweist. Ohne Einträge bleibt der Block unsichtbar.', 'list-view',
 		array(
@@ -109,25 +142,34 @@ add_action( 'init', static function (): void {
 		}
 	);
 
-	ekg_block( 'karte', 'Karte (Zwei-Klick)', 'OpenStreetMap-Karte, die erst nach einem Klick lädt.', 'location-alt',
+	ekg_block( 'karte', 'Karte (Zwei-Klick)', 'OpenStreetMap-Karte, die erst nach einem Klick lädt. Zeigt von selbst die Adresse des Bereichs.', 'location-alt',
 		array(
-			'breite'  => array( 'type' => 'string', 'label' => 'Breitengrad (z. B. 48.68)', 'default' => '' ),
-			'laenge'  => array( 'type' => 'string', 'label' => 'Längengrad (z. B. 9.27)', 'default' => '' ),
-			'adresse' => array( 'type' => 'string', 'label' => 'Adresse (leer = Adresse aus Gemeinde > Einrichtung)', 'default' => '' ),
+			'bereich' => ekg_bereich_attribut_schema(),
+			'adresse' => array( 'type' => 'string', 'label' => 'Andere Adresse (leer = Adresse des Bereichs)', 'default' => '' ),
+			'breite'  => array( 'type' => 'string', 'label' => 'Breitengrad dazu (z. B. 48.68)', 'default' => '' ),
+			'laenge'  => array( 'type' => 'string', 'label' => 'Längengrad dazu (z. B. 9.27)', 'default' => '' ),
 		),
-		static function ( array $a ): string {
-			$a['adresse'] = $a['adresse'] ?: ekg_profil( 'kartenadresse' );
-			if ( '' === $a['adresse'] ) {
+		static function ( array $a, string $inhalt, $block ): string {
+			$ziel  = ekg_kartenziel( ekg_bereich_attribut( $a, $block ) );
+			$punkt = is_numeric( $a['breite'] ) && is_numeric( $a['laenge'] ) ? ekg_kartenpunkt( $a['breite'] . ', ' . $a['laenge'] ) : null;
+			if ( '' !== $a['adresse'] ) {
+				$ziel = array( 'adresse' => $a['adresse'], 'punkt' => null );   // Der Punkt des Bereichs gehört nicht zu einer anderen Adresse.
+			}
+			$punkt   = $punkt ?: $ziel['punkt'];
+			$adresse = $ziel['adresse'];
+			if ( '' === $adresse && ! $punkt ) {
 				return ekg_leerhinweis( 'Noch keine Adresse eingetragen.' );
 			}
-			$extern = 'https://www.openstreetmap.org/search?query=' . rawurlencode( $a['adresse'] );
-			$html   = '<p><strong>' . esc_html( $a['adresse'] ) . '</strong></p>';
-			if ( is_numeric( $a['breite'] ) && is_numeric( $a['laenge'] ) ) {
-				$b     = (float) $a['breite'];
-				$l     = (float) $a['laenge'];
-				$url   = sprintf( 'https://www.openstreetmap.org/export/embed.html?bbox=%F%%2C%F%%2C%F%%2C%F&layer=mapnik&marker=%F%%2C%F', $l - .006, $b - .003, $l + .006, $b + .003, $b, $l );
-				$html .= '<p>Beim Laden der Karte wird Ihre IP-Adresse an OpenStreetMap übertragen.</p><p><button class="btn" type="button" data-ekg-karte="' . esc_url( $url ) . '">Karte laden</button></p>';
+			$html   = '' === $adresse ? '' : '<p><strong>' . esc_html( $adresse ) . '</strong></p>';
+			$extern = 'https://www.openstreetmap.org/search?query=' . rawurlencode( $adresse );
+			if ( $punkt ) {
+				[ $b, $l ] = $punkt;
+				$extern    = sprintf( 'https://www.openstreetmap.org/?mlat=%1$.5F&mlon=%2$.5F#map=17/%1$.5F/%2$.5F', $b, $l );
+				$url       = sprintf( 'https://www.openstreetmap.org/export/embed.html?bbox=%.5F%%2C%.5F%%2C%.5F%%2C%.5F&layer=mapnik&marker=%.5F%%2C%.5F', $l - .006, $b - .003, $l + .006, $b + .003, $b, $l );
+				$html     .= '<p data-ekg-karte-hinweis>Beim Laden der Karte wird Ihre IP-Adresse an OpenStreetMap übertragen.</p><p><button class="btn" type="button" data-ekg-karte="' . esc_url( $url ) . '" data-ekg-karte-titel="' . esc_attr( 'Karte von OpenStreetMap' . ( '' === $adresse ? '' : ': ' . $adresse ) ) . '">Karte laden</button></p>';
 				wp_enqueue_script( 'ekg-karte', EKG_KERN_URL . 'assets/karte.js', array(), EKG_KERN_VERSION, array( 'in_footer' => true ) );
+			} elseif ( ekg_ist_vorschau() ) {
+				$html .= ekg_leerhinweis( 'Für die Karte fehlt der „Punkt auf der Karte“. Er steht bei der Kirchengemeinde unter Gemeinde > Einrichtung, sonst unter Gemeinde > Öffnungszeiten & Kontakt.' );
 			}
 			return '<div ' . get_block_wrapper_attributes( array( 'class' => 'zwei-klick' ) ) . '>' . $html . '<p><a href="' . esc_url( $extern ) . '" rel="noopener">Bei OpenStreetMap ansehen</a></p></div>';
 		}

@@ -49,6 +49,7 @@ Es darf immer nur ein Gemeinde-Plugin aktiv sein.
 | `kurzname` | steht unter dem Namen einer Kita | `name` |
 | `ortsname` | „Neu in Musterstadt?“ auf der Startseite | „Neu hier?“ |
 | `kartenadresse` | Adresse bei der Anfahrt | Anschrift aus Öffnungszeiten & Kontakt |
+| `kartenpunkt` | Punkt auf der Karte bei der Anfahrt, Breite und Länge: `48.12345, 9.12345` | nur Adresse und Link, keine Karte |
 
 ### `kanaele`
 
@@ -69,6 +70,8 @@ Kitas oder andere Einrichtungen mit eigenem Menü, eigenen Farben und eigenem Ko
 | `startseite` | Adresse der Startseite, zum Beispiel `/kita-sonnenschein/`. Ohne Angabe `/slug/` |
 | `farben` | `petrol`, `wald` oder `gemeinde` (wie die Kirchengemeinde). Ohne Angabe wechseln sich die ersten beiden ab |
 | `formular` | Name des Empfängers im Kontaktformular, zum Beispiel „Leitung der Kita Sonnenschein“. Ohne Angabe `name` |
+| `strasse`, `plz`, `ort` | Anschrift der Einrichtung. Wird nur übernommen, wenn in WordPress noch keine steht |
+| `kartenpunkt` | Punkt auf der Karte der Seite „Anmeldung & Kontakt“, wie bei `gemeinde` |
 | `zeiten` | Öffnungszeiten je Wochentag (`montag` bis `sonntag`), siehe unten |
 | `zeiten_text` | Satz über den Öffnungszeiten |
 
