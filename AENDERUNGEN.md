@@ -2,6 +2,12 @@
 
 Neueste Fassung je Paket zuerst. Die Überschrift muss genau „## paket version“ lauten, die Punkte erscheinen in WordPress unter „Details der Version ansehen“ und in der Veröffentlichung auf GitHub.
 
+## ekg-testinhalte 1.3.0
+- Neues Beispiel: ein Termin mit Anmeldung, drei Plätzen und Warteliste. Dafür muss das Plugin EKG Anmeldungen aktiv sein.
+- Neues Beispiel: ein Newsletter mit Testliste, einer Ausgabe als Entwurf und einer Seite zum Bestellen. Dafür muss das Plugin EKG Newsletter aktiv sein.
+- Gibt es schon Testinhalte, kommen die neuen Beispiele unter Gemeinde > Testinhalte mit „Neue Beispiele ergänzen“ dazu. Die vorhandenen bleiben, wie sie sind.
+- „Alle Testinhalte entfernen“ löscht auch Probeanmeldungen und die Testliste samt Adressen.
+
 ## ekg-push 1.1.0
 - Unten auf jeder Seite steht jetzt ein Link „Push-Nachrichten“: bei der Kirchengemeinde unter „Folgen Sie uns“, bei den Kitas unter „Schnell gefunden“.
 - Im Kalender weist ein kleiner Kasten auf die Push-Nachrichten hin.
