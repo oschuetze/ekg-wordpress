@@ -133,6 +133,10 @@ Nur mit dem Plugin `ekg-spenden`. Startwerte der Spendenseite:
 
 Nur mit dem Plugin `ekg-youtube`. `kanal` ist die Kanal-ID (beginnt mit `UC`), nicht der Name mit @. Einen API-Schlüssel nicht hier eintragen.
 
+### `gemeindebrief`
+
+Nur mit dem Plugin `ekg-gemeindebrief`. `titelbild` und `einleitung` sind die Nummern der Seiten, aus denen bei der ersten Ausgabe Titelbild und Einleitung entstehen. Ohne Angabe 1 und 3. Bei einem Faltblatt mit mehreren Abschnitten auf einer langen PDF-Seite zählen die Abschnitte. Jede weitere Ausgabe übernimmt die Auswahl der vorigen.
+
 ### `bloecke`
 
 Freiwillig. Weicht die Gemeinde bei der Blockauswahl im Editor von der Voreinstellung ab, steht hier je Inhaltsart (`post`, `veranstaltung`, `person`, `jahreslosung`, `page`), was dazukommt und was wegfällt:

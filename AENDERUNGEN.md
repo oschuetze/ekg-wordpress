@@ -2,6 +2,17 @@
 
 Neueste Fassung je Paket zuerst. Die Überschrift muss genau „## paket version“ lauten, die Punkte erscheinen in WordPress unter „Details der Version ansehen“ und in der Veröffentlichung auf GitHub.
 
+## ekg-gemeindebrief 1.1.0
+- Faltblätter werden richtig verarbeitet: Stehen mehrere Abschnitte auf einer langen PDF-Seite, erkennt das Plugin sie und behandelt jeden wie eine eigene Seite.
+- Neuer Knopf „Ansehen und auswählen“: Alle Seiten oder Abschnitte erscheinen als kleine Bilder. Ein Klick bestimmt, woraus das Titelbild und woraus die Einleitung entsteht. Die nächste Ausgabe schlägt dieselbe Auswahl vor.
+- Text in mehreren Spalten kommt in der richtigen Reihenfolge und mit den richtigen Absätzen an, ohne Seitenzahl und Kopfzeile. Die Überschrift wird als Überschrift übernommen.
+- „Text übernehmen“ nimmt den ganzen Text. Wer nur einen Teil möchte, markiert ihn vorher.
+- Querformatige Titelbilder werden größer gezeigt.
+- Schon angelegte Ausgaben bleiben unverändert.
+
+## ekg-gemeinde-neuhausen 1.7.1
+- Gemeindebrief: Vorschlag für die erste Ausgabe ist Abschnitt 2 als Titelbild und Abschnitt 3 als Einleitung.
+
 ## ekg-kirchenfenster 0.9.6
 - Personenlisten: Die Namen nebeneinander stehen auf einer Linie, auch wenn nur manche Fotos einen Bildnachweis haben.
 
