@@ -1,0 +1,5 @@
+.ekg-push{margin-top:1.6rem;max-width:44rem} .ekg-push [hidden]{display:none!important}
+.ekg-push .hinweis ol{margin:.6rem 0;padding-left:1.4rem} .ekg-push .hinweis li{margin:.35rem 0}
+.push-knoepfe{display:flex;flex-wrap:wrap;gap:.8rem} .push-klein{font-size:1rem;color:var(--text-leise,#4d4350)}
+.push-meldung{margin-top:1rem;font-weight:600} .push-meldung.schlecht{color:var(--logo-rot,#a4201e)}
+.ekg-push .btn[disabled]{opacity:.6;cursor:wait}

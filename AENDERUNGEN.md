@@ -2,6 +2,12 @@
 
 Neueste Fassung je Paket zuerst. Die Überschrift muss genau „## paket version“ lauten, die Punkte erscheinen in WordPress unter „Details der Version ansehen“ und in der Veröffentlichung auf GitHub.
 
+## ekg-push 1.0.0
+- Neu: Push-Nachrichten aufs Handy und auf den Rechner, ohne App und ohne fremden Anbieter.
+- Beim Veröffentlichen von Nachrichten, Terminen, Gemeindebriefen und Seiten lässt sich eine Push-Nachricht mitschicken, mit eigenem Text und Bild. Voreingestellt ist aus.
+- Auf der neuen Seite „Push-Nachrichten“ schalten Besucherinnen und Besucher sie ein und wählen die Bereiche, zum Beispiel nur eine Kita.
+- Unter Gemeinde > Push-Nachrichten stehen die Zahl der Geräte und alle verschickten Nachrichten.
+
 ## ekg-kirchenfenster 0.9.6
 - Personenlisten: Die Namen nebeneinander stehen auf einer Linie, auch wenn nur manche Fotos einen Bildnachweis haben.
 
