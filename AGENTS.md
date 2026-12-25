@@ -27,4 +27,4 @@ Sobald die Änderung auf `main` ist, veröffentlicht `.github/workflows/veroeffe
 
 ## Tests
 
-Nur in einem Test-WordPress ausführen. Zuerst `php -S localhost:9100 tests/mock-churchtools.php` starten, dann `wp eval-file tests/demo.php` (erfundene Beispieldaten), danach `funktionen.php`, `youtube.php` und `anmeldung.php` ebenso. Im Browser mit Playwright: `ansicht.js`, `kontrast.js`, `browser.js`, `abkuerzungen.js`, `gemeindebrief.js`, `anmeldung.js`. `funktionen.php` erwartet frische Beispieldaten.
+Nur in einem Test-WordPress ausführen. Zuerst `php -S localhost:9100 tests/mock-churchtools.php` starten, dann `wp eval-file tests/demo.php` (erfundene Beispieldaten), danach `funktionen.php`, `suchmaschinen.php`, `youtube.php` und `anmeldung.php` ebenso. Im Browser mit Playwright: `ansicht.js`, `kontrast.js`, `browser.js`, `abkuerzungen.js`, `gemeindebrief.js`, `anmeldung.js`. `funktionen.php` erwartet frische Beispieldaten.

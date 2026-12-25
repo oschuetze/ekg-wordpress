@@ -2,6 +2,16 @@
 
 Neueste Fassung je Paket zuerst. Die Überschrift muss genau „## paket version“ lauten, die Punkte erscheinen in WordPress unter „Details der Version ansehen“ und in der Veröffentlichung auf GitHub.
 
+## ekg-kern 0.16.0
+- Kurzbeschreibung für Google: Unter dem Treffer kann jetzt der Auszug der Seite stehen. Fehlt er, nimmt die Website den Anfang des Textes. Den Auszug tragen Sie im Editor rechts bei der Seite ein.
+- Für die Startseite gibt es das neue Feld „Beschreibung der Website“ unter Gemeinde > Einrichtung.
+- Beim Teilen eines Links, etwa in WhatsApp, erscheint eine Vorschau mit Titel, Text und Beitragsbild. Ohne Beitragsbild steht dort das Icon der Website. Porträts von Personen werden dafür nie verwendet.
+- Google kann Adresse, Telefon, Öffnungszeiten und angekündigte Schließtage von Gemeindebüro und Kitas auswerten. Die Angaben kommen aus Gemeinde > Öffnungszeiten & Kontakt, einzutragen ist nichts.
+
+## ekg-termine 0.7.4
+- Im Titel für Google und im Browser-Tab steht bei Terminen das Datum, zum Beispiel „Gottesdienst, 27. Dezember 2026“. Regelmäßige Termine nennen ihren Rhythmus, zum Beispiel „jeden Montag“. Auf der Seite selbst ändert sich nichts.
+- Die Kurzbeschreibung eines Termins nennt Zeit und Ort. Dafür ist ekg-kern 0.16.0 nötig.
+
 ## ekg-kern 0.15.1
 - Der untere Link auf den Kacheln der Kitas („Anmeldung & Kontakt“) lässt sich je Kita ändern, mit eigenem Text und einer Seite zur Auswahl. Sie finden das unter Gemeinde > Öffnungszeiten & Kontakt bei der Kita im Abschnitt „Kachel in der Übersicht“.
 - Ohne Eingabe bleibt alles, wie es war.
