@@ -3,7 +3,8 @@
 		"name": "Evangelische Kirchengemeinde Neuhausen auf den Fildern",
 		"kurzname": "Evangelische Kirchengemeinde Neuhausen a.d.F.",
 		"ortsname": "Neuhausen",
-		"kartenadresse": "Dietrich-Bonhoeffer-Straße 7, 73765 Neuhausen auf den Fildern"
+		"kartenadresse": "Dietrich-Bonhoeffer-Straße 7, 73765 Neuhausen auf den Fildern",
+		"kartenpunkt": "48.68521, 9.27564"
 	},
 	"kanaele": {
 		"youtube": "https://www.youtube.com/@ekg-neuhausen",
@@ -44,6 +45,10 @@
 			"startseite": "/kita-hirtenweg/",
 			"farben": "petrol",
 			"formular": "Leitung der Kita Hirtenweg",
+			"strasse": "Hirtenweg 5",
+			"plz": "73765",
+			"ort": "Neuhausen auf den Fildern",
+			"kartenpunkt": "48.68104, 9.27361",
 			"zeiten_text": "Die Kindertagesstätte ist folgendermaßen geöffnet:",
 			"zeiten": {
 				"montag": [
@@ -84,6 +89,10 @@
 			"startseite": "/kiga-horber-wald/",
 			"farben": "wald",
 			"formular": "Leitung des Kindergartens Horber Wald",
+			"strasse": "Rupert-Mayer-Straße 30",
+			"plz": "73765",
+			"ort": "Neuhausen auf den Fildern",
+			"kartenpunkt": "48.67497, 9.27393",
 			"zeiten_text": "Der Kindergarten ist folgendermaßen geöffnet:",
 			"zeiten": {
 				"montag": [

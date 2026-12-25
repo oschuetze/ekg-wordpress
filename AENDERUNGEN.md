@@ -9,8 +9,17 @@ Neueste Fassung je Paket zuerst. Die Überschrift muss genau „## paket version
 - Eine Ausgabe entsteht im normalen Editor. Vor dem Versand gibt es Vorschau und Testmail, auf Wunsch einen Zeitpunkt.
 - Öffnungen und Klicks werden nicht ausgewertet.
 
-## ekg-gemeinde-neuhausen 1.6.3
+## ekg-gemeinde-neuhausen 1.7.2
 - Datenschutzerklärung: neuer Abschnitt zum Newsletter. Er kommt nur auf neue Websites von selbst. Ist die Seite „Datenschutz“ schon gefüllt, bleibt sie unverändert und der Abschnitt muss dort eingefügt werden.
+
+## ekg-kern 0.15.0
+- Karte von OpenStreetMap bei der Anfahrt, für die Kirchengemeinde und für jede Kita mit eigener Adresse. Sie lädt erst nach einem Klick auf „Karte laden“.
+- Auf den Seiten „Anmeldung & Kontakt“ der Kitas kommt der Abschnitt „Anfahrt“ dazu. Eine schon bearbeitete Seite bleibt, wie sie ist: Dort bitte im Editor den Block „Karte (Zwei-Klick)“ einfügen.
+- Der Punkt auf der Karte steht bei der Kirchengemeinde unter Gemeinde > Einrichtung, bei den Kitas unter Gemeinde > Öffnungszeiten & Kontakt.
+- Adresse und Link zu OpenStreetMap bleiben stehen, wenn die Karte geladen ist.
+
+## ekg-gemeinde-neuhausen 1.7.0
+- Kartenpunkte für Christuskirche, Kita Hirtenweg und Kindergarten Horber Wald, dazu die Anschriften der beiden Kitas. Schon eingetragene Angaben bleiben.
 
 ## ekg-kirchenfenster 0.9.6
 - Personenlisten: Die Namen nebeneinander stehen auf einer Linie, auch wenn nur manche Fotos einen Bildnachweis haben.

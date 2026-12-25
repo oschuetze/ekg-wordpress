@@ -5,6 +5,9 @@
  */
 defined( 'ABSPATH' ) || exit;
 
+/** Überschrift und Karte am Ende der Kontaktseite eines weiteren Bereichs. */
+const EKG_ANFAHRT = '<!-- wp:heading {"anchor":"anfahrt"} --><h2 class="wp-block-heading" id="anfahrt">Anfahrt</h2><!-- /wp:heading --><!-- wp:ekg/karte /-->';
+
 /** Pfad => [Titel, Kurztext, Blöcke]. Kurztext leer = keiner. */
 function ekg_struktur_seiten(): array {
 	$platz = EKG_PLATZHALTER;
@@ -16,7 +19,7 @@ function ekg_struktur_seiten(): array {
 		$basis . '/unsere-kita'  => array( 'Unsere Kita', '', $platz ),
 		$basis . '/team'         => array( 'Team', '', $block( 'personen' ) ),
 		$basis . '/aktuelles'    => array( 'Aktuelles & Termine', '', $h2( 'Termine' ) . $block( 'kalender' ) . $block( 'kalender-abo' ) . $h2( 'Nachrichten' ) . $block( 'nachrichten' ) ),
-		$basis . '/kontakt'      => array( 'Anmeldung & Kontakt', '', $h2( 'So erreichen Sie uns' ) . $block( 'kontaktdaten' ) . $h2( 'Öffnungszeiten' ) . $block( 'oeffnungszeiten' ) . $block( 'kontaktformular', array( 'empfaenger' => $empfaenger ) ) ),
+		$basis . '/kontakt'      => array( 'Anmeldung & Kontakt', '', $h2( 'So erreichen Sie uns' ) . $block( 'kontaktdaten' ) . $h2( 'Öffnungszeiten' ) . $block( 'oeffnungszeiten' ) . $block( 'kontaktformular', array( 'empfaenger' => $empfaenger ) ) . EKG_ANFAHRT ),
 	);
 
 	$seiten = array(
@@ -56,7 +59,7 @@ function ekg_struktur_seiten(): array {
 		'ueber-uns/stellenangebote'           => array( 'Stellenangebote', 'Offene Stellen in der Gemeinde.', $platz ),
 		'spenden'                             => array( 'Spenden', '', $platz ),
 		'neu-hier'                            => array( 'Neu hier?', 'Das Wichtigste für Ihren ersten Besuch.', $block( 'naechster-gottesdienst' ) . $platz ),
-		'kontakt'                             => array( 'Kontakt & Anfahrt', 'So erreichen Sie die Kirchengemeinde.', $h2( 'Gemeindebüro' ) . $block( 'kontaktdaten' ) . $block( 'oeffnungszeiten' ) . $block( 'kontaktformular', array( 'empfaenger' => 'gemeinde' ) ) . $h2( 'Anfahrt', 'anfahrt' ) . $block( 'karte' ) ),
+		'kontakt'                             => array( 'Kontakt & Anfahrt', 'So erreichen Sie die Kirchengemeinde.', $h2( 'Gemeindebüro' ) . $block( 'kontaktdaten' ) . $block( 'oeffnungszeiten' ) . $block( 'kontaktformular', array( 'empfaenger' => 'gemeinde' ) ) . EKG_ANFAHRT ),
 		'mitarbeitende'                       => array( 'Für Mitarbeitende', 'Unterlagen und Hinweise für Haupt- und Ehrenamtliche.', $platz ),
 		'a-z'                                 => array( 'A–Z', 'Alle Seiten auf einen Blick.', $block( 'a-z' ) ),
 		'impressum'                           => array( 'Impressum', '', $platz ),
@@ -206,6 +209,34 @@ function ekg_struktur_anlegen(): array {
 	delete_option( 'rewrite_rules' );   // Der nächste Aufruf baut die Regeln neu auf. In diesem kennen die Inhaltstypen die neue Adressform noch nicht.
 	return array( 'neu' => $neu, 'seiten' => count( $ids ) );
 }
+
+/**
+ * Bis 0.14 hatten die Kontaktseiten der weiteren Bereiche keine Karte. Sie kommt einmal je Bereich dazu,
+ * aber nur, wenn die Seite noch genau so aussieht, wie sie angelegt wurde. Bearbeitete Seiten bleiben unverändert.
+ */
+function ekg_anfahrt_nachtragen(): void {
+	$fertig = (array) get_option( 'ekg_anfahrt', array() );
+	$offen  = array_diff_key( ekg_weitere_bereiche(), $fertig );
+	if ( ! $offen ) {
+		return;
+	}
+	update_option( 'ekg_anfahrt', $fertig + array_fill_keys( array_keys( $offen ), 1 ) );
+	$seiten = ekg_struktur_seiten();
+	$glatt  = static fn( string $t ): string => (string) preg_replace( '/\s+/', '', $t );
+	foreach ( array_keys( $offen ) as $slug ) {
+		$pfad = trim( ekg_bereich_daten( $slug )['startseite'], '/' ) . '/kontakt';
+		$neu  = (string) ( $seiten[ $pfad ][2] ?? '' );
+		$da   = get_page_by_path( $pfad );
+		if ( $da && str_ends_with( $neu, EKG_ANFAHRT ) && $glatt( $da->post_content ) === $glatt( substr( $neu, 0, -strlen( EKG_ANFAHRT ) ) ) ) {
+			wp_update_post( wp_slash( array( 'ID' => $da->ID, 'post_content' => $neu ) ) );
+		}
+	}
+}
+add_action( 'admin_init', static function (): void {
+	if ( ! wp_doing_ajax() && current_user_can( 'manage_options' ) ) {
+		ekg_anfahrt_nachtragen();
+	}
+} );
 
 if ( defined( 'WP_CLI' ) && WP_CLI ) {
 	WP_CLI::add_command( 'ekg struktur', static function (): void {

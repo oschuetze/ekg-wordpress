@@ -289,6 +289,26 @@ $ok( $andere === ekg_funktion_bereich( $gc ) && ! user_can( $kf, 'edit_term', $g
 wp_set_current_user( $kf ); $_POST['ekg_bereich'] = $andere; $gd = $gruppe( 'Prüfgruppe Neu' ); unset( $_POST['ekg_bereich'] ); wp_set_current_user( 0 );
 $ok( $kita === ekg_funktion_bereich( $gd ), 'Neue Gruppe eines Kita-Kontos gehört zu seiner Kita' );
 $ok( 1 === count( ekg_gemeinde_pruefen( array( 'funktionen' => array( array( 'slug' => 'a', 'name' => 'A', 'bereich' => 'gibtsnicht' ) ) ) ) ), 'Unbekannter Bereich einer Gruppe wird erkannt' );
+
+/* Karten zur Anfahrt */
+$ok( array( 48.68, 9.27 ) === ekg_kartenpunkt( '48.68, 9.27' ) && array( 48.68, 9.27 ) === ekg_kartenpunkt( '48,68 9,27' ) && array( 48.68, 9.27 ) === ekg_kartenpunkt( '48.68,9.27' )
+	&& array( 48.68, 9.27 ) === ekg_kartenpunkt( 'https://www.openstreetmap.org/?mlat=48.68&mlon=9.27#map=18/48.1/9.1' ) && array( 48.1, 9.1 ) === ekg_kartenpunkt( 'https://www.openstreetmap.org/#map=18/48.1/9.1' )
+	&& array( 48.68, 9.27 ) === ekg_kartenpunkt( 'https://www.openstreetmap.org/search?lat=48.68&lon=9.27#map=18/48.1/9.1' ) && null === ekg_kartenpunkt( '' ) && null === ekg_kartenpunkt( 'Hirtenweg 5' ) && null === ekg_kartenpunkt( '98.1, 9.1' ) && null === ekg_kartenpunkt( '48,68' ), 'Kartenpunkt aus Zahlen und Links' );
+$kid = ekg_bereich_daten( $kita )['id']; $alt_meta = array();
+foreach ( array( 'strasse' => 'Prüfweg 1', 'plz' => '12345', 'ort' => 'Prüfstadt', 'kartenpunkt' => '50.5, 8.25' ) as $k => $w ) { $alt_meta[ $k ] = get_term_meta( $kid, "ekg_$k", true ); update_term_meta( $kid, "ekg_$k", $w ); }
+$x = do_blocks( '<!-- wp:ekg/karte {"bereich":"' . $kita . '"} /-->' );
+$ok( str_contains( $x, 'Prüfweg 1, 12345 Prüfstadt' ) && str_contains( $x, 'marker=50.50000%2C8.25000' ) && ! str_contains( $x, '<iframe' ), 'Karte einer Kita zeigt deren Adresse und lädt nichts von selbst', $x );
+$x = do_blocks( '<!-- wp:ekg/karte {"bereich":"' . $kita . '","adresse":"Anderswo 2"} /-->' );
+$ok( str_contains( $x, 'Anderswo 2' ) && ! str_contains( $x, 'data-ekg-karte' ), 'Andere Adresse bekommt nicht den Punkt der Kita', $x );
+foreach ( $alt_meta as $k => $w ) { update_term_meta( $kid, "ekg_$k", $w ); }
+$ks = get_page_by_path( trim( ekg_bereich_daten( $kita )['startseite'], '/' ) . '/kontakt' ); $vorher = $ks->post_content; $merk = get_option( 'ekg_anfahrt', array() );
+$alt_inhalt = str_replace( EKG_ANFAHRT, '', ekg_struktur_seiten()[ get_page_uri( $ks ) ][2] );
+$setzen = static function ( string $inhalt ) use ( $ks ): string { wp_update_post( wp_slash( array( 'ID' => $ks->ID, 'post_content' => $inhalt ) ) ); delete_option( 'ekg_anfahrt' ); ekg_anfahrt_nachtragen(); return get_post( $ks->ID )->post_content; };
+$ok( $alt_inhalt . EKG_ANFAHRT === $setzen( $alt_inhalt ), 'Unberührte Kontaktseite einer Kita bekommt die Karte' );
+$x = $alt_inhalt . '<!-- wp:paragraph --><p>Eigener Satz</p><!-- /wp:paragraph -->'; $ok( $x === $setzen( $x ), 'Bearbeitete Kontaktseite bleibt unverändert' );
+wp_update_post( wp_slash( array( 'ID' => $ks->ID, 'post_content' => $alt_inhalt ) ) ); ekg_anfahrt_nachtragen(); $ok( $alt_inhalt === get_post( $ks->ID )->post_content, 'Eine wieder entfernte Karte kommt nicht zurück' );
+wp_update_post( wp_slash( array( 'ID' => $ks->ID, 'post_content' => $vorher ) ) ); update_option( 'ekg_anfahrt', $merk );
+$ok( 1 === count( ekg_gemeinde_pruefen( array( 'gemeinde' => array( 'kartenpunkt' => 'dort drüben' ) ) ) ), 'Unlesbarer Kartenpunkt im Gemeinde-Plugin wird erkannt' );
 array_map( static fn( $w ) => $w(), array_reverse( $weg ) );
 
 echo $f ? "$f von $n Prüfungen fehlgeschlagen\n" : "alle $n Prüfungen bestanden\n";
