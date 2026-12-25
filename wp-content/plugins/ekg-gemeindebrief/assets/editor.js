@@ -177,7 +177,7 @@
 		};
 		const monat = ( v ) => {
 			editPost( { meta: { ekg_ausgabe: v } } );
-			if ( v && ( ! titel || /^Gemeindebrief \S+ \d{4}$/.test( titel ) ) ) {
+			if ( /^20\d\d-/.test( v ) && ( ! titel || /^Gemeindebrief \S+ \d{1,4}$/.test( titel ) ) ) {   // Beim Tippen der Jahreszahl kommt zuerst 0002, 0020 …
 				editPost( { title: 'Gemeindebrief ' + new Date( v + '-15' ).toLocaleDateString( 'de-DE', { month: 'long', year: 'numeric' } ) } );
 			}
 		};
