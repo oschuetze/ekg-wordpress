@@ -2,6 +2,10 @@
 
 Neueste Fassung je Paket zuerst. Die Überschrift muss genau „## paket version“ lauten, die Punkte erscheinen in WordPress unter „Details der Version ansehen“ und in der Veröffentlichung auf GitHub.
 
+## ekg-youtube 1.0.3
+- Startseite: Der Knopf „Video ansehen“ steht beim neuesten Video jetzt unter dem Bild, so wie beim Gemeindebrief. Ein Klick auf das Bild startet das Video weiterhin.
+- Auf der Seite „Predigten“ und bei den Gottesdiensten bleibt der Knopf im Bild.
+
 ## ekg-testinhalte 1.3.0
 - Neues Beispiel: ein Termin mit Anmeldung, drei Plätzen und Warteliste. Dafür muss das Plugin EKG Anmeldungen aktiv sein.
 - Neues Beispiel: ein Newsletter mit Testliste, einer Ausgabe als Entwurf und einer Seite zum Bestellen. Dafür muss das Plugin EKG Newsletter aktiv sein.
