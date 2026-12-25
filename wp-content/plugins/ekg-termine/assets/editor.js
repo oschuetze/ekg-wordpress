@@ -20,6 +20,30 @@
 	const Schalter = ( props ) => el( 'div', { style: { marginBottom: 12 } }, el( ToggleControl, Object.assign( { __nextHasNoMarginBottom: true }, props ) ) );
 	const Klein = ( props ) => el( 'p', { style: { fontSize: 12, color: '#50575e' } }, props.children );
 
+	/** Ort und Adresse. Mit gewähltem Raum kommt die Adresse vom Raum, freie Felder erscheinen dann nur, wenn schon etwas darin steht. */
+	function Ort() {
+		const [ meta, set ] = useMeta();
+		const raeume = useSelect( ( s ) => s( 'core/editor' ).getEditedPostAttribute( 'raum' ) || [], [] );
+		const eigene = !! ( meta.ekg_ort || meta.ekg_strasse || meta.ekg_plz || meta.ekg_stadt );
+		const [ offen, setOffen ] = useState( eigene );
+		useEffect( () => { if ( eigene ) { setOffen( true ); } }, [ eigene ] );
+		const { adressen, pflege } = window.ekgRaeume || { adressen: {}, pflege: '' };
+		const adresse = raeume.map( ( r ) => adressen[ r ] ).find( Boolean );
+		return el( Fragment, {},
+			raeume.length > 0 && ! eigene && ( adresse
+				? el( 'p', {}, el( 'strong', {}, 'Adresse des Raums: ' ), adresse )
+				: el( Notice, { status: 'warning', isDismissible: false }, 'Für diesen Raum ist noch keine Adresse hinterlegt. Google zeigt den Termin deshalb nicht als Veranstaltung. ',
+					pflege ? el( 'a', { href: pflege, target: '_blank', rel: 'noreferrer' }, 'Räume & Adressen öffnen' ) : 'Das geht unter Gemeinde > Räume & Adressen.' ) ),
+			raeume.length > 0 && eigene && el( Notice, { status: 'info', isDismissible: false }, 'Ort und Adresse hier haben Vorrang vor dem gewählten Raum. Zum Umstellen die vier Felder leeren.' ),
+			( ! raeume.length || offen ) && el( Fragment, {},
+				el( Feld, { label: 'Ort, falls kein Raum gewählt', value: meta.ekg_ort || '', onChange: set( 'ekg_ort' ), help: 'z. B. „Rathausplatz“. Eigene Räume bitte im Kasten „Räume“ wählen.' } ),
+				el( Feld, { label: 'Straße und Hausnummer', value: meta.ekg_strasse || '', onChange: set( 'ekg_strasse' ) } ),
+				el( Feld, { label: 'PLZ', value: meta.ekg_plz || '', onChange: set( 'ekg_plz' ), inputMode: 'numeric' } ),
+				el( Feld, { label: 'Ort (Stadt)', value: meta.ekg_stadt || '', onChange: set( 'ekg_stadt' ), help: 'Nötig, damit Google den Termin als Veranstaltung zeigen kann.' } )
+			)
+		);
+	}
+
 	function Termin() {
 		const [ meta, set ] = useMeta();
 		const ende = meta.ekg_ende && meta.ekg_beginn && meta.ekg_ende < meta.ekg_beginn;
@@ -31,10 +55,7 @@
 			el( Feld, { label: 'Ende (optional)', type: 'datetime-local', disabled: gesperrt, value: meta.ekg_ende || '', onChange: set( 'ekg_ende' ),
 				help: ende ? 'Das Ende liegt vor dem Beginn.' : '' } ),
 			el( Schalter, { label: 'Ganztägig (ohne Uhrzeit)', checked: !! meta.ekg_ganztags, onChange: set( 'ekg_ganztags' ) } ),
-			el( Feld, { label: 'Ort, falls kein Raum gewählt', value: meta.ekg_ort || '', onChange: set( 'ekg_ort' ), help: 'z. B. „Rathausplatz“. Eigene Räume bitte im Kasten „Räume“ wählen.' } ),
-			el( Feld, { label: 'Straße und Hausnummer', value: meta.ekg_strasse || '', onChange: set( 'ekg_strasse' ) } ),
-			el( Feld, { label: 'PLZ', value: meta.ekg_plz || '', onChange: set( 'ekg_plz' ), inputMode: 'numeric' } ),
-			el( Feld, { label: 'Ort (Stadt)', value: meta.ekg_stadt || '', onChange: set( 'ekg_stadt' ) } ),
+			el( Ort ),
 			el( Feld, { label: 'Eintritt', value: meta.ekg_eintritt || '', onChange: set( 'ekg_eintritt' ), help: '„frei“, ein Betrag wie „8,00“ oder leer lassen' } ),
 			el( Schalter, { label: 'Besondere Veranstaltung', checked: !! meta.ekg_besonders, onChange: set( 'ekg_besonders' ), help: 'Steht hervorgehoben auf der Startseite, bis sie vorbei ist, auch wenn sie erst in einigen Wochen stattfindet. Am schönsten mit Beitragsbild.' } ),
 			el( Schalter, { label: 'Abgesagt', checked: !! meta.ekg_abgesagt, onChange: set( 'ekg_abgesagt' ) } ),
