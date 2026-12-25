@@ -8,6 +8,24 @@ Neueste Fassung je Paket zuerst. Die Überschrift muss genau „## paket version
 - Gibt es schon Testinhalte, kommen die neuen Beispiele unter Gemeinde > Testinhalte mit „Neue Beispiele ergänzen“ dazu. Die vorhandenen bleiben, wie sie sind.
 - „Alle Testinhalte entfernen“ löscht auch Probeanmeldungen und die Testliste samt Adressen.
 
+## ekg-push 1.1.0
+- Unten auf jeder Seite steht jetzt ein Link „Push-Nachrichten“: bei der Kirchengemeinde unter „Folgen Sie uns“, bei den Kitas unter „Schnell gefunden“.
+- Im Kalender weist ein kleiner Kasten auf die Push-Nachrichten hin.
+- Ist die Seite „Push-Nachrichten“ nicht veröffentlicht, erscheinen Link und Kasten nicht.
+
+## ekg-push 1.0.1
+- Push-Nachrichten gehen nach dem Veröffentlichen immer sofort hinaus. Bisher konnte es dauern, bis wieder jemand die Website aufrief.
+
+## ekg-push 1.0.0
+- Neu: Push-Nachrichten aufs Handy und auf den Rechner, ohne App und ohne fremden Anbieter.
+- Beim Veröffentlichen von Nachrichten, Terminen, Gemeindebriefen und Seiten lässt sich eine Push-Nachricht mitschicken, mit eigenem Text und Bild. Voreingestellt ist aus.
+- Auf der neuen Seite „Push-Nachrichten“ schalten Besucherinnen und Besucher sie ein und wählen die Bereiche, zum Beispiel nur eine Kita.
+- Unter Gemeinde > Push-Nachrichten stehen die Zahl der Geräte und alle verschickten Nachrichten.
+
+## ekg-gemeinde-neuhausen 1.7.2
+- Datenschutzerklärung ergänzt: Abschnitt „Push-Nachrichten“.
+- Eine schon gefüllte Seite „Datenschutz“ ändert sich dadurch nicht, der Abschnitt wird dort in WordPress eingefügt.
+
 ## ekg-gemeindebrief 1.1.2
 - Startseite: Das Titelbild beginnt auf gleicher Höhe wie das Video daneben. Die helle Fläche um den Gemeindebrief entfällt dort, auf der Seite mit allen Ausgaben bleibt sie.
 
