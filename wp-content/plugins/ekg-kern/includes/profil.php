@@ -89,7 +89,7 @@ function ekg_startzeiten_pruefen( array $angaben, string $wo ): array {
 function ekg_gemeinde_pruefen( array $d ): array {
 	$fehler  = array();
 	$abschnitte = (array) apply_filters( 'ekg_gemeinde_abschnitte', array( 'spenden' => null, 'youtube' => null ) );   // Abschnitte der Zusatz-Plugins: Name => erlaubte Felder, null = Plugin nicht aktiv
-	$bekannt = array( 'gemeinde', 'logo', 'kanaele', 'gemeindebuero', 'bereiche', 'kontakt', 'terminarten', 'gottesdienstformen', 'raeume', 'funktionen', 'churchtools', 'seiten', 'menue', 'bloecke', ...array_keys( $abschnitte ) );
+	$bekannt = array( 'gemeinde', 'logo', 'icon', 'kanaele', 'gemeindebuero', 'bereiche', 'kontakt', 'terminarten', 'gottesdienstformen', 'raeume', 'funktionen', 'churchtools', 'seiten', 'menue', 'bloecke', ...array_keys( $abschnitte ) );
 	foreach ( array_diff( array_keys( $d ), $bekannt ) as $k ) {
 		$fehler[] = 'Unbekannter Abschnitt „' . $k . '“.';
 	}
@@ -137,6 +137,10 @@ function ekg_gemeinde_pruefen( array $d ): array {
 	if ( ! empty( $d['logo'] ) && ! is_readable( (string) $d['logo'] ) ) {
 		$fehler[] = 'logo: Die Datei fehlt.';
 	}
+	$masse = empty( $d['icon'] ) ? array( 1, 1 ) : ( is_readable( (string) $d['icon'] ) ? wp_getimagesize( (string) $d['icon'] ) : false );
+	if ( ! $masse || $masse[0] !== $masse[1] ) {
+		$fehler[] = 'icon: Die Datei fehlt oder ist nicht quadratisch.';
+	}
 	$seiten = ekg_struktur_seiten();
 	foreach ( array_keys( $seiten ) as $pfad ) {
 		$ober = dirname( (string) $pfad );
@@ -157,23 +161,40 @@ function ekg_gemeinde_pruefen( array $d ): array {
 	return $fehler;
 }
 
-/** Legt eine Bilddatei als Logo in die Mediathek. */
-function ekg_logo_ablegen( string $pfad ): int {
+/** Legt eine Bilddatei als Logo oder Icon in die Mediathek. */
+function ekg_logo_ablegen( string $pfad, string $name = 'Logo' ): int {
 	$typ = wp_check_filetype( $pfad, array( 'png' => 'image/png', 'jpg|jpeg' => 'image/jpeg', 'webp' => 'image/webp' ) );
 	if ( ! $typ['type'] || ! is_readable( $pfad ) ) {
 		return 0;
 	}
-	$datei = wp_upload_bits( 'logo.' . $typ['ext'], null, file_get_contents( $pfad ) );
+	$datei = wp_upload_bits( strtolower( $name ) . '.' . $typ['ext'], null, file_get_contents( $pfad ) );
 	if ( ! empty( $datei['error'] ) ) {
 		return 0;
 	}
 	require_once ABSPATH . 'wp-admin/includes/image.php';
-	$id = wp_insert_attachment( array( 'post_mime_type' => $typ['type'], 'post_title' => 'Logo', 'post_status' => 'inherit' ), $datei['file'] );
+	$id = wp_insert_attachment( array( 'post_mime_type' => $typ['type'], 'post_title' => $name, 'post_status' => 'inherit' ), $datei['file'] );
 	if ( ! $id || is_wp_error( $id ) ) {
 		return 0;
 	}
 	wp_update_attachment_metadata( $id, wp_generate_attachment_metadata( $id, $datei['file'] ) );
 	return $id;
+}
+
+/** Setzt das Website-Icon von WordPress, also das Bild im Browser-Tab, und erzeugt die Größen, die Browser und Handys abrufen. */
+function ekg_icon_setzen( int $id ): void {
+	if ( ! $id || ! wp_attachment_is_image( $id ) ) {
+		update_option( 'site_icon', 0 );
+		return;
+	}
+	if ( $id !== (int) get_option( 'site_icon' ) ) {
+		require_once ABSPATH . 'wp-admin/includes/image.php';
+		require_once ABSPATH . 'wp-admin/includes/class-wp-site-icon.php';
+		$groessen = array( new WP_Site_Icon(), 'additional_sizes' );
+		add_filter( 'intermediate_image_sizes_advanced', $groessen );
+		wp_update_attachment_metadata( $id, wp_generate_attachment_metadata( $id, (string) get_attached_file( $id ) ) );
+		remove_filter( 'intermediate_image_sizes_advanced', $groessen );
+		update_option( 'site_icon', $id );
+	}
 }
 
 /**
@@ -220,6 +241,12 @@ function ekg_startwerte_uebernehmen(): void {
 		$da['logo']     = $profil['logo'] ? 1 : 0;
 	}
 	update_option( 'ekg_profil', $profil );
+	if ( ! empty( $d['icon'] ) && empty( $da['icon'] ) ) {
+		if ( ! get_option( 'site_icon' ) ) {
+			ekg_icon_setzen( ekg_logo_ablegen( (string) $d['icon'], 'Icon' ) );
+		}
+		$da['icon'] = get_option( 'site_icon' ) ? 1 : 0;
+	}
 
 	// Satz und Zeiten gehören zusammen: Wer schon Zeiten eingetragen hat, bekommt beides nicht.
 	$zeiten_setzen = static function ( string $slug, int $id, array $angaben ) use ( $erstmals, $text ): void {
@@ -383,23 +410,27 @@ function ekg_profil_formular(): void {
 		printf( '<tr><th><label for="p-%1$s">%2$s</label></th><td><input type="text" class="regular-text" style="width:100%%;max-width:34rem" id="p-%1$s" name="profil[%1$s]" value="%3$s"><p class="description">%4$s</p></td></tr>', esc_attr( $feld ), esc_html( $name ), esc_attr( $p[ $feld ] ?? '' ), esc_html( $hilfe ) );
 	}
 	$logo = ekg_logo_id() ? (string) wp_get_attachment_image_url( ekg_logo_id(), 'full' ) : '';
-	echo '<tr><th>Logo</th><td><input type="hidden" id="p-logo" name="profil[logo]" value="' . esc_attr( (string) ekg_logo_id() ) . '"><img id="p-logo-bild" src="' . esc_url( $logo ) . '" alt="" style="max-width:278px;max-height:90px;background:#fff;padding:8px"' . ( $logo ? '' : ' hidden' ) . '><p><button type="button" class="button" id="p-logo-waehlen">Logo auswählen</button> <button type="button" class="button" id="p-logo-weg">Ohne Logo</button></p><p class="description">Steht im Kopf der Website und in allen Mails. Ohne Logo steht dort der Name.</p></td></tr></table>';
+	echo '<tr><th>Logo</th><td><input type="hidden" id="p-logo" name="profil[logo]" value="' . esc_attr( (string) ekg_logo_id() ) . '"><img id="p-logo-bild" src="' . esc_url( $logo ) . '" alt="" style="max-width:278px;max-height:90px;background:#fff;padding:8px"' . ( $logo ? '' : ' hidden' ) . '><p><button type="button" class="button" id="p-logo-waehlen">Logo auswählen</button> <button type="button" class="button" id="p-logo-weg">Ohne Logo</button></p><p class="description">Steht im Kopf der Website und in allen Mails. Ohne Logo steht dort der Name.</p></td></tr>';
+	$icon = (string) get_site_icon_url( 192 );
+	echo '<tr><th>Icon im Browser-Tab</th><td><input type="hidden" id="p-icon" name="profil[icon]" value="' . esc_attr( (string) (int) get_option( 'site_icon' ) ) . '"><img id="p-icon-bild" src="' . esc_url( $icon ) . '" alt="" style="width:64px;height:64px;object-fit:contain;background:#fff;padding:8px"' . ( $icon ? '' : ' hidden' ) . '><p><button type="button" class="button" id="p-icon-waehlen">Icon auswählen</button> <button type="button" class="button" id="p-icon-weg">Ohne Icon</button></p><p class="description">Steht im Browser-Tab, bei Lesezeichen und auf dem Startbildschirm von Handys. Am besten ein quadratisches Bild mit 512 Pixeln. Ohne Icon erscheint das Zeichen von WordPress.</p></td></tr></table>';
 	submit_button( 'Speichern' );
 	echo '</form>';
 	wp_print_inline_script_tag( "( function () {
-	const feld = document.getElementById( 'p-logo' ), bild = document.getElementById( 'p-logo-bild' );
-	const setzen = ( id, url ) => { feld.value = id; bild.src = url; bild.hidden = ! url; };
-	document.getElementById( 'p-logo-weg' ).addEventListener( 'click', () => setzen( 0, '' ) );
-	document.getElementById( 'p-logo-waehlen' ).addEventListener( 'click', () => {
-		const wahl = wp.media( { title: 'Logo auswählen', library: { type: 'image' }, multiple: false } );
-		wahl.on( 'select', () => { const b = wahl.state().get( 'selection' ).first().toJSON(); setzen( b.id, b.url ); } );
-		wahl.open();
-	} );
+	for ( const [ art, titel ] of [ [ 'logo', 'Logo auswählen' ], [ 'icon', 'Icon auswählen' ] ] ) {
+		const feld = document.getElementById( 'p-' + art ), bild = document.getElementById( 'p-' + art + '-bild' );
+		const setzen = ( id, url ) => { feld.value = id; bild.src = url; bild.hidden = ! url; };
+		document.getElementById( 'p-' + art + '-weg' ).addEventListener( 'click', () => setzen( 0, '' ) );
+		document.getElementById( 'p-' + art + '-waehlen' ).addEventListener( 'click', () => {
+			const wahl = wp.media( { title: titel, library: { type: 'image' }, multiple: false } );
+			wahl.on( 'select', () => { const b = wahl.state().get( 'selection' ).first().toJSON(); setzen( b.id, b.url ); } );
+			wahl.open();
+		} );
+	}
 }() );" );
 	echo '<h2>Weitere Bereiche</h2><p>Kitas und andere Einrichtungen mit eigenem Menü, eigenen Farben und eigenem Kontaktformular: <a href="' . esc_url( admin_url( 'edit-tags.php?taxonomy=bereich' ) ) . '">Bereiche verwalten</a>. Farben und Kontaktdaten stehen danach unter „Öffnungszeiten &amp; Kontakt“.</p>';
 	$d      = ekg_gemeinde();
 	$fehler = $d ? ekg_gemeinde_pruefen( $d ) : array();
-	echo '<h2>Gemeinde-Plugin</h2><p>' . ( $d ? 'Aktiv. Seine Startwerte sind übernommen. Was hier in WordPress geändert wird, hat immer Vorrang.' : 'Keins aktiv. Es liefert die Startwerte einer Gemeinde: Name, Logo, Kanäle, Bereiche, Gottesdienstformen, Räume, Seiten und Menü.' ) . '</p>';
+	echo '<h2>Gemeinde-Plugin</h2><p>' . ( $d ? 'Aktiv. Seine Startwerte sind übernommen. Was hier in WordPress geändert wird, hat immer Vorrang.' : 'Keins aktiv. Es liefert die Startwerte einer Gemeinde: Name, Logo, Icon, Kanäle, Bereiche, Gottesdienstformen, Räume, Seiten und Menü.' ) . '</p>';
 	if ( $fehler ) {
 		echo '<div class="notice notice-warning inline"><p>Diese Angaben im Gemeinde-Plugin sind fehlerhaft:</p><ul><li>' . implode( '</li><li>', array_map( 'esc_html', $fehler ) ) . '</li></ul></div>';
 	}
@@ -418,6 +449,9 @@ add_action( 'admin_post_ekg_profil', static function (): void {
 	$logo           = absint( $ein['logo'] ?? 0 );
 	$profil['logo'] = $logo && wp_attachment_is_image( $logo ) ? $logo : 0;
 	update_option( 'ekg_profil', $profil );
+	if ( isset( $ein['icon'] ) ) {
+		ekg_icon_setzen( absint( $ein['icon'] ) );
+	}
 	do_action( 'ekg_anzeige_geaendert' );
 	ekg_zurueck( 'ekg-einrichtung' );
 } );

@@ -18,6 +18,7 @@ Die Plugins `ekg-kern`, `ekg-termine`, `ekg-churchtools`, `ekg-social`, `ekg-los
 | `gemeinde.json` | alle Angaben, UTF-8 |
 | `seiten/impressum.html`, `seiten/datenschutz.html` | Impressum und Datenschutzerklärung als WordPress-Blöcke, siehe unten |
 | `logo.png` | Logo (PNG, JPG oder WebP), am besten 180 Pixel hoch, angezeigt werden höchstens 90 |
+| `icon.png` | Icon im Browser-Tab (PNG), quadratisch, am besten 512 Pixel. Wird nur gesetzt, wenn in WordPress noch kein Website-Icon gewählt ist |
 | `AGENTS.md` | diese Beschreibung |
 
 ## Für eine andere Gemeinde
@@ -25,7 +26,7 @@ Die Plugins `ekg-kern`, `ekg-termine`, `ekg-churchtools`, `ekg-social`, `ekg-los
 1. Ordner kopieren und umbenennen, zum Beispiel `ekg-gemeinde-musterstadt`. Die PHP-Datei genauso nennen.
 2. Im Plugin-Kopf `Plugin Name`, `Description` und `Author` anpassen, `Version` auf 1.0.0 setzen. Die Zeile `Update URI` entfernen, Updates für ein eigenes Gemeinde-Plugin liefert dieses Repo nicht. Den übrigen PHP-Code nicht ändern. Nur bei einem Logo mit anderer Endung den Dateinamen anpassen, ohne Logo den Teil `+ array( 'logo' => … )` entfernen.
 3. `gemeinde.json` neu schreiben. **Jeder Abschnitt und jedes Feld ist freiwillig.** Fehlt etwas, gilt die neutrale Vorgabe.
-4. Logo austauschen. **`seiten/impressum.html` und `seiten/datenschutz.html` neu schreiben oder löschen**, sie nennen die Gemeinde, ihre Vertretung und ihre Dienstleister.
+4. Logo und Icon austauschen. Ohne eigenes Icon den Teil `'icon' => …` entfernen. **`seiten/impressum.html` und `seiten/datenschutz.html` neu schreiben oder löschen**, sie nennen die Gemeinde, ihre Vertretung und ihre Dienstleister.
 5. Prüfen (siehe unten), dann den Ordner als ZIP packen. Der Ordner selbst muss im ZIP liegen.
 
 Es darf immer nur ein Gemeinde-Plugin aktiv sein.

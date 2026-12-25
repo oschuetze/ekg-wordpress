@@ -257,6 +257,14 @@ $ok( true === apply_filters( 'allowed_block_types_all', true, new WP_Block_Edito
 $ok( 1 === count( ekg_gemeinde_pruefen( array( 'bloecke' => array( 'post' => array( 'an' => array( 'core/columns' ) ), 'gibtsnicht' => array( 'an' => array( 'x' ) ) ) ) ) ), 'Blockauswahl im Gemeinde-Plugin wird geprüft' );
 false === $alt ? delete_option( 'ekg_bloecke' ) : update_option( 'ekg_bloecke', $alt );
 
+/* Icon im Browser-Tab */
+$alt = (int) get_option( 'site_icon' ); $merker = get_option( 'ekg_startwerte' ); $neu_starten = static function ( int $icon ) use ( $merker ): int { $m = $merker; unset( $m['icon'], $m['stand'] ); update_option( 'ekg_startwerte', $m ); update_option( 'site_icon', $icon ); ekg_startwerte_uebernehmen(); return (int) get_option( 'site_icon' ); };
+$i1 = $neu_starten( 0 );
+$ok( $i1 && 'Icon' === get_the_title( $i1 ) && str_contains( (string) get_site_icon_url( 32 ), '32x32' ) && str_contains( (string) get_site_icon_url( 180 ), '180x180' ), 'Icon aus dem Gemeinde-Plugin samt Größen', get_site_icon_url( 32 ) );
+$ok( ekg_logo_id() === $neu_starten( ekg_logo_id() ), 'Ein schon gewähltes Icon bleibt' );
+ekg_icon_setzen( 0 ); $m = get_option( 'ekg_startwerte' ); unset( $m['stand'] ); update_option( 'ekg_startwerte', $m ); ekg_startwerte_uebernehmen(); $ok( ! get_option( 'site_icon' ), 'Ein entferntes Icon kommt nicht zurück' );
+wp_delete_attachment( $i1, true ); update_option( 'ekg_startwerte', $merker ); update_option( 'site_icon', $alt );
+
 /* Teams der weiteren Bereiche */
 $weg = array(); $kita = array_key_first( ekg_weitere_bereiche() );
 $gruppe = static function ( string $name, string $reihe = '' ) use ( &$weg ): int { $t = wp_insert_term( $name, 'funktion' )['term_id']; '' === $reihe || update_term_meta( $t, 'ekg_reihe', $reihe ); $weg[] = static fn() => wp_delete_term( $t, 'funktion' ); return $t; };
