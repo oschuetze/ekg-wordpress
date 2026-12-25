@@ -2,7 +2,7 @@
 /**
  * Plugin Name:       EKG Testinhalte
  * Description:       Legt auf Knopfdruck Beispielinhalte an (Nachrichten, Termine, Personen, Bilder) und entfernt sie wieder vollständig. Nur für den Aufbau der Website. Vor dem Start entfernen und das Plugin löschen.
- * Version:           1.1.1
+ * Version:           1.1.2
  * Requires at least: 7.0
  * Requires Plugins:  ekg-kern
  * Requires PHP:      8.1
