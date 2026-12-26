@@ -87,6 +87,22 @@ final class EKG_Social_Planung {
 		return (int) $wpdb->get_var( $wpdb->prepare( 'SELECT COUNT(*) FROM ' . self::tabelle() . " WHERE stand IN ($in)", ...$staende ) );   // phpcs:ignore
 	}
 
+	/** Was ohne Freigabe nicht hinausgeht: Vorbereitetes und alles, was schon eingeplant ist. Das Dringendste zuerst.
+	 *  @return array<array{post: WP_Post, zeit: int}> zeit = 0: noch nicht eingeplant */
+	public static function ohne_freigabe(): array {
+		global $wpdb;
+		$zeiten = array_map( 'intval', array_column( $wpdb->get_results( 'SELECT post_id, MIN(zeit) AS zeit FROM ' . self::tabelle() . " WHERE stand = 'geplant' GROUP BY post_id", ARRAY_A ), 'zeit', 'post_id' ) );   // phpcs:ignore
+		$offen  = array( 'pending', 'draft' );
+		$posts  = get_posts( array( 'post_type' => EKG_Social_Beitrag::TYP, 'post_status' => $offen, 'numberposts' => -1 ) );
+		if ( $zeiten ) {
+			$posts = array_merge( $posts, get_posts( array( 'post_type' => array_diff( ekg_social_post_types(), array( EKG_Social_Beitrag::TYP ) ), 'post_status' => $offen, 'post__in' => array_keys( $zeiten ), 'numberposts' => -1 ) ) );
+		}
+		$liste = array_map( static fn( WP_Post $p ): array => array( 'post' => $p, 'zeit' => $zeiten[ $p->ID ] ?? 0 ), $posts );
+		$rang  = static fn( array $e ): array => array( $e['zeit'] ?: PHP_INT_MAX, 'pending' === $e['post']->post_status ? 0 : 1, $e['post']->post_modified );
+		usort( $liste, static fn( array $a, array $b ): int => $rang( $a ) <=> $rang( $b ) );
+		return $liste;
+	}
+
 	public static function zeit_text( int $zeit ): string {
 		return wp_date( 'D, j. F Y, H:i', $zeit ) . ' Uhr';
 	}

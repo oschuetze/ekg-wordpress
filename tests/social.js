@@ -33,7 +33,11 @@ require('fs').mkdirSync(ziel, { recursive: true });
     await leiste.locator('.ekg-social-planen').scrollIntoViewIfNeeded(); await s.waitForTimeout(1500); await bild('editor');
 
     await s.goto(basis + '/wp-admin/edit.php?post_type=ekg_social_beitrag&page=ekg-social-planung'); ok(/Noch nicht freigegeben/.test(await s.innerText('.wrap')), 'Übersicht warnt vor fehlender Freigabe');
-    wp(`wp_publish_post( ${id} );`); await s.reload(); ok(!/Noch nicht freigegeben/.test(await s.innerText('.wrap')), 'freigegeben'); 
+    await s.getByRole('link', { name: /^Freigabe fehlt/ }).click(); const zeile = s.locator('tbody tr', { hasText: 'Test: Kopf hoch!' }); ok(await zeile.count() === 1 && /20\. November 2027, 18:30/.test(await zeile.innerText()) && /Entwurf, noch nicht eingereicht/.test(await zeile.innerText()), 'Reiter „Freigabe fehlt“: eingeplanter Entwurf');
+    wp(`wp_update_post( array( 'ID' => ${id}, 'post_status' => 'pending' ) );`); await s.reload(); ok(/Wartet auf Freigabe/.test(await zeile.innerText()), 'eingereicht: wartet auf Freigabe'); await bild('freigabe', true);
+    await s.setViewportSize({ width: 390, height: 844 }); ok(await s.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'Freigabe passt aufs Handy'); await bild('freigabe-handy', true); await s.setViewportSize({ width: 1360, height: 1100 });
+    await zeile.getByRole('link', { name: /^Prüfen und freigeben/ }).click(); ok(s.url().includes(`post=${id}&action=edit`), 'führt zum Beitrag'); await s.goto(basis + '/wp-admin/edit.php?post_type=ekg_social_beitrag&page=ekg-social-planung');
+    wp(`wp_publish_post( ${id} );`); await s.reload(); ok(!/Noch nicht freigegeben/.test(await s.innerText('.wrap')), 'freigegeben'); await s.goto(basis + '/wp-admin/edit.php?post_type=ekg_social_beitrag&page=ekg-social-planung&reiter=freigabe'); ok(await zeile.count() === 0, 'nach der Freigabe nicht mehr dabei'); await s.goto(basis + '/wp-admin/edit.php?post_type=ekg_social_beitrag&page=ekg-social-planung');
     await s.getByText('Zeit ändern').click(); await s.getByLabel('Neuer Zeitpunkt').fill('2027-11-21T09:15'); await bild('geplant', true); await s.getByRole('button', { name: 'Zeit speichern' }).click();
     ok(/Die Zeit ist geändert/.test(await s.innerText('.wrap')) && /21\. November 2027, 09:15/.test(await s.innerText('table')), 'verschoben');
     wp(`global $wpdb; $wpdb->query( 'UPDATE ' . EKG_Social_Planung::tabelle() . ' SET zeit = ' . ( time() - 5 ) ); do_action( 'ekg_social_faellig' );`);

@@ -2,6 +2,9 @@
 
 Neueste Fassung je Paket zuerst. Die Überschrift muss genau „## paket version“ lauten, die Punkte erscheinen in WordPress unter „Details der Version ansehen“ und in der Veröffentlichung auf GitHub.
 
+## ekg-social 0.4.1
+- „Social Media > Geplant & gesendet“ hat einen neuen Reiter „Freigabe fehlt“. Er zeigt vorbereitete Social-Media-Beiträge und schon eingeplante Inhalte, die noch niemand freigegeben hat, das Dringendste zuerst.
+
 ## ekg-social 0.4.0
 - Neu: Beiträge lassen sich für einen bestimmten Tag und eine Uhrzeit planen. Das geht in der Seitenleiste „Auf Social Media teilen“ unter „Für später planen“, bei Nachrichten, Terminen, Seiten und Social-Media-Beiträgen.
 - Neu: Menü „Social Media“ mit einem Vorrat an Beiträgen, die nur auf Social Media erscheinen und nicht auf der Website. Sie lassen sich in Ruhe vorbereiten. Senden und Planen geht wie bei Nachrichten, hinaus geht nur, was freigegeben ist.
