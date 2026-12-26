@@ -141,7 +141,7 @@ add_filter( 'body_class', static function ( array $klassen ): array {
 	return array_merge( $klassen, explode( ' ', ekg_bereich_klassen( ekg_bereich() ) ) );
 } );
 
-/** Ohne gewählten Bereich gilt: Bereich der übergeordneten Seite, sonst der einzige Bereich der Person, sonst Kirchengemeinde. */
+/** Ohne gewählten Bereich gilt: Bereich der übergeordneten Seite, sonst der Standardbereich der Person. */
 add_action( 'wp_after_insert_post', static function ( int $post_id, WP_Post $post ): void {
 	if ( ! in_array( $post->post_type, ekg_bereich_typen(), true ) || 'auto-draft' === $post->post_status || wp_is_post_revision( $post_id ) ) {
 		return;
@@ -156,10 +156,45 @@ add_action( 'wp_after_insert_post', static function ( int $post_id, WP_Post $pos
 	wp_set_object_terms( $post_id, $slug, 'bereich' );
 }, 5, 2 );
 
+/** Die Kirchengemeinde, wenn die Person dafür zuständig ist, sonst ihr erster eigener Bereich. */
 function ekg_standardbereich( int $person ): string {
 	$eigene = ekg_bereiche_der_person( $person );
-	return 1 === count( $eigene ) ? $eigene[0] : EKG_HAUPTBEREICH;
+	return in_array( EKG_HAUPTBEREICH, $eigene, true ) ? EKG_HAUPTBEREICH : ( $eigene[0] ?? EKG_HAUPTBEREICH );
 }
+
+/* ---------- Vorauswahl beim Anlegen ---------- */
+
+/** Bereich, aus dem heraus gerade etwas angelegt wird: auf der Website der Bereich der Seite, in der Verwaltung der gefilterte. */
+function ekg_bereich_zum_anlegen(): string {
+	if ( ! is_admin() ) {
+		return did_action( 'wp' ) ? ekg_bereich() : '';
+	}
+	$slug = 'edit.php' === ( $GLOBALS['pagenow'] ?? '' ) && is_string( $_GET['bereich'] ?? null ) ? sanitize_title( wp_unslash( $_GET['bereich'] ) ) : '';
+	return $slug && term_exists( $slug, 'bereich' ) ? $slug : '';
+}
+
+/** Alle Links zum Anlegen nehmen den Bereich mit: „Für Mitarbeitende“, „Neu“ in der Leiste oben und der Knopf über den Listen. */
+add_filter( 'admin_url', static function ( string $url, string $pfad ): string {
+	if ( ! str_starts_with( ltrim( $pfad, '/' ), 'post-new.php' ) || str_contains( $pfad, 'bereich=' ) ) {
+		return $url;
+	}
+	wp_parse_str( (string) wp_parse_url( $pfad, PHP_URL_QUERY ), $angaben );
+	$slug = in_array( $angaben['post_type'] ?? 'post', ekg_bereich_typen(), true ) ? ekg_bereich_zum_anlegen() : '';
+	return $slug ? add_query_arg( 'bereich', $slug, $url ) : $url;
+}, 10, 2 );
+
+/** Der neue, noch leere Inhalt bekommt den Bereich sofort, damit er im Editor schon gewählt ist. Fremde Bereiche werden nicht übernommen. */
+add_action( 'wp_after_insert_post', static function ( int $id, WP_Post $post ): void {
+	if ( 'auto-draft' !== $post->post_status || ! is_admin() || 'post-new.php' !== ( $GLOBALS['pagenow'] ?? '' ) || ! in_array( $post->post_type, ekg_bereich_typen(), true ) ) {
+		return;
+	}
+	$person = get_current_user_id();
+	$slug   = is_string( $_GET['bereich'] ?? null ) ? sanitize_title( wp_unslash( $_GET['bereich'] ) ) : '';
+	if ( ! $slug || ! term_exists( $slug, 'bereich' ) || ! ekg_darf_bereich( $person, array( $slug ) ) ) {
+		$slug = ekg_standardbereich( $person );
+	}
+	wp_set_object_terms( $id, $slug, 'bereich' );
+}, 5, 2 );
 
 /* ---------- Sichtbarkeit in anderen Bereichen ---------- */
 
