@@ -2,7 +2,7 @@
 /**
  * Plugin Name:       EKG Termine
  * Description:       Termine mit Serien, Räumen, Kalender, Kalender-Abo und Gottesdienstangaben. Gibt schema.org-Event-Daten aus, damit Termine in der Google-Suche als Veranstaltung erscheinen können.
- * Version:           0.8.2
+ * Version:           0.9.0
  * Requires at least: 7.0
  * Requires Plugins:  ekg-kern
  * Requires PHP:      8.1
@@ -24,10 +24,11 @@ require_once __DIR__ . '/includes/daten.php';
 require_once __DIR__ . '/includes/taxonomien.php';
 require_once __DIR__ . '/includes/anzeige.php';
 require_once __DIR__ . '/includes/raumadressen.php';
+require_once __DIR__ . '/includes/gottesdiensttexte.php';
 require_once __DIR__ . '/includes/ical.php';
 require_once __DIR__ . '/includes/raumpruefung.php';
 
-const EKG_TERMINE_VERSION = '0.8.2';
+const EKG_TERMINE_VERSION = '0.9.0';
 
 /** Felder: Name => [Typ, Standard] */
 function ekg_termine_felder(): array {
@@ -51,6 +52,9 @@ function ekg_termine_felder(): array {
 		'ekg_prediger_zeigen' => array( 'boolean', true ),
 		'ekg_abendmahl'       => array( 'boolean', false ),
 		'ekg_taufe'           => array( 'boolean', false ),
+		'ekg_kinderkirche'    => array( 'boolean', false ),   // läuft parallel zum Gottesdienst
+		'ekg_kirchencafe'     => array( 'boolean', false ),   // im Anschluss
+		'ekg_ankommen'        => array( 'boolean', false ),   // vor Beginn, Minuten unter Gemeinde > Gottesdienst-Texte
 	);
 }
 
@@ -124,6 +128,9 @@ add_filter( 'ekg_feldnamen', static function ( array $f, callable $ja ): array {
 		'ekg_prediger_zeigen' => array( 'Namen auf der Website zeigen', $ja ),
 		'ekg_abendmahl'       => array( 'Abendmahl', $ja ),
 		'ekg_taufe'           => array( 'Taufe', $ja ),
+		'ekg_kinderkirche'    => array( 'Kinderkirche parallel', $ja ),
+		'ekg_ankommen'        => array( 'Ankommen vor Beginn', $ja ),
+		'ekg_kirchencafe'     => array( 'Kirchencafé im Anschluss', $ja ),
 	);
 }, 10, 2 );
 

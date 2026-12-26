@@ -230,6 +230,15 @@
 		"bic": "ESSLDE66XXX",
 		"bar": "Bei der Kirchenpflege, Dietrich-Bonhoeffer-Straße 7, Telefon 07158 / 70 98 00."
 	},
+	"gottesdiensttexte": {
+		"ankommen_titel": "Ankommen ab {ankommen} Uhr",
+		"ankommen_text": "Zeit für ein erstes gemeinsames Gespräch und einen Kaffee.",
+		"ankommen_minuten": 15,
+		"kinderkirche_titel": "Parallel zum Gottesdienst ist Kinderkirche.",
+		"kirchencafe_titel": "Im Anschluss laden wir zum Kirchencafé ein.",
+		"taufe_titel": "In diesem Gottesdienst besteht die Möglichkeit zur Taufe.",
+		"taufe_text": "Infos und Anmeldung im Gemeindebüro\nTelefon: {telefon}\nE-Mail: {mail}"
+	},
 	"gemeindebrief": {
 		"titelbild": 2,
 		"einleitung": 3

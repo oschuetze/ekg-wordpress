@@ -2,6 +2,22 @@
 
 Neueste Fassung je Paket zuerst. Die Überschrift muss genau „## paket version“ lauten, die Punkte erscheinen in WordPress unter „Details der Version ansehen“ und in der Veröffentlichung auf GitHub.
 
+## ekg-termine 0.9.0
+- Neu: Unter „Gemeinde > Gottesdienst-Texte“ stehen Texte zu Ankommen, Kinderkirche, Kirchencafé und Taufe. Sie erscheinen von selbst auf den Seiten der kommenden Gottesdienste, für die sie gelten. Eine Änderung dort gilt sofort für alle.
+- Neue Schalter am Gottesdienst: „Kinderkirche parallel“, „Kirchencafé im Anschluss“ und „Ankommen vor Beginn“. Die Uhrzeit fürs Ankommen berechnet die Website aus dem Beginn.
+- Bei eingeschalteter Taufe heißt es jetzt „Taufe möglich“ statt „Wir feiern: Taufe“, dazu erscheint Ihr Text zur Anmeldung. Schreiben Sie im Gottesdienst selbst etwas zur Taufe, gilt nur Ihr Text.
+
+## ekg-churchtools 0.5.0
+- Neu: Kinderkirche und Kirchencafé kommen aus dem Dienstplan in ChurchTools. Ist das Kirchencafé eingeplant, erscheint auch „Ankommen“. Steht im Dienst statt einer Person „KEINE“, erscheint nichts.
+- Unter „Gemeinde > ChurchTools“ kreuzen Sie an, welche Dienste die Hinweise auslösen. Passende Namen sind schon angehakt. Der ChurchTools-Benutzer muss die Dienstgruppe sehen dürfen.
+- Namen der Eingeteilten werden nicht gespeichert und erscheinen nie auf der Website. Von Hand geänderte Angaben bleiben erhalten.
+
+## ekg-gemeinde-neuhausen 1.8.0
+- Die Gottesdienst-Texte sind ausgefüllt, der Text zur Taufe mit dem Wortlaut der bisherigen Website.
+
+## ekg-kirchenfenster 0.9.9
+- Auf der Startseite stehen beim nächsten Gottesdienst jetzt auch Ankommen, Kinderkirche, Kirchencafé und „Taufe möglich“.
+
 ## ekg-social 0.5.4
 - Behoben: Im Instagram-Bild ragt ein langer Name der Kirchengemeinde nicht mehr in die farbigen Scheiben rechts unten. Er wird etwas kleiner geschrieben und, wenn das nicht reicht, auf zwei Zeilen verteilt.
 

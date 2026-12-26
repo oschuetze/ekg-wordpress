@@ -130,26 +130,54 @@ function ekg_ct_feld_kalender( int $gewaehlt ): void {
 	echo '</select><p class="description">Nur aus diesem Kalender kommen Termine auf die Website.</p></td></tr>';
 }
 
-/** @param int[] $gewaehlt */
+/** @return array<int,string> Geladene Dienste ohne die Gruppen, Nummer => Name */
+function ekg_ct_auswahl_dienste(): array {
+	$namen = array();
+	foreach ( ekg_ct_auswahl()['dienste'] as $gruppe ) {
+		$namen += $gruppe;
+	}
+	return $namen;
+}
+
+/**
+ * Tabelle aller Dienste: Wer predigt, was löst Kinderkirche und Kirchencafé aus?
+ *
+ * @param int[] $gewaehlt Predigtdienste
+ */
 function ekg_ct_feld_dienste( array $gewaehlt ): void {
 	$gruppen = ekg_ct_auswahl()['dienste'];
 	$hinweis = 'Nur die Namen aus diesen Diensten erscheinen auf der Website, alle anderen bleiben intern.';
 	if ( ! $gruppen ) {
-		printf( '<tr><th><label for="ct-dienst">Nummern der Predigtdienste</label></th><td><input type="text" id="ct-dienst" name="ct[dienste]" value="%s"><p class="description">%s Nach „Verbindung prüfen“ stehen hier die Dienste mit Namen zur Auswahl.</p></td></tr>', esc_attr( implode( ',', $gewaehlt ) ), esc_html( $hinweis ) );
+		printf( '<tr><th><label for="ct-dienst">Nummern der Predigtdienste</label></th><td><input type="text" id="ct-dienst" name="ct[dienste]" value="%s"><p class="description">%s Nach „Verbindung prüfen“ stehen hier die Dienste mit Namen zur Auswahl, auch die für Kinderkirche und Kirchencafé.</p></td></tr>', esc_attr( implode( ',', $gewaehlt ) ), esc_html( $hinweis ) );
 		return;
 	}
-	foreach ( array_diff( $gewaehlt, ...array_map( 'array_keys', array_values( $gruppen ) ) ) as $id ) {
+	$namen   = ekg_ct_auswahl_dienste();
+	$spalten = array(
+		'dienste'              => array( 'Predigt', $gewaehlt ),
+		'dienste_kinderkirche' => array( 'Kinderkirche', ekg_ct_ausloeser( 'kinderkirche', $namen ) ),
+		'dienste_kirchencafe'  => array( 'Kirchencafé und Ankommen', ekg_ct_ausloeser( 'kirchencafe', $namen ) ),
+	);
+	foreach ( array_diff( array_merge( ...array_column( $spalten, 1 ) ), array_keys( $namen ) ) as $id ) {
 		$gruppen['Für den ChurchTools-Benutzer nicht sichtbar'][ $id ] = 'Nummer ' . $id;
 	}
-	echo '<tr><th>Predigtdienste</th><td><p class="description">' . esc_html( $hinweis ) . '</p>';
-	foreach ( $gruppen as $gruppe => $dienste ) {
-		echo '<fieldset style="margin-top:.8em"><legend><strong>' . esc_html( $gruppe ) . '</strong></legend>';
-		foreach ( $dienste as $id => $name ) {
-			printf( '<div><label><input type="checkbox" name="ct[dienste][]" value="%d" %s> %s</label></div>', (int) $id, checked( in_array( (int) $id, $gewaehlt, true ), true, false ), esc_html( $name ) );
-		}
-		echo '</fieldset>';
+	echo '<tr><th>Dienste</th><td><input type="hidden" name="ct[dienste_tabelle]" value="1"><ul class="ul-disc" style="margin-top:0;max-width:760px"><li><strong>Predigt:</strong> ' . esc_html( $hinweis ) . '</li><li><strong>Kinderkirche, Kirchencafé und Ankommen:</strong> Ist einer der angehakten Dienste eingeplant, erscheint der Hinweis am Gottesdienst. Auch noch unbesetzte Plätze zählen. Steht statt einer Person „KEINE“ darin, erscheint nichts.</li></ul>';
+	echo '<table class="widefat striped" id="ct-dienste" style="max-width:760px"><thead><tr><th scope="col" style="padding:8px 10px">Dienst</th>';
+	foreach ( $spalten as [ $titel ] ) {
+		echo '<th scope="col" style="padding:8px 10px;text-align:center">' . esc_html( $titel ) . '</th>';
 	}
-	echo '</td></tr>';
+	echo '</tr></thead>';
+	foreach ( $gruppen as $gruppe => $dienste ) {
+		echo '<tbody><tr><th scope="rowgroup" colspan="4" style="padding:8px 10px"><strong>' . esc_html( $gruppe ) . '</strong></th></tr>';
+		foreach ( $dienste as $id => $name ) {
+			echo '<tr><td>' . esc_html( $name ) . '</td>';
+			foreach ( $spalten as $feld => [ $titel, $an ] ) {
+				printf( '<td style="text-align:center"><input type="checkbox" name="ct[%s][]" value="%d" aria-label="%s" %s></td>', esc_attr( $feld ), (int) $id, esc_attr( $name . ': ' . $titel ), checked( in_array( (int) $id, $an, true ), true, false ) );
+			}
+			echo '</tr>';
+		}
+		echo '</tbody>';
+	}
+	echo '</table><p class="description">Fehlt ein Dienst, darf der ChurchTools-Benutzer seine Dienstgruppe vermutlich nicht sehen. Die Texte stehen unter <a href="' . esc_url( admin_url( 'admin.php?page=ekg-gottesdiensttexte' ) ) . '">Gottesdienst-Texte</a>.</p></td></tr>';
 }
 
 /** Welche Ressourcenarten sind Räume? Erst nach „Verbindung prüfen“ bekannt. */
@@ -224,6 +252,9 @@ add_action( 'admin_post_ekg_ct', static function (): void {
 		'kalender' => absint( $ct['kalender'] ?? 0 ),
 		'raum'     => sanitize_title( $ct['raum'] ?? '' ),
 		'dienste'  => implode( ',', ekg_ct_nummern( $ct['dienste'] ?? '' ) ),
+		// Stand die Tabelle noch nicht auf der Seite, bleibt es bei der früheren Auswahl oder der Erkennung am Namen.
+		'dienste_kinderkirche' => empty( $ct['dienste_tabelle'] ) ? $alt['dienste_kinderkirche'] : implode( ',', ekg_ct_nummern( $ct['dienste_kinderkirche'] ?? '' ) ),
+		'dienste_kirchencafe'  => empty( $ct['dienste_tabelle'] ) ? $alt['dienste_kirchencafe'] : implode( ',', ekg_ct_nummern( $ct['dienste_kirchencafe'] ?? '' ) ),
 		// Solange die Arten noch nicht zur Auswahl standen, bleibt eine frühere Auswahl stehen.
 		'raumarten' => ekg_ct_auswahl()['raumarten'] ? implode( ',', ekg_ct_nummern( $ct['raumarten'] ?? '' ) ) : $alt['raumarten'],
 		'monate'   => max( 1, min( 24, absint( $ct['monate'] ?? 12 ) ) ),
