@@ -119,6 +119,7 @@ final class EKG_Social_Formatfilter {
 			return;
 		}
 		wp_enqueue_script( 'ekg-social-formatfilter', EKG_SOCIAL_URL . 'assets/formatfilter.js', array( 'media-views' ), EKG_SOCIAL_VERSION, true );
+		wp_enqueue_style( 'ekg-social-formatfilter', EKG_SOCIAL_URL . 'assets/formatfilter.css', array( 'media-views' ), EKG_SOCIAL_VERSION );
 		wp_add_inline_script( 'ekg-social-formatfilter', 'window.ekgSocialFormate = ' . wp_json_encode( self::labels() ) . ';', 'before' );
 	}
 }
