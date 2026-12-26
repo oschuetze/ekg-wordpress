@@ -186,6 +186,13 @@ $ok( 1 === count( ekg_termine_liste( array( 'id' => $neu ) ) ), 'neuer Termin st
 /* Bildnachweis */
 $bild = get_posts( array( 'post_type' => 'attachment', 'numberposts' => 1, 'meta_query' => array( array( 'key' => 'ekg_copyright', 'value' => '', 'compare' => '!=' ) ) ) )[0]->ID; $alt = get_post_meta( $bild, 'ekg_copyright', true ); delete_post_meta( $bild, 'ekg_copyright' );
 [ $s, $d ] = $rest( 'frei_kita', '/wp/v2/veranstaltung/' . $neu, array( 'featured_media' => $bild ) ); $ok( 400 === $s && 'ekg_copyright_fehlt' === $d['code'], 'ohne Copyright keine Veröffentlichung', $d['code'] ?? $s );
+$ok( str_contains( $d['message'] ?? '', '“ (Beitragsbild).' ), 'Meldung nennt das Beitragsbild', $d['message'] ?? '' );
+$im_text = '<!-- wp:image {"id":' . $bild . '} --><figure class="wp-block-image"><img src="x.jpg" alt=""/></figure><!-- /wp:image -->';
+$gut = (int) wp_insert_attachment( array( 'post_title' => 'Bild mit Copyright', 'post_mime_type' => 'image/jpeg', 'post_status' => 'inherit' ), 'mit-copyright.jpg' ); update_post_meta( $gut, 'ekg_copyright', 'Beispiel' );
+[ $s, $d ] = $rest( 'frei_kita', '/wp/v2/veranstaltung/' . $neu, array( 'featured_media' => $gut, 'content' => $im_text ) );
+$ok( 400 === $s && str_contains( $d['message'], '“ (Bild im Text).' ) && ! str_contains( $d['message'], 'Bild mit Copyright' ), 'neues Beitragsbild mit Copyright: Meldung nennt nur das Bild im Text', $d['message'] ?? $s );
+[ $s ] = $rest( 'frei_kita', '/wp/v2/veranstaltung/' . $neu, array( 'featured_media' => $gut, 'content' => '' ) ); $ok( 200 === $s, 'ohne das Bild im Text lässt sich speichern', $s );
+wp_delete_attachment( $gut, true );
 update_post_meta( $bild, 'ekg_copyright', $alt );
 [ $s ] = $rest( 'frei_kita', '/wp/v2/veranstaltung/' . $neu, array( 'featured_media' => $bild ) ); $ok( 200 === $s, 'mit Copyright geht es', $s );
 

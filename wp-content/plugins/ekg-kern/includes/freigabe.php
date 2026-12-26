@@ -245,9 +245,11 @@ add_action( 'admin_post_ekg_aenderung', static function (): void {
 		}
 		ekg_zurueck( 'ekg-freigabe', 'zurueckgegeben' );
 	}
-	$fehlt = ekg_bilder_ohne_copyright( ekg_bilder_in( get_post( $kopie )->post_content, (int) get_post_thumbnail_id( $kopie ) ) );
+	$text  = get_post( $kopie )->post_content;
+	$bild  = (int) get_post_thumbnail_id( $kopie );
+	$fehlt = ekg_bilder_ohne_copyright( ekg_bilder_in( $text, $bild ) );
 	if ( $fehlt ) {
-		wp_die( esc_html( ekg_copyright_fehler( $fehlt ) ), '', array( 'back_link' => true ) );
+		wp_die( esc_html( ekg_copyright_fehler( $fehlt, $text, $bild ) ), '', array( 'back_link' => true ) );
 	}
 	if ( ! ekg_aenderung_uebernehmen( $kopie ) ) {
 		ekg_zurueck( 'ekg-freigabe', 'freigabe_fehler', '&aenderung=' . $kopie );
