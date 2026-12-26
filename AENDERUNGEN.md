@@ -4,6 +4,7 @@ Neueste Fassung je Paket zuerst. Die Überschrift muss genau „## paket version
 
 ## ekg-social 0.5.1
 - Die Anleitung zum Einrichten von Canva beschreibt jetzt die neue Oberfläche bei Canva, Schritt für Schritt.
+- Die Anleitung für Facebook und Instagram erklärt genauer, welche Berechtigungen die App bei Meta braucht und was bei der Meldung „Invalid Scopes“ zu tun ist.
 - Die Hinweise in den Einstellungen unter „Canva“ nennen die Stellen so, wie sie dort jetzt heißen. An bestehenden Verbindungen und Eingaben ändert sich nichts.
 
 ## ekg-kern 0.21.0

@@ -81,7 +81,9 @@ Voraussetzungen:
 Schritte:
 1. Auf [developers.facebook.com](https://developers.facebook.com/) mit dem eigenen Facebook-Konto anmelden und als Entwickler registrieren (kostenlos).
 2. **App erstellen**, Typ bzw. Anwendungsfall „Business“, Name z. B. „Website der Kirchengemeinde“. Ein Business-Portfolio kann man zuordnen, muss es aber nicht.
-3. Produkte bzw. Anwendungsfälle hinzufügen: **Facebook Login for Business** und **Instagram API (mit Facebook-Login)** bzw. „Alles auf deiner Seite verwalten“.
+3. Zwei Anwendungsfälle hinzufügen und jeweils über das **Dashboard** anpassen. Ohne diese Berechtigungen bricht das Verbinden ab:
+   - **„Manage everything on your Page“** (Alles auf deiner Seite verwalten): bei `pages_read_engagement` und `pages_manage_posts` jeweils auf **„Add“** (Hinzufügen) klicken. `pages_show_list` und `business_management` sind schon dabei.
+   - **„Manage messaging & content on Instagram“** (Nachrichten und Inhalte auf Instagram verwalten): links **„API setup with Facebook Login“** wählen, nicht „Instagram Login“. Beim Verwalten von Inhalten auf **„Add all required permissions“** klicken. Danach unter **„Permissions and features“** prüfen, ob `instagram_basic` und `instagram_content_publish` hinzugefügt sind.
 4. Unter Facebook Login for Business → Einstellungen die **Weiterleitungs-URI** aus „Einstellungen → Social Media“ in WordPress eintragen. Sie sieht so aus: `https://ihre-gemeinde.de/wp-admin/admin-post.php?action=ekg_social_meta_cb`.
 5. Unter App-Einstellungen → Allgemein **App-ID** und **App-Geheimschlüssel** kopieren und in WordPress eintragen. Dort auch Datenschutz-URL und App-Domain eintragen.
 6. Die App im **Entwicklungsmodus lassen**. Jede Person, die verbinden soll, unter App-Rollen als Administrator oder Entwickler eintragen. Dann ist **keine App-Prüfung** und keine Unternehmensverifizierung nötig.
@@ -89,6 +91,10 @@ Schritte:
 8. Testmodus aus und einen ersten Beitrag teilen.
 
 Berechtigungen, die abgefragt werden: `pages_show_list`, `pages_read_engagement`, `pages_manage_posts`, `instagram_basic`, `instagram_content_publish`, `business_management`.
+
+**Fehlermeldung „Invalid Scopes: …“ beim Verbinden:** Der App fehlen die Berechtigungen, die in der Meldung stehen. In Schritt 3 beim passenden Anwendungsfall hinzufügen (`pages_…` bei der Seite, `instagram_…` bei Instagram) und in WordPress noch einmal auf „Mit Facebook verbinden“ klicken.
+
+Quellen: Meta zum [Anwendungsfall Seite](https://developers.facebook.com/documentation/development/create-an-app/pages-use-case) und zum [Anwendungsfall Instagram](https://developers.facebook.com/documentation/development/create-an-app/instagram-use-case), Stand Dezember 2026.
 
 Das Seiten-Token läuft nicht ab. Es wird aber ungültig, wenn die verbindende Person ihr Facebook-Passwort ändert, ihre Seitenrolle verliert oder die App entfernt. Dann einfach neu verbinden. Meta stellt Graph-Versionen nach etwa zwei Jahren ab. Dann in den Einstellungen die neue Version eintragen (v26.0 erschien im Juli 2026).
 
