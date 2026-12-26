@@ -24,7 +24,7 @@ function ekg_rechte_rollen(): array {
  */
 function ekg_abschnitte(): array {
 	$abschnitte = apply_filters( 'ekg_abschnitte', array(
-		'zeiten'  => array( 'name' => 'Öffnungszeiten & Kontakt', 'text' => 'Zeiten, Schließtage und Kontaktdaten der eigenen Bereiche. Bei der Kirchengemeinde auch soziale Medien und die dringende Meldung.', 'vorgabe' => array( 'ekg_freigabe' ), 'je_bereich' => true, 'seite' => 'ekg' ),
+		'zeiten'  => array( 'name' => 'Öffnungszeiten & Kontakt', 'text' => 'Zeiten, Schließtage und Kontaktdaten der eigenen Bereiche. Bei der Kirchengemeinde auch soziale Medien.', 'vorgabe' => array( 'ekg_freigabe' ), 'je_bereich' => true, 'seite' => 'ekg' ),
 		'bloecke' => array( 'name' => 'Blöcke im Editor', 'text' => 'Welche Bausteine der Editor zum Einfügen anbietet.', 'seite' => 'ekg-bloecke' ),
 	) );
 	return array_map( static fn( $a ): array => (array) $a + array( 'name' => '', 'text' => '', 'vorgabe' => array(), 'je_bereich' => false, 'seite' => '', 'menue' => 'ekg' ), (array) $abschnitte );

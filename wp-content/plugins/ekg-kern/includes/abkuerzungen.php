@@ -55,9 +55,6 @@ function ekg_abkuerzungen(): array {
 	$pflege = array();
 	if ( current_user_can( 'ekg_zeiten_pflegen' ) ) {
 		$pflege['Öffnungszeiten & Kontakt'] = admin_url( 'admin.php?page=ekg' );
-		if ( $gemeinde ) {
-			$pflege['Dringende Meldung'] = admin_url( 'admin.php?page=ekg&bereich=' . EKG_HAUPTBEREICH . '#m-text' );
-		}
 	}
 	if ( current_user_can( 'edit_theme_options' ) ) {
 		$pflege['Hauptmenü'] = admin_url( 'nav-menus.php' );

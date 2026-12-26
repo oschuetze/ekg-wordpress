@@ -32,7 +32,7 @@ img{max-width:100%;height:auto;display:block}
 a{color:var(--magenta);text-underline-offset:.2em;text-decoration-thickness:1px}
 a:hover{text-decoration-thickness:2px}
 :focus-visible{outline:3px solid var(--magenta);outline-offset:3px;border-radius:2px}
-.fuss :focus-visible,.kasten.dunkel :focus-visible,.gd-gross :focus-visible,.meldung :focus-visible{outline-color:var(--weiss)}
+.fuss :focus-visible,.kasten.dunkel :focus-visible,.gd-gross :focus-visible{outline-color:var(--weiss)}
 /* Terminarten: --art ist die Fläche, --art-text die Schrift darauf */
 .art-gottesdienst{--art:var(--magenta);--art-text:var(--weiss)} .art-konzert{--art:var(--aubergine);--art-text:var(--weiss)}
 .art-kinder-familie{--art:var(--art-kinder)} .art-jugend{--art:var(--art-jugend)} .art-gruppe{--art:var(--art-gruppe)} .art-veranstaltung{--art:var(--art-fest)}
@@ -54,10 +54,6 @@ address{font-style:normal}
 .bildnachweis a{color:inherit;display:inline-block;padding-block:.2rem;min-height:1.5rem}
 
 /* ---------- Kopf ---------- */
-.meldung{background:var(--logo-rot);color:var(--weiss)}
-.meldung .wrap{display:flex;gap:1rem;align-items:center;justify-content:space-between;padding-block:.7rem;flex-wrap:wrap}
-.meldung p{font-weight:600;max-width:none}
-.meldung a{color:var(--weiss)}
 .logoleiste{background:var(--weiss)} .logo-text{display:block;max-width:22rem;font-size:1.45rem;line-height:1.2;color:var(--aubergine);padding-block:.6rem}
 .logoleiste .wrap{display:flex;align-items:center;justify-content:space-between;gap:.4rem 1rem;padding-block:.7rem;flex-wrap:wrap}
 .logoleiste img{width:250px}
