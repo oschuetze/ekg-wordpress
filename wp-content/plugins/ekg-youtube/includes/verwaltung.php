@@ -79,7 +79,7 @@ function ekg_youtube_seite(): void {
 		wp_nonce_field( 'ekg_youtube' );
 		echo '<table class="form-table"><tr><th><label for="y-kanal">Kanal-ID</label></th><td><input type="text" class="regular-text" id="y-kanal" name="kanal" value="' . esc_attr( $o['kanal'] ) . '"><p class="description">Beginnt mit UC. Bei YouTube unter Einstellungen &gt; Erweiterte Einstellungen.</p></td></tr>';
 		echo '<tr><th><label for="y-schluessel">API-Schlüssel (freiwillig)</label></th><td><input type="password" class="regular-text" id="y-schluessel" name="schluessel" value="" autocomplete="off" placeholder="' . ( $o['schluessel'] ? 'gespeichert, zum Ändern neu eintragen' : '' ) . '"><p class="description">Ohne Schlüssel kommen die 15 neuesten Videos und alle folgenden. Mit einem kostenlosen Schlüssel für die „YouTube Data API v3“ aus einem Google-Konto der Gemeinde kommen auch alle älteren. Er wird verschlüsselt gespeichert.</p>' . ( $o['schluessel'] ? '<label><input type="checkbox" name="schluessel_weg" value="1"> Schlüssel löschen</label>' : '' ) . '</td></tr>';
-		echo '<tr><th><label for="y-live">Adresse des Livestreams</label></th><td><input type="url" class="regular-text" id="y-live" name="livestream" value="' . esc_attr( $o['livestream'] ) . '" placeholder="' . esc_attr( ekg_livestream_url() ) . '"><p class="description">Leer = Livestream-Adresse des Kanals. Der Knopf erscheint bei Gottesdiensten, an denen „Wird live übertragen“ eingeschaltet ist.</p></td></tr></table>';
+		echo '</table>';
 		submit_button( 'Speichern und abrufen' );
 		echo '</form>';
 	}
@@ -111,7 +111,6 @@ add_action( 'admin_post_ekg_youtube', static function (): void {
 	} elseif ( ! empty( $p['schluessel_weg'] ) ) {
 		$o['schluessel'] = '';
 	}
-	$o['livestream'] = esc_url_raw( $p['livestream'] ?? '', array( 'https' ) );
 	update_option( 'ekg_youtube', $o, false );
 	if ( ! $gut ) {
 		ekg_zurueck( 'ekg-youtube', 'yt_kanal_fehler' );
@@ -137,12 +136,6 @@ add_action( 'admin_post_ekg_youtube_zuordnen', static function (): void {
 	$termin = 'veranstaltung' === get_post_type( (int) $termin ) && ekg_datum( $datum ) ? (int) $termin : 0;
 	ekg_video_verknuepfen( $video, $termin, $datum, 'hand' );
 	ekg_zurueck( 'ekg-youtube' );
-} );
-
-add_action( 'enqueue_block_editor_assets', static function (): void {
-	if ( 'veranstaltung' === ( get_current_screen()->post_type ?? '' ) ) {
-		wp_enqueue_script( 'ekg-youtube-editor', plugins_url( 'assets/editor.js', __DIR__ ), array( 'wp-plugins', 'wp-editor', 'wp-element', 'wp-components', 'wp-data' ), EKG_YOUTUBE_VERSION, true );
-	}
 } );
 
 add_filter( 'ekg_abkuerzungen', static function ( array $a ): array {

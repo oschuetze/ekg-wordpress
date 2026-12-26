@@ -2,10 +2,50 @@
 
 Neueste Fassung je Paket zuerst. Die Überschrift muss genau „## paket version“ lauten, die Punkte erscheinen in WordPress unter „Details der Version ansehen“ und in der Veröffentlichung auf GitHub.
 
-## ekg-social 0.5.5
+## ekg-social 0.5.7
 - Die Anleitung zum Einrichten von Canva beschreibt jetzt die neue Oberfläche bei Canva, Schritt für Schritt.
 - Die Anleitung für Facebook und Instagram erklärt genauer, welche Berechtigungen die App bei Meta braucht und was bei der Meldung „Invalid Scopes“ zu tun ist.
 - Die Hinweise in den Einstellungen unter „Canva“ nennen die Stellen so, wie sie dort jetzt heißen. An bestehenden Verbindungen und Eingaben ändert sich nichts.
+
+## ekg-kern 0.23.0
+- Neu: In der Mediathek und beim Auswählen eines Bildes gibt es den Haken „Nicht beschneiden“. Er ist für Bilder mit Schrift, Logos und Plakate gedacht. Die Website zeigt solche Bilder dann immer vollständig.
+- Alle anderen Bilder werden weiter passend zugeschnitten. Haben Sie beim Bild den „Wichtigsten Bildbereich“ gesetzt, richtet sich der Ausschnitt jetzt auch auf der Website danach.
+
+## ekg-kirchenfenster 0.11.0
+- Bilder mit dem Haken „Nicht beschneiden“ stehen auf der Startseite, bei Terminen, in den Listen und auf der eigenen Seite ganz auf weißer Fläche. Text, Datum und Bildnachweis liegen daneben und verdecken nichts. Bitte zusammen mit „EKG Kern“ aktualisieren.
+
+## ekg-social 0.5.6
+- Der Hinweis beim „Wichtigsten Bildbereich“ nennt jetzt auch die Website.
+
+## ekg-youtube 1.1.0
+- Der Schalter „Livestream“ am Termin, der Knopf „Zum Livestream“ auf der Seite des Gottesdienstes und das Feld für die Adresse des Livestreams sind entfernt. Predigtvideos erscheinen wie bisher.
+
+## ekg-termine 0.11.0
+- Im Termin wählen Sie den Raum jetzt im Kasten „Raum und Raumprüfung“. Direkt darunter steht, ob er frei ist. Der getrennte Kasten „Räume“ entfällt.
+- Unter „Was als Nächstes kommt“ steht der Hinweis „Besondere Veranstaltung“ nicht mehr. Im Kalender bleibt er.
+
+## ekg-kirchenfenster 0.10.0
+- Neu: Oben auf der Startseite stehen jetzt bis zu drei besondere Veranstaltungen gleich groß neben dem nächsten Gottesdienst. Bisher war dort nur die nächste zu sehen.
+- Gibt es nur eine besondere Veranstaltung, sieht der Kopfbereich aus wie bisher. Ab der vierten stehen sie unter „Darauf freuen wir uns“.
+
+## ekg-termine 0.10.0
+- Was oben auf der Startseite steht, erscheint jetzt zusätzlich unter „Was als Nächstes kommt“, sobald es zu den nächsten Terminen gehört. Nur der nächste Gottesdienst wird dort nicht wiederholt.
+
+## ekg-termine 0.9.0
+- Neu: Unter „Gemeinde > Gottesdienst-Texte“ stehen Texte zu Ankommen, Kinderkirche, Kirchencafé und Taufe. Sie erscheinen von selbst auf den Seiten der kommenden Gottesdienste, für die sie gelten. Eine Änderung dort gilt sofort für alle.
+- Neue Schalter am Gottesdienst: „Kinderkirche parallel“, „Kirchencafé im Anschluss“ und „Ankommen vor Beginn“. Die Uhrzeit fürs Ankommen berechnet die Website aus dem Beginn.
+- Bei eingeschalteter Taufe heißt es jetzt „Taufe möglich“ statt „Wir feiern: Taufe“, dazu erscheint Ihr Text zur Anmeldung. Schreiben Sie im Gottesdienst selbst etwas zur Taufe, gilt nur Ihr Text.
+
+## ekg-churchtools 0.5.0
+- Neu: Kinderkirche und Kirchencafé kommen aus dem Dienstplan in ChurchTools. Ist das Kirchencafé eingeplant, erscheint auch „Ankommen“. Steht im Dienst statt einer Person „KEINE“, erscheint nichts.
+- Unter „Gemeinde > ChurchTools“ kreuzen Sie an, welche Dienste die Hinweise auslösen. Passende Namen sind schon angehakt. Der ChurchTools-Benutzer muss die Dienstgruppe sehen dürfen.
+- Namen der Eingeteilten werden nicht gespeichert und erscheinen nie auf der Website. Von Hand geänderte Angaben bleiben erhalten.
+
+## ekg-gemeinde-neuhausen 1.8.0
+- Die Gottesdienst-Texte sind ausgefüllt, der Text zur Taufe mit dem Wortlaut der bisherigen Website.
+
+## ekg-kirchenfenster 0.9.9
+- Auf der Startseite stehen beim nächsten Gottesdienst jetzt auch Ankommen, Kinderkirche, Kirchencafé und „Taufe möglich“.
 
 ## ekg-social 0.5.4
 - Behoben: Im Instagram-Bild ragt ein langer Name der Kirchengemeinde nicht mehr in die farbigen Scheiben rechts unten. Er wird etwas kleiner geschrieben und, wenn das nicht reicht, auf zwei Zeilen verteilt.

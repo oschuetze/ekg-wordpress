@@ -36,7 +36,7 @@
 					pflege ? el( 'a', { href: pflege, target: '_blank', rel: 'noreferrer' }, 'Räume & Adressen öffnen' ) : 'Das geht unter Gemeinde > Räume & Adressen.' ) ),
 			raeume.length > 0 && eigene && el( Notice, { status: 'info', isDismissible: false }, 'Ort und Adresse hier haben Vorrang vor dem gewählten Raum. Zum Umstellen die vier Felder leeren.' ),
 			( ! raeume.length || offen ) && el( Fragment, {},
-				el( Feld, { label: 'Ort, falls kein Raum gewählt', value: meta.ekg_ort || '', onChange: set( 'ekg_ort' ), help: 'z. B. „Rathausplatz“. Eigene Räume bitte im Kasten „Räume“ wählen.' } ),
+				el( Feld, { label: 'Ort, falls kein Raum gewählt', value: meta.ekg_ort || '', onChange: set( 'ekg_ort' ), help: 'z. B. „Rathausplatz“. Eigene Räume bitte im Kasten „Raum und Raumprüfung“ wählen.' } ),
 				el( Feld, { label: 'Straße und Hausnummer', value: meta.ekg_strasse || '', onChange: set( 'ekg_strasse' ) } ),
 				el( Feld, { label: 'PLZ', value: meta.ekg_plz || '', onChange: set( 'ekg_plz' ), inputMode: 'numeric' } ),
 				el( Feld, { label: 'Ort (Stadt)', value: meta.ekg_stadt || '', onChange: set( 'ekg_stadt' ), help: 'Nötig, damit Google den Termin als Veranstaltung zeigen kann.' } )
@@ -57,7 +57,7 @@
 			el( Schalter, { label: 'Ganztägig (ohne Uhrzeit)', checked: !! meta.ekg_ganztags, onChange: set( 'ekg_ganztags' ) } ),
 			el( Ort ),
 			el( Feld, { label: 'Eintritt', value: meta.ekg_eintritt || '', onChange: set( 'ekg_eintritt' ), help: '„frei“, ein Betrag wie „8,00“ oder leer lassen' } ),
-			el( Schalter, { label: 'Besondere Veranstaltung', checked: !! meta.ekg_besonders, onChange: set( 'ekg_besonders' ), help: 'Steht hervorgehoben auf der Startseite, bis sie vorbei ist, auch wenn sie erst in einigen Wochen stattfindet. Am schönsten mit Beitragsbild.' } ),
+			el( Schalter, { label: 'Besondere Veranstaltung', checked: !! meta.ekg_besonders, onChange: set( 'ekg_besonders' ), help: 'Steht hervorgehoben auf der Startseite, bis sie vorbei ist, auch wenn sie erst in einigen Wochen stattfindet. Die nächsten drei stehen ganz oben. Am schönsten mit Beitragsbild.' } ),
 			el( Schalter, { label: 'Abgesagt', checked: !! meta.ekg_abgesagt, onChange: set( 'ekg_abgesagt' ) } ),
 			el( Schalter, { label: 'Auf der Website verbergen', checked: !! meta.ekg_ausgeblendet, onChange: set( 'ekg_ausgeblendet' ), help: 'Der Termin fehlt dann in Kalender, Listen und Abo.' } )
 		);
@@ -70,7 +70,11 @@
 			el( Schalter, { label: 'Namen auf der Website zeigen', checked: meta.ekg_prediger_zeigen !== false, onChange: set( 'ekg_prediger_zeigen' ) } ),
 			el( Feld, { label: 'Bibelstelle', value: meta.ekg_bibelstelle || '', onChange: set( 'ekg_bibelstelle' ), help: 'z. B. 1. Könige 8,22-28' } ),
 			el( Schalter, { label: 'Abendmahl', checked: !! meta.ekg_abendmahl, onChange: set( 'ekg_abendmahl' ) } ),
-			el( Schalter, { label: 'Taufe', checked: !! meta.ekg_taufe, onChange: set( 'ekg_taufe' ) } )
+			el( Schalter, { label: 'Taufe', checked: !! meta.ekg_taufe, onChange: set( 'ekg_taufe' ) } ),
+			el( Schalter, { label: 'Kinderkirche parallel', checked: !! meta.ekg_kinderkirche, onChange: set( 'ekg_kinderkirche' ) } ),
+			el( Schalter, { label: 'Kirchencafé im Anschluss', checked: !! meta.ekg_kirchencafe, onChange: set( 'ekg_kirchencafe' ) } ),
+			el( Schalter, { label: 'Ankommen vor Beginn', checked: !! meta.ekg_ankommen, onChange: set( 'ekg_ankommen' ) } ),
+			el( Klein, {}, 'Die Texte zu Taufe, Kinderkirche, Kirchencafé und Ankommen stehen unter „Gemeinde > Gottesdienst-Texte“.' )
 		);
 	}
 
@@ -142,12 +146,15 @@
 		);
 	}
 
-	/* ---------- Raum ---------- */
+	/* ---------- Raum: Auswahl und darunter gleich die Prüfung. Der eigene Kasten „Räume“ von WordPress entfällt dafür. ---------- */
+	const Raumwahl = wp.editor.PostTaxonomiesHierarchicalTermSelector;
 	function Raum() {
 		const [ meta, set ] = useMeta();
 		const { id, raeume } = useSelect( ( s ) => ( { id: s( 'core/editor' ).getCurrentPostId(), raeume: s( 'core/editor' ).getEditedPostAttribute( 'raum' ) || [] } ), [] );
 		const [ erg, setErg ] = useState( null );
 		const [ laeuft, setLaeuft ] = useState( false );
+		const { removeEditorPanel } = useDispatch( 'core/editor' );
+		useEffect( () => { removeEditorPanel( 'taxonomy-panel-raum' ); }, [] );
 		const schluessel = JSON.stringify( [ raeume, meta.ekg_beginn, meta.ekg_ende, meta.ekg_serie, meta.ekg_serie_ausfall, meta.ekg_serie_zusatz, meta.ekg_ct_buchungen ] );
 		useEffect( () => {
 			if ( ! meta.ekg_beginn ) {
@@ -168,7 +175,8 @@
 		const liste = ( eintraege ) => el( 'ul', { style: { margin: '6px 0 0 16px', listStyle: 'disc' } }, eintraege.map( ( k, i ) => el( 'li', { key: i }, k.url ? el( 'a', { href: k.url, target: '_blank', rel: 'noreferrer' }, k.text ) : k.text,
 			k.buchung && el( Fragment, {}, ' ', el( Button, { variant: 'link', onClick: () => set( 'ekg_ct_buchungen' )( [ ...new Set( zugeordnet.concat( String( k.buchung ) ) ) ].join( ',' ) ) }, 'Das ist unsere Buchung' ) ) ) ) );
 
-		return el( Panel, { name: 'ekg-raum', title: 'Raumprüfung' },
+		return el( Panel, { name: 'ekg-raum', title: 'Raum und Raumprüfung' },
+			el( 'div', { style: { marginBottom: 12 } }, el( Raumwahl, { slug: 'raum' } ) ),
 			! meta.ekg_beginn && el( 'p', {}, 'Sobald Beginn und Raum gewählt sind, steht hier, ob der Raum frei ist.' ),
 			laeuft && el( Spinner ),
 			erg && erg.fehler && el( Notice, { status: 'warning', isDismissible: false }, 'Die Prüfung ist gerade nicht möglich. Speichern geht trotzdem.' ),

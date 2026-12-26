@@ -1,5 +1,5 @@
 <?php
-/** Erkennt Bibelstelle, Abendmahl und Taufe in der internen Notiz. Die Notiz selbst wird nicht gespeichert. */
+/** Erkennt Bibelstelle, Abendmahl, Taufe, Kinderkirche, Kirchencafé und Ankommen in Notiz und Diensten. Die Notiz selbst wird nicht gespeichert. */
 defined( 'ABSPATH' ) || exit;
 
 function ekg_ct_bibelstelle( string $text ): string {
@@ -38,6 +38,75 @@ function ekg_ct_notiz_lesen( string $notiz, string $titel = '' ): array {
 		'ekg_abendmahl'   => (bool) preg_match( '/' . $ohne . '\b(?:heiliges )?abendmahl/iu', $alles ),
 		'ekg_taufe'       => (bool) preg_match( '/' . $ohne . '\b(?:taufen?|taufgottesdienst|tauffest)\b/iu', $alles ),
 	);
+}
+
+/** Kommt das Angebot im Text vor? null = nein, false = ausdrücklich keines. */
+function ekg_ct_erwaehnt( string $text, string $muster ): ?bool {
+	if ( preg_match( '/\b(?:keine?|ohne) ' . $muster . '/iu', $text ) ) {
+		return false;
+	}
+	// „Krippenspiel der Kinderkirche“ ist kein Angebot neben dem Gottesdienst.
+	return preg_match( '/(?<!der )\b' . $muster . '/iu', $text ) ? true : null;
+}
+
+/**
+ * Ist einer dieser Dienste eingeplant? Es zählt der Platz im Dienstplan, auch ein noch unbesetzter.
+ * Steht statt einer Person „KEINE …“ darin, fällt das Angebot aus. Namen werden weder gespeichert noch weitergegeben.
+ *
+ * @param int[] $nummern Auslösende Dienste
+ */
+function ekg_ct_dienst_geplant( array $ereignis, array $nummern ): ?bool {
+	$geplant = null;
+	foreach ( (array) ( $ereignis['eventServices'] ?? array() ) as $d ) {
+		if ( ! in_array( (int) ( $d['serviceId'] ?? 0 ), $nummern, true ) ) {
+			continue;
+		}
+		if ( empty( $d['personId'] ) && preg_match( '/\b(?:keine?r?|nicht|ohne|entfällt|fällt aus|ausfall)\b/iu', (string) ( $d['name'] ?? '' ) ) ) {
+			return false;
+		}
+		$geplant = true;
+	}
+	return $geplant;
+}
+
+/**
+ * Nummern der Dienste, die ein Angebot auslösen. Solange niemand ausgewählt hat, zählt der Name, zum Beispiel „Kinderkirche 1“.
+ *
+ * @param string                 $angebot kinderkirche oder kirchencafe
+ * @param array<int,string>|null $namen   Dienste aus ChurchTools, null = unbekannt
+ * @return int[]|null null = weder ausgewählt noch erkennbar
+ */
+function ekg_ct_ausloeser( string $angebot, ?array $namen ): ?array {
+	$gewaehlt = EKG_CT_Api::optionen()[ 'dienste_' . $angebot ];
+	if ( null !== $gewaehlt ) {
+		return ekg_ct_nummern( $gewaehlt );
+	}
+	$muster = array( 'kinderkirche' => '/kinderkirche/iu', 'kirchencafe' => '/kirchen?-?caf/iu' )[ $angebot ];
+	return null === $namen ? null : array_map( 'intval', array_keys( array_filter( $namen, static fn( $n ) => (bool) preg_match( $muster, (string) $n ) ) ) );
+}
+
+/**
+ * Was gibt es rund um den Gottesdienst? „Keine …“ in der Notiz gilt zuerst, dann der Dienstplan, dann eine Erwähnung in Notiz oder Titel.
+ * Zum Ankommen gibt es keinen eigenen Dienst: Der Kaffee dafür kommt vom Kirchencafé.
+ *
+ * @param array{kinderkirche:int[]|null, kirchencafe:int[]|null} $ausloeser Fehlt eine Angabe (null), bleibt dieses Angebot unverändert.
+ * @return array{ekg_kinderkirche?:bool, ekg_kirchencafe?:bool, ekg_ankommen?:bool}
+ */
+function ekg_ct_angebote( array $ereignis, string $titel, array $ausloeser ): array {
+	$text = html_entity_decode( wp_strip_all_tags( ( $ereignis['note'] ?? '' ) . "\n" . ( $ereignis['description'] ?? '' ) . "\n" . $titel ), ENT_QUOTES | ENT_HTML5, 'UTF-8' );
+	$gibt = static function ( string $angebot, string $muster ) use ( $ereignis, $ausloeser, $text ): bool {
+		$notiz = ekg_ct_erwaehnt( $text, $muster );
+		return false === $notiz ? false : ( ekg_ct_dienst_geplant( $ereignis, $ausloeser[ $angebot ] ) ?? (bool) $notiz );
+	};
+	$felder = array();
+	if ( null !== $ausloeser['kinderkirche'] ) {
+		$felder['ekg_kinderkirche'] = $gibt( 'kinderkirche', 'kinderkirche' );
+	}
+	if ( null !== $ausloeser['kirchencafe'] ) {
+		$felder['ekg_kirchencafe'] = $gibt( 'kirchencafe', 'kirchen?-?caf' );
+		$felder['ekg_ankommen']    = ekg_ct_erwaehnt( $text, 'ankommen' ) ?? $felder['ekg_kirchencafe'];
+	}
+	return $felder;
 }
 
 /** Schlägt aus dem Titel die Gottesdienstform vor (Kürzel der Taxonomie). */

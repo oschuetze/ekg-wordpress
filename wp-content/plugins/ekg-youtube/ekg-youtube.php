@@ -2,7 +2,7 @@
 /**
  * Plugin Name:       EKG YouTube
  * Description:       Zeigt neue Videos des YouTube-Kanals von selbst an und ordnet Predigten über das Datum im Titel dem passenden Gottesdienst zu. Videos laden erst nach einem Klick.
- * Version:           1.0.4
+ * Version:           1.1.0
  * Requires at least: 7.0
  * Requires Plugins:  ekg-kern, ekg-termine
  * Requires PHP:      8.1
@@ -13,7 +13,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-const EKG_YOUTUBE_VERSION = '1.0.4';
+const EKG_YOUTUBE_VERSION = '1.1.0';
 
 /** Lädt das Plugin erst, wenn alles Nötige da ist. Mit einem zu alten EKG Kern bliebe sonst die ganze Website stehen. */
 $ekg_laden = static function (): void {

@@ -103,13 +103,12 @@ function ekg_termin_eintrag( array $t ): string {
 
 /** Eine Terminscheibe: großes Datum, Titel, Uhrzeit und Ort, mit Foto, wenn es eines gibt. */
 function ekg_termin_scheibe( array $t, string $klasse ): string {
-	$bild     = get_post_thumbnail_id( $t['id'] );
-	$besonder = get_post_meta( $t['id'], 'ekg_besonders', true );
-	$ort      = ekg_termin_ort( $t['id'] );
-	$serie    = ekg_termin_wiederholung( $t['id'] );
+	$bild  = get_post_thumbnail_id( $t['id'] );
+	$ort   = ekg_termin_ort( $t['id'] );
+	$serie = ekg_termin_wiederholung( $t['id'] );
 	return '<li class="' . esc_attr( ekg_termin_klasse( $t['id'], $klasse ) ) . '">'
 		. '<div class="tag" aria-hidden="true"><b>' . esc_html( ekg_datum_text( $t['beginn'], 'j' ) ) . '</b><span>' . esc_html( ekg_datum_text( $t['beginn'], 'l' ) ) . '</span><span>' . esc_html( ekg_datum_text( $t['beginn'], 'F' ) ) . '</span></div>'
-		. '<div class="was">' . ekg_termin_art_html( $t['id'] ) . ( $besonder ? '<p class="etikett">Besondere Veranstaltung</p>' : '' ) . ekg_termin_titel( $t ) . '<p><span class="sr-only">' . esc_html( ekg_datum_text( $t['beginn'], 'l, j. F Y' ) ) . ', </span>' . esc_html( ekg_termin_uhr( $t ) . ( $ort ? ', ' . $ort : '' ) ) . '</p>' . ( $serie ? '<p class="serie">' . esc_html( $serie ) . '</p>' : '' ) . '</div>'
+		. '<div class="was">' . ekg_termin_art_html( $t['id'] ) . ekg_termin_titel( $t ) . '<p><span class="sr-only">' . esc_html( ekg_datum_text( $t['beginn'], 'l, j. F Y' ) ) . ', </span>' . esc_html( ekg_termin_uhr( $t ) . ( $ort ? ', ' . $ort : '' ) ) . '</p>' . ( $serie ? '<p class="serie">' . esc_html( $serie ) . '</p>' : '' ) . '</div>'
 		. ( $bild ? '<div class="foto">' . wp_get_attachment_image( $bild, 'large', false, array( 'alt' => '', 'sizes' => '(max-width:900px) 50vw, 320px' ) ) . ekg_bildnachweis_html( $bild ) . '</div>' : '' ) . '</li>';
 }
 
@@ -354,10 +353,14 @@ function ekg_naechster_gottesdienst( string $bereich = EKG_HAUPTBEREICH ): ?arra
 	return ekg_termine_liste( array( 'art' => 'gottesdienst', 'bereich' => $bereich, 'abgesagt' => 'ohne', 'anzahl' => 1 ) )[0] ?? null;
 }
 
-/** Zusatzangaben eines Gottesdienstes als Liste: Predigt, Bibelstelle, Abendmahl, Taufe. */
+/** Zusatzangaben eines Gottesdienstes als Liste: Ankommen, Predigt, Bibelstelle, Abendmahl, Taufe, Kinderkirche, Kirchencafé. */
 function ekg_gottesdienst_angaben( int $id ): array {
-	$m     = static fn( string $k ) => get_post_meta( $id, $k, true );
-	$liste = array();
+	$m        = static fn( string $k ) => get_post_meta( $id, $k, true );
+	$liste    = array();
+	$hinweise = ekg_gdtexte_fuer( $id );
+	if ( isset( $hinweise['ankommen'] ) ) {
+		$liste['Ankommen'] = 'ab ' . esc_html( $hinweise['ankommen'] ) . ' Uhr';
+	}
 	if ( $m( 'ekg_prediger' ) && $m( 'ekg_prediger_zeigen' ) ) {
 		$liste['Predigt'] = esc_html( $m( 'ekg_prediger' ) );
 	}
@@ -366,9 +369,18 @@ function ekg_gottesdienst_angaben( int $id ): array {
 		$ziel                  = 'https://www.bibleserver.com/LUT/' . rawurlencode( str_replace( ' ', '', $m( 'ekg_bibelstelle' ) ) );
 		$liste['Bibelstelle'] = '<a href="' . esc_url( $ziel ) . '" rel="noopener">' . esc_html( $m( 'ekg_bibelstelle' ) ) . '</a>';
 	}
-	$zusatz = array_filter( array( $m( 'ekg_abendmahl' ) ? 'Abendmahl' : '', $m( 'ekg_taufe' ) ? 'Taufe' : '' ) );
+	$zusatz = array_filter( array( $m( 'ekg_abendmahl' ) ? 'Abendmahl' : '', $m( 'ekg_taufe' ) && ! isset( $hinweise['taufe'] ) ? 'Taufe' : '' ) );
 	if ( $zusatz ) {
 		$liste['Wir feiern'] = implode( ' und ', $zusatz );
+	}
+	if ( isset( $hinweise['taufe'] ) ) {
+		$liste['Taufe'] = 'möglich';   // Der Schalter heißt hier noch nicht, dass eine Taufe gefeiert wird.
+	}
+	if ( isset( $hinweise['kinderkirche'] ) ) {
+		$liste['Kinderkirche'] = 'parallel zum Gottesdienst';
+	}
+	if ( isset( $hinweise['kirchencafe'] ) ) {
+		$liste['Kirchencafé'] = 'im Anschluss';
 	}
 	return $liste;
 }
@@ -403,7 +415,9 @@ add_action( 'init', static function (): void {
 	ekg_block( 'terminleiste', 'Was als Nächstes kommt', 'Die nächsten Termine als farbige Scheiben wie auf der Startseite. Jede Terminserie erscheint nur einmal, abgesagte Termine fehlen.', 'list-view',
 		array( 'anzahl' => array( 'type' => 'integer', 'label' => 'Anzahl', 'default' => 6 ), 'bereich' => ekg_bereich_attribut_schema() ),
 		static function ( array $a, string $i, $b ): string {
-			$termine = ekg_termine_liste( array( 'bereich' => ekg_bereich_attribut( $a, $b ), 'einmal' => true, 'abgesagt' => 'ohne', 'ausser' => ekg_im_fenster(), 'anzahl' => max( 1, min( 20, $a['anzahl'] ) ) ) );
+			// Besondere Veranstaltungen aus dem Fenster stehen hier noch einmal, nur der nächste Gottesdienst nicht.
+			$oben    = array_intersect( ekg_im_fenster(), array( ekg_naechster_gottesdienst()['id'] ?? 0 ) );
+			$termine = ekg_termine_liste( array( 'bereich' => ekg_bereich_attribut( $a, $b ), 'einmal' => true, 'abgesagt' => 'ohne', 'ausser' => $oben, 'anzahl' => max( 1, min( 20, $a['anzahl'] ) ) ) );
 			if ( ! $termine ) {
 				return ekg_leerhinweis( 'Keine kommenden Termine.' );
 			}
@@ -461,7 +475,8 @@ add_action( 'init', static function (): void {
 				$hin            = $karte ? 'https://www.openstreetmap.org/search?query=' . rawurlencode( implode( ', ', $adr ) ) : ( get_the_terms( $id, 'raum' ) && ! $m( 'ekg_ort' ) ? home_url( '/kontakt/#anfahrt' ) : '' );
 				$zeilen['Wo'] .= $hin ? '<br><a class="anfahrt" href="' . esc_url( $hin ) . '"' . ( $karte ? ' rel="noopener"' : '' ) . '>' . ( $karte ? 'Karte bei OpenStreetMap' : 'Anfahrt' ) . '</a>' : '';
 			}
-			$zeilen += ekg_gottesdienst_angaben( $id );
+			// Taufe, Kinderkirche und Kirchencafé stehen auf dieser Seite schon ausführlich im Text, siehe gottesdiensttexte.php.
+			$zeilen += array_diff_key( ekg_gottesdienst_angaben( $id ), array( 'Taufe' => 1, 'Kinderkirche' => 1, 'Kirchencafé' => 1 ) );
 			if ( $m( 'ekg_eintritt' ) ) {
 				$betrag             = $m( 'ekg_eintritt' );
 				$zeilen['Eintritt'] = esc_html( preg_match( '/^[\d.,]+$/', $betrag ) ? $betrag . ' €' : $betrag );

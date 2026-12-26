@@ -21,12 +21,12 @@ Es gibt keinen Build-Schritt. Texte, Namen und Kommentare sind deutsch.
 2. In `AENDERUNGEN.md` oben einen Abschnitt `## paket version` mit Punkten ergänzen. Sie erscheinen in WordPress, also für Leserinnen und Leser ohne Technikwissen schreiben.
 3. `php werkzeuge/pakete.php /tmp/pakete` prüft beides und packt die ZIP-Dateien.
 
-Sobald die Änderung auf `main` ist, veröffentlicht `.github/workflows/veroeffentlichen.yml` von selbst. **Alles auf `main` wird damit der echten Website als Update angeboten.** Nur Getestetes zusammenführen.
+Auf `main` kommen Änderungen nur über einen Pull Request. Danach packt `.github/workflows/veroeffentlichen.yml` die Pakete und wartet, bis ein Mensch die Veröffentlichung auf GitHub freigibt (Actions > Lauf öffnen > „Review deployments“). **Nach der Freigabe wird alles auf `main` der echten Website als Update angeboten.** Nur Getestetes zusammenführen. Kommt vorher noch etwas auf `main`, gilt nur der neueste Lauf, er enthält alles.
 
 `werkzeuge/getestet-bis.txt` nennt die WordPress-Version, mit der zuletzt getestet wurde.
 
 ## Tests
 
-Nur in einem Test-WordPress ausführen. Zuerst `php -S localhost:9100 tests/mock-churchtools.php` starten, dann `wp eval-file tests/demo.php` (erfundene Beispieldaten), danach `funktionen.php`, `suchmaschinen.php`, `youtube.php`, `anmeldung.php`, `gemeindebrief.php`, `newsletter.php`, `social.php`, `freigabe.php`, `rechte.php` und `testinhalte.php` ebenso. Im Browser mit Playwright: `ansicht.js`, `kontrast.js`, `browser.js`, `abkuerzungen.js`, `vorauswahl.js`, `gemeindebrief.js`, `youtube.js`, `anmeldung.js`, `newsletter.js`, `social.js`, `fokusfeld.js`, `freigabe.js`, `rechte.js`. `funktionen.php` erwartet frische Beispieldaten.
+Nur in einem Test-WordPress ausführen. Zuerst `php -S localhost:9100 tests/mock-churchtools.php` starten, dann `wp eval-file tests/demo.php` (erfundene Beispieldaten), danach `funktionen.php`, `suchmaschinen.php`, `youtube.php`, `anmeldung.php`, `gemeindebrief.php`, `newsletter.php`, `social.php`, `freigabe.php`, `rechte.php` und `testinhalte.php` ebenso. Im Browser mit Playwright: `ansicht.js`, `kontrast.js`, `browser.js`, `abkuerzungen.js`, `vorauswahl.js`, `gemeindebrief.js`, `youtube.js`, `anmeldung.js`, `newsletter.js`, `social.js`, `fokusfeld.js`, `bildausschnitt.js`, `freigabe.js`, `rechte.js`. `funktionen.php` erwartet frische Beispieldaten.
 
 Für `ekg-push`: `PHP_CLI_SERVER_WORKERS=8 php -S localhost:9200 tests/mock-push.php` starten, dann `push.php` (löscht alle Geräte und Push-Nachrichten im Test-WordPress) und im Browser `push.js`. Was `push.js` sonst braucht, steht dort oben.

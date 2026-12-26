@@ -59,6 +59,11 @@ const teil = async (name, fn) => { try { await fn(); } catch (e) { f++; console.
       m.length = 0; await p.goto(basis + '/wp-admin/post-new.php?post_type=veranstaltung'); await p.waitForFunction(() => window.wp?.data?.select('core/editor')?.getCurrentPostId?.());
       await p.evaluate(() => { wp.data.dispatch('core/preferences').set('core/edit-post', 'welcomeGuide', false); wp.data.dispatch('core/edit-post').openGeneralSidebar?.('edit-post/document'); });
       await p.waitForTimeout(2500); const t = await p.locator('.interface-complementary-area, .editor-sidebar').first().innerText(); ok(/Wiederholung/.test(t) && /Raum/.test(t), 'Kästen Termin, Wiederholung, Raum im Editor', t.slice(0, 600));
+      const raum = p.locator('.components-panel__body').filter({ hasText: 'Raum und Raumprüfung' }); if (!await raum.locator('input[type=checkbox]').count()) await raum.getByRole('button', { name: 'Raum und Raumprüfung' }).click();
+      const haken = raum.locator('input[type=checkbox]').first(); await haken.waitFor(); await haken.check();
+      const gewaehlt = await p.evaluate(() => window.wp.data.select('core/editor').getEditedPostAttribute('raum').length), kaesten = await p.locator('.components-panel__body-title').allInnerTexts();
+      ok(gewaehlt === 1 && !kaesten.includes('Räume') && !kaesten.includes('Livestream'), 'Raum im Kasten der Raumprüfung wählbar, kein zweiter Kasten, kein Livestream', [gewaehlt, kaesten]);
+      await raum.screenshot({ path: ziel + '/raum-und-raumpruefung.png' });
       await p.screenshot({ path: ziel + '/editor-termin.png' });
       const kopf = p.getByRole('button', { name: 'Bereich', exact: true }); if (await kopf.getAttribute('aria-expanded') !== 'true') await kopf.click(); await p.waitForTimeout(300);
       ok(await p.getByRole('button', { name: 'Bereiche', exact: true }).count() === 0, 'nur ein Kasten für den Bereich');

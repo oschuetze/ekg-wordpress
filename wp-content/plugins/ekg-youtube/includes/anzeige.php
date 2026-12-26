@@ -79,7 +79,7 @@ add_action( 'init', static function (): void {
 		'ueberall'
 	);
 
-	ekg_block( 'video-zum-termin', 'Video zum Gottesdienst', 'Livestream-Knopf vor und Video nach dem Gottesdienst.', 'video-alt3', array(),
+	ekg_block( 'video-zum-termin', 'Video zum Gottesdienst', 'Das zugeordnete Video auf der Seite des Gottesdienstes.', 'video-alt3', array(),
 		static function ( array $a, string $i, $b ): string {
 			$id = ekg_block_inhalt( $b );
 			$t  = 'veranstaltung' === get_post_type( $id ) ? ekg_termin_einzeln( $id ) : null;
@@ -90,8 +90,6 @@ add_action( 'init', static function (): void {
 			$videos = ekg_videos_zum_termin( $id, substr( $t['beginn'], 0, 10 ) );
 			if ( $videos ) {
 				$html = '<h2>Predigt zum Nachhören</h2>' . implode( '', array_map( static fn( $v ) => ekg_video_eintrag( $v, 'h3', false ), $videos ) ) . EKG_VIDEO_HINWEIS;
-			} elseif ( get_post_meta( $id, 'ekg_livestream', true ) && ekg_livestream_url() && ! get_post_meta( $id, 'ekg_abgesagt', true ) && substr( $t['beginn'], 0, 10 ) >= ekg_heute() ) {
-				$html = '<h2>Von zu Hause mitfeiern</h2><p>Wir übertragen diesen Gottesdienst live.</p><p><a class="btn" href="' . esc_url( ekg_livestream_url() ) . '" rel="noopener">Zum Livestream bei YouTube</a></p>';
 			}
 			return $html ? '<section ' . get_block_wrapper_attributes( array( 'class' => 'video-zum-termin' ) ) . '>' . $html . '</section>' : '';
 		},

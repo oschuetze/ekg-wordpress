@@ -132,6 +132,18 @@ Nur mit dem Plugin `ekg-spenden`. Startwerte der Spendenseite:
 | `inhaber`, `bank`, `iban`, `bic` | Bankverbindung. Eine IBAN mit falscher Prüfsumme zeigt die Website nicht an |
 | `bar` | Hinweis zur Barzahlung |
 
+### `gottesdiensttexte`
+
+Hinweise auf den Seiten kommender Gottesdienste. Später änderbar unter Gemeinde > Gottesdienst-Texte.
+
+| Feld | Bedeutung |
+|---|---|
+| `ankommen_titel`, `kinderkirche_titel`, `kirchencafe_titel`, `taufe_titel` | Überschrift. Ohne Angabe erscheint dieser Hinweis nicht |
+| `ankommen_text`, `kinderkirche_text`, `kirchencafe_text`, `taufe_text` | Text darunter, freiwillig. Zeilen trennt `\n` |
+| `ankommen_minuten` | Minuten vor Beginn, ohne Angabe 15 |
+
+`{ankommen}` wird zur Uhrzeit, `{telefon}` und `{mail}` werden zu den Angaben der Kirchengemeinde.
+
 ### `youtube`
 
 Nur mit dem Plugin `ekg-youtube`. `kanal` ist die Kanal-ID (beginnt mit `UC`), nicht der Name mit @. Einen API-Schlüssel nicht hier eintragen.

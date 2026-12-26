@@ -13,7 +13,7 @@ $ereignisse = array(
 	$e( 101, 'Christvesper', '2026-12-24T17:00:00Z', '2026-12-24T18:00:00Z', 'Lk 2, 1-20 / INTERN: Schlüssel bei Frau X', array( $p( 'Erika Beispiel' ), $p( 'Olaf Orgel', true, 24 ) ) ),
 	$e( 102, 'Gottesdienst', '2026-12-27T09:00:00Z', '2026-12-27T10:00:00Z', "Predigttext: 1. Joh 1,1-4\nABENDMAHL", array( $p( 'Max Muster' ) ) ),
 	$e( 103, 'Ökumenischer Gottesdienst', '2027-01-10T09:00:00Z', '2027-01-10T10:00:00Z', 'TAUFEN: 2', array( $p( 'Noch Offen', false ) ) ),
-	$e( 104, 'Aufwind-Gottesdienst', '2027-07-04T08:00:00Z', '2027-07-04T09:30:00Z', '', array( $p( 'Erika Beispiel' ) ) ),
+	$e( 104, 'Aufwind-Gottesdienst', '2027-07-04T08:00:00Z', '2027-07-04T09:30:00Z', '', array( $p( 'Erika Beispiel' ), $p( 'Carla Kaffee', true, 40 ), $p( null, false, 41 ), $p( 'KEINE Ferien', false, 42 ) ) ),
 	$e( 105, 'Gottesdienst', '2027-01-17T09:00:00Z', '2027-01-17T10:00:00Z' ),
 	$e( 900, 'Interne Sitzung', '2027-01-12T18:00:00Z', '2027-01-12T20:00:00Z', '', array(), '24' ),
 );
@@ -30,8 +30,8 @@ $antwort = match ( $pfad ) {
 	'/api/resourcetypes'      => 'ohne-arten' === $zustand ? false : array( array( 'id' => 1, 'name' => 'Raum' ), array( 'id' => 2, 'name' => 'Gerät' ) ),
 	'/api/bookings'           => array( $b( 501, '2027-01-20T18:00:00Z', '2027-01-20T20:00:00Z' ), $b( 502, '2027-01-27T18:00:00Z', '2027-01-27T20:00:00Z', 3 ), $b( 503, '2027-02-03T18:30:00Z', '2027-02-03T19:00:00Z', 1 ) ),
 	'/api/calendars'          => array( array( 'id' => 2, 'name' => 'Gottesdienst' ), array( 'id' => 24, 'name' => 'Raumbuchung' ), array( 'id' => 3, 'name' => 'Chor & <b>Musik</b>' ) ),
-	'/api/services'           => 'ohne-dienste' === $zustand ? array() : array( array( 'id' => 1, 'name' => 'Predigt', 'serviceGroupId' => 1 ), array( 'id' => 24, 'name' => 'Liturgie', 'serviceGroupId' => 1 ), array( 'id' => 30, 'name' => 'Orgel', 'serviceGroupId' => 3 ) ),
-	'/api/servicegroups'      => array( array( 'id' => 1, 'name' => 'Programm' ), array( 'id' => 3, 'name' => 'Musik' ) ),
+	'/api/services'           => 'ohne-dienste' === $zustand ? array() : array( array( 'id' => 1, 'name' => 'Predigt', 'serviceGroupId' => 1 ), array( 'id' => 24, 'name' => 'Liturgie', 'serviceGroupId' => 1 ), array( 'id' => 30, 'name' => 'Orgel', 'serviceGroupId' => 3 ), array( 'id' => 40, 'name' => 'Kirchencafé 1', 'serviceGroupId' => 4 ), array( 'id' => 41, 'name' => 'Kirchencafé 2', 'serviceGroupId' => 4 ), array( 'id' => 42, 'name' => 'Kinderkirche', 'serviceGroupId' => 4 ) ),
+	'/api/servicegroups'      => array( array( 'id' => 1, 'name' => 'Programm' ), array( 'id' => 3, 'name' => 'Musik' ), array( 'id' => 4, 'name' => 'Organisation' ) ),
 	'/api/events'             => null,
 	default                   => false,
 };
