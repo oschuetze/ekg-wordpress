@@ -734,20 +734,36 @@
 		wp.hooks.addFilter( 'i18n.gettext', 'ekg-social/freigeben', ( t, text ) => WOERTER[ text ] || t );
 	}
 
+	function leisteOeffnen() {
+		try {
+			wp.data.dispatch( 'core/interface' ).enableComplementaryArea( 'core', 'ekg-social/ekg-social-sidebar' );
+		} catch ( e ) {
+			try { wp.data.dispatch( 'core/edit-post' ).openGeneralSidebar( 'ekg-social/ekg-social-sidebar' ); } catch ( e2 ) {}
+		}
+	}
+
 	// Bei Social-Media-Beiträgen und nach der Rückkehr aus Canva die Seitenleiste gleich öffnen.
 	if ( cfg.beitrag || /[?&](ekg_canva|ekg_canva_meldung)=/.test( window.location.search ) ) {
-		wp.domReady( () => setTimeout( () => {
-			try {
-				wp.data.dispatch( 'core/interface' ).enableComplementaryArea( 'core', 'ekg-social/ekg-social-sidebar' );
-			} catch ( e ) {
-				try { wp.data.dispatch( 'core/edit-post' ).openGeneralSidebar( 'ekg-social/ekg-social-sidebar' ); } catch ( e2 ) {}
-			}
-		}, 500 ) );
+		wp.domReady( () => setTimeout( leisteOeffnen, 500 ) );
 	}
+
+	/** Knopf in der rechten Spalte. Das Symbol in der Kopfzeile wird leicht übersehen und fehlt auf dem Handy. */
+	function Hinweis() {
+		const s = cfg.status;
+		const verbunden = Object.keys( KANAELE ).filter( ( k ) => s[ k ].bereit ).map( ( k ) => KANAELE[ k ].name );
+		return el( 'div', { className: 'ekg-social-einstieg' },
+			el( Button, { variant: 'secondary', icon: 'share', __next40pxDefaultSize: true, onClick: leisteOeffnen }, 'Auf Social Media teilen' ),
+			el( 'p', null,
+				( verbunden.length ? 'Verbunden: ' + verbunden.join( ', ' ) + '. ' : 'Noch kein Konto verbunden. ' ) +
+				( s.testmodus ? 'Der Testmodus ist an, es wird nichts wirklich gesendet.' : 'Von selbst wird nichts gesendet.' ) )
+		);
+	}
+	const PluginPostStatusInfo = ( wp.editor && wp.editor.PluginPostStatusInfo ) || wp.editPost.PluginPostStatusInfo;
 
 	wp.plugins.registerPlugin( 'ekg-social', {
 		icon: 'share',
 		render: () => el( Fragment, null,
+			el( PluginPostStatusInfo, null, el( Hinweis ) ),
 			el( PluginSidebarMoreMenuItem, { target: 'ekg-social-sidebar', icon: 'share' }, 'Auf Social Media teilen' ),
 			el( PluginSidebar, { name: 'ekg-social-sidebar', title: 'Auf Social Media teilen', icon: 'share' }, el( Teilen ) )
 		),
