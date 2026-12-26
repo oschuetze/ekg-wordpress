@@ -96,9 +96,15 @@ function ekg_bilder_ohne_copyright( array $ids ): array {
 	return array_values( array_filter( $ids, static fn( $id ) => wp_attachment_is_image( $id ) && '' === trim( (string) get_post_meta( $id, 'ekg_copyright', true ) ) ) );
 }
 
-function ekg_copyright_fehler( array $ids ): string {
-	$namen = array_map( static fn( $id ) => '„' . ( get_the_title( $id ) ?: basename( (string) get_attached_file( $id ) ) ) . '“', $ids );
-	return 'Bitte zuerst das Copyright eintragen für: ' . implode( ', ', $namen ) . '. Das Feld steht in der Mediathek beim Bild.';
+/** Mit Text und Beitragsbild nennt die Meldung auch, wo das Bild steht. Sonst sucht man bei einem gerade getauschten Beitragsbild an der falschen Stelle. */
+function ekg_copyright_fehler( array $ids, ?string $inhalt = null, int $beitragsbild = 0 ): string {
+	$im_text = null === $inhalt ? array() : ekg_bilder_in( $inhalt );
+	$namen   = array_map( static function ( $id ) use ( $im_text, $beitragsbild ): string {
+		$orte = array_filter( array( $id === $beitragsbild ? 'Beitragsbild' : '', in_array( $id, $im_text, true ) ? 'Bild im Text' : '' ) );
+		return '„' . ( get_the_title( $id ) ?: basename( (string) get_attached_file( $id ) ) ) . '“' . ( $orte ? ' (' . implode( ' und ', $orte ) . ')' : '' );
+	}, $ids );
+	return 'Bitte zuerst das Copyright eintragen für: ' . implode( ', ', $namen ) . '. Das Feld steht in der Mediathek beim Bild.'
+		. ( array_intersect( $ids, $im_text ) ? ' Wird ein Bild im Text nicht mehr gebraucht, können Sie es dort auch löschen.' : '' );
 }
 
 function ekg_copyright_pruefen( $daten, WP_REST_Request $anfrage ) {
@@ -111,8 +117,9 @@ function ekg_copyright_pruefen( $daten, WP_REST_Request $anfrage ) {
 		return $daten;
 	}
 	$bild  = $anfrage->has_param( 'featured_media' ) ? (int) $anfrage['featured_media'] : ( $alt ? (int) get_post_thumbnail_id( $alt ) : 0 );
-	$fehlt = ekg_bilder_ohne_copyright( ekg_bilder_in( $daten->post_content ?? ( $alt->post_content ?? '' ), $bild ) );
-	return $fehlt ? new WP_Error( 'ekg_copyright_fehlt', ekg_copyright_fehler( $fehlt ), array( 'status' => 400 ) ) : $daten;
+	$text  = $daten->post_content ?? ( $alt->post_content ?? '' );
+	$fehlt = ekg_bilder_ohne_copyright( ekg_bilder_in( $text, $bild ) );
+	return $fehlt ? new WP_Error( 'ekg_copyright_fehlt', ekg_copyright_fehler( $fehlt, $text, $bild ), array( 'status' => 400 ) ) : $daten;
 }
 
 add_action( 'init', static function (): void {
