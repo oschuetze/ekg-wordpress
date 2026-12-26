@@ -2,7 +2,7 @@
 /**
  * Plugin Name:       EKG Push
  * Description:       Benachrichtigungen aufs Handy und auf den Rechner. Bei jeder Veröffentlichung lässt sich eine Push-Nachricht mit Text und Bild mitschicken. Besucherinnen und Besucher wählen, von welchen Bereichen sie hören möchten. Kein fremder Anbieter, kein Konto nötig.
- * Version:           1.1.0
+ * Version:           1.1.1
  * Requires at least: 7.0
  * Requires Plugins:  ekg-kern
  * Requires PHP:      8.1
@@ -13,7 +13,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-const EKG_PUSH_VERSION = '1.1.0';
+const EKG_PUSH_VERSION = '1.1.1';
 
 /** Lädt das Plugin erst, wenn alles Nötige da ist. Mit einem zu alten EKG Kern bliebe sonst die ganze Website stehen. */
 $ekg_laden = static function (): void {

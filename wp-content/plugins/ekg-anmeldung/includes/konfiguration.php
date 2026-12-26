@@ -241,3 +241,10 @@ function ekg_anm_darf( int $termin, int $person = 0 ): bool {
 function ekg_anm_darf_einrichten( int $termin ): bool {
 	return 'veranstaltung' === get_post_type( $termin ) && ( ekg_anm_darf( $termin ) || ( current_user_can( 'edit_post', $termin ) && ! ekg_anm_vorhanden( $termin ) ) );
 }
+
+/** Wer darf Absender festlegen? Festgelegt unter Gemeinde > Rollen & Rechte. Vor EKG Kern 0.20.0 nur Administratoren. */
+function ekg_anm_darf_absender(): bool {
+	return current_user_can( function_exists( 'ekg_abschnitt_recht' ) ? ekg_abschnitt_recht( 'absender' ) : 'manage_options' );
+}
+
+add_filter( 'ekg_abschnitte', static fn( array $a ): array => $a + array( 'absender' => array( 'name' => 'Absender für Anmeldungen', 'text' => 'Mailadressen, die bei Anmeldungen als Absender zur Wahl stehen.', 'seite' => 'ekg-anmeldung-absender', 'menue' => 'ekg-anmeldungen' ) ) );

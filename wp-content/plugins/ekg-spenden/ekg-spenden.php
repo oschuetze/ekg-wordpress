@@ -2,7 +2,7 @@
 /**
  * Plugin Name:       EKG Spenden
  * Description:       Spendenseite mit Twingle-Formular und Bankverbindung. Ein Spendenprojekt kann den Zweck im Formular fest vorgeben.
- * Version:           1.0.1
+ * Version:           1.0.2
  * Requires at least: 7.0
  * Requires Plugins:  ekg-kern
  * Requires PHP:      8.1
@@ -13,7 +13,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-const EKG_SPENDEN_VERSION = '1.0.1';
+const EKG_SPENDEN_VERSION = '1.0.2';
 
 /** Lädt das Plugin erst, wenn alles Nötige da ist. Mit einem zu alten EKG Kern bliebe sonst die ganze Website stehen. */
 $ekg_laden = static function (): void {

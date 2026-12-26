@@ -228,7 +228,7 @@ function ekg_anm_absender_seite(): void {
 
 add_action( 'admin_post_ekg_anm_absender', static function (): void {
 	check_admin_referer( 'ekg_anm_absender' );
-	if ( ! current_user_can( 'manage_options' ) ) {
+	if ( ! ekg_anm_darf_absender() ) {
 		wp_die( 'Keine Berechtigung.' );
 	}
 	$neu    = array();

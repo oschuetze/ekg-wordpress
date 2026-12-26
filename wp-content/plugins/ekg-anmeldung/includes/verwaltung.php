@@ -2,11 +2,15 @@
 /** Verwaltung: Übersicht der Termine mit Anmeldung, Liste je Termin, Aktionen, Nachricht an alle, CSV und Druck. */
 defined( 'ABSPATH' ) || exit;
 
+add_action( 'ekg_rechte_hinweise', static function (): void {
+	echo '<p style="max-width:1000px"><strong>Anmeldungen zu Terminen:</strong> Die Daten der Angemeldeten sehen nur Administratoren und die Personen, die beim Termin eingetragen sind. Das können mehrere sein.</p>';
+} );
+
 add_action( 'admin_menu', static function (): void {
 	add_menu_page( 'Anmeldungen', 'Anmeldungen', 'edit_posts', 'ekg-anmeldungen', 'ekg_anm_seite', 'dashicons-clipboard', 27 );
 	add_submenu_page( 'ekg-anmeldungen', 'Anmeldungen', 'Termine', 'edit_posts', 'ekg-anmeldungen', 'ekg_anm_seite' );
 	add_submenu_page( 'ekg-anmeldungen', 'Vorlagen', 'Vorlagen', 'edit_posts', 'ekg-anmeldung-vorlagen', 'ekg_anm_vorlagen_seite' );
-	add_submenu_page( 'ekg-anmeldungen', 'Absender', 'Absender', 'manage_options', 'ekg-anmeldung-absender', 'ekg_anm_absender_seite' );
+	add_submenu_page( 'ekg-anmeldungen', 'Absender', 'Absender', function_exists( 'ekg_abschnitt_recht' ) ? ekg_abschnitt_recht( 'absender' ) : 'manage_options', 'ekg-anmeldung-absender', 'ekg_anm_absender_seite' );
 } );
 
 add_action( 'admin_enqueue_scripts', static function ( string $seite ): void {

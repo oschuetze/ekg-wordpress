@@ -2,11 +2,15 @@
 /** Verwaltung: Ausgaben, Vorschau und Versand, Abonnenten, Listen. */
 defined( 'ABSPATH' ) || exit;
 
+add_action( 'ekg_rechte_hinweise', static function (): void {
+	echo '<p style="max-width:1000px"><strong>Newsletter:</strong> Schreiben und versenden können nur die Personen, die bei der <a href="' . esc_url( ekg_nl_url( '-listen' ) ) . '">Liste</a> als zuständig eingetragen sind. Das können mehrere sein.</p>';
+} );
+
 add_action( 'admin_menu', static function (): void {
 	add_menu_page( 'Newsletter', 'Newsletter', 'ekg_newsletter', 'ekg-newsletter', 'ekg_nl_seite', 'dashicons-email-alt', 28 );
 	add_submenu_page( 'ekg-newsletter', 'Newsletter', 'Ausgaben', 'ekg_newsletter', 'ekg-newsletter', 'ekg_nl_seite' );
 	add_submenu_page( 'ekg-newsletter', 'Abonnenten', 'Abonnenten', 'ekg_newsletter', 'ekg-newsletter-abos', 'ekg_nl_abos_seite' );
-	add_submenu_page( 'ekg-newsletter', 'Listen', 'Listen', 'manage_options', 'ekg-newsletter-listen', 'ekg_nl_listen_seite' );
+	add_submenu_page( 'ekg-newsletter', 'Listen', 'Listen', function_exists( 'ekg_abschnitt_recht' ) ? ekg_abschnitt_recht( 'newsletter' ) : 'manage_options', 'ekg-newsletter-listen', 'ekg_nl_listen_seite' );
 } );
 
 add_filter( 'ekg_hinweistexte', static fn( array $t ): array => $t + array(
@@ -64,7 +68,7 @@ function ekg_nl_seite(): void {
 	$meine  = array_filter( $listen, static fn( $slug ): bool => ekg_nl_darf( (string) $slug ), ARRAY_FILTER_USE_KEY );
 	if ( ! $meine ) {
 		echo '<p>' . ( $listen ? 'Sie sind für keine Liste zuständig. Schreiben und versenden können nur die Personen, die unter „Listen“ eingetragen sind.' : 'Es gibt noch keine Liste.' ) . '</p>';
-		if ( current_user_can( 'manage_options' ) ) {
+		if ( ekg_nl_verwaltet() ) {
 			echo '<p><a class="button button-primary" href="' . esc_url( ekg_nl_url( '-listen' ) ) . '">' . ( $listen ? 'Listen ansehen' : 'Erste Liste anlegen' ) . '</a></p>';
 		}
 	}
@@ -290,7 +294,7 @@ function ekg_nl_abos_seite(): void {
 		}
 		echo '</tbody></table>';
 	}
-	if ( current_user_can( 'manage_options' ) ) {
+	if ( ekg_nl_verwaltet() ) {
 		echo '<h2 style="margin-top:2rem">Bisherige Abonnenten übernehmen</h2><p>Für Personen, die den Newsletter schon bekommen, zum Beispiel über die alte Website. Alle anderen bestellen ihn selbst über das Formular.</p>' . ekg_nl_form( 'uebernehmen', array( 'liste' => $liste ) )
 			. '<p><label for="nl-adressen">E-Mail-Adressen, durch Zeilen oder Kommas getrennt. Anderer Text dazwischen stört nicht.</label><br><textarea id="nl-adressen" name="adressen" rows="8" class="large-text" style="max-width:50rem" required></textarea></p><p><label for="nl-herkunft">Herkunft</label><br><input type="text" class="regular-text" id="nl-herkunft" name="herkunft" value="Übernahme aus der alten Website" required></p><p><label><input type="checkbox" name="zustimmung" value="1" required> Diese Personen haben dem Empfang zugestimmt und ihn nicht widerrufen.</label></p><p><button class="button">Adressen übernehmen</button></p></form>';
 	}
@@ -301,7 +305,7 @@ function ekg_nl_abos_seite(): void {
 function ekg_nl_liste_aus_post( string $aktion, bool $nur_verwaltung = false ): string {
 	check_admin_referer( 'ekg_nl_' . $aktion );
 	$liste = is_string( $_POST['liste'] ?? null ) ? sanitize_key( $_POST['liste'] ) : '';
-	if ( $nur_verwaltung ? ! current_user_can( 'manage_options' ) || ! isset( ekg_nl_listen()[ $liste ] ) : ! ekg_nl_darf_abos( $liste ) ) {
+	if ( $nur_verwaltung ? ! ekg_nl_verwaltet() || ! isset( ekg_nl_listen()[ $liste ] ) : ! ekg_nl_darf_abos( $liste ) ) {
 		wp_die( 'Dafür haben Sie keine Berechtigung.' );
 	}
 	return $liste;
@@ -372,7 +376,7 @@ function ekg_nl_listen_seite(): void {
 		foreach ( $personen as $u ) {
 			printf( '<label style="display:block;margin-bottom:.3rem"><input type="checkbox" name="l[personen][]" value="%d"%s> %s</label>', $u->ID, checked( in_array( $u->ID, array_map( 'intval', $l['personen'] ), true ), true, false ), esc_html( $u->display_name ) );
 		}
-		echo '<p class="description">Zur Auswahl stehen Konten, die Beiträge schreiben dürfen.</p></fieldset></td></tr>';
+		echo '<p class="description">Mehrere sind möglich. Alle Angekreuzten schreiben und versenden gleichberechtigt. Zur Auswahl stehen Konten, die Beiträge schreiben dürfen.</p></fieldset></td></tr>';
 		$feld( 'absender_name', 'Absendername', 'Leer: der Name aus Gemeinde > Formulare & Mail.' );
 		$feld( 'absender_mail', 'Absenderadresse', 'Leer: die Adresse der Website. Eine andere muss es als Postfach bei der eigenen Domain geben, sonst landen die Mails im Spam.', 'email' );
 		$feld( 'antwort', 'Antworten gehen an', 'Leer: an die Absenderadresse.', 'email' );
@@ -388,7 +392,7 @@ function ekg_nl_listen_seite(): void {
 
 add_action( 'admin_post_ekg_nl_liste', static function (): void {
 	check_admin_referer( 'ekg_nl_liste' );
-	if ( ! current_user_can( 'manage_options' ) ) {
+	if ( ! ekg_nl_verwaltet() ) {
 		wp_die( 'Dafür haben Sie keine Berechtigung.' );
 	}
 	$listen = ekg_nl_listen();
@@ -428,7 +432,7 @@ add_action( 'admin_post_ekg_nl_liste_weg', static function (): void {
 
 add_action( 'admin_post_ekg_nl_tempo', static function (): void {
 	check_admin_referer( 'ekg_nl_tempo' );
-	if ( ! current_user_can( 'manage_options' ) ) {
+	if ( ! ekg_nl_verwaltet() ) {
 		wp_die( 'Dafür haben Sie keine Berechtigung.' );
 	}
 	update_option( 'ekg_newsletter_pro_stunde', min( 5000, max( 1, (int) ( $_POST['pro_stunde'] ?? EKG_NL_PRO_STUNDE ) ) ), false );

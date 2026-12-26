@@ -68,6 +68,9 @@ function ekg_abkuerzungen(): array {
 	if ( current_user_can( 'list_users' ) ) {
 		$pflege['Benutzer'] = admin_url( 'users.php' );
 	}
+	if ( current_user_can( 'manage_options' ) ) {
+		$pflege['Rollen & Rechte'] = admin_url( 'admin.php?page=ekg-rechte' );
+	}
 	$pflege['Mein Profil'] = admin_url( 'profile.php' );
 
 	return array_filter( apply_filters( 'ekg_abkuerzungen', array(

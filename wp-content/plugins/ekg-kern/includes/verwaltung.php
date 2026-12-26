@@ -3,7 +3,7 @@
 defined( 'ABSPATH' ) || exit;
 
 add_action( 'admin_menu', static function (): void {
-	add_menu_page( 'Gemeinde', 'Gemeinde', 'ekg_zeiten_pflegen', 'ekg', 'ekg_seite_zeiten', 'dashicons-admin-home', 3 );
+	add_menu_page( 'Gemeinde', 'Gemeinde', 'ekg_gemeinde', 'ekg', 'ekg_seite_zeiten', 'dashicons-admin-home', 3 );
 	add_submenu_page( 'ekg', 'Öffnungszeiten & Kontakt', 'Öffnungszeiten & Kontakt', 'ekg_zeiten_pflegen', 'ekg', 'ekg_seite_zeiten' );
 	add_submenu_page( 'ekg', 'Formulare & Mail', 'Formulare & Mail', 'manage_options', 'ekg-mail', 'ekg_seite_mail' );
 	add_submenu_page( 'ekg', 'Einrichtung', 'Einrichtung', 'manage_options', 'ekg-einrichtung', 'ekg_seite_einrichtung' );
