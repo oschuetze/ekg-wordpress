@@ -1,0 +1,28 @@
+// Prüft: Das Untermenü rechts im Kopf der Unterseiten beginnt links auf derselben Linie wie der Text im Kasten der Seitenleiste darunter, und kein Menüpunkt ragt heraus.
+// Aufruf: NODE_PATH=$(npm root -g) node untermenue.js   (braucht die Beispieldaten aus demo.php)
+const { chromium } = require('playwright');
+const basis = process.env.EKG_URL || 'http://localhost:8080';
+const mitLeiste = ['/aktuelles/2026/krippenspiel-wer-spielt-mit/'];   // dazu kommt der erste Termin aus dem Kalender
+const ohneLeiste = ['/gottesdienste/', '/gemeindeleben/musik/', '/lebensfeste/', '/ueber-uns/kirchengemeinderat/'];
+(async () => {
+  const b = await chromium.launch(), p = await b.newPage(); let fehler = 0;
+  const melde = (gut, text) => { if (!gut) fehler++; console.log(gut ? 'ok  ' : 'FEHLER', text); };
+  await p.goto(basis + '/termine/', { waitUntil: 'load' });
+  const termin = await p.evaluate(() => [...document.querySelectorAll('main a')].map(a => new URL(a.href).pathname).find(x => /^\/termine\/[^/]+\/$/.test(x)));
+  termin ? mitLeiste.push(termin) : melde(false, 'kein Termin im Kalender');
+  for (const breite of [901, 1024, 1081, 1280, 1440, 1920]) {
+    await p.setViewportSize({ width: breite, height: 900 });
+    for (const s of [...mitLeiste, ...ohneLeiste]) {
+      await p.goto(basis + s, { waitUntil: 'load' });
+      const m = await p.evaluate(() => {
+        const nav = document.querySelector('.titelscheibe .bereich'), leiste = document.querySelector('main .seitenleiste .kasten h2, main .seitenleiste .kasten dl');
+        return { nav: nav && nav.getBoundingClientRect().left, leiste: leiste && leiste.getBoundingClientRect().left,
+          zuBreit: nav ? [...nav.querySelectorAll('a')].filter(a => a.scrollWidth > a.clientWidth + 1 || a.getBoundingClientRect().right > nav.getBoundingClientRect().right + 1).map(a => a.textContent) : [] };
+      });
+      if (m.nav === null) { melde(false, `${breite} ${s} hat kein Untermenü`); continue; }
+      if (mitLeiste.includes(s)) melde(m.leiste > breite / 2 && Math.abs(m.nav - m.leiste) < 1, `${breite} ${s} Untermenü ${m.nav}, Text im Kasten ${m.leiste}`);
+      melde(!m.zuBreit.length, `${breite} ${s} Menüpunkte passen ${m.zuBreit}`);
+    }
+  }
+  await b.close(); console.log(fehler ? fehler + ' Fehler' : 'alles in Ordnung'); process.exit(fehler ? 1 : 0);
+})();

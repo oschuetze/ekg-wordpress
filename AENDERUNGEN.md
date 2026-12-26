@@ -2,6 +2,10 @@
 
 Neueste Fassung je Paket zuerst. Die Überschrift muss genau „## paket version“ lauten, die Punkte erscheinen in WordPress unter „Details der Version ansehen“ und in der Veröffentlichung auf GitHub.
 
+## ekg-kirchenfenster 0.13.2
+- Auf Unterseiten beginnt das Untermenü rechts neben der Überschrift jetzt auf derselben Linie wie der Text im Kasten darunter, zum Beispiel „Weitere Nachrichten“. Die Überschrift hat dadurch mehr Platz.
+- In schmalen Fenstern, etwa auf dem Tablet, stehen lange Untermenüs in einer Spalte statt in zwei gedrängten.
+
 ## ekg-kirchenfenster 0.13.1
 - Hochkante Bilder mit dem Haken „Nicht beschneiden“, zum Beispiel Plakate, füllen auf der Startseite jetzt ihre ganze Kachel. Bisher waren sie dort sehr klein, mit viel leerem Platz daneben. In den Listen und auf der eigenen Seite sind sie weiter vollständig zu sehen. Breite Schriftzüge bleiben überall ganz. Bitte zusammen mit „EKG Kern“ aktualisieren.
 
