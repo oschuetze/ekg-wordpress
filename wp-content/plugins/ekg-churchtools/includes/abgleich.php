@@ -91,15 +91,11 @@ function ekg_ct_dienstnamen(): ?array {
 	if ( ! is_wp_error( $liste ) && $liste ) {
 		return array_map( 'strval', array_column( array_filter( $liste, 'is_array' ), 'name', 'id' ) );
 	}
-	$namen = array();
-	foreach ( ekg_ct_auswahl()['dienste'] as $gruppe ) {
-		$namen += $gruppe;
-	}
-	return $namen ?: null;
+	return ekg_ct_auswahl_dienste() ?: null;
 }
 
-/** @param array<int,string>|null $dienstnamen null = unbekannt, dann bleiben Kinderkirche, Kirchencafé und Ankommen unverändert */
-function ekg_ct_termin_uebernehmen( array $e, int $id, ?array $dienstnamen = null ): string {
+/** @param array{kinderkirche:int[]|null, kirchencafe:int[]|null} $ausloeser siehe ekg_ct_ausloeser() */
+function ekg_ct_termin_uebernehmen( array $e, int $id, array $ausloeser = array( 'kinderkirche' => null, 'kirchencafe' => null ) ): string {
 	$titel  = sanitize_text_field( $e['name'] ?? '' ) ?: 'Gottesdienst';
 	$beginn = EKG_CT_Api::ortszeit( $e['startDate'] ?? '' );
 	$ende   = EKG_CT_Api::ortszeit( $e['endDate'] ?? '' );
@@ -139,7 +135,7 @@ function ekg_ct_termin_uebernehmen( array $e, int $id, ?array $dienstnamen = nul
 	$vorher  = $zuletzt;
 	$felder  = ekg_ct_notiz_lesen( trim( ( $e['note'] ?? '' ) . "\n" . ( $e['description'] ?? '' ) ), $titel )
 		+ array( 'ekg_prediger' => ekg_ct_prediger( $e ), 'ekg_abgesagt' => ! empty( $e['isCanceled'] ) )
-		+ ( null === $dienstnamen ? array() : ekg_ct_angebote( $e, $titel, $dienstnamen ) );
+		+ ekg_ct_angebote( $e, $titel, $ausloeser );
 	foreach ( $felder as $feld => $wert ) {
 		if ( ekg_ct_feld_setzen( $id, $feld, $wert, $zuletzt ) ) {
 			$art = 'neu' === $art ? $art : 'geaendert';
@@ -192,7 +188,8 @@ function ekg_ct_abgleich_lauf() {
 	}
 	$zahl     = array( 'neu' => 0, 'geaendert' => 0, 'unveraendert' => 0, 'fehler' => 0, 'entfernt' => 0, 'offen' => 0, 'gesamt' => count( $ereignisse ), 'hinweis' => '' );
 	$gesehen  = array();
-	$dienste  = ekg_ct_dienstnamen();
+	$namen    = isset( $o['dienste_kinderkirche'], $o['dienste_kirchencafe'] ) ? null : ekg_ct_dienstnamen();   // nur nötig, solange die Auswahl fehlt
+	$ausloeser = array( 'kinderkirche' => ekg_ct_ausloeser( 'kinderkirche', $namen ), 'kirchencafe' => ekg_ct_ausloeser( 'kirchencafe', $namen ) );
 	foreach ( $ereignisse as $e ) {
 		$gesehen[ (string) $e['id'] ] = true;
 		if ( microtime( true ) - $anfang > EKG_CT_LAUFZEIT ) {
@@ -208,7 +205,7 @@ function ekg_ct_abgleich_lauf() {
 			}
 			$e = $einzeln['data'] + $e;
 		}
-		++$zahl[ ekg_ct_termin_uebernehmen( $e, $bekannt[ (string) $e['id'] ] ?? 0, $dienste ) ];
+		++$zahl[ ekg_ct_termin_uebernehmen( $e, $bekannt[ (string) $e['id'] ] ?? 0, $ausloeser ) ];
 	}
 
 	// Verschwundene künftige Gottesdienste herausnehmen, aber nicht bei einer auffällig leeren Antwort.

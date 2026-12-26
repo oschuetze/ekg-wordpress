@@ -53,10 +53,9 @@ function ekg_ct_erwaehnt( string $text, string $muster ): ?bool {
  * Ist einer dieser Dienste eingeplant? Es zählt der Platz im Dienstplan, auch ein noch unbesetzter.
  * Steht statt einer Person „KEINE …“ darin, fällt das Angebot aus. Namen werden weder gespeichert noch weitergegeben.
  *
- * @param array<int,string> $namen Dienste aus ChurchTools, Nummer => Name
+ * @param int[] $nummern Auslösende Dienste
  */
-function ekg_ct_dienst_geplant( array $ereignis, string $dienst, array $namen ): ?bool {
-	$nummern = array_keys( ekg_ct_dienste_mit_namen( $dienst, $namen ) );
+function ekg_ct_dienst_geplant( array $ereignis, array $nummern ): ?bool {
 	$geplant = null;
 	foreach ( (array) ( $ereignis['eventServices'] ?? array() ) as $d ) {
 		if ( ! in_array( (int) ( $d['serviceId'] ?? 0 ), $nummern, true ) ) {
@@ -70,30 +69,44 @@ function ekg_ct_dienst_geplant( array $ereignis, string $dienst, array $namen ):
 	return $geplant;
 }
 
-/** @return array<int,string> Alle Dienste, deren Name den Suchtext enthält, zum Beispiel „Kinderkirche 1“ und „Kinderkirche 2“. */
-function ekg_ct_dienste_mit_namen( string $dienst, array $namen ): array {
-	return '' === $dienst ? array() : array_filter( $namen, static fn( $n ) => false !== mb_stripos( (string) $n, $dienst ) );
+/**
+ * Nummern der Dienste, die ein Angebot auslösen. Solange niemand ausgewählt hat, zählt der Name, zum Beispiel „Kinderkirche 1“.
+ *
+ * @param string                 $angebot kinderkirche oder kirchencafe
+ * @param array<int,string>|null $namen   Dienste aus ChurchTools, null = unbekannt
+ * @return int[]|null null = weder ausgewählt noch erkennbar
+ */
+function ekg_ct_ausloeser( string $angebot, ?array $namen ): ?array {
+	$gewaehlt = EKG_CT_Api::optionen()[ 'dienste_' . $angebot ];
+	if ( null !== $gewaehlt ) {
+		return ekg_ct_nummern( $gewaehlt );
+	}
+	$muster = array( 'kinderkirche' => '/kinderkirche/iu', 'kirchencafe' => '/kirchen?-?caf/iu' )[ $angebot ];
+	return null === $namen ? null : array_map( 'intval', array_keys( array_filter( $namen, static fn( $n ) => (bool) preg_match( $muster, (string) $n ) ) ) );
 }
 
 /**
  * Was gibt es rund um den Gottesdienst? „Keine …“ in der Notiz gilt zuerst, dann der Dienstplan, dann eine Erwähnung in Notiz oder Titel.
  * Zum Ankommen gibt es keinen eigenen Dienst: Der Kaffee dafür kommt vom Kirchencafé.
  *
- * @return array{ekg_kinderkirche:bool, ekg_kirchencafe:bool, ekg_ankommen:bool}
+ * @param array{kinderkirche:int[]|null, kirchencafe:int[]|null} $ausloeser Fehlt eine Angabe (null), bleibt dieses Angebot unverändert.
+ * @return array{ekg_kinderkirche?:bool, ekg_kirchencafe?:bool, ekg_ankommen?:bool}
  */
-function ekg_ct_angebote( array $ereignis, string $titel, array $namen ): array {
-	$o    = EKG_CT_Api::optionen();
+function ekg_ct_angebote( array $ereignis, string $titel, array $ausloeser ): array {
 	$text = html_entity_decode( wp_strip_all_tags( ( $ereignis['note'] ?? '' ) . "\n" . ( $ereignis['description'] ?? '' ) . "\n" . $titel ), ENT_QUOTES | ENT_HTML5, 'UTF-8' );
-	$gibt = static function ( string $dienst, string $muster ) use ( $ereignis, $namen, $text ): bool {
+	$gibt = static function ( string $angebot, string $muster ) use ( $ereignis, $ausloeser, $text ): bool {
 		$notiz = ekg_ct_erwaehnt( $text, $muster );
-		return false === $notiz ? false : ( ekg_ct_dienst_geplant( $ereignis, $dienst, $namen ) ?? (bool) $notiz );
+		return false === $notiz ? false : ( ekg_ct_dienst_geplant( $ereignis, $ausloeser[ $angebot ] ) ?? (bool) $notiz );
 	};
-	$cafe = $gibt( $o['dienst_kirchencafe'], 'kirchen?-?caf' );
-	return array(
-		'ekg_kinderkirche' => $gibt( $o['dienst_kinderkirche'], 'kinderkirche' ),
-		'ekg_kirchencafe'  => $cafe,
-		'ekg_ankommen'     => ekg_ct_erwaehnt( $text, 'ankommen' ) ?? $cafe,
-	);
+	$felder = array();
+	if ( null !== $ausloeser['kinderkirche'] ) {
+		$felder['ekg_kinderkirche'] = $gibt( 'kinderkirche', 'kinderkirche' );
+	}
+	if ( null !== $ausloeser['kirchencafe'] ) {
+		$felder['ekg_kirchencafe'] = $gibt( 'kirchencafe', 'kirchen?-?caf' );
+		$felder['ekg_ankommen']    = ekg_ct_erwaehnt( $text, 'ankommen' ) ?? $felder['ekg_kirchencafe'];
+	}
+	return $felder;
 }
 
 /** Schlägt aus dem Titel die Gottesdienstform vor (Kürzel der Taxonomie). */

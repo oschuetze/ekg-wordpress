@@ -9,7 +9,7 @@ Neueste Fassung je Paket zuerst. Die Überschrift muss genau „## paket version
 
 ## ekg-churchtools 0.5.0
 - Neu: Kinderkirche und Kirchencafé kommen aus dem Dienstplan in ChurchTools. Ist das Kirchencafé eingeplant, erscheint auch „Ankommen“. Steht im Dienst statt einer Person „KEINE“, erscheint nichts.
-- Unter „Gemeinde > ChurchTools“ steht, welche Dienste dafür gefunden wurden. Der ChurchTools-Benutzer muss die Dienstgruppe sehen dürfen.
+- Unter „Gemeinde > ChurchTools“ kreuzen Sie an, welche Dienste die Hinweise auslösen. Passende Namen sind schon angehakt. Der ChurchTools-Benutzer muss die Dienstgruppe sehen dürfen.
 - Namen der Eingeteilten werden nicht gespeichert und erscheinen nie auf der Website. Von Hand geänderte Angaben bleiben erhalten.
 
 ## ekg-gemeinde-neuhausen 1.8.0

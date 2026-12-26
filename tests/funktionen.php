@@ -34,12 +34,16 @@ foreach ( array( 'Lk 2, 1-20 Schlüssel' => 'Lukas 2,1-20', '1. Joh 1,1-4' => '1
 $ok( ! ekg_ct_notiz_lesen( 'Kein Abendmahl' )['ekg_abendmahl'], 'kein Abendmahl' );
 
 $dn = array( 1 => 'Predigt', 40 => 'Kirchencafé 1', 41 => 'Kirchencafé 2', 42 => 'Kinderkirche', 43 => 'Kinderkirche 1' );
-$an = static fn( array $dienste, string $notiz = '', string $titel = 'Gottesdienst' ) => array_values( ekg_ct_angebote( array( 'note' => $notiz, 'eventServices' => $dienste ), $titel, $dn ) );   // Kinderkirche, Kirchencafé, Ankommen
+$an = static fn( array $dienste, string $notiz = '', string $titel = 'Gottesdienst' ) => array_values( ekg_ct_angebote( array( 'note' => $notiz, 'eventServices' => $dienste ), $titel, array( 'kinderkirche' => ekg_ct_ausloeser( 'kinderkirche', $dn ), 'kirchencafe' => ekg_ct_ausloeser( 'kirchencafe', $dn ) ) ) );   // Kinderkirche, Kirchencafé, Ankommen
 $di = static fn( int $sid, ?string $name, ?int $person = null ) => array( 'serviceId' => $sid, 'name' => $name, 'personId' => $person );
 $x = array( $an( array( $di( 40, 'Eva Beispiel', 7 ), $di( 41, null ), $di( 43, 'Max Muster', 8 ) ) ), $an( array( $di( 40, null ), $di( 42, 'KEINE Weihnachtsferien' ) ) ), $an( array( $di( 1, 'Max Muster' ) ) ), $an( array( $di( 40, 'KEIN Café' ), $di( 41, null ) ) ) );
 $ok( $x === array( array( true, true, true ), array( false, true, true ), array( false, false, false ), array( false, false, false ) ), 'Kinderkirche, Kirchencafé und Ankommen aus dem Dienstplan', $x );
 $x = array( $an( array(), '', 'Gottesdienst mit Kinderkirche' ), $an( array(), '', 'Krippenspiel der Kinderkirche' ), $an( array( $di( 40, null ), $di( 42, null ) ), "Keine Kinderkirche\nohne Ankommen" ), $an( array(), 'Ankommen 9:45' ) );
 $ok( $x === array( array( true, false, false ), array( false, false, false ), array( false, true, false ), array( false, false, true ) ), 'Titel und Notiz ergänzen den Dienstplan, „keine“ gilt zuerst', $x );
+$opt = get_option( 'ekg_churchtools' ); update_option( 'ekg_churchtools', array( 'dienste_kinderkirche' => '1', 'dienste_kirchencafe' => '' ) + $opt );
+$x = $an( array( $di( 1, null ), $di( 40, null ), $di( 42, null ) ) ); $y = $an( array( $di( 42, null ) ) ); update_option( 'ekg_churchtools', $opt );
+$ok( array( true, false, false ) === $x && array( false, false, false ) === $y, 'eigene Auswahl der auslösenden Dienste gilt statt der Namen', array( $x, $y ) );
+$ok( null === ekg_ct_ausloeser( 'kinderkirche', null ) && array() === ekg_ct_angebote( array(), '', array( 'kinderkirche' => null, 'kirchencafe' => null ) ), 'unbekannte Dienste ändern nichts' );
 
 /* Gottesdienst-Texte */
 $texte_vorher = get_option( 'ekg_gottesdiensttexte' ); $ok( ! empty( $texte_vorher['taufe_titel'] ) && str_contains( $texte_vorher['ankommen_titel'], '{ankommen}' ), 'Startwerte der Gottesdienst-Texte übernommen', $texte_vorher );
@@ -276,7 +280,7 @@ $ok( array( 2, 4, 5 ) === array_keys( $g ) && array( array( '08:00', '12:00' ), 
 $ok( '„api“' === ekg_ct_benutzername( array( 'id' => 5, 'firstName' => 'api', 'lastName' => '', 'cmsUserId' => 'api' ) ) && '„Web Seite“ (Anmeldename „web“)' === ekg_ct_benutzername( array( 'id' => 5, 'firstName' => 'Web', 'lastName' => 'Seite', 'cmsUserId' => 'web' ) ) && 'Nummer 5' === ekg_ct_benutzername( array( 'id' => 5 ) ), 'Name des ChurchTools-Benutzers' );
 $x = ekg_ct_pruefen(); $ok( 'success' === $x[0][0] && str_contains( $x[0][1], '„api“' ), 'Verbindungsprüfung nennt den Benutzer', $x );
 $felder = static function () { ob_start(); ekg_ct_feld_kalender( 2 ); ekg_ct_feld_dienste( array( 1, 54 ) ); return ob_get_clean(); };
-$x = $felder(); $ok( 1 === preg_match( '~value="2"\s+selected~', $x ) && 2 === substr_count( $x, 'checked=' ) && str_contains( $x, 'Programm' ) && str_contains( $x, 'Nummer 54' ) && ! str_contains( $x, '<b>Musik' ), 'Kalender und Dienste zur Auswahl, Gespeichertes vorgewählt', $x );
+$x = $felder(); $ok( 1 === preg_match( '~value="2"\s+selected~', $x ) && 5 === substr_count( $x, 'checked=' ) && str_contains( $x, 'Programm' ) && str_contains( $x, 'Nummer 54' ) && ! str_contains( $x, '<b>Musik' ), 'Kalender und Dienste zur Auswahl, Gespeichertes vorgewählt', $x );
 delete_option( 'ekg_ct_auswahl' ); $zustand( 'ohne-dienste' ); $r = implode( ' ', wp_list_pluck( ekg_ct_pruefen(), 1 ) ); $x = $felder(); $zustand( '' );
 $ok( str_contains( $r, 'Die Dienste ließen sich nicht laden' ) && str_contains( $x, '<select' ) && str_contains( $x, 'value="1,54"' ), 'Fehlt das Recht für Dienste, bleiben die Nummern', $r );
 $zustand( 'aus' ); ekg_ct_auswahl_laden(); $zustand( '' ); $ok( 3 === count( ekg_ct_auswahl()['kalender'] ), 'Ausfall löscht die Auswahl nicht' ); ekg_ct_auswahl_laden();
