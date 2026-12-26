@@ -58,7 +58,7 @@ final class EKG_Social_Fokusfeld {
 			'label' => 'Wichtigster Bildbereich',
 			'input' => 'html',
 			'html'  => sprintf( '<div class="ekg-fokus" data-breite="%d" data-hoehe="%d">', $w, $h )
-				. '<p class="ekg-fokus-hilfe">Auf den Bildteil klicken, der beim Teilen in jedem Format sichtbar bleiben soll. Gilt für Facebook, Instagram, Google und die Link-Vorschau.</p>'
+				. '<p class="ekg-fokus-hilfe">Auf den Bildteil klicken, der in jedem Format sichtbar bleiben soll. Gilt beim Teilen, für die Link-Vorschau und für zugeschnittene Bilder auf der Website.</p>'
 				. sprintf( '<div class="ekg-fokus-bild"><img src="%s" alt="" draggable="false"><span class="ekg-fokus-punkt" style="left:%d%%;top:%d%%"></span></div>', esc_url( $url ), $x, $y )
 				. '<div class="ekg-fokus-zahlen">' . $zahl( 'x', 'Von links', $x ) . $zahl( 'y', 'Von oben', $y ) . '</div>'
 				// Stand beim Öffnen: Wer nur das Copyright ändert, überschreibt keinen inzwischen neu gesetzten Punkt.
