@@ -1,0 +1,17 @@
+.ekg-fokus { max-width: 420px; }
+.ekg-fokus-bild { position: relative; display: inline-block; max-width: 100%; line-height: 0; cursor: crosshair; user-select: none; }
+.ekg-fokus-bild img { display: block; width: auto; max-width: 100%; height: auto; max-height: 320px; }
+.ekg-fokus-punkt { position: absolute; width: 26px; height: 26px; margin: -13px 0 0 -13px; box-sizing: border-box; border: 3px solid #fff; border-radius: 50%; background: rgba( 0, 0, 0, .25 ); box-shadow: 0 0 0 2px #1d2327; pointer-events: none; }
+.ekg-fokus .ekg-fokus-hilfe { margin: 0 0 8px; padding: 0; font-size: 12px; line-height: 1.4; color: #50575e; }
+.ekg-fokus-zahlen { display: flex; flex-wrap: wrap; gap: 6px 16px; margin: 8px 0 12px; }
+.compat-attachment-fields .ekg-fokus .ekg-fokus-zahlen label { display: inline-flex; align-items: center; gap: 4px; float: none; width: auto; min-width: 0; margin: 0; padding: 0; white-space: nowrap; }
+.compat-attachment-fields .ekg-fokus .ekg-fokus-zahlen input[type="number"] { float: none; width: 64px; min-width: 0; margin: 0; }
+.ekg-fokus-vorschau { display: grid; grid-template-columns: repeat( 2, minmax( 0, 1fr ) ); gap: 10px; }
+.ekg-fokus-format { display: block; font-size: 11px; line-height: 1.35; color: #50575e; }
+.ekg-fokus-ausschnitt { display: block; box-sizing: border-box; height: 64px; margin-bottom: 2px; background-size: cover; outline: 1px solid #dcdcde; }
+/* „Medien bearbeiten“: Beschriftung daneben, aber oben statt in der Mitte. */
+.compat-attachment-fields .compat-field-ekg_fokus_x > th { vertical-align: top; text-align: left; }
+/* Mediathek und Auswahlfenster: Das Bild braucht die ganze Breite, die Beschriftung steht darüber. */
+.compat-item .compat-field-ekg_fokus_x, .compat-item .compat-field-ekg_fokus_x > th, .compat-item .compat-field-ekg_fokus_x > td { display: block; float: none; width: auto; max-width: none; margin: 0; padding: 0; }
+.compat-item .compat-field-ekg_fokus_x > th { padding: 12px 0 4px; }
+.compat-item .compat-field-ekg_fokus_x > th label, .compat-item .compat-field-ekg_fokus_x > th label span { display: block; float: none; width: auto; min-width: 0; max-width: none; margin: 0; padding: 0; text-align: left; font-weight: 600; }
