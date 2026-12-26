@@ -1,6 +1,6 @@
 # Auf Social Media teilen: Konzept und Einrichtung
 
-Stand: 26.12.2026 · Version 0.4.0 (Vorrat, Planen und Wiederholen) · Plugins `ekg-social` und `ekg-termine`
+Stand: 26.12.2026 · Version 0.4.1 (Vorrat, Planen und Wiederholen) · Plugins `ekg-social` und `ekg-termine`
 
 ## 1. Ziel
 
@@ -27,7 +27,7 @@ Oben rechts im Block-Editor gibt es ein neues Symbol **„Teilen“** (Pfeil-Sym
 
 **Vorrat:** Unter „Social Media > Beitrag vorbereiten“ entstehen Beiträge, die nur auf Social Media erscheinen. Auf der Website sind sie nicht zu sehen. Ein Link ist freiwillig. „Freigeben“ heißt hier: darf gesendet werden.
 
-**Übersicht:** „Social Media > Geplant & gesendet“ zeigt Geplantes, Gesendetes und Fehlgeschlagenes. Dort lässt sich die Zeit ändern, eine Planung löschen und mit „Nochmal planen“ ein alter Beitrag wiederholen.
+**Übersicht:** „Social Media > Geplant & gesendet“ zeigt Geplantes, Gesendetes und Fehlgeschlagenes, dazu unter „Freigabe fehlt“ alles Vorbereitete oder Eingeplante, das noch niemand freigegeben hat. Dort lässt sich die Zeit ändern, eine Planung löschen und mit „Nochmal planen“ ein alter Beitrag wiederholen.
 
 Regeln:
 - Solange niemand einen Text ändert, folgt der Vorschlag automatisch Titel und Auszug. Wer einen Text ändert, behält seine Fassung. „Vorschlag wiederherstellen“ setzt sie zurück.

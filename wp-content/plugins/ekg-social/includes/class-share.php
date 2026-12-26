@@ -85,7 +85,7 @@ final class EKG_Social_Share {
 
 	public static function can_share( WP_REST_Request $r ): bool {
 		$post = get_post( (int) $r['id'] );
-		return $post
+		return $post && ! ekg_social_arbeitskopie( $post->ID )
 			&& in_array( $post->post_type, ekg_social_post_types(), true )
 			&& current_user_can( 'edit_post', $post->ID )
 			&& current_user_can( 'publish_posts' );

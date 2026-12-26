@@ -8,6 +8,7 @@ final class EKG_Social_Uebersicht {
 	const KANAELE = array( 'facebook' => 'Facebook', 'instagram' => 'Instagram', 'google' => 'Google-Profil' );
 	const REITER  = array(
 		'geplant'  => array( 'Geplant', array( 'geplant', 'laeuft' ) ),
+		'freigabe' => array( 'Freigabe fehlt', array() ),
 		'gesendet' => array( 'Gesendet', array( 'fertig' ) ),
 		'fehler'   => array( 'Nicht gesendet', array( 'fehler', 'gestoppt' ) ),
 	);
@@ -114,12 +115,30 @@ final class EKG_Social_Uebersicht {
 			. self::formular( $p, $reiter, 'nochmal', '<fieldset><legend class="screen-reader-text">Kanäle</legend>' . $wahl . '</fieldset>' . self::zeitfeld( $p, 'Zeitpunkt', $morgen ) . '<button class="button">Einplanen</button>' ) . '</details>';
 	}
 
+	private static function freigabe( array $liste ): void {
+		echo '<table class="widefat striped ekg-sm"><thead><tr><th scope="col">Geplant für</th><th scope="col">Beitrag</th><th scope="col">Stand</th><th scope="col">Aktionen</th></tr></thead><tbody>';
+		foreach ( $liste as [ 'post' => $post, 'zeit' => $zeit ] ) {
+			$darf  = current_user_can( 'edit_post', $post->ID );
+			$titel = get_the_title( $post ) ?: '(ohne Titel)';
+			$autor = get_userdata( (int) $post->post_author );
+			$knopf = current_user_can( 'publish_post', $post->ID ) ? 'Prüfen und freigeben' : 'Öffnen';
+			echo '<tr><td><strong>' . esc_html( $zeit ? EKG_Social_Planung::zeit_text( $zeit ) : 'Noch nicht eingeplant' ) . '</strong></td><td>'
+				. ( $darf ? '<a class="row-title" href="' . esc_url( EKG_Social_Beitrag::bearbeiten( $post->ID ) ) . '">' . esc_html( $titel ) . '</a>' : '<strong>' . esc_html( $titel ) . '</strong>' )
+				. ' <span class="description">' . esc_html( get_post_type_object( $post->post_type )->labels->singular_name ) . '</span>'
+				. '<p class="sm-text">' . esc_html( wp_html_excerpt( EKG_Social_Vorschlag::effektiv( $post )['facebook']['text'], 220, ' …' ) ) . '</p></td><td>'
+				. ( 'pending' === $post->post_status ? 'Wartet auf Freigabe' : 'Entwurf, noch nicht eingereicht' ) . ( $autor ? '<br>' . esc_html( $autor->display_name ) : '' ) . '</td><td>'
+				. ( $darf ? '<a class="button" href="' . esc_url( EKG_Social_Beitrag::bearbeiten( $post->ID ) ) . '">' . $knopf . '<span class="screen-reader-text">: ' . esc_html( $titel ) . '</span></a>' : '' ) . '</td></tr>';
+		}
+		echo '</tbody></table></div>';
+	}
+
 	public static function seite(): void {
 		$reiter = sanitize_key( $_GET['reiter'] ?? '' );
 		$reiter = isset( self::REITER[ $reiter ] ) ? $reiter : 'geplant';
 		$blatt  = max( 1, absint( $_GET['blatt'] ?? 1 ) );
-		$anzahl = EKG_Social_Planung::anzahl( self::REITER[ $reiter ][1] );
-		$liste  = EKG_Social_Planung::liste( self::REITER[ $reiter ][1], 0, self::JE_SEITE, ( $blatt - 1 ) * self::JE_SEITE );
+		$offen  = EKG_Social_Planung::ohne_freigabe();
+		$anzahl = 'freigabe' === $reiter ? count( $offen ) : EKG_Social_Planung::anzahl( self::REITER[ $reiter ][1] );
+		$liste  = 'freigabe' === $reiter ? $offen : EKG_Social_Planung::liste( self::REITER[ $reiter ][1], 0, self::JE_SEITE, ( $blatt - 1 ) * self::JE_SEITE );
 		$m = get_transient( 'ekg_social_meldung_' . get_current_user_id() );
 		delete_transient( 'ekg_social_meldung_' . get_current_user_id() );
 
@@ -133,17 +152,22 @@ final class EKG_Social_Uebersicht {
 		}
 		echo '<nav class="nav-tab-wrapper" aria-label="Ansicht">';
 		foreach ( self::REITER as $k => [ $name, $staende ] ) {
-			printf( '<a class="nav-tab%s" href="%s"%s>%s (%d)</a>', $k === $reiter ? ' nav-tab-active' : '', esc_url( self::url( $k ) ), $k === $reiter ? ' aria-current="page"' : '', esc_html( $name ), EKG_Social_Planung::anzahl( $staende ) );
+			printf( '<a class="nav-tab%s" href="%s"%s>%s (%d)</a>', $k === $reiter ? ' nav-tab-active' : '', esc_url( self::url( $k ) ), $k === $reiter ? ' aria-current="page"' : '', esc_html( $name ), 'freigabe' === $k ? count( $offen ) : EKG_Social_Planung::anzahl( $staende ) );
 		}
 		echo '</nav>';
 		$hinweis = array(
 			'geplant'  => 'Ein Beitrag geht hinaus, sobald nach dem geplanten Zeitpunkt jemand die Website aufruft, tagsüber also meist nach wenigen Minuten. Es zählt, was dann am Beitrag steht.',
+			'freigabe' => 'Vorbereitete Social-Media-Beiträge und schon eingeplante Inhalte, die noch niemand freigegeben hat. Ohne Freigabe geht nichts hinaus.',
 			'gesendet' => 'Beiträge, die gut ankamen, lassen sich hier noch einmal planen.',
 			'fehler'   => 'Diese Beiträge sind nicht oder nur zum Teil erschienen.',
 		);
 		echo '<p>' . esc_html( $hinweis[ $reiter ] ) . '</p>';
 		if ( ! $liste ) {
 			echo '<p><strong>Hier ist noch nichts.</strong> ' . ( 'geplant' === $reiter ? 'Einen Beitrag, Termin oder eine Seite öffnen, rechts oben auf das Teilen-Symbol klicken und unter „Für später planen“ den Zeitpunkt wählen.' : '' ) . '</p></div>';
+			return;
+		}
+		if ( 'freigabe' === $reiter ) {
+			self::freigabe( $liste );
 			return;
 		}
 		echo '<table class="widefat striped ekg-sm"><thead><tr><th scope="col">Zeitpunkt</th><th scope="col">Beitrag</th><th scope="col">Kanäle</th><th scope="col">Aktionen</th></tr></thead><tbody>';

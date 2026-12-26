@@ -23,6 +23,7 @@ final class EKG_Social_Beitrag {
 		add_filter( 'allowed_block_types_all', static fn( $b, $k ) => self::TYP === ( $k->post->post_type ?? '' ) ? array( 'core/paragraph', 'core/list', 'core/list-item' ) : $b, 20, 2 );
 		add_action( 'wp_after_insert_post', array( __CLASS__, 'mails' ), 20, 4 );
 		add_filter( 'ekg_abkuerzungen', array( __CLASS__, 'abkuerzungen' ) );
+		add_filter( 'ekg_freigaben', array( __CLASS__, 'freigaben' ) );
 	}
 
 	public static function registrieren(): void {
@@ -100,11 +101,41 @@ final class EKG_Social_Beitrag {
 		return admin_url( 'post.php?post=' . $id . '&action=edit' );
 	}
 
+	/** Gemeinsame Liste „Zur Freigabe“ in EKG Kern: Eingereichtes ergänzen, bei allem Eingeplanten den Zeitpunkt nennen. */
+	public static function freigaben( array $eintraege ): array {
+		$zeiten  = EKG_Social_Planung::naechste();
+		$hinweis = static fn( int $id ): string => isset( $zeiten[ $id ] ) ? 'für Social Media geplant: ' . EKG_Social_Planung::zeit_text( $zeiten[ $id ] ) : '';
+		foreach ( $eintraege as &$e ) {
+			$h = $hinweis( (int) ( ( $e['original'] ?? 0 ) ?: ( $e['id'] ?? 0 ) ) );
+			if ( $h ) {
+				$e['hinweis'] = empty( $e['hinweis'] ) ? $h : $e['hinweis'] . ', ' . $h;
+			}
+		}
+		unset( $e );
+		foreach ( get_posts( array( 'post_type' => self::TYP, 'post_status' => 'pending', 'numberposts' => -1 ) ) as $post ) {
+			if ( current_user_can( 'edit_post', $post->ID ) ) {
+				$eintraege[] = array(
+					'id'       => $post->ID,
+					'titel'    => $post->post_title ?: '(ohne Titel)',
+					'art'      => 'Social-Media-Beitrag',
+					'bereich'  => defined( 'EKG_HAUPTBEREICH' ) ? EKG_HAUPTBEREICH : '',
+					'autor'    => (int) $post->post_author,
+					'seit'     => (int) get_post_timestamp( $post, 'modified' ),
+					'link'     => self::bearbeiten( $post->ID ),
+					'hinweis'  => $hinweis( $post->ID ),
+					'original' => 0,
+				);
+			}
+		}
+		return $eintraege;
+	}
+
 	public static function abkuerzungen( array $a ): array {
 		if ( ! current_user_can( 'ekg_social_vorbereiten' ) ) {
 			return $a;
 		}
-		$n = count( get_posts( array( 'post_type' => self::TYP, 'post_status' => 'pending', 'numberposts' => 100, 'fields' => 'ids' ) ) );
+		// Mit der gemeinsamen Liste „Zur Freigabe“ von EKG Kern sind sie dort schon mitgezählt.
+		$n = function_exists( 'ekg_freigabe_url' ) ? 0 : count( get_posts( array( 'post_type' => self::TYP, 'post_status' => 'pending', 'numberposts' => 100, 'fields' => 'ids' ) ) );
 		if ( $n ) {
 			$a['Offen'][ 'Zur Freigabe: ' . $n . ( 1 === $n ? ' Social-Media-Beitrag' : ' Social-Media-Beiträge' ) ] = admin_url( 'edit.php?post_status=pending&post_type=' . self::TYP );
 		}

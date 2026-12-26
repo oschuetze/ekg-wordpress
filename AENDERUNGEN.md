@@ -2,6 +2,14 @@
 
 Neueste Fassung je Paket zuerst. Die Überschrift muss genau „## paket version“ lauten, die Punkte erscheinen in WordPress unter „Details der Version ansehen“ und in der Veröffentlichung auf GitHub.
 
+## ekg-social 0.4.2
+- Eingereichte Social-Media-Beiträge stehen jetzt auch in der gemeinsamen Liste „Zur Freigabe“, mit dem geplanten Zeitpunkt. Dafür muss EKG Kern 0.19.0 installiert sein.
+- Bei Nachrichten und Terminen in dieser Liste steht dabei, wenn sie schon für Social Media eingeplant sind.
+- Wer eine Änderung an etwas Veröffentlichtem vorbereitet, sieht dort die Seitenleiste „Auf Social Media teilen“ nicht. Geteilt wird immer der veröffentlichte Inhalt.
+
+## ekg-social 0.4.1
+- „Social Media > Geplant & gesendet“ hat einen neuen Reiter „Freigabe fehlt“. Er zeigt vorbereitete Social-Media-Beiträge und schon eingeplante Inhalte, die noch niemand freigegeben hat, das Dringendste zuerst.
+
 ## ekg-kern 0.18.0
 - Neue Inhalte haben ihren Bereich jetzt schon vorausgewählt: Wer auf einer Seite der Kirchengemeinde „Neu anlegen“ wählt, bekommt die Kirchengemeinde, auf den Seiten einer Kita diese Kita. Das gilt für den Kasten „Für Mitarbeitende“ und für „Neu“ in der Leiste ganz oben.
 - In der Verwaltung zählt der Bereich, nach dem die Liste gerade gefiltert ist. Sonst ist der eigene Bereich gewählt, bei mehreren die Kirchengemeinde, wenn sie dazugehört.
