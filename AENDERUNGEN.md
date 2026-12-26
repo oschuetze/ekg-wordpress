@@ -2,6 +2,12 @@
 
 Neueste Fassung je Paket zuerst. Die Überschrift muss genau „## paket version“ lauten, die Punkte erscheinen in WordPress unter „Details der Version ansehen“ und in der Veröffentlichung auf GitHub.
 
+## ekg-kirchenfenster 0.13.1
+- Hochkante Bilder mit dem Haken „Nicht beschneiden“, zum Beispiel Plakate, füllen auf der Startseite jetzt ihre ganze Kachel. Bisher waren sie dort sehr klein, mit viel leerem Platz daneben. In den Listen und auf der eigenen Seite sind sie weiter vollständig zu sehen. Breite Schriftzüge bleiben überall ganz. Bitte zusammen mit „EKG Kern“ aktualisieren.
+
+## ekg-kern 0.24.1
+- Welcher Teil eines hochkanten Bildes in der Kachel erscheint, bestimmt der „Wichtigste Bildbereich“ in der Mediathek. Ist dort nichts gesetzt, erscheint bei Bildern mit dem Haken „Nicht beschneiden“ der obere Teil.
+
 ## ekg-kern 0.24.0
 - Neu: Ist eine Nachricht oder ein Termin über „Gehört zu Seite“ einer Seite zugeordnet, steht dort jetzt der Kasten „Mehr dazu“ mit einem Knopf zu dieser Seite. Bisher führte der Weg nur von der Seite zur Nachricht. Bitte zusammen mit dem Theme „EKG Kirchenfenster“ aktualisieren.
 - Sind mehrere Seiten zugeordnet, bekommt jede einen Knopf. Seiten, die noch nicht veröffentlicht sind, erscheinen nicht.
