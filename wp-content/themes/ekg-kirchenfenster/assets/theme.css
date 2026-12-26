@@ -369,6 +369,7 @@ input:not([type=checkbox],[type=hidden]),select,textarea{font:inherit;font-weigh
 .a-z .sprung{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:5px} .a-z .sprung li{margin:0} .sprung a{display:grid;place-items:center;width:2.75rem;height:2.75rem;background:var(--aubergine);color:var(--weiss);font-weight:700;text-decoration:none} .sprung a:hover{background:var(--magenta)}
 .a-z h2{margin-top:1.8rem} .a-z h2+ul{list-style:none;margin:0;padding:0;columns:2}
 .seitenzahlen ul{list-style:none;margin:1.8rem 0 0;padding:0;display:flex;flex-wrap:wrap;gap:.4rem} .seitenzahlen .page-numbers:not(ul){display:grid;place-items:center;min-width:2.75rem;min-height:2.75rem;padding:0 .7rem;border:2px solid var(--aubergine);color:var(--aubergine);font-weight:600;text-decoration:none} .seitenzahlen .current{background:var(--aubergine);color:var(--weiss)!important}
+.anzahlwahl{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem .8rem;margin-top:1.4rem} .anzahlwahl label{font-weight:600} .anzahlwahl select{width:auto;min-width:5.5rem;border-color:var(--aubergine);cursor:pointer} .js .anzahlwahl:not(.tastatur) .btn{display:none}
 
 /* ---------- Fuß ---------- */
 /* Abkürzungen für Angemeldete, über dem Fuß */
@@ -421,4 +422,4 @@ input:not([type=checkbox],[type=hidden]),select,textarea{font:inherit;font-weigh
 }
 @media (max-width:560px){:is(h1,h2,h3,h4){hyphens:auto;hyphenate-limit-chars:14 5 5} .abk-gruppen{grid-template-columns:minmax(0,1fr)} .abk-kopf .btn{margin-left:0} .fuss-spalten,.fuss-spalten:has(>:nth-child(3):last-child){grid-template-columns:minmax(0,1fr)} .alignright,.alignleft{float:none;max-width:100%;margin-inline:0}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
-@media print{.seitenkopf .hauptmenue,.hilfe,.kopfsuche,.fuss,.abkuerzungen,.filter,.filterform{display:none}}
+@media print{.seitenkopf .hauptmenue,.hilfe,.kopfsuche,.fuss,.abkuerzungen,.filter,.filterform,.anzahlwahl{display:none}}

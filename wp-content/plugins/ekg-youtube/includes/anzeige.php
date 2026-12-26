@@ -37,7 +37,10 @@ add_action( 'init', static function (): void {
 		static function ( array $a ): string {
 			$seite = max( 1, absint( $_GET['videoseite'] ?? 1 ) );
 			$suche = is_string( $_GET['video'] ?? null ) ? mb_substr( sanitize_text_field( wp_unslash( $_GET['video'] ) ), 0, 80 ) : '';
-			$q     = new WP_Query( array( 'post_type' => 'ekg_video', 'post_status' => 'publish', 'posts_per_page' => max( 1, min( 48, $a['anzahl'] ) ), 'paged' => $seite, 's' => $suche ) );
+			$je    = max( 1, min( 48, $a['anzahl'] ) );
+			// Das Auswahlfeld „Videos pro Seite“ bringt das Theme „EKG Kirchenfenster“ ab 0.12.0 mit.
+			$stufen = function_exists( 'ekg_anzahl_feld' ) ? ekg_anzahl_stufen( $je, array( 12, 24, 48 ) ) : array();
+			$q     = new WP_Query( array( 'post_type' => 'ekg_video', 'post_status' => 'publish', 'posts_per_page' => $stufen ? ekg_anzahl_gewaehlt( $stufen ) : $je, 'paged' => $seite, 's' => $suche ) );
 			if ( ! $q->posts && ! $suche ) {
 				return ekg_leerhinweis( 'Noch keine Videos abgerufen: Gemeinde > YouTube.' ) ?: '<p>Zurzeit gibt es keine Videos.</p>';
 			}
@@ -47,7 +50,8 @@ add_action( 'init', static function (): void {
 			}
 			$html  .= '<div class="ekg-videos">' . implode( '', array_map( static fn( $v ) => ekg_video_eintrag( $v, 'h2' ), $q->posts ) ) . '</div>' . ( $q->posts ? EKG_VIDEO_HINWEIS : '' );
 			$zahlen = $q->max_num_pages > 1 ? paginate_links( array( 'base' => add_query_arg( 'videoseite', '%#%' ), 'format' => '', 'current' => $seite, 'total' => $q->max_num_pages, 'type' => 'list', 'prev_text' => 'Neuere', 'next_text' => 'Ältere' ) ) : '';
-			return '<div ' . get_block_wrapper_attributes() . '>' . $html . ( $zahlen ? '<nav class="seitenzahlen" aria-label="Seiten">' . $zahlen . '</nav>' : '' ) . '</div>';
+			$feld   = $stufen ? ekg_anzahl_feld( $stufen, (int) $q->found_posts, (string) get_permalink( get_queried_object_id() ), 'Videos', array( 'video' => $suche ) ) : '';
+			return '<div ' . get_block_wrapper_attributes() . '>' . $html . ( $zahlen ? '<nav class="seitenzahlen" aria-label="Seiten">' . $zahlen . '</nav>' : '' ) . $feld . '</div>';
 		}
 	);
 

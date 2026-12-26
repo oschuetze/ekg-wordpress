@@ -21,3 +21,13 @@ document.documentElement.classList.add( 'js' );
 		if ( ! e.target.closest( '.hauptnav' ) ) { zu(); }
 	} );
 }() );
+
+/* Einträge pro Seite: Die Auswahl gilt sofort. Wer mit der Tastatur durch die Zahlen geht, bestätigt mit „Anzeigen“, sonst würde schon die erste Zahl die Seite wechseln. */
+document.querySelectorAll( '.anzahlwahl' ).forEach( function ( form ) {
+	const feld = form.querySelector( 'select' );
+	feld.addEventListener( 'keydown', ( e ) => ! [ 'Tab', 'Shift' ].includes( e.key ) && form.classList.add( 'tastatur' ) );
+	feld.addEventListener( 'pointerdown', () => form.classList.remove( 'tastatur' ) );
+	feld.addEventListener( 'change', () => ! form.classList.contains( 'tastatur' ) && form.submit() );
+	// Nach „Zurück“ merkt sich der Browser die letzte Wahl. Das Feld soll zeigen, was die Seite zeigt.
+	window.addEventListener( 'pageshow', () => form.reset() );
+} );
