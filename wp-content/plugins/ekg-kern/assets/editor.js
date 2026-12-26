@@ -96,7 +96,7 @@
 					onChange: ( liste ) => set( 'ekg_seite' )( [ ...new Set( liste.map( ( t ) => parseInt( ( /\((\d+)\)$/.exec( t ) || [] )[ 1 ], 10 ) ).filter( Boolean ) ) ] ),
 					__experimentalShowHowTo: false
 				} ),
-				el( 'p', { style: { fontSize: 12, color: '#50575e' } }, 'Seitentitel eintippen und auswählen. Der Inhalt erscheint dann auch dort.' )
+				el( 'p', { style: { fontSize: 12, color: '#50575e' } }, 'Seitentitel eintippen und auswählen. Der Inhalt erscheint dann auch dort und zeigt selbst einen Link zu dieser Seite.' )
 			),
 			K.hervorhebbar && el( Text, { label: 'Auf der Startseite hervorheben bis', type: 'date', value: meta.ekg_hervorheben_bis || '', onChange: set( 'ekg_hervorheben_bis' ), help: 'Gilt für die Startseite der Kirchengemeinde. Inhalte der Kitas erscheinen dort nur, wenn sie zusätzlich in der Kirchengemeinde angezeigt werden.' } )
 		);
