@@ -5,6 +5,20 @@ Neueste Fassung je Paket zuerst. Die Überschrift muss genau „## paket version
 ## ekg-kern 0.23.1
 - Fehlt beim Speichern das Copyright eines Bildes, nennt die Meldung jetzt auch, wo das Bild steht: als Beitragsbild oder im Text. Bisher war das nicht zu erkennen, wenn Sie gerade das Beitragsbild getauscht hatten und ein weiteres Bild im Text stand.
 
+## ekg-kirchenfenster 0.12.1
+- Behoben: Lange Wörter wie „Jugendreferent/Jugendreferentin“ machten Nachrichten und andere Kästen auf dem Handy breiter als den Bildschirm. Jetzt bleibt alles in der Breite, auf allen Seiten.
+- Überschriften brechen nach einem Schrägstrich um. Auf dem Handy werden nur noch lange Wörter getrennt, und nicht mehr nach zwei Buchstaben wie bei „Ad-vents“.
+
+## ekg-kirchenfenster 0.12.0
+- Neu: Unter der Liste der Nachrichten lässt sich auswählen, wie viele Nachrichten auf einer Seite stehen, zum Beispiel 20, 50 oder 100. Beim Weiterblättern bleibt die Auswahl erhalten.
+- Wie viele es ohne Auswahl sind, steht wie bisher unter „Einstellungen > Lesen“.
+
+## ekg-youtube 1.2.0
+- Neu: Auch unter den Predigten und Videos lässt sich die Anzahl pro Seite auswählen. Dafür bitte auch das Theme „EKG Kirchenfenster“ aktualisieren.
+
+## ekg-kirchenfenster 0.11.1
+- Stehen oben auf der Startseite mehrere besondere Veranstaltungen, zeigen die Karten nur noch Foto, Datum und Titel. Die Zeile mit Wochentag und Raum entfällt.
+
 ## ekg-social 0.5.7
 - Die Anleitung zum Einrichten von Canva beschreibt jetzt die neue Oberfläche bei Canva, Schritt für Schritt.
 - Die Anleitung für Facebook und Instagram erklärt genauer, welche Berechtigungen die App bei Meta braucht und was bei der Meldung „Invalid Scopes“ zu tun ist.
