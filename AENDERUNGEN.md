@@ -2,6 +2,13 @@
 
 Neueste Fassung je Paket zuerst. Die Überschrift muss genau „## paket version“ lauten, die Punkte erscheinen in WordPress unter „Details der Version ansehen“ und in der Veröffentlichung auf GitHub.
 
+## ekg-kirchenfenster 0.12.0
+- Neu: Unter der Liste der Nachrichten lässt sich auswählen, wie viele Nachrichten auf einer Seite stehen, zum Beispiel 20, 50 oder 100. Beim Weiterblättern bleibt die Auswahl erhalten.
+- Wie viele es ohne Auswahl sind, steht wie bisher unter „Einstellungen > Lesen“.
+
+## ekg-youtube 1.2.0
+- Neu: Auch unter den Predigten und Videos lässt sich die Anzahl pro Seite auswählen. Dafür bitte auch das Theme „EKG Kirchenfenster“ aktualisieren.
+
 ## ekg-kirchenfenster 0.11.1
 - Stehen oben auf der Startseite mehrere besondere Veranstaltungen, zeigen die Karten nur noch Foto, Datum und Titel. Die Zeile mit Wochentag und Raum entfällt.
 
