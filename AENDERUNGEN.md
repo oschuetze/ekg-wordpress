@@ -2,9 +2,12 @@
 
 Neueste Fassung je Paket zuerst. Die Überschrift muss genau „## paket version“ lauten, die Punkte erscheinen in WordPress unter „Details der Version ansehen“ und in der Veröffentlichung auf GitHub.
 
-## ekg-kirchenfenster 0.11.1
+## ekg-kirchenfenster 0.11.2
 - Behoben: Lange Wörter wie „Jugendreferent/Jugendreferentin“ machten Nachrichten und andere Kästen auf dem Handy breiter als den Bildschirm. Jetzt bleibt alles in der Breite, auf allen Seiten.
 - Überschriften brechen nach einem Schrägstrich um. Auf dem Handy werden nur noch lange Wörter getrennt, und nicht mehr nach zwei Buchstaben wie bei „Ad-vents“.
+
+## ekg-kirchenfenster 0.11.1
+- Stehen oben auf der Startseite mehrere besondere Veranstaltungen, zeigen die Karten nur noch Foto, Datum und Titel. Die Zeile mit Wochentag und Raum entfällt.
 
 ## ekg-social 0.5.7
 - Die Anleitung zum Einrichten von Canva beschreibt jetzt die neue Oberfläche bei Canva, Schritt für Schritt.

@@ -25,12 +25,11 @@ function ekg_fenster_zahl( array $t ): string {
 	return '<span class="zahl" aria-hidden="true"><b>' . esc_html( ekg_datum_text( $t['beginn'], 'j' ) ) . '</b><span>' . esc_html( ekg_datum_text( $t['beginn'], 'F' ) ) . '</span><span>' . esc_html( ekg_termin_uhr( $t ) ) . '</span></span>';
 }
 
-/** Eine von zwei oder drei gleich großen Karten: Foto mit Datum, darunter Titel, Wochentag und Ort. */
+/** Eine von zwei oder drei gleich großen Karten: Foto mit Datum, darunter der Titel. Vorleseprogramme bekommen das volle Datum. */
 function ekg_fenster_karte( array $t ): string {
 	$bild = get_post_thumbnail_id( $t['id'] );
-	$ort  = ekg_termin_ort( $t['id'] );
 	return '<div class="scheibe hl gleich' . ( $bild ? '' : ' ohne-bild' ) . '"><div class="bild">' . ( $bild ? wp_get_attachment_image( $bild, 'large', false, array( 'alt' => '', 'loading' => 'eager', 'sizes' => '(max-width:900px) 40vw, 410px' ) ) . ekg_bildnachweis_html( $bild ) : '' ) . '</div>' . ekg_fenster_zahl( $t )
-		. '<div class="hl-text"><h2><a href="' . esc_url( ekg_termin_url( $t ) ) . '">' . ekg_titel_html( $t['id'] ) . '</a></h2><p class="wann"><span class="sr-only">' . esc_html( ekg_termin_zeit_lang( $t ) . ( $ort ? ', ' . $ort : '' ) ) . '</span><span aria-hidden="true">' . esc_html( ekg_datum_text( $t['beginn'], 'l' ) . ( $ort ? ', ' . $ort : '' ) ) . '</span></p></div></div>';
+		. '<div class="hl-text"><h2><a href="' . esc_url( ekg_termin_url( $t ) ) . '">' . ekg_titel_html( $t['id'] ) . '</a></h2><p class="sr-only">' . esc_html( ekg_termin_zeit_lang( $t ) ) . '</p></div></div>';
 }
 
 function ekg_fenster_highlight( array $h, bool $gross ): string {
