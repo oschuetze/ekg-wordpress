@@ -2,6 +2,13 @@
 
 Neueste Fassung je Paket zuerst. Die Überschrift muss genau „## paket version“ lauten, die Punkte erscheinen in WordPress unter „Details der Version ansehen“ und in der Veröffentlichung auf GitHub.
 
+## ekg-kirchenfenster 0.10.0
+- Neu: Oben auf der Startseite stehen jetzt bis zu drei besondere Veranstaltungen gleich groß neben dem nächsten Gottesdienst. Bisher war dort nur die nächste zu sehen.
+- Gibt es nur eine besondere Veranstaltung, sieht der Kopfbereich aus wie bisher. Ab der vierten stehen sie unter „Darauf freuen wir uns“.
+
+## ekg-termine 0.10.0
+- Was oben auf der Startseite steht, erscheint jetzt zusätzlich unter „Was als Nächstes kommt“, sobald es zu den nächsten Terminen gehört. Nur der nächste Gottesdienst wird dort nicht wiederholt.
+
 ## ekg-termine 0.9.0
 - Neu: Unter „Gemeinde > Gottesdienst-Texte“ stehen Texte zu Ankommen, Kinderkirche, Kirchencafé und Taufe. Sie erscheinen von selbst auf den Seiten der kommenden Gottesdienste, für die sie gelten. Eine Änderung dort gilt sofort für alle.
 - Neue Schalter am Gottesdienst: „Kinderkirche parallel“, „Kirchencafé im Anschluss“ und „Ankommen vor Beginn“. Die Uhrzeit fürs Ankommen berechnet die Website aus dem Beginn.
