@@ -58,6 +58,12 @@ function ekg_nachrichten_zu( int $seite, int $anzahl ): array {
 	return get_posts( array( 'post_type' => 'post', 'numberposts' => $anzahl, 'meta_query' => array( array( 'key' => 'ekg_seite', 'value' => $seite ) ) ) );
 }
 
+/** Der Rückweg: veröffentlichte Seiten, zu denen eine Nachricht oder ein Termin gehört. Reihenfolge wie im Editor. */
+function ekg_seiten_zu( int $id ): array {
+	$ids = array_unique( array_filter( array_map( 'absint', (array) get_post_meta( $id, 'ekg_seite' ) ) ) );
+	return array_values( array_filter( array_map( 'get_post', $ids ), static fn( $p ) => $p && 'page' === $p->post_type && 'publish' === $p->post_status ) );
+}
+
 function ekg_nachricht_zeile( WP_Post $p ): string {
 	return '<li><time datetime="' . esc_attr( get_the_date( 'Y-m-d', $p ) ) . '">' . esc_html( get_the_date( 'j. F Y', $p ) ) . '</time><a href="' . esc_url( get_permalink( $p ) ) . '">' . esc_html( get_the_title( $p ) ) . '</a></li>';
 }
@@ -118,6 +124,13 @@ add_action( 'init', static function (): void {
 			$html = $html ?: ekg_leerhinweis( 'Hier erscheinen Termine und Nachrichten, die über „Gehört zu Seite“ auf diese Seite verweisen.' );
 			return $html ? '<section ' . get_block_wrapper_attributes( array( 'class' => 'themenliste' ) ) . '>' . $html . '</section>' : '';
 		}
+	);
+
+	ekg_block( 'zugehoerige-seiten', 'Links zu den zugeordneten Seiten', 'Führt von einer Nachricht oder einem Termin zu den Seiten aus „Gehört zu Seite“. Ohne Zuordnung bleibt der Block unsichtbar.', 'admin-links', array(),
+		static function ( array $a, string $inhalt, $block ): string {
+			$links = array_map( static fn( $p ) => '<p><a class="btn" href="' . esc_url( get_permalink( $p ) ) . '">' . esc_html( wp_strip_all_tags( get_the_title( $p ) ) ) . '</a></p>', ekg_seiten_zu( ekg_block_inhalt( $block ) ) );
+			return $links ? '<div ' . get_block_wrapper_attributes( array( 'class' => 'kasten rose zugehoerig' ) ) . '><h2>Mehr dazu</h2>' . implode( '', $links ) . '</div>' : '';
+		}, 'vorlage'
 	);
 
 	ekg_block( 'a-z', 'A–Z-Index', 'Alle Seiten aller Bereiche, alphabetisch.', 'editor-ol', array(),
