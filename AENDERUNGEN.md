@@ -2,6 +2,12 @@
 
 Neueste Fassung je Paket zuerst. Die Überschrift muss genau „## paket version“ lauten, die Punkte erscheinen in WordPress unter „Details der Version ansehen“ und in der Veröffentlichung auf GitHub.
 
+## ekg-kirchenfenster 0.12.3
+- Hochkante Bilder mit dem Haken „Nicht beschneiden“, zum Beispiel Plakate, füllen auf der Startseite jetzt ihre ganze Kachel. Bisher waren sie dort sehr klein, mit viel leerem Platz daneben. In den Listen und auf der eigenen Seite sind sie weiter vollständig zu sehen. Breite Schriftzüge bleiben überall ganz. Bitte zusammen mit „EKG Kern“ aktualisieren.
+
+## ekg-kern 0.23.2
+- Welcher Teil eines hochkanten Bildes in der Kachel erscheint, bestimmt der „Wichtigste Bildbereich“ in der Mediathek. Ist dort nichts gesetzt, erscheint bei Bildern mit dem Haken „Nicht beschneiden“ der obere Teil.
+
 ## ekg-kern 0.23.1
 - Fehlt beim Speichern das Copyright eines Bildes, nennt die Meldung jetzt auch, wo das Bild steht: als Beitragsbild oder im Text. Bisher war das nicht zu erkennen, wenn Sie gerade das Beitragsbild getauscht hatten und ein weiteres Bild im Text stand.
 
