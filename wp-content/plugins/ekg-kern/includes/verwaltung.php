@@ -161,9 +161,6 @@ function ekg_seite_zeiten(): void {
 			printf( '<tr><th><label for="k-%1$s">%2$s</label></th><td><input type="url" class="regular-text" id="k-%1$s" name="kanaele[%1$s]" value="%3$s"></td></tr>', esc_attr( $slug ), esc_html( $k['name'] ), esc_attr( $k['url'] ) );
 		}
 		echo '</table>';
-		$m = (array) get_option( 'ekg_meldung', array() ) + array( 'text' => '', 'link' => '', 'bis' => '' );
-		echo '<h2>Dringende Meldung</h2><p>Erscheint als roter Balken ganz oben auf jeder Seite, zum Beispiel wenn ein Gottesdienst ausfällt.</p><table class="form-table">';
-		printf( '<tr><th><label for="m-text">Text</label></th><td><input type="text" class="large-text" id="m-text" name="meldung[text]" value="%s"></td></tr><tr><th><label for="m-link">Link (optional)</label></th><td><input type="text" class="regular-text" id="m-link" name="meldung[link]" value="%s"></td></tr><tr><th><label for="m-bis">Anzeigen bis</label></th><td><input type="date" id="m-bis" name="meldung[bis]" value="%s"></td></tr></table>', esc_attr( $m['text'] ), esc_attr( $m['link'] ), esc_attr( $m['bis'] ) );
 	}
 	submit_button( 'Speichern' );
 	echo '</form></div>';
@@ -197,13 +194,6 @@ add_action( 'admin_post_ekg_zeiten', static function (): void {
 		if ( ! $seite || ( 'page' === get_post_type( $seite ) && 'publish' === get_post_status( $seite ) ) ) {
 			update_term_meta( $id, 'ekg_kachel_seite', $seite );
 		}
-	}
-	if ( EKG_HAUPTBEREICH === $bereich && isset( $p['meldung'] ) ) {
-		update_option( 'ekg_meldung', array(
-			'text' => sanitize_text_field( $p['meldung']['text'] ?? '' ),
-			'link' => esc_url_raw( $p['meldung']['link'] ?? '' ),
-			'bis'  => ekg_datum( $p['meldung']['bis'] ?? '' ),
-		) );
 	}
 	if ( EKG_HAUPTBEREICH === $bereich && isset( $p['kanaele'] ) ) {
 		update_option( 'ekg_kanaele', array_map( static fn( $slug ) => esc_url_raw( trim( (string) ( $p['kanaele'][ $slug ] ?? '' ) ), array( 'https', 'http' ) ), array_combine( array_keys( ekg_kanaele() ), array_keys( ekg_kanaele() ) ) ) );

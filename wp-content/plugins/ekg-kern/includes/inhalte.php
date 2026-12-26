@@ -49,10 +49,9 @@ function ekg_highlights( int $anzahl = 2 ): array {
 	) );
 }
 
-/** Dringende Meldung über dem Kopf, z. B. „Gottesdienst fällt aus“. */
+/** Entfallen mit 0.22.0. Bleibt leer stehen, weil das Theme bis 0.9.7 die Funktion noch aufruft und sonst jede Seite abbricht, wenn nur dieses Plugin aktualisiert ist. */
 function ekg_meldung(): ?array {
-	$m = get_option( 'ekg_meldung', array() );
-	return is_array( $m ) && ! empty( $m['text'] ) && ( empty( $m['bis'] ) || $m['bis'] >= ekg_heute() ) ? $m : null;
+	return null;
 }
 
 function ekg_nachrichten_zu( int $seite, int $anzahl ): array {

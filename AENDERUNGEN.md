@@ -2,6 +2,13 @@
 
 Neueste Fassung je Paket zuerst. Die Überschrift muss genau „## paket version“ lauten, die Punkte erscheinen in WordPress unter „Details der Version ansehen“ und in der Veröffentlichung auf GitHub.
 
+## ekg-kern 0.22.0
+- Die „Dringende Meldung“ gibt es nicht mehr. Das Feld unter „Gemeinde > Öffnungszeiten & Kontakt“ und der Link im Kasten „Für Mitarbeitende“ sind entfernt, der rote Balken erscheint auf keiner Seite mehr.
+- Alle anderen Angaben auf dieser Seite bleiben unverändert.
+
+## ekg-kirchenfenster 0.9.8
+- Der rote Balken für die „Dringende Meldung“ ist entfernt. Sonst ändert sich am Aussehen nichts.
+
 ## ekg-kern 0.21.0
 - Neu: Im Kontaktformular der Kirchengemeinde gibt es eine dritte Auswahl „Website-Team“ für Fehler auf der Website, Rückmeldungen und Wünsche dazu.
 - Diese Nachrichten gehen an alle Administratoren der Website. Soll stattdessen ein bestimmtes Postfach sie bekommen, tragen Sie es unter „Gemeinde > Formulare & Mail“ ein. Dort lassen sich auch der Name und der Hinweis ändern.
