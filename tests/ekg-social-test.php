@@ -53,7 +53,7 @@ ok(!isset($p['event'])&&!isset($p['callToAction'])&&!isset($p['media']),'Google 
 // Canva: JWT der Rückkehr prüfen (RS256 über JWKS)
 function get_transient($k){ return $GLOBALS['jwks'] ?? false; } function set_transient(...$a){}
 function add_query_arg(...$a){return '';} function rest_url($p=''){return 'https://x.de/wp-json/'.$p;}
-class EKG_Social_Settings { static function get($k){ return 'CLIENT123'; } }
+class EKG_Social_Settings { static $absender = ''; static function get($k){ return 'absender' === $k ? self::$absender : ( 'ig_hintergrund' === $k ? 0 : 'CLIENT123' ); } }
 class EKG_Social_Http {}
 require "$d/ekg-social/includes/class-canva.php";
 $key=openssl_pkey_new(['private_key_bits'=>2048,'private_key_type'=>OPENSSL_KEYTYPE_RSA]);
@@ -75,6 +75,27 @@ ok(is_wp_error(EKG_Social_Canva::verify_jwt(implode('.',$parts))),'Manipuliertes
 require "$d/ekg-social/includes/class-formatfilter.php";
 foreach ([[1080,1350,'ig_hoch'],[1000,1000,'ig_quadrat'],[1200,630,'facebook'],[4000,3000,'google'],[1920,1080,'quer'],[1080,1920,'hoch'],[1088,1350,'ig_hoch']] as [$w,$h,$e])
   ok(EKG_Social_Formatfilter::classify($w,$h)===$e, "Format $w x $h = $e");
+
+// Instagram-Bild: Der Absender darf nicht in die Seitenscheiben ragen
+define('EKG_SOCIAL_DIR', "$d/ekg-social/"); define('EKG_SOCIAL_VERSION', 'test'); define('HOUR_IN_SECONDS', 3600);
+class WP_Post { public $ID = 1; }
+function get_post_thumbnail_id($p){return 0;} function wp_json_encode($x){return json_encode($x);}
+function wp_mkdir_p($o){return is_dir($o)||mkdir($o,0777,true);} function wp_delete_file($f){unlink($f);}
+$tmp=sys_get_temp_dir().'/ekg-social-test-'.getmypid();
+function wp_upload_dir(){return ['basedir'=>$GLOBALS['tmp'],'baseurl'=>'https://example.org'];}
+foreach (['Kirchengemeinde','Evangelische Kirchengemeinde Neuhausen auf den Fildern','Evangelische Gesamtkirchengemeinde Musterhausen-Beispielstadt'] as $name)
+  foreach (['ig_hoch','ig_quadrat'] as $format) foreach (['aubergine','hell'] as $stil) {
+    EKG_Social_Settings::$absender=$name;
+    $r=EKG_Social_Instagram_Bild::erzeugen(new WP_Post,EKG_Social_Share::sanitize(['instagram'=>['format'=>$format,'stil'=>$stil,'bild_titel'=>'Test: Geplante Nachricht']]));
+    $img=imagecreatefromjpeg($r['path']); $max=0;
+    // Bleisteg zwischen Text und Seitenscheiben (x 922 bis 929): muss durchgehend dunkel sein
+    for ($y=$r['hoehe']-200;$y<$r['hoehe'];$y++) { $c=imagecolorat($img,926,$y); $max=max($max,($c>>16)&255,($c>>8)&255,$c&255); }
+    // Rechter Innenrand der Textfläche (x 866 bis 912): einfarbig
+    $abw=0; $f=imagecolorat($img,890,$r['hoehe']-5);
+    for ($y=$r['hoehe']-200;$y<$r['hoehe'];$y++) for ($x=866;$x<912;$x+=2) { $c=imagecolorat($img,$x,$y); $abw=max($abw,abs((($c>>8)&255)-(($f>>8)&255))); }
+    ok($max<70&&$abw<25,"Absender bleibt in der Textfläche: $name, $format, $stil ($max, $abw)");
+  }
+if (!getenv('BILDER_BEHALTEN')) { array_map('unlink',glob("$tmp/ekg-social/*")); rmdir("$tmp/ekg-social"); rmdir($tmp); } else echo "$tmp\n";
 
 echo json_encode($p)."\n";
 exit($fail?1:0);
