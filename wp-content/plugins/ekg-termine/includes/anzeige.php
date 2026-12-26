@@ -416,7 +416,9 @@ add_action( 'init', static function (): void {
 	ekg_block( 'terminleiste', 'Was als Nächstes kommt', 'Die nächsten Termine als farbige Scheiben wie auf der Startseite. Jede Terminserie erscheint nur einmal, abgesagte Termine fehlen.', 'list-view',
 		array( 'anzahl' => array( 'type' => 'integer', 'label' => 'Anzahl', 'default' => 6 ), 'bereich' => ekg_bereich_attribut_schema() ),
 		static function ( array $a, string $i, $b ): string {
-			$termine = ekg_termine_liste( array( 'bereich' => ekg_bereich_attribut( $a, $b ), 'einmal' => true, 'abgesagt' => 'ohne', 'ausser' => ekg_im_fenster(), 'anzahl' => max( 1, min( 20, $a['anzahl'] ) ) ) );
+			// Besondere Veranstaltungen aus dem Fenster stehen hier noch einmal, nur der nächste Gottesdienst nicht.
+			$oben    = array_intersect( ekg_im_fenster(), array( ekg_naechster_gottesdienst()['id'] ?? 0 ) );
+			$termine = ekg_termine_liste( array( 'bereich' => ekg_bereich_attribut( $a, $b ), 'einmal' => true, 'abgesagt' => 'ohne', 'ausser' => $oben, 'anzahl' => max( 1, min( 20, $a['anzahl'] ) ) ) );
 			if ( ! $termine ) {
 				return ekg_leerhinweis( 'Keine kommenden Termine.' );
 			}

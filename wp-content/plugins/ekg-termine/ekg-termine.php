@@ -2,7 +2,7 @@
 /**
  * Plugin Name:       EKG Termine
  * Description:       Termine mit Serien, Räumen, Kalender, Kalender-Abo und Gottesdienstangaben. Gibt schema.org-Event-Daten aus, damit Termine in der Google-Suche als Veranstaltung erscheinen können.
- * Version:           0.9.0
+ * Version:           0.10.0
  * Requires at least: 7.0
  * Requires Plugins:  ekg-kern
  * Requires PHP:      8.1
@@ -28,7 +28,7 @@ require_once __DIR__ . '/includes/gottesdiensttexte.php';
 require_once __DIR__ . '/includes/ical.php';
 require_once __DIR__ . '/includes/raumpruefung.php';
 
-const EKG_TERMINE_VERSION = '0.9.0';
+const EKG_TERMINE_VERSION = '0.10.0';
 
 /** Felder: Name => [Typ, Standard] */
 function ekg_termine_felder(): array {

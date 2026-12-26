@@ -231,6 +231,11 @@ $bes = array_column( ekg_besondere_termine( 'kirchengemeinde', 50 ), 'id' );
 $ok( in_array( $spaet, $bes, true ) && ! array_intersect( array( $normal, $abges, $vorbei ), $bes ), 'Besondere Veranstaltungen: spätere ja, normale, abgesagte und vergangene nein', $bes );
 $html = $seite( '/' ); $next = $titel_in( $html, 'naechstes' ); $vor = $titel_in( $html, 'vormerken' );
 $ok( 1 === count( array_keys( $next, 'Serie-Einmal', true ) ), 'Serie steht nur einmal in den nächsten Terminen', $next );
+$oben = preg_match( '/<div class="fensterbereich">.*?<\/main>/s', $html, $x ) && preg_match_all( '/scheibe hl gleich.*?<h2><a[^>]*>([^<]+)/s', $x[0], $y ) ? $y[1] : array();
+$soll = array_map( static fn( $t ) => get_the_title( $t['id'] ), ekg_besondere_termine( 'kirchengemeinde', 3 ) );
+$ok( 3 === count( $oben ) && $oben === $soll, 'Fenster zeigt die nächsten drei besonderen Veranstaltungen', array( $oben, $soll ) );
+$ok( (bool) array_intersect( $oben, $next ), 'Veranstaltungen aus dem Fenster stehen auch in den nächsten Terminen', array( $oben, $next ) );
+$ok( ! array_intersect( $oben, $vor ), '„Darauf freuen wir uns“ wiederholt das Fenster nicht', array( $oben, $vor ) );
 $ok( $vor && ! array_intersect( $vor, $next ) && count( $vor ) === count( array_unique( $vor ) ), '„Darauf freuen wir uns“ wiederholt nichts', array( $next, $vor ) );
 /* Abgesagte Termine: nicht auf der Startseite, im Kalender nur auf Wunsch */
 update_post_meta( $abges, 'ekg_beginn', wp_date( 'Y-m-d' ) . 'T23:58' ); delete_post_meta( $abges, 'ekg_besonders' ); wp_update_post( array( 'ID' => $abges, 'post_title' => 'Abend/Abgesagt' ) ); ekg_termine_liste();

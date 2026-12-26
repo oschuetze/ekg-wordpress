@@ -57,7 +57,7 @@
 			el( Schalter, { label: 'Ganztägig (ohne Uhrzeit)', checked: !! meta.ekg_ganztags, onChange: set( 'ekg_ganztags' ) } ),
 			el( Ort ),
 			el( Feld, { label: 'Eintritt', value: meta.ekg_eintritt || '', onChange: set( 'ekg_eintritt' ), help: '„frei“, ein Betrag wie „8,00“ oder leer lassen' } ),
-			el( Schalter, { label: 'Besondere Veranstaltung', checked: !! meta.ekg_besonders, onChange: set( 'ekg_besonders' ), help: 'Steht hervorgehoben auf der Startseite, bis sie vorbei ist, auch wenn sie erst in einigen Wochen stattfindet. Am schönsten mit Beitragsbild.' } ),
+			el( Schalter, { label: 'Besondere Veranstaltung', checked: !! meta.ekg_besonders, onChange: set( 'ekg_besonders' ), help: 'Steht hervorgehoben auf der Startseite, bis sie vorbei ist, auch wenn sie erst in einigen Wochen stattfindet. Die nächsten drei stehen ganz oben. Am schönsten mit Beitragsbild.' } ),
 			el( Schalter, { label: 'Abgesagt', checked: !! meta.ekg_abgesagt, onChange: set( 'ekg_abgesagt' ) } ),
 			el( Schalter, { label: 'Auf der Website verbergen', checked: !! meta.ekg_ausgeblendet, onChange: set( 'ekg_ausgeblendet' ), help: 'Der Termin fehlt dann in Kalender, Listen und Abo.' } )
 		);
