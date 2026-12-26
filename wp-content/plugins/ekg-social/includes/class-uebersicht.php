@@ -35,6 +35,7 @@ final class EKG_Social_Uebersicht {
 			return;
 		}
 		add_submenu_page( 'edit.php?post_type=' . EKG_Social_Beitrag::TYP, 'Geplant & gesendet', 'Geplant & gesendet', 'edit_posts', self::SEITE, array( __CLASS__, 'seite' ) );
+		add_submenu_page( 'edit.php?post_type=' . EKG_Social_Beitrag::TYP, 'Einstellungen', 'Einstellungen', 'manage_options', 'options-general.php?page=' . EKG_Social_Settings::PAGE );   // nur ein Verweis
 	}
 
 	public static function spalte( string $spalte, int $id ): void {

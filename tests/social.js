@@ -48,6 +48,10 @@ require('fs').mkdirSync(ziel, { recursive: true });
     await s.getByRole('button', { name: /Planung löschen/ }).click(); ok(/Planung ist gelöscht/.test(await s.innerText('.wrap')) && /noch nichts/.test(await s.innerText('.wrap')), 'gelöscht');
     await s.goto(basis + '/wp-admin/edit.php?post_type=ekg_social_beitrag'); ok(await s.locator('.column-ekg_geteilt').count() > 1, 'Spalte „Social Media“'); await bild('vorrat', true);
 
+    await s.goto(basis + '/wp-admin/admin.php?page=ekg-einrichtung'); ok(/Instagram: nicht verbunden/.test(await s.innerText('.wrap')), 'Einrichtung zeigt den Stand der Konten'); await bild('einrichtung', true);
+    await s.getByRole('link', { name: 'Social-Media-Einstellungen öffnen' }).click(); ok(await s.getByRole('heading', { name: 'Facebook und Instagram (Meta)' }).count() === 1, 'Link führt zu den Einstellungen');
+    await s.goto(basis + '/wp-admin/edit.php?post_type=ekg_social_beitrag'); await s.locator('#adminmenu .wp-has-current-submenu').getByRole('link', { name: 'Einstellungen', exact: true }).click(); ok(await s.getByRole('heading', { name: 'Facebook und Instagram (Meta)' }).count() === 1, 'Einstellungen im Menü „Social Media“'); await bild('einstellungen');
+
     // Seiten und Nachrichten behalten den Knopf „Veröffentlichen“, Planen geht dort auch.
     await s.goto(basis + '/wp-admin/post-new.php'); await s.waitForFunction(() => window.wp?.data?.select('core/editor')?.getCurrentPostId()); await s.evaluate(() => wp.data.dispatch('core/preferences').set('core/edit-post', 'welcomeGuide', false));
     ok(await s.getByRole('button', { name: 'Veröffentlichen', exact: true }).count() >= 1, 'Nachricht: „Veröffentlichen“ bleibt');

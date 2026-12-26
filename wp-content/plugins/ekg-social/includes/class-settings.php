@@ -11,6 +11,7 @@ final class EKG_Social_Settings {
 	const PAGE          = 'ekg-social';
 
 	public static function init(): void {
+		add_action( 'ekg_einrichtung', array( __CLASS__, 'einrichtung' ) );
 		add_action( 'admin_menu', array( __CLASS__, 'menu' ) );
 		add_action( 'admin_post_ekg_social_save', array( __CLASS__, 'save' ) );
 		add_action( 'admin_post_ekg_social_meta_connect', array( 'EKG_Social_Meta', 'connect' ) );
@@ -163,6 +164,20 @@ final class EKG_Social_Settings {
 				'name'   => $google['location_title'] ?? '',
 			),
 		);
+	}
+
+	/** Abschnitt auf der Seite „Gemeinde > Einrichtung“ von EKG Kern. */
+	public static function einrichtung(): void {
+		if ( ! current_user_can( 'manage_options' ) ) {
+			return;
+		}
+		$status = self::status();
+		echo '<h2>Social Media</h2><p>Hier werden die Konten der Gemeinde verbunden, damit sich Inhalte von der Website aus teilen lassen.</p><ul>';
+		foreach ( EKG_Social_Uebersicht::KANAELE as $k => $name ) {
+			echo '<li>' . esc_html( $name ) . ': <strong>' . ( $status[ $k ]['bereit'] ? 'verbunden' : 'nicht verbunden' ) . '</strong>' . ( $status[ $k ]['bereit'] && $status[ $k ]['name'] ? ' (' . esc_html( $status[ $k ]['name'] ) . ')' : '' ) . '</li>';
+		}
+		echo '</ul>' . ( $status['testmodus'] ? '<p>Der Testmodus ist an, es wird nichts wirklich gesendet.</p>' : '' );
+		echo '<p><a class="button" href="' . esc_url( self::page_url() ) . '">Social-Media-Einstellungen öffnen</a></p>';
 	}
 
 	public static function render(): void {
