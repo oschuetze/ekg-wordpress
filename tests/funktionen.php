@@ -103,7 +103,14 @@ $abschicken = static function ( string $formular, $an ): ?array {
 	$_POST = array(); $_SERVER['REQUEST_METHOD'] = 'GET';
 	return $ziel;
 };
-$ok( array( 'pfarrer@example.org', '' ) === $abschicken( 'gemeinde', 'pfarrer' ) && array( 'buero@example.org', 'Cc: pfarrer@example.org' ) === $abschicken( 'gemeinde', 'gemeindebuero' ), 'abgeschicktes Formular geht an die gewählte Stelle' );
+$ok( array( array( 'pfarrer@example.org' ), '' ) === $abschicken( 'gemeinde', 'pfarrer' ) && array( array( 'buero@example.org' ), 'Cc: pfarrer@example.org' ) === $abschicken( 'gemeinde', 'gemeindebuero' ), 'abgeschicktes Formular geht an die gewählte Stelle' );
+$admins = get_users( array( 'role' => 'administrator', 'fields' => 'user_email' ) ); $zweiter = wp_insert_user( array( 'user_login' => 'admin-zwei', 'user_pass' => wp_generate_password(), 'user_email' => 'admin-zwei@example.org', 'role' => 'administrator' ) );
+$keiner = wp_insert_user( array( 'user_login' => 'kein-admin', 'user_pass' => wp_generate_password(), 'user_email' => 'kein-admin@example.org', 'role' => 'ekg_redaktion' ) );
+$an_admins = $abschicken( 'gemeinde', 'homepage' ); sort( $an_admins[0] ); $soll = array( ...$admins, 'admin-zwei@example.org' ); sort( $soll );
+$ok( array( $soll, '' ) === $an_admins, 'Rückmeldung zur Website geht an alle Administratoren und sonst niemanden', $an_admins );
+$vorher = get_option( 'ekg_kontakt' ); update_option( 'ekg_kontakt', array( 'homepage' => array( 'mail' => 'website@example.org' ) ) + $vorher );
+$ok( array( array( 'website@example.org' ), '' ) === $abschicken( 'gemeinde', 'homepage' ), 'eingetragene Adresse ersetzt die Administratoren' );
+update_option( 'ekg_kontakt', $vorher ); wp_delete_user( $zweiter ); wp_delete_user( $keiner );
 $ok( null === $abschicken( 'gemeinde', '' ) && null === $abschicken( 'gemeinde', 'hirtenweg' ) && null === $abschicken( 'gemeinde', array( 'pfarrer' ) ) && isset( $GLOBALS['ekg_kontakt_stand']['fehler']['an'] ), 'ohne gültige Auswahl kein Versand' );
 unset( $GLOBALS['ekg_kontakt_stand'] );
 $mails = array(); ekg_kontakt_senden( 'hirtenweg', array( 'name' => 'Eva', 'mail' => 'eva@example.org', 'betreff' => '', 'nachricht' => 'Hallo' ) );

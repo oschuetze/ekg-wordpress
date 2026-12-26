@@ -28,8 +28,8 @@ const teil = async (name, fn) => { try { await fn(); } catch (e) { f++; console.
       const p = await (await b.newContext()).newPage(); await p.goto(basis + '/kontakt/');
       const fo = p.locator('form.kontaktformular').first(); await fo.locator('button').click();
       ok(await p.locator('.fehler').count() === 5, 'leeres Formular meldet fünf Fehler', await p.locator('.fehler').allInnerTexts());
-      ok(await p.locator('form.kontaktformular').count() === 1 && await fo.locator('[name=ekg_an]').count() === 2 && await fo.locator('[name=ekg_an]:checked').count() === 0, 'ein Formular, zwei sichtbare Empfänger, keiner vorgewählt');
-      ok(/der Pfarrer erhält eine Kopie/.test(await fo.innerText()) && /geht nur an den Pfarrer/.test(await fo.innerText()), 'Erläuterung zu beiden Empfängern');
+      ok(await p.locator('form.kontaktformular').count() === 1 && await fo.locator('[name=ekg_an]').count() === 3 && await fo.locator('[name=ekg_an]:checked').count() === 0, 'ein Formular, drei sichtbare Empfänger, keiner vorgewählt');
+      ok(/der Pfarrer erhält eine Kopie/.test(await fo.innerText()) && /geht nur an den Pfarrer/.test(await fo.innerText()) && /Fehler auf der Website/.test(await fo.innerText()), 'Erläuterung zu allen Empfängern');
       await fo.locator('[name=ekg_an]').first().focus(); await p.keyboard.press('Space'); await p.keyboard.press('ArrowDown'); ok(await fo.locator('[value=pfarrer]').isChecked(), 'Auswahl mit Tastatur');
       await fo.locator('[name=ekg_name]').fill('Eva Test'); await fo.locator('[name=ekg_mail]').fill('eva@example.org'); await fo.locator('[name=ekg_nachricht]').fill('Eine Testnachricht.'); await fo.locator('[name=ekg_einwilligung]').check();
       await fo.locator('button').click(); ok(/zu schnell/.test(await p.locator('[role=alert]').innerText()), 'zu schnelles Absenden abgefangen');

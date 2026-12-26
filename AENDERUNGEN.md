@@ -2,6 +2,13 @@
 
 Neueste Fassung je Paket zuerst. Die Überschrift muss genau „## paket version“ lauten, die Punkte erscheinen in WordPress unter „Details der Version ansehen“ und in der Veröffentlichung auf GitHub.
 
+## ekg-kern 0.21.0
+- Neu: Im Kontaktformular der Kirchengemeinde gibt es eine dritte Auswahl „Website-Team“ für Fehler auf der Website, Rückmeldungen und Wünsche dazu.
+- Diese Nachrichten gehen an alle Administratoren der Website. Soll stattdessen ein bestimmtes Postfach sie bekommen, tragen Sie es unter „Gemeinde > Formulare & Mail“ ein. Dort lassen sich auch der Name und der Hinweis ändern.
+
+## ekg-gemeinde-neuhausen 1.7.4
+- Die Anleitung zum Anpassen für andere Gemeinden nennt den neuen Empfänger „Website-Team“. Auf der Website ändert sich dadurch nichts.
+
 ## ekg-social 0.5.0
 - Neu: Der wichtigste Bildbereich lässt sich jetzt direkt in der Mediathek setzen, zum Beispiel gleich nach dem Hochladen. Bild anklicken, dann unter „Wichtigster Bildbereich“ auf die Stelle klicken, die beim Teilen sichtbar bleiben soll. Darunter steht, wie das Bild bei Facebook, Instagram und Google zugeschnitten wird.
 - Das Feld gibt es auch in jedem Fenster zur Bildauswahl. Es ist derselbe Punkt wie in der Seitenleiste „Teilen“, bereits gesetzte Punkte bleiben erhalten.

@@ -221,13 +221,17 @@ function ekg_seite_mail(): void {
 	echo '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '"><input type="hidden" name="action" value="ekg_mail">';
 	wp_nonce_field( 'ekg_mail' );
 	echo '<h2>Empfänger der Kontaktformulare</h2><table class="widefat striped" style="max-width:1200px"><thead><tr><th>Formular</th><th>Name im Formular</th><th>E-Mail-Adresse</th><th>Hinweis, wer die Nachricht bekommt</th></tr></thead><tbody>';
-	$namen = array( 'gemeindebuero' => 'Gemeindebüro', 'pfarrer' => 'Pfarramt' );
+	$namen = array( 'gemeindebuero' => 'Gemeindebüro', 'pfarrer' => 'Pfarramt', 'homepage' => 'Rückmeldung zur Website' );
 	foreach ( ekg_kontakt_empfaenger() as $slug => $e ) {
 		$titel   = $namen[ $slug ] ?? ekg_bereich_daten( $slug )['name'];
 		$hinweis = EKG_HAUPTBEREICH === $e['bereich'] ? sprintf( '<textarea rows="3" style="width:100%%;min-width:14rem" name="kontakt[%s][hinweis]" placeholder="%s" aria-label="%s, Hinweis">%s</textarea>', esc_attr( $slug ), esc_attr( ekg_kontakt_erlaeuterung( $slug ) ), esc_attr( $titel ), esc_textarea( $e['hinweis'] ) ) : '';
+		$zusatz  = $e['kopie_an'] ? 'Kopie an: ' . ( $namen[ $e['kopie_an'] ] ?? $e['kopie_an'] ) : '';
+		if ( 'homepage' === $slug ) {
+			$zusatz = 'Ohne Adresse geht die Nachricht an alle Administratoren.' . ( is_email( $e['mail'] ) ? '' : ' Zurzeit: ' . ( implode( ', ', ekg_kontakt_adressen( $slug ) ) ?: 'niemand' ) );
+		}
 		printf(
 			'<tr><td><strong>%2$s</strong>%3$s</td><td><input type="text" style="width:100%%;min-width:12rem" name="kontakt[%1$s][name]" value="%4$s" aria-label="%5$s, Name"></td><td><input type="email" style="width:100%%;min-width:12rem" name="kontakt[%1$s][mail]" value="%6$s" aria-label="%5$s, E-Mail"></td><td>%7$s</td></tr>',
-			esc_attr( $slug ), esc_html( $titel ), $e['kopie_an'] ? '<br><small>Kopie an: ' . esc_html( $namen[ $e['kopie_an'] ] ?? $e['kopie_an'] ) . '</small>' : '', esc_attr( $e['name'] ), esc_attr( $titel ), esc_attr( $e['mail'] ), $hinweis
+			esc_attr( $slug ), esc_html( $titel ), $zusatz ? '<br><small>' . esc_html( $zusatz ) . '</small>' : '', esc_attr( $e['name'] ), esc_attr( $titel ), esc_attr( $e['mail'] ), $hinweis
 		);
 	}
 	echo '</tbody></table><h2>Versand</h2><p>Bitte ein echtes Postfach der Gemeinde eintragen, sonst landen Mails leicht im Spam. Bei IONOS: Server <code>smtp.ionos.de</code>, Port 587. Das Passwort wird verschlüsselt gespeichert und hier nie angezeigt.</p><table class="form-table">';

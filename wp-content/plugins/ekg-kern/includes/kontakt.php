@@ -1,6 +1,6 @@
 <?php
 /**
- * Kontaktformulare: eins für die Kirchengemeinde (Auswahl Gemeindebüro mit Kopie an das Pfarramt oder nur Pfarramt) und je eins pro weiterem Bereich.
+ * Kontaktformulare: eins für die Kirchengemeinde (Auswahl Gemeindebüro mit Kopie an das Pfarramt, nur Pfarramt oder Website-Team) und je eins pro weiterem Bereich.
  * Nachrichten gehen nur per Mail hinaus. WordPress speichert sie nicht.
  */
 defined( 'ABSPATH' ) || exit;
@@ -12,6 +12,7 @@ function ekg_kontakt_empfaenger(): array {
 	$vorgabe     = array(
 		'gemeindebuero' => array( 'name' => 'Gemeindebüro', 'mail' => '', 'kopie_an' => 'pfarrer', 'bereich' => EKG_HAUPTBEREICH, 'seite' => '/kontakt/' ),
 		'pfarrer'       => array( 'name' => 'Pfarramt', 'mail' => '', 'kopie_an' => '', 'bereich' => EKG_HAUPTBEREICH, 'seite' => '/kontakt/' ),
+		'homepage'      => array( 'name' => 'Website-Team', 'mail' => '', 'kopie_an' => '', 'bereich' => EKG_HAUPTBEREICH, 'seite' => '/kontakt/' ),
 	);
 	foreach ( ekg_weitere_bereiche() as $slug => $name ) {
 		$vorgabe[ $slug ] = array( 'name' => $name, 'mail' => '', 'kopie_an' => '', 'bereich' => $slug, 'seite' => ekg_bereich_daten( $slug )['startseite'] . 'kontakt/' );
@@ -25,9 +26,18 @@ function ekg_kontakt_empfaenger(): array {
 	return $vorgabe;
 }
 
+/** Mailadressen eines Empfängers. Rückmeldungen zur Website gehen ohne eigene Adresse an alle Administratoren. @return string[] */
+function ekg_kontakt_adressen( string $slug ): array {
+	$mail = ekg_kontakt_empfaenger()[ $slug ]['mail'] ?? '';
+	if ( is_email( $mail ) ) {
+		return array( $mail );
+	}
+	return 'homepage' === $slug ? array_values( array_unique( array_filter( get_users( array( 'role' => 'administrator', 'fields' => 'user_email' ) ), 'is_email' ) ) ) : array();
+}
+
 /** Formulare und ihre möglichen Empfänger. Bei mehreren wählt die Person im Formular aus. */
 function ekg_kontakt_formulare(): array {
-	$formulare = array( 'gemeinde' => array( 'gemeindebuero', 'pfarrer' ) );
+	$formulare = array( 'gemeinde' => array( 'gemeindebuero', 'pfarrer', 'homepage' ) );
 	foreach ( array_keys( ekg_weitere_bereiche() ) as $slug ) {
 		$formulare[ $slug ] = array( $slug );
 	}
@@ -42,6 +52,9 @@ function ekg_kontakt_erlaeuterung( string $slug ): string {
 	}
 	if ( 'gemeindebuero' === $slug ) {
 		return is_email( $alle['pfarrer']['mail'] ) ? ( $alle['gemeindebuero']['hinweis'] ?: 'Ihre Nachricht geht an das Gemeindebüro, das Pfarramt erhält eine Kopie.' ) : 'Ihre Nachricht geht an das Gemeindebüro.';
+	}
+	if ( 'homepage' === $slug ) {
+		return $alle['homepage']['hinweis'] ?: 'Für Fehler auf der Website, Rückmeldungen und Wünsche dazu. Ihre Nachricht geht nur an die Personen, die die Website betreuen.';
 	}
 	return '';
 }
@@ -157,7 +170,8 @@ function ekg_kontakt_telefon( string $bereich ): string {
 function ekg_kontakt_senden( string $slug, array $w ): bool {
 	$alle = ekg_kontakt_empfaenger();
 	$an   = $alle[ $slug ];
-	if ( ! is_email( $an['mail'] ) ) {
+	$ziel = ekg_kontakt_adressen( $slug );
+	if ( ! $ziel ) {
 		return false;
 	}
 	$name = trim( preg_replace( '/[\r\n"<>,;:@\\\\]+/', ' ', $w['name'] ) );
@@ -169,7 +183,7 @@ function ekg_kontakt_senden( string $slug, array $w ): bool {
 		. '<p><strong>Von:</strong> ' . esc_html( $w['name'] ) . ' (' . esc_html( $w['mail'] ) . ')<br><strong>Betreff:</strong> ' . esc_html( $w['betreff'] ?: 'ohne Betreff' ) . '</p>'
 		. '<p style="border-left:4px solid #ebbeac;padding-left:16px;">' . nl2br( esc_html( $w['nachricht'] ) ) . '</p>'
 		. '<p style="font-size:14px;color:#4d4350;">Mit „Antworten“ schreiben Sie direkt an ' . esc_html( $w['name'] ) . '. Die Website hat die Nachricht nicht gespeichert.</p>';
-	return (bool) wp_mail( $an['mail'], 'Kontaktformular: ' . ( $w['betreff'] ?: 'Nachricht von ' . $name ), $html, $kopf );
+	return (bool) wp_mail( $ziel, 'Kontaktformular: ' . ( $w['betreff'] ?: 'Nachricht von ' . $name ), $html, $kopf );
 }
 
 function ekg_kontakt_formular( string $slug ): string {
@@ -186,11 +200,11 @@ function ekg_kontakt_formular( string $slug ): string {
 	$w      = $stand['werte'] + array( 'an' => $an, 'name' => '', 'mail' => '', 'betreff' => '', 'nachricht' => '' );
 	$fehler = $stand['fehler'];
 	$fuer   = isset( $_GET['fuer'] ) && is_string( $_GET['fuer'] ) ? mb_substr( sanitize_text_field( wp_unslash( $_GET['fuer'] ) ), 0, 80 ) : '';
-	if ( '' === $w['betreff'] && $fuer && 'pfarrer' !== $w['an'] ) {
+	if ( '' === $w['betreff'] && $fuer && ! in_array( $w['an'], array( 'pfarrer', 'homepage' ), true ) ) {
 		$w['betreff'] = 'Nachricht für ' . $fuer;
 	}
 	$kopf = '<h2 id="' . $anker . '">' . ( $mehrere ? 'Schreiben Sie uns' : 'Nachricht an: ' . esc_html( $alle[ $slug ]['name'] ) ) . '</h2>';
-	if ( array_filter( $wahl, static fn( string $s ): bool => ! is_email( $alle[ $s ]['mail'] ) ) ) {
+	if ( array_filter( $wahl, static fn( string $s ): bool => ! ekg_kontakt_adressen( $s ) ) ) {
 		return $kopf . '<p><span class="platzhalter">Dieses Formular ist noch nicht eingerichtet, eine Empfängeradresse fehlt.</span></p>';
 	}
 	if ( ( $_GET['gesendet'] ?? '' ) === $slug && ! $fehler ) {
@@ -238,7 +252,7 @@ function ekg_kontakt_formular( string $slug ): string {
 }
 
 add_action( 'init', static function (): void {
-	ekg_block( 'kontaktformular', 'Kontaktformular', 'Formular an die Kirchengemeinde (Gemeindebüro oder Pfarramt) oder an einen weiteren Bereich, zum Beispiel eine Kita.', 'email',
+	ekg_block( 'kontaktformular', 'Kontaktformular', 'Formular an die Kirchengemeinde (Gemeindebüro, Pfarramt oder Website-Team) oder an einen weiteren Bereich, zum Beispiel eine Kita.', 'email',
 		array( 'empfaenger' => array( 'type' => 'string', 'label' => 'Formular', 'enum' => array_keys( ekg_kontakt_formulare() ), 'default' => 'gemeinde' ) ),
 		static fn( array $a ): string => '<div ' . get_block_wrapper_attributes( array( 'class' => 'kasten' ) ) . '>' . ekg_kontakt_formular( $a['empfaenger'] ) . '</div>'
 	);
