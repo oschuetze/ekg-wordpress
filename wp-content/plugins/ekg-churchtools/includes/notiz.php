@@ -1,5 +1,5 @@
 <?php
-/** Erkennt Bibelstelle, Abendmahl und Taufe in der internen Notiz. Die Notiz selbst wird nicht gespeichert. */
+/** Erkennt Bibelstelle, Abendmahl, Taufe, Kinderkirche, Kirchencafé und Ankommen in Notiz und Diensten. Die Notiz selbst wird nicht gespeichert. */
 defined( 'ABSPATH' ) || exit;
 
 function ekg_ct_bibelstelle( string $text ): string {
@@ -37,6 +37,62 @@ function ekg_ct_notiz_lesen( string $notiz, string $titel = '' ): array {
 		'ekg_bibelstelle' => ekg_ct_bibelstelle( $text ),
 		'ekg_abendmahl'   => (bool) preg_match( '/' . $ohne . '\b(?:heiliges )?abendmahl/iu', $alles ),
 		'ekg_taufe'       => (bool) preg_match( '/' . $ohne . '\b(?:taufen?|taufgottesdienst|tauffest)\b/iu', $alles ),
+	);
+}
+
+/** Kommt das Angebot im Text vor? null = nein, false = ausdrücklich keines. */
+function ekg_ct_erwaehnt( string $text, string $muster ): ?bool {
+	if ( preg_match( '/\b(?:keine?|ohne) ' . $muster . '/iu', $text ) ) {
+		return false;
+	}
+	// „Krippenspiel der Kinderkirche“ ist kein Angebot neben dem Gottesdienst.
+	return preg_match( '/(?<!der )\b' . $muster . '/iu', $text ) ? true : null;
+}
+
+/**
+ * Ist einer dieser Dienste eingeplant? Es zählt der Platz im Dienstplan, auch ein noch unbesetzter.
+ * Steht statt einer Person „KEINE …“ darin, fällt das Angebot aus. Namen werden weder gespeichert noch weitergegeben.
+ *
+ * @param array<int,string> $namen Dienste aus ChurchTools, Nummer => Name
+ */
+function ekg_ct_dienst_geplant( array $ereignis, string $dienst, array $namen ): ?bool {
+	$nummern = array_keys( ekg_ct_dienste_mit_namen( $dienst, $namen ) );
+	$geplant = null;
+	foreach ( (array) ( $ereignis['eventServices'] ?? array() ) as $d ) {
+		if ( ! in_array( (int) ( $d['serviceId'] ?? 0 ), $nummern, true ) ) {
+			continue;
+		}
+		if ( empty( $d['personId'] ) && preg_match( '/\b(?:keine?r?|nicht|ohne|entfällt|fällt aus|ausfall)\b/iu', (string) ( $d['name'] ?? '' ) ) ) {
+			return false;
+		}
+		$geplant = true;
+	}
+	return $geplant;
+}
+
+/** @return array<int,string> Alle Dienste, deren Name den Suchtext enthält, zum Beispiel „Kinderkirche 1“ und „Kinderkirche 2“. */
+function ekg_ct_dienste_mit_namen( string $dienst, array $namen ): array {
+	return '' === $dienst ? array() : array_filter( $namen, static fn( $n ) => false !== mb_stripos( (string) $n, $dienst ) );
+}
+
+/**
+ * Was gibt es rund um den Gottesdienst? „Keine …“ in der Notiz gilt zuerst, dann der Dienstplan, dann eine Erwähnung in Notiz oder Titel.
+ * Zum Ankommen gibt es keinen eigenen Dienst: Der Kaffee dafür kommt vom Kirchencafé.
+ *
+ * @return array{ekg_kinderkirche:bool, ekg_kirchencafe:bool, ekg_ankommen:bool}
+ */
+function ekg_ct_angebote( array $ereignis, string $titel, array $namen ): array {
+	$o    = EKG_CT_Api::optionen();
+	$text = html_entity_decode( wp_strip_all_tags( ( $ereignis['note'] ?? '' ) . "\n" . ( $ereignis['description'] ?? '' ) . "\n" . $titel ), ENT_QUOTES | ENT_HTML5, 'UTF-8' );
+	$gibt = static function ( string $dienst, string $muster ) use ( $ereignis, $namen, $text ): bool {
+		$notiz = ekg_ct_erwaehnt( $text, $muster );
+		return false === $notiz ? false : ( ekg_ct_dienst_geplant( $ereignis, $dienst, $namen ) ?? (bool) $notiz );
+	};
+	$cafe = $gibt( $o['dienst_kirchencafe'], 'kirchen?-?caf' );
+	return array(
+		'ekg_kinderkirche' => $gibt( $o['dienst_kinderkirche'], 'kinderkirche' ),
+		'ekg_kirchencafe'  => $cafe,
+		'ekg_ankommen'     => ekg_ct_erwaehnt( $text, 'ankommen' ) ?? $cafe,
 	);
 }
 

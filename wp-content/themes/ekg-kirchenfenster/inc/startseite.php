@@ -43,7 +43,7 @@ add_action( 'init', static function (): void {
 			ekg_im_fenster( $gd['id'] );
 			$ort     = ekg_termin_ort( $gd['id'] );
 			$angaben = ekg_gottesdienst_angaben( $gd['id'] );
-			$zeile   = array_filter( array( $ort, isset( $angaben['Predigt'] ) ? 'Predigt: ' . html_entity_decode( $angaben['Predigt'], ENT_QUOTES, 'UTF-8' ) : '', isset( $angaben['Wir feiern'] ) ? 'mit ' . $angaben['Wir feiern'] : '' ) );
+			$zeile   = array_filter( array( $ort, isset( $angaben['Ankommen'] ) ? 'Ankommen ' . $angaben['Ankommen'] : '', isset( $angaben['Predigt'] ) ? 'Predigt: ' . html_entity_decode( $angaben['Predigt'], ENT_QUOTES, 'UTF-8' ) : '', isset( $angaben['Wir feiern'] ) ? 'mit ' . $angaben['Wir feiern'] : '', isset( $angaben['Taufe'] ) ? 'Taufe möglich' : '', isset( $angaben['Kinderkirche'] ) && ! str_contains( get_the_title( $gd['id'] ), 'Kinderkirche' ) ? 'Kinderkirche parallel' : '', isset( $angaben['Kirchencafé'] ) ? 'danach Kirchencafé' : '' ) );
 			$html   .= '<div class="scheibe gd"><div><p class="kopf">Nächster Gottesdienst</p>' . ekg_termin_grosser_tag( $gd ) . '</div><div><h2><a href="' . esc_url( ekg_termin_url( $gd ) ) . '">' . ekg_titel_html( $gd['id'] ) . '</a></h2><p>' . esc_html( implode( ', ', $zeile ) ) . '</p><p><a class="mehr" href="' . esc_url( home_url( '/gottesdienste/' ) ) . '">Alle Gottesdienste →</a></p></div></div>';
 		} else {
 			$html .= '<div class="scheibe gd"><p class="kopf">Gottesdienste</p><div><h2><a href="' . esc_url( home_url( '/gottesdienste/' ) ) . '">Alle Gottesdienste →</a></h2></div></div>';

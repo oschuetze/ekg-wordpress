@@ -152,6 +152,20 @@ function ekg_ct_feld_dienste( array $gewaehlt ): void {
 	echo '</td></tr>';
 }
 
+/** Dienste, an denen die Website Kinderkirche und Kirchencafé erkennt. Darunter steht, was ChurchTools dazu liefert. */
+function ekg_ct_feld_angebote(): void {
+	$o     = EKG_CT_Api::optionen();
+	$namen = array();
+	foreach ( ekg_ct_auswahl()['dienste'] as $gruppe ) {
+		$namen += $gruppe;
+	}
+	foreach ( array( 'kinderkirche' => array( 'Dienst für die Kinderkirche', 'Ist er eingeplant, steht am Gottesdienst „Kinderkirche parallel“.' ), 'kirchencafe' => array( 'Dienst für das Kirchencafé', 'Ist er eingeplant, stehen am Gottesdienst „Kirchencafé im Anschluss“ und „Ankommen vor Beginn“.' ) ) as $was => [ $titel, $hilfe ] ) {
+		$treffer = ekg_ct_dienste_mit_namen( $o[ 'dienst_' . $was ], $namen );
+		$stand   = ! $namen ? 'Nach „Verbindung prüfen“ steht hier, welche Dienste dazu passen.' : ( $treffer ? 'Gefunden: ' . implode( ', ', $treffer ) . '.' : 'Kein Dienst mit diesem Namen sichtbar. Vielleicht heißt er anders, oder dem ChurchTools-Benutzer fehlt das Recht, die Dienstgruppe zu sehen.' );
+		printf( '<tr><th><label for="ct-%1$s">%2$s</label></th><td><input type="text" class="regular-text" id="ct-%1$s" name="ct[dienst_%1$s]" value="%3$s"><p class="description">%4$s</p><p class="description">%5$s</p></td></tr>', esc_attr( $was ), esc_html( $titel ), esc_attr( $o[ 'dienst_' . $was ] ), esc_html( $hilfe . ' Ein Teil des Namens genügt. Auch noch unbesetzte Plätze zählen. Steht statt einer Person „KEINE“ darin, fällt das Angebot aus. Namen erscheinen nie auf der Website.' ), esc_html( $stand ) );
+	}
+}
+
 /** Welche Ressourcenarten sind Räume? Erst nach „Verbindung prüfen“ bekannt. */
 function ekg_ct_feld_raumarten(): void {
 	$arten = ekg_ct_auswahl()['raumarten'];
@@ -184,6 +198,7 @@ function ekg_ct_seite(): void {
 	printf( '<tr><th><label for="ct-token">Login-Token</label></th><td><input class="regular-text" id="ct-token" type="password" autocomplete="new-password" name="ct[token]" placeholder="%s"><p class="description">Token des ChurchTools-Benutzers, über den die Website liest. Am besten ein eigener Benutzer nur mit Leserechten. Einen Benutzernamen braucht es nicht, „Verbindung prüfen“ zeigt, wem der Token gehört. Er wird verschlüsselt gespeichert und nie wieder angezeigt. Bitte nicht per Mail oder Chat weitergeben.</p></td></tr>', $o['token'] ? 'gespeichert, leer lassen zum Beibehalten' : '' );
 	ekg_ct_feld_kalender( (int) $o['kalender'] );
 	ekg_ct_feld_dienste( ekg_ct_nummern( $o['dienste'] ) );
+	ekg_ct_feld_angebote();
 	ekg_ct_feld_raumarten();
 	echo '<tr><th><label for="ct-raum">Raum für neue Gottesdienste</label></th><td>';
 	wp_dropdown_categories( array( 'taxonomy' => 'raum', 'hide_empty' => false, 'name' => 'ct[raum]', 'id' => 'ct-raum', 'value_field' => 'slug', 'selected' => $o['raum'], 'show_option_none' => 'keiner', 'option_none_value' => '' ) );
@@ -224,6 +239,8 @@ add_action( 'admin_post_ekg_ct', static function (): void {
 		'kalender' => absint( $ct['kalender'] ?? 0 ),
 		'raum'     => sanitize_title( $ct['raum'] ?? '' ),
 		'dienste'  => implode( ',', ekg_ct_nummern( $ct['dienste'] ?? '' ) ),
+		'dienst_kinderkirche' => sanitize_text_field( $ct['dienst_kinderkirche'] ?? $alt['dienst_kinderkirche'] ),
+		'dienst_kirchencafe'  => sanitize_text_field( $ct['dienst_kirchencafe'] ?? $alt['dienst_kirchencafe'] ),
 		// Solange die Arten noch nicht zur Auswahl standen, bleibt eine frühere Auswahl stehen.
 		'raumarten' => ekg_ct_auswahl()['raumarten'] ? implode( ',', ekg_ct_nummern( $ct['raumarten'] ?? '' ) ) : $alt['raumarten'],
 		'monate'   => max( 1, min( 24, absint( $ct['monate'] ?? 12 ) ) ),
