@@ -275,6 +275,7 @@ function ekg_seite_einrichtung(): void {
 	echo '<div class="wrap"><h1>Einrichtung</h1>';
 	ekg_admin_hinweis();
 	ekg_profil_formular();
+	do_action( 'ekg_einrichtung' );   // Abschnitte anderer Plugins, zum Beispiel ein Link zu ihren Einstellungen
 	echo '<h2>Seitenstruktur</h2><p>Legt die Seiten der Grundstruktur und für jeden Bereich ein Menü an. Vorhandene Seiten bleiben unverändert, der Knopf lässt sich gefahrlos mehrmals drücken.</p><form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '"><input type="hidden" name="action" value="ekg_struktur">';
 	wp_nonce_field( 'ekg_struktur' );
 	submit_button( 'Seitenstruktur anlegen', 'secondary' );

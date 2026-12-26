@@ -2,6 +2,13 @@
 
 Neueste Fassung je Paket zuerst. Die Überschrift muss genau „## paket version“ lauten, die Punkte erscheinen in WordPress unter „Details der Version ansehen“ und in der Veröffentlichung auf GitHub.
 
+## ekg-social 0.4.3
+- Die Einstellungen für Facebook, Instagram und Google sind leichter zu finden: Unter „Gemeinde > Einrichtung“ steht ein Abschnitt „Social Media“ mit einem Link dorthin. Er zeigt auch, welche Konten verbunden sind. Dafür muss EKG Kern 0.19.1 installiert sein.
+- Auch im Menü „Social Media“ gibt es jetzt den Punkt „Einstellungen“.
+
+## ekg-kern 0.19.1
+- Gemeinde > Einrichtung: Andere Plugins können dort einen eigenen Abschnitt zeigen, zum Beispiel mit einem Link zu ihren Einstellungen.
+
 ## ekg-kern 0.19.0
 - Neu: Wer die Rolle „Redaktion“ hat, kann jetzt auch Veröffentlichtes ändern. Bis zur Freigabe bleibt die bisherige Fassung online. Der Weg: auf der Website unten „Diese Seite ändern“ wählen, bearbeiten und „Zur Überprüfung einreichen“.
 - Neu: Wer für den Bereich freigibt, bekommt eine Mail mit einem Link. Er führt zur Seite „Was ist neu?“, die alte und neue Fassung nebeneinander zeigt. Dort lässt sich die Änderung freigeben, in der Vorschau ansehen oder mit einer Nachricht zurückgeben.
