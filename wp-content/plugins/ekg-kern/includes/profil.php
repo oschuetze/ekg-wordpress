@@ -99,7 +99,7 @@ function ekg_gemeinde_pruefen( array $d ): array {
 		'gemeinde'    => array_keys( ekg_profil_felder() ),
 		'kanaele'     => array_keys( ekg_kanaele() ),
 		'churchtools' => array( 'url', 'kalender', 'dienste', 'raum' ),
-		'kontakt'     => array( 'gemeindebuero', 'pfarrer' ),
+		'kontakt'     => array( 'gemeindebuero', 'pfarrer', 'homepage' ),
 		'gemeindebuero' => array( 'zeiten', 'zeiten_text' ),
 	) + array_filter( $abschnitte );
 	foreach ( $felder as $abschnitt => $erlaubt ) {

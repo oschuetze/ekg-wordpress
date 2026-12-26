@@ -93,7 +93,7 @@ Je Bereich entstehen fünf Seiten (Startseite, Unsere Kita, Team, Aktuelles & Te
 
 ### `kontakt`
 
-Das Formular der Kirchengemeinde hat zwei feste Empfänger, `gemeindebuero` und `pfarrer`. Beide haben `name` (Beschriftung) und `hinweis` (Satz, wer die Nachricht bekommt). Vorgabe sind „Gemeindebüro“ und „Pfarramt“ mit passenden Sätzen. Der Hinweis beim Gemeindebüro soll die Kopie an das Pfarramt nennen.
+Das Formular der Kirchengemeinde hat drei feste Empfänger, `gemeindebuero`, `pfarrer` und `homepage` (Rückmeldungen zur Website, ab EKG Kern 0.21.0). Alle haben `name` (Beschriftung) und `hinweis` (Satz, wer die Nachricht bekommt). Vorgabe sind „Gemeindebüro“, „Pfarramt“ und „Website-Team“ mit passenden Sätzen. Der Hinweis beim Gemeindebüro soll die Kopie an das Pfarramt nennen.
 
 ### `gottesdienstformen`
 
