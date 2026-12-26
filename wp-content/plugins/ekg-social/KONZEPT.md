@@ -12,7 +12,7 @@ Zusätzlich gibt das Plugin `ekg-termine` für jeden Termin strukturierte Daten 
 
 Oben rechts im Block-Editor gibt es ein neues Symbol **„Teilen“** (Pfeil-Symbol). Es öffnet die Seitenleiste „Auf Social Media teilen“ mit fünf Bereichen:
 
-1. **Bild:** Standard ist das Beitragsbild, ein anderes lässt sich wählen. Mit einem Klick ins Bild setzt man den **wichtigsten Bildbereich** (Fokuspunkt). Darunter zeigen drei Vorschauen sofort, wie das Bild für Facebook (1,91 : 1), Google (4 : 3) und Instagram (4 : 5 oder 1 : 1) zugeschnitten wird. Der Fokuspunkt wird am Bild gespeichert und gilt überall, wo das Bild geteilt wird.
+1. **Bild:** Standard ist das Beitragsbild, ein anderes lässt sich wählen. Mit einem Klick ins Bild setzt man den **wichtigsten Bildbereich** (Fokuspunkt). Darunter zeigen drei Vorschauen sofort, wie das Bild für Facebook (1,91 : 1), Google (4 : 3) und Instagram (4 : 5 oder 1 : 1) zugeschnitten wird. Der Fokuspunkt wird am Bild gespeichert und gilt überall, wo das Bild geteilt wird. Er lässt sich auch gleich in der **Mediathek** beim Bild setzen, im Feld „Wichtigster Bildbereich“.
 2. **Facebook:** Schalter an/aus und Textfeld. Der Vorschlag lautet: Titel, bei Terminen Datum und Ort, Auszug, Link.
 3. **Instagram:** Schalter, Bildformat (Hochformat oder Quadrat), **Text im Bild** und Beitragstext.
    - Das Plugin setzt **Titel, Datum/Uhrzeit und Ort ins Bild**, in einer festen Vorlage im Kirchenfenster-Stil: oben der Hintergrund, unten eine farbige Scheibe mit Blei und zwei kleinen Scheiben rechts. Farbe wählbar: Aubergine, Magenta oder Hell (Rosé). Die Texte sind aus der Seite vorausgefüllt und lassen sich ändern. Darunter steht eine **Live-Vorschau**, genau das Bild, das gesendet wird.
@@ -142,7 +142,6 @@ Der Block erscheint nur, wenn **Beginn, Ort und Stadt** ausgefüllt sind. Ohne d
 
 - Auf die Minute genau senden. Geplantes geht beim ersten Seitenaufruf nach dem Zeitpunkt hinaus (WP-Cron), spätestens 12 Stunden danach, sonst gar nicht. Genauer wird es, wenn ein Dienst alle 5 bis 15 Minuten `/wp-cron.php` aufruft.
 - Mehrere Bilder (Karussell) und Videos/Reels.
-- Ein eingebautes Fokuspunkt-Feld in der Mediathek. Der Fokuspunkt wird in der Teilen-Seitenleiste gesetzt.
 - Einbettung ins Block-Theme: Die beiden Plugins sind eigenständig. Das spätere Theme kann den Termine-Typ übernehmen oder erweitern (Hervorheben, Kalenderfilter, Kalender-Abo).
 - **Getestet** (24.12.2026, WordPress 7.2 mit SQLite, Chromium): Aktivieren, Einstellungsseite mit Wahl des Standard-Hintergrunds, Seitenleiste mit Fokuspunkt, Vorschauen und Instagram-Live-Vorschau (aktualisiert sich bei Textänderung), Hintergrund aus der Mediathek, Formatfilter in Mediathek-Raster, -Liste und Bildauswahl-Fenster, Instagram-Bilder in allen drei Farben und beiden Formaten auch ohne Foto, Testmodus-Teilen an alle drei Kanäle, Event-JSON-LD, Weiterleitung zur Canva-Anmeldung, Abweisen einer gefälschten Canva-Rückkehr. Dazu 30 automatische Kurztests. **Nicht getestet**: echte Aufrufe bei Meta, Google und Canva, denn dafür braucht es die Zugänge der Gemeinde und eine öffentlich erreichbare Website.
 

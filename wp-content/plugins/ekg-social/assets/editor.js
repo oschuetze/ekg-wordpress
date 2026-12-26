@@ -112,6 +112,10 @@
 		return { x, y, cw, ch };
 	}
 
+	/** Zuletzt gesetzte Fokuspunkte je Bild, auch aus dem Auswahlfenster der Mediathek. */
+	const fokusStand = {};
+	const medien = () => window.wp.media && window.wp.media.model && window.wp.media.model.Attachments.all;
+
 	function Vorschau( { bild, fokus, format } ) {
 		const f = cfg.formate[ format ];
 		const w = bild.media_details && bild.media_details.width;
@@ -311,15 +315,36 @@
 		const speichernTimer = useRef();
 		useEffect( () => {
 			if ( bild ) {
-				const f = bild.meta && bild.meta.ekg_fokus;
+				const f = fokusStand[ bild.id ] || ( bild.meta && bild.meta.ekg_fokus );
 				setFokus( f && typeof f.x === 'number' ? f : { x: 0.5, y: 0.5 } );
+			}
+			// In der Mediathek geändert, während der Editor offen ist.
+			const alle = medien();
+			const uebernehmen = ( m, f ) => {
+				if ( f ) {
+					fokusStand[ m.id ] = f;
+					if ( bild && m.id === bild.id ) {
+						setFokus( f );
+					}
+				}
+			};
+			if ( alle ) {
+				alle.on( 'change:ekgFokus', uebernehmen );
+				return () => alle.off( 'change:ekgFokus', uebernehmen );
 			}
 		}, [ bild && bild.id ] );
 		const fokusAendern = ( f ) => {
 			setFokus( f );
+			fokusStand[ bild.id ] = { x: +f.x, y: +f.y };
 			clearTimeout( speichernTimer.current );
 			speichernTimer.current = setTimeout( () => {
-				saveEntityRecord( 'postType', 'attachment', { id: bild.id, meta: { ekg_fokus: { x: +f.x, y: +f.y } } } );
+				saveEntityRecord( 'postType', 'attachment', { id: bild.id, meta: { ekg_fokus: { x: +f.x, y: +f.y } } } ).then( () => {
+					// Das Auswahlfenster merkt sich seine Felder, daher dort neu laden.
+					const m = medien() && medien().get( bild.id );
+					if ( m ) {
+						m.fetch();
+					}
+				} );
 			}, 600 );
 		};
 

@@ -2,6 +2,10 @@
 
 Neueste Fassung je Paket zuerst. Die Überschrift muss genau „## paket version“ lauten, die Punkte erscheinen in WordPress unter „Details der Version ansehen“ und in der Veröffentlichung auf GitHub.
 
+## ekg-social 0.5.0
+- Neu: Der wichtigste Bildbereich lässt sich jetzt direkt in der Mediathek setzen, zum Beispiel gleich nach dem Hochladen. Bild anklicken, dann unter „Wichtigster Bildbereich“ auf die Stelle klicken, die beim Teilen sichtbar bleiben soll. Darunter steht, wie das Bild bei Facebook, Instagram und Google zugeschnitten wird.
+- Das Feld gibt es auch in jedem Fenster zur Bildauswahl. Es ist derselbe Punkt wie in der Seitenleiste „Teilen“, bereits gesetzte Punkte bleiben erhalten.
+
 ## ekg-kern 0.20.0
 - Neu: Die Seite „Gemeinde > Rollen & Rechte“ zeigt, was „Redaktion“, „Freigabe“ und Administratoren dürfen. Administratoren legen dort je Abschnitt fest, welche Rolle ihn benutzen darf, zum Beispiel Öffnungszeiten, Räume, YouTube oder Losungen.
 - Voreinstellung: Öffnungszeiten & Kontakt pflegt die „Freigabe“, alle übrigen Abschnitte sehen nur noch Administratoren.

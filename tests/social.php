@@ -178,6 +178,18 @@ $ok( empty( $l[0]['hinweis'] ) && str_starts_with( $l[1]['hinweis'], 'Änderung,
 $ok( ! in_array( $offen[1], array_column( $liste( $kita ), 'id' ), true ) && in_array( $offen[1], array_column( $liste( $team ), 'id' ), true ), 'die Redaktion sieht Eingereichtes, eine Kita nicht' );
 wp_set_current_user( $chef );
 
+// Fokuspunkt in der Mediathek
+$foto = (int) ( get_posts( array( 'post_type' => 'attachment', 'post_mime_type' => 'image', 'post_status' => 'inherit', 'numberposts' => 1, 'fields' => 'ids' ) )[0] ?? 0 );
+$fokus_vorher = metadata_exists( 'post', $foto, 'ekg_fokus' ) ? get_post_meta( $foto, 'ekg_fokus', true ) : null;
+delete_post_meta( $foto, 'ekg_fokus' );
+$fokus = static function ( array $werte ) use ( $foto ) { apply_filters( 'attachment_fields_to_save', array( 'ID' => $foto ), $werte ); return metadata_exists( 'post', $foto, 'ekg_fokus' ) ? implode( '|', EKG_Social_Images::focus( $foto ) ) : 'leer'; };
+$html  = apply_filters( 'attachment_fields_to_edit', array(), get_post( $foto ) )['ekg_fokus_x']['html'] ?? '';
+$ok( str_contains( $html, '[ekg_fokus_alt]" value="50,50"' ) && 4 === substr_count( $html, 'ekg-fokus-ausschnitt' ), 'Mediathek zeigt Fokuspunkt und vier Ausschnitte', $html );
+$ok( 'leer' === $fokus( array( 'ekg_copyright_url' => '' ) ) && 'leer' === $fokus( array( 'ekg_fokus_x' => '50', 'ekg_fokus_y' => '50', 'ekg_fokus_alt' => '50,50' ) ), 'Andere Felder speichern lässt den Fokuspunkt in Ruhe' );
+$ok( '0.2|0.75' === $fokus( array( 'ekg_fokus_x' => '20', 'ekg_fokus_y' => '75', 'ekg_fokus_alt' => '50,50' ) ), 'Fokuspunkt gespeichert', EKG_Social_Images::focus( $foto ) );
+$ok( '0.2|0.75' === $fokus( array( 'ekg_fokus_x' => 'abc', 'ekg_fokus_y' => '', 'ekg_fokus_alt' => '' ) ) && '1|0' === $fokus( array( 'ekg_fokus_x' => '140', 'ekg_fokus_y' => '-3', 'ekg_fokus_alt' => '' ) ), 'Ungültiges verworfen, Werte begrenzt' );
+null === $fokus_vorher ? delete_post_meta( $foto, 'ekg_fokus' ) : update_post_meta( $foto, 'ekg_fokus', $fokus_vorher );
+
 // Endgültig gelöscht
 $nr = EKG_Social_Planung::planen( get_post( $b ), array( 'facebook' ), $in( '+1 day' ) );
 wp_delete_post( $b, true );
