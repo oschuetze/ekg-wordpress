@@ -103,13 +103,12 @@ function ekg_termin_eintrag( array $t ): string {
 
 /** Eine Terminscheibe: großes Datum, Titel, Uhrzeit und Ort, mit Foto, wenn es eines gibt. */
 function ekg_termin_scheibe( array $t, string $klasse ): string {
-	$bild     = get_post_thumbnail_id( $t['id'] );
-	$besonder = get_post_meta( $t['id'], 'ekg_besonders', true );
-	$ort      = ekg_termin_ort( $t['id'] );
-	$serie    = ekg_termin_wiederholung( $t['id'] );
+	$bild  = get_post_thumbnail_id( $t['id'] );
+	$ort   = ekg_termin_ort( $t['id'] );
+	$serie = ekg_termin_wiederholung( $t['id'] );
 	return '<li class="' . esc_attr( ekg_termin_klasse( $t['id'], $klasse ) ) . '">'
 		. '<div class="tag" aria-hidden="true"><b>' . esc_html( ekg_datum_text( $t['beginn'], 'j' ) ) . '</b><span>' . esc_html( ekg_datum_text( $t['beginn'], 'l' ) ) . '</span><span>' . esc_html( ekg_datum_text( $t['beginn'], 'F' ) ) . '</span></div>'
-		. '<div class="was">' . ekg_termin_art_html( $t['id'] ) . ( $besonder ? '<p class="etikett">Besondere Veranstaltung</p>' : '' ) . ekg_termin_titel( $t ) . '<p><span class="sr-only">' . esc_html( ekg_datum_text( $t['beginn'], 'l, j. F Y' ) ) . ', </span>' . esc_html( ekg_termin_uhr( $t ) . ( $ort ? ', ' . $ort : '' ) ) . '</p>' . ( $serie ? '<p class="serie">' . esc_html( $serie ) . '</p>' : '' ) . '</div>'
+		. '<div class="was">' . ekg_termin_art_html( $t['id'] ) . ekg_termin_titel( $t ) . '<p><span class="sr-only">' . esc_html( ekg_datum_text( $t['beginn'], 'l, j. F Y' ) ) . ', </span>' . esc_html( ekg_termin_uhr( $t ) . ( $ort ? ', ' . $ort : '' ) ) . '</p>' . ( $serie ? '<p class="serie">' . esc_html( $serie ) . '</p>' : '' ) . '</div>'
 		. ( $bild ? '<div class="foto">' . wp_get_attachment_image( $bild, 'large', false, array( 'alt' => '', 'sizes' => '(max-width:900px) 50vw, 320px' ) ) . ekg_bildnachweis_html( $bild ) . '</div>' : '' ) . '</li>';
 }
 

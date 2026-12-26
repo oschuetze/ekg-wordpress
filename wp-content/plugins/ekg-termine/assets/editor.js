@@ -36,7 +36,7 @@
 					pflege ? el( 'a', { href: pflege, target: '_blank', rel: 'noreferrer' }, 'Räume & Adressen öffnen' ) : 'Das geht unter Gemeinde > Räume & Adressen.' ) ),
 			raeume.length > 0 && eigene && el( Notice, { status: 'info', isDismissible: false }, 'Ort und Adresse hier haben Vorrang vor dem gewählten Raum. Zum Umstellen die vier Felder leeren.' ),
 			( ! raeume.length || offen ) && el( Fragment, {},
-				el( Feld, { label: 'Ort, falls kein Raum gewählt', value: meta.ekg_ort || '', onChange: set( 'ekg_ort' ), help: 'z. B. „Rathausplatz“. Eigene Räume bitte im Kasten „Räume“ wählen.' } ),
+				el( Feld, { label: 'Ort, falls kein Raum gewählt', value: meta.ekg_ort || '', onChange: set( 'ekg_ort' ), help: 'z. B. „Rathausplatz“. Eigene Räume bitte im Kasten „Raum und Raumprüfung“ wählen.' } ),
 				el( Feld, { label: 'Straße und Hausnummer', value: meta.ekg_strasse || '', onChange: set( 'ekg_strasse' ) } ),
 				el( Feld, { label: 'PLZ', value: meta.ekg_plz || '', onChange: set( 'ekg_plz' ), inputMode: 'numeric' } ),
 				el( Feld, { label: 'Ort (Stadt)', value: meta.ekg_stadt || '', onChange: set( 'ekg_stadt' ), help: 'Nötig, damit Google den Termin als Veranstaltung zeigen kann.' } )
@@ -146,12 +146,15 @@
 		);
 	}
 
-	/* ---------- Raum ---------- */
+	/* ---------- Raum: Auswahl und darunter gleich die Prüfung. Der eigene Kasten „Räume“ von WordPress entfällt dafür. ---------- */
+	const Raumwahl = wp.editor.PostTaxonomiesHierarchicalTermSelector;
 	function Raum() {
 		const [ meta, set ] = useMeta();
 		const { id, raeume } = useSelect( ( s ) => ( { id: s( 'core/editor' ).getCurrentPostId(), raeume: s( 'core/editor' ).getEditedPostAttribute( 'raum' ) || [] } ), [] );
 		const [ erg, setErg ] = useState( null );
 		const [ laeuft, setLaeuft ] = useState( false );
+		const { removeEditorPanel } = useDispatch( 'core/editor' );
+		useEffect( () => { removeEditorPanel( 'taxonomy-panel-raum' ); }, [] );
 		const schluessel = JSON.stringify( [ raeume, meta.ekg_beginn, meta.ekg_ende, meta.ekg_serie, meta.ekg_serie_ausfall, meta.ekg_serie_zusatz, meta.ekg_ct_buchungen ] );
 		useEffect( () => {
 			if ( ! meta.ekg_beginn ) {
@@ -172,7 +175,8 @@
 		const liste = ( eintraege ) => el( 'ul', { style: { margin: '6px 0 0 16px', listStyle: 'disc' } }, eintraege.map( ( k, i ) => el( 'li', { key: i }, k.url ? el( 'a', { href: k.url, target: '_blank', rel: 'noreferrer' }, k.text ) : k.text,
 			k.buchung && el( Fragment, {}, ' ', el( Button, { variant: 'link', onClick: () => set( 'ekg_ct_buchungen' )( [ ...new Set( zugeordnet.concat( String( k.buchung ) ) ) ].join( ',' ) ) }, 'Das ist unsere Buchung' ) ) ) ) );
 
-		return el( Panel, { name: 'ekg-raum', title: 'Raumprüfung' },
+		return el( Panel, { name: 'ekg-raum', title: 'Raum und Raumprüfung' },
+			el( 'div', { style: { marginBottom: 12 } }, el( Raumwahl, { slug: 'raum' } ) ),
 			! meta.ekg_beginn && el( 'p', {}, 'Sobald Beginn und Raum gewählt sind, steht hier, ob der Raum frei ist.' ),
 			laeuft && el( Spinner ),
 			erg && erg.fehler && el( Notice, { status: 'warning', isDismissible: false }, 'Die Prüfung ist gerade nicht möglich. Speichern geht trotzdem.' ),
