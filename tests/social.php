@@ -175,7 +175,7 @@ $liste = static fn( int $wer ): array => ( static function () use ( $wer, $offen
 $l = $liste( $chef ); $neu_dabei = array_values( array_filter( $l, static fn( $e ) => in_array( $e['id'], array( $offen[0], $offen[1], $offen[4] ), true ) ) );
 $ok( 1 === count( $neu_dabei ) && $offen[1] === $neu_dabei[0]['id'] && str_contains( $neu_dabei[0]['hinweis'], 'geplant' ) && abs( time() - $neu_dabei[0]['seit'] ) < 600, 'Eingereichtes steht in der gemeinsamen Liste', $l );
 $ok( empty( $l[0]['hinweis'] ) && str_starts_with( $l[1]['hinweis'], 'Änderung, für Social Media geplant' ), 'Zeitpunkt bei anderen Inhalten, bei Änderungen vom Original', $l );
-$ok( 2 === count( $liste( $kita ) ) && 2 === count( $liste( $team ) ), 'nur für Personen, die freigeben dürfen' );
+$ok( ! in_array( $offen[1], array_column( $liste( $kita ), 'id' ), true ) && in_array( $offen[1], array_column( $liste( $team ), 'id' ), true ), 'die Redaktion sieht Eingereichtes, eine Kita nicht' );
 wp_set_current_user( $chef );
 
 // Endgültig gelöscht

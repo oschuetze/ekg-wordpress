@@ -113,7 +113,7 @@ final class EKG_Social_Beitrag {
 		}
 		unset( $e );
 		foreach ( get_posts( array( 'post_type' => self::TYP, 'post_status' => 'pending', 'numberposts' => -1 ) ) as $post ) {
-			if ( current_user_can( 'publish_post', $post->ID ) ) {
+			if ( current_user_can( 'edit_post', $post->ID ) ) {
 				$eintraege[] = array(
 					'id'       => $post->ID,
 					'titel'    => $post->post_title ?: '(ohne Titel)',
