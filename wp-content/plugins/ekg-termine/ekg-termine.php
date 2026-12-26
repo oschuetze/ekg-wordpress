@@ -2,7 +2,7 @@
 /**
  * Plugin Name:       EKG Termine
  * Description:       Termine mit Serien, Räumen, Kalender, Kalender-Abo und Gottesdienstangaben. Gibt schema.org-Event-Daten aus, damit Termine in der Google-Suche als Veranstaltung erscheinen können.
- * Version:           0.8.0
+ * Version:           0.8.1
  * Requires at least: 7.0
  * Requires Plugins:  ekg-kern
  * Requires PHP:      8.1
@@ -27,7 +27,7 @@ require_once __DIR__ . '/includes/raumadressen.php';
 require_once __DIR__ . '/includes/ical.php';
 require_once __DIR__ . '/includes/raumpruefung.php';
 
-const EKG_TERMINE_VERSION = '0.8.0';
+const EKG_TERMINE_VERSION = '0.8.1';
 
 /** Felder: Name => [Typ, Standard] */
 function ekg_termine_felder(): array {
@@ -99,6 +99,33 @@ function ekg_termine_register(): void {
 	}
 }
 add_action( 'init', 'ekg_termine_register', 9 );
+
+/** Namen und lesbare Werte der Felder für die Prüfseite von EKG Kern. */
+add_filter( 'ekg_feldnamen', static function ( array $f, callable $ja ): array {
+	$zeit = static fn( string $w ): string => $w ? ekg_datum_text( $w, 'l, j. F Y' ) . ( str_contains( $w, 'T' ) ? ', ' . ekg_uhr( substr( $w, 11, 5 ) ) . ' Uhr' : '' ) : '';
+	$tage = static fn( string $w ): string => implode( ', ', array_map( 'ekg_datum_text', array_filter( explode( ',', $w ) ) ) );
+	return $f + array(
+		'ekg_beginn'          => array( 'Beginn', $zeit ),
+		'ekg_ende'            => array( 'Ende', $zeit ),
+		'ekg_ort'             => array( 'Ort', null ),
+		'ekg_strasse'         => array( 'Straße und Hausnummer', null ),
+		'ekg_plz'             => array( 'PLZ', null ),
+		'ekg_stadt'           => array( 'Ort (Stadt)', null ),
+		'ekg_eintritt'        => array( 'Eintritt', null ),
+		'ekg_abgesagt'        => array( 'Abgesagt', $ja ),
+		'ekg_ganztags'        => array( 'Ganztägig', $ja ),
+		'ekg_besonders'       => array( 'Besondere Veranstaltung', $ja ),
+		'ekg_ausgeblendet'    => array( 'Auf der Website verbergen', $ja ),
+		'ekg_serie'           => array( 'Wiederholung', static fn( string $w ): string => $w ? ekg_serie_text( $w, ekg_heute() ) : 'nicht' ),
+		'ekg_serie_ausfall'   => array( 'Fällt aus am', $tage ),
+		'ekg_serie_zusatz'    => array( 'Zusätzlich am', $tage ),
+		'ekg_bibelstelle'     => array( 'Bibelstelle', null ),
+		'ekg_prediger'        => array( 'Predigt', null ),
+		'ekg_prediger_zeigen' => array( 'Namen auf der Website zeigen', $ja ),
+		'ekg_abendmahl'       => array( 'Abendmahl', $ja ),
+		'ekg_taufe'           => array( 'Taufe', $ja ),
+	);
+}, 10, 2 );
 
 register_activation_hook( __FILE__, static function () {
 	ekg_termine_tabelle_anlegen();

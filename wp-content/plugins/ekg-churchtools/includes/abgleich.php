@@ -45,6 +45,12 @@ add_filter( 'update_post_metadata', static function ( $ergebnis, int $id, string
 }, 10, 4 );
 add_filter( 'add_post_metadata', static fn( $ergebnis, $id, $feld ) => 'ekg_ct_id' === $feld && ! ekg_ct_im_abgleich() ? false : $ergebnis, 10, 3 );
 
+/** Die Arbeitskopie eines Gottesdienstes (EKG Kern, Änderung mit Freigabe) gilt ebenso als „aus ChurchTools“. Gespeichert ist die Nummer nur am Original, sonst träfe der Abgleich die Kopie. */
+add_filter( 'get_post_metadata', static function ( $ergebnis, int $id, string $feld, bool $einzeln ) {
+	$original = 'ekg_ct_id' === $feld && function_exists( 'ekg_aenderung_original' ) ? ekg_aenderung_original( $id ) : 0;
+	return $original ? array( (string) get_post_meta( $original, 'ekg_ct_id', true ) ) : $ergebnis;
+}, 10, 4 );
+
 add_filter( 'wp_insert_post_data', static function ( array $daten, array $roh ): array {
 	$id = (int) ( $roh['ID'] ?? 0 );
 	if ( $id && 'veranstaltung' === $daten['post_type'] && ! ekg_ct_im_abgleich() && get_post_meta( $id, 'ekg_ct_id', true ) ) {

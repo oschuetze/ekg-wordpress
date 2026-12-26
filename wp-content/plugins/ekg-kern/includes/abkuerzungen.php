@@ -38,12 +38,14 @@ function ekg_abkuerzungen(): array {
 		}
 		$neu[ $eins ]    = admin_url( 'post-new.php?post_type=' . $typ );
 		$liste[ $viele ] = admin_url( 'edit.php?post_type=' . $typ );
-		foreach ( array( 'pending' => 'Zur Freigabe', 'future' => 'Geplant' ) as $status => $wort ) {
-			$n = ekg_anzahl_mit_status( $typ, $status );
-			if ( $n ) {
-				$offen[ $wort . ': ' . ( $n > 99 ? 'über 99' : $n ) . ' ' . ( 1 === $n ? $eins : $viele ) ] = admin_url( 'edit.php?post_status=' . $status . '&post_type=' . $typ );
-			}
+		$n = ekg_anzahl_mit_status( $typ, 'future' );
+		if ( $n ) {
+			$offen[ 'Geplant: ' . ( $n > 99 ? 'über 99' : $n ) . ' ' . ( 1 === $n ? $eins : $viele ) ] = admin_url( 'edit.php?post_status=future&post_type=' . $typ );
 		}
+	}
+	$n = count( ekg_freigaben() );
+	if ( $n ) {
+		$offen = array( 'Zur Freigabe: ' . $n . ( 1 === $n ? ' Eintrag' : ' Einträge' ) => ekg_freigabe_url() ) + $offen;
 	}
 	if ( current_user_can( 'upload_files' ) ) {
 		$neu['Bild oder Datei']     = admin_url( 'media-new.php' );
@@ -84,7 +86,8 @@ function ekg_abkuerzungen_html(): string {
 	}
 	$id    = is_singular() ? get_queried_object_id() : 0;
 	$html  = '<nav class="abkuerzungen" aria-labelledby="ekg-abk"><div class="wrap"><div class="abk-kopf"><h2 id="ekg-abk">Für Mitarbeitende</h2><p>Angemeldet als ' . esc_html( wp_get_current_user()->display_name ) . '. <a href="' . esc_url( wp_logout_url( home_url( '/' ) ) ) . '">Abmelden</a></p>';
-	$html .= $id && ! is_front_page() && current_user_can( 'edit_post', $id ) ? '<a class="btn" href="' . esc_url( get_edit_post_link( $id, 'raw' ) ) . '">' . esc_html( array( 'veranstaltung' => 'Diesen Termin ändern', 'post' => 'Diese Nachricht ändern' )[ get_post_type( $id ) ] ?? 'Diese Seite ändern' ) . '</a>' : '';
+	$ziel  = ! $id || is_front_page() ? '' : ( current_user_can( 'edit_post', $id ) ? (string) get_edit_post_link( $id, 'raw' ) : ( ekg_darf_mit_freigabe_aendern( $id ) ? ekg_aendern_url( $id ) : '' ) );
+	$html .= $ziel ? '<a class="btn" href="' . esc_url( $ziel ) . '">' . esc_html( array( 'veranstaltung' => 'Diesen Termin ändern', 'post' => 'Diese Nachricht ändern' )[ get_post_type( $id ) ] ?? 'Diese Seite ändern' ) . '</a>' : '';
 	$html .= '</div><div class="abk-gruppen">';
 	foreach ( $gruppen as $titel => $links ) {
 		$html .= '<section><h3>' . esc_html( $titel ) . '</h3><ul>';

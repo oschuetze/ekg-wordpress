@@ -327,8 +327,9 @@ add_action( 'enqueue_block_editor_assets', static function (): void {
 		'funktionen'    => 'person' === $typ ? array_map( static fn( WP_Term $t ): array => array( 'id' => $t->term_id, 'name' => html_entity_decode( $t->name, ENT_QUOTES, 'UTF-8' ), 'bereich' => ekg_funktion_bereich( $t->term_id ) ), ekg_funktionen( false ) ) : array(),
 		'funktionenUrl' => 'person' === $typ && current_user_can( 'publish_posts' ) ? admin_url( 'edit-tags.php?taxonomy=funktion&post_type=person' ) : '',
 		'hervorhebbar'  => in_array( $typ, ekg_hervorhebbare_typen(), true ),
-		'kopierUrl'     => $id && in_array( $typ, ekg_kopierbar(), true ) ? html_entity_decode( ekg_kopier_url( $id ) ) : '',
+		'kopierUrl'     => $id && in_array( $typ, ekg_kopierbar(), true ) && ! ekg_aenderung_original( $id ) ? html_entity_decode( ekg_kopier_url( $id ) ) : '',
 		'nachrichtUrl'  => $id && 'veranstaltung' === $typ ? html_entity_decode( ekg_kopier_url( $id, 'post' ) ) : '',
+		'aenderung'     => ekg_aenderung_editor( (int) $id ),
 		'empfaenger'    => array_map( static fn( $s, $e ) => array( 'value' => $s, 'label' => $e['name'] ), array_keys( ekg_kontakt_empfaenger() ), ekg_kontakt_empfaenger() ),
 	) ) . ';', 'before' );
 } );

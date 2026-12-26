@@ -11,7 +11,7 @@ function ekg_raum_konflikte( int $eigene_id, array $raum_slugs, array $einzelter
 	}
 	$letzter   = end( $einzeltermine );
 	$andere    = ekg_termine_liste( array(
-		'raum' => $raum_slugs, 'ausser' => $eigene_id, 'mit_ausgeblendeten' => true, 'anzahl' => 2000,
+		'raum' => $raum_slugs, 'ausser' => array_filter( array( $eigene_id, function_exists( 'ekg_aenderung_original' ) ? ekg_aenderung_original( $eigene_id ) : 0 ) ), 'mit_ausgeblendeten' => true, 'anzahl' => 2000,
 		'von' => $einzeltermine[0]['beginn'], 'bis' => $letzter['ende'] ?: $letzter['beginn'],
 	) );
 	$bis       = static fn( array $t ): string => $t['ende'] ?: date_create_immutable( $t['beginn'], new DateTimeZone( 'UTC' ) )->modify( '+1 hour' )->format( 'Y-m-d\TH:i' );
