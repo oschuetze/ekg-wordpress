@@ -2,10 +2,14 @@
 
 Neueste Fassung je Paket zuerst. Die Überschrift muss genau „## paket version“ lauten, die Punkte erscheinen in WordPress unter „Details der Version ansehen“ und in der Veröffentlichung auf GitHub.
 
-## ekg-social 0.5.1
+## ekg-social 0.5.3
 - Die Anleitung zum Einrichten von Canva beschreibt jetzt die neue Oberfläche bei Canva, Schritt für Schritt.
 - Die Anleitung für Facebook und Instagram erklärt genauer, welche Berechtigungen die App bei Meta braucht und was bei der Meldung „Invalid Scopes“ zu tun ist.
 - Die Hinweise in den Einstellungen unter „Canva“ nennen die Stellen so, wie sie dort jetzt heißen. An bestehenden Verbindungen und Eingaben ändert sich nichts.
+
+## ekg-social 0.5.2
+- Neu: In Nachrichten, Seiten und Terminen steht in der rechten Spalte jetzt der Knopf „Auf Social Media teilen“. Er öffnet die Einstellungen für Facebook, Instagram und Google mit Text, Bild und Planung. Bisher ging das nur über das kleine Teilen-Symbol oben rechts, das leicht zu übersehen war und auf dem Handy fehlte.
+- Darunter steht, welche Konten verbunden sind. Wie bisher wird nichts von selbst gesendet, sondern erst nach „Jetzt teilen“ oder „Einplanen“.
 
 ## ekg-kern 0.21.0
 - Neu: Im Kontaktformular der Kirchengemeinde gibt es eine dritte Auswahl „Website-Team“ für Fehler auf der Website, Rückmeldungen und Wünsche dazu.

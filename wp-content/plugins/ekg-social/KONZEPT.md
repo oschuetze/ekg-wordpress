@@ -10,7 +10,7 @@ Zusätzlich gibt das Plugin `ekg-termine` für jeden Termin strukturierte Daten 
 
 ## 2. Bedienung im Editor
 
-Oben rechts im Block-Editor gibt es ein neues Symbol **„Teilen“** (Pfeil-Symbol). Es öffnet die Seitenleiste „Auf Social Media teilen“ mit fünf Bereichen:
+In der rechten Spalte des Block-Editors steht der Knopf **„Auf Social Media teilen“**, oben rechts gibt es dafür auch ein Teilen-Symbol. Beide öffnen die Seitenleiste „Auf Social Media teilen“ mit fünf Bereichen:
 
 1. **Bild:** Standard ist das Beitragsbild, ein anderes lässt sich wählen. Mit einem Klick ins Bild setzt man den **wichtigsten Bildbereich** (Fokuspunkt). Darunter zeigen drei Vorschauen sofort, wie das Bild für Facebook (1,91 : 1), Google (4 : 3) und Instagram (4 : 5 oder 1 : 1) zugeschnitten wird. Der Fokuspunkt wird am Bild gespeichert und gilt überall, wo das Bild geteilt wird. Er lässt sich auch gleich in der **Mediathek** beim Bild setzen, im Feld „Wichtigster Bildbereich“.
 2. **Facebook:** Schalter an/aus und Textfeld. Der Vorschlag lautet: Titel, bei Terminen Datum und Ort, Auszug, Link.

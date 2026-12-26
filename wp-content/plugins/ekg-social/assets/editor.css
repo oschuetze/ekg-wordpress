@@ -20,3 +20,6 @@
 .ekg-social .ekg-social-planliste { margin: 0 0 16px; }
 .ekg-social .ekg-social-planliste li { margin: 0 0 8px; padding: 8px; background: #f6f7f7; border-radius: 2px; }
 .ekg-social .ekg-social-planen .components-notice { margin: 8px 0; }
+.ekg-social-einstieg { width: 100%; }
+.ekg-social-einstieg .components-button { width: 100%; justify-content: center; margin-bottom: 8px; }
+.ekg-social-einstieg p { font-size: 12px; color: #50575e; margin: 0; }
