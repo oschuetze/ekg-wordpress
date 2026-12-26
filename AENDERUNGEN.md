@@ -2,6 +2,34 @@
 
 Neueste Fassung je Paket zuerst. Die Überschrift muss genau „## paket version“ lauten, die Punkte erscheinen in WordPress unter „Details der Version ansehen“ und in der Veröffentlichung auf GitHub.
 
+## ekg-kern 0.20.0
+- Neu: Die Seite „Gemeinde > Rollen & Rechte“ zeigt, was „Redaktion“, „Freigabe“ und Administratoren dürfen. Administratoren legen dort je Abschnitt fest, welche Rolle ihn benutzen darf, zum Beispiel Öffnungszeiten, Räume, YouTube oder Losungen.
+- Voreinstellung: Öffnungszeiten & Kontakt pflegt die „Freigabe“, alle übrigen Abschnitte sehen nur noch Administratoren.
+- Passwörter, Mailversand, Benutzer und Updates bleiben immer bei den Administratoren. Das lässt sich nicht umstellen.
+- Die Rollen, die WordPress mitbringt („Redakteur“, „Autor“, „Mitarbeiter“, „Abonnent“), verschwinden aus der Auswahl. Hat noch jemand eine davon, bleibt sie bestehen, bis die Person eine andere Rolle bekommt. Wer das ist, steht auf der neuen Seite.
+
+## ekg-termine 0.8.2
+- „Räume & Adressen“ sehen in der Voreinstellung nur noch Administratoren. Mit EKG Kern 0.20.0 lässt sich das unter „Gemeinde > Rollen & Rechte“ ändern.
+
+## ekg-youtube 1.0.4
+- „YouTube“ sehen in der Voreinstellung nur noch Administratoren, auch die Zuordnung der Videos zu Gottesdiensten. Mit EKG Kern 0.20.0 lässt sich das unter „Gemeinde > Rollen & Rechte“ ändern.
+
+## ekg-losungen 1.0.4
+- „Losungen“ sehen in der Voreinstellung nur noch Administratoren. Mit EKG Kern 0.20.0 lässt sich das unter „Gemeinde > Rollen & Rechte“ ändern.
+
+## ekg-push 1.1.1
+- Die Übersicht „Push-Nachrichten“ sehen in der Voreinstellung nur noch Administratoren. Mit EKG Kern 0.20.0 lässt sich das unter „Gemeinde > Rollen & Rechte“ ändern. Verschicken geht im Editor wie bisher.
+
+## ekg-spenden 1.0.2
+- Mit EKG Kern 0.20.0 lässt sich unter „Gemeinde > Rollen & Rechte“ festlegen, wer die Angaben zu Spenden pflegt. Voreingestellt sind wie bisher nur Administratoren.
+
+## ekg-newsletter 1.0.1
+- Bei den Listen steht jetzt dabei, dass mehrere Personen für einen Newsletter zuständig sein können.
+- Mit EKG Kern 0.20.0 lässt sich unter „Gemeinde > Rollen & Rechte“ festlegen, wer Listen und Zuständige verwaltet. Voreingestellt sind wie bisher nur Administratoren.
+
+## ekg-anmeldung 1.1.2
+- Mit EKG Kern 0.20.0 lässt sich unter „Gemeinde > Rollen & Rechte“ festlegen, wer die Absender für Anmeldungen einträgt. Voreingestellt sind wie bisher nur Administratoren.
+
 ## ekg-social 0.4.3
 - Die Einstellungen für Facebook, Instagram und Google sind leichter zu finden: Unter „Gemeinde > Einrichtung“ steht ein Abschnitt „Social Media“ mit einem Link dorthin. Er zeigt auch, welche Konten verbunden sind. Dafür muss EKG Kern 0.19.1 installiert sein.
 - Auch im Menü „Social Media“ gibt es jetzt den Punkt „Einstellungen“.

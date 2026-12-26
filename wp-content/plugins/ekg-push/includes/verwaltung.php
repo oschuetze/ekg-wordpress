@@ -11,8 +11,15 @@ add_action( 'enqueue_block_editor_assets', static function (): void {
 	wp_add_inline_script( 'ekg-push-editor', 'window.ekgPush = ' . wp_json_encode( array( 'heute' => ekg_heute() ) ) . ';', 'before' );
 } );
 
+/** Wer darf die Übersicht öffnen? Festgelegt unter Gemeinde > Rollen & Rechte. Verschicken darf im Editor, wer veröffentlicht. Vor EKG Kern 0.20.0 nur Administratoren. */
+function ekg_push_darf_verwalten(): bool {
+	return current_user_can( function_exists( 'ekg_abschnitt_recht' ) ? ekg_abschnitt_recht( 'push' ) : 'manage_options' );
+}
+
+add_filter( 'ekg_abschnitte', static fn( array $a ): array => $a + array( 'push' => array( 'name' => 'Push-Nachrichten', 'text' => 'Übersicht der angemeldeten Geräte und der verschickten Nachrichten. Verschicken geht im Editor, dafür reicht das Recht zum Veröffentlichen.', 'seite' => 'ekg-push' ) ) );
+
 add_action( 'admin_menu', static function (): void {
-	add_submenu_page( 'ekg', 'Push-Nachrichten', 'Push-Nachrichten', 'ekg_zeiten_pflegen', 'ekg-push', 'ekg_push_verwaltung' );
+	add_submenu_page( 'ekg', 'Push-Nachrichten', 'Push-Nachrichten', function_exists( 'ekg_abschnitt_recht' ) ? ekg_abschnitt_recht( 'push' ) : 'manage_options', 'ekg-push', 'ekg_push_verwaltung' );
 }, 14 );
 
 add_filter( 'ekg_hinweistexte', static fn( array $t ): array => $t + array( 'push_neu' => 'Der neue Schlüssel ist angelegt. Alle Geräte müssen sich neu anmelden.' ) );
@@ -81,7 +88,7 @@ add_action( 'admin_post_ekg_push_neu', static function (): void {
 } );
 
 add_filter( 'ekg_abkuerzungen', static function ( array $a ): array {
-	if ( current_user_can( 'ekg_zeiten_pflegen' ) ) {
+	if ( ekg_push_darf_verwalten() ) {
 		$a['Ansehen & ändern']['Push-Nachrichten'] = admin_url( 'admin.php?page=ekg-push' );
 	}
 	return $a;

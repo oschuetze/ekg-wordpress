@@ -3,12 +3,15 @@
 defined( 'ABSPATH' ) || exit;
 
 add_action( 'admin_menu', static function (): void {
-	add_submenu_page( 'ekg', 'Losungen', 'Losungen', 'ekg_zeiten_pflegen', 'ekg-losungen', 'ekg_losungen_seite' );
+	add_submenu_page( 'ekg', 'Losungen', 'Losungen', function_exists( 'ekg_abschnitt_recht' ) ? ekg_abschnitt_recht( 'losungen' ) : 'manage_options', 'ekg-losungen', 'ekg_losungen_seite' );
 }, 11 );
 
+/** Wer darf hier hinein? Festgelegt unter Gemeinde > Rollen & Rechte. Vor EKG Kern 0.20.0 nur Administratoren. */
 function ekg_losungen_darf(): bool {
-	return current_user_can( 'ekg_zeiten_pflegen' ) && in_array( EKG_HAUPTBEREICH, ekg_bereiche_der_person( get_current_user_id() ), true );
+	return current_user_can( function_exists( 'ekg_abschnitt_recht' ) ? ekg_abschnitt_recht( 'losungen' ) : 'manage_options' );
 }
+
+add_filter( 'ekg_abschnitte', static fn( array $a ): array => $a + array( 'losungen' => array( 'name' => 'Losungen', 'text' => 'Den neuen Jahrgang holen oder hochladen.', 'seite' => 'ekg-losungen' ) ) );
 
 function ekg_losungen_seite(): void {
 	echo '<div class="wrap"><h1>Die Losungen</h1>';

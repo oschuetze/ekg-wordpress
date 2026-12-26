@@ -2,8 +2,15 @@
 /** Gemeinde > Spenden */
 defined( 'ABSPATH' ) || exit;
 
+/** Wer darf hier hinein? Festgelegt unter Gemeinde > Rollen & Rechte. Vor EKG Kern 0.20.0 nur Administratoren. */
+function ekg_spenden_darf(): bool {
+	return current_user_can( function_exists( 'ekg_abschnitt_recht' ) ? ekg_abschnitt_recht( 'spenden' ) : 'manage_options' );
+}
+
+add_filter( 'ekg_abschnitte', static fn( array $a ): array => $a + array( 'spenden' => array( 'name' => 'Spenden', 'text' => 'Bankverbindung und Spendenformular.', 'seite' => 'ekg-spenden' ) ) );
+
 add_action( 'admin_menu', static function (): void {
-	add_submenu_page( 'ekg', 'Spenden', 'Spenden', 'manage_options', 'ekg-spenden', 'ekg_spenden_seite' );
+	add_submenu_page( 'ekg', 'Spenden', 'Spenden', function_exists( 'ekg_abschnitt_recht' ) ? ekg_abschnitt_recht( 'spenden' ) : 'manage_options', 'ekg-spenden', 'ekg_spenden_seite' );
 }, 12 );
 
 add_filter( 'ekg_hinweistexte', static fn( array $t ): array => $t + array(
@@ -30,7 +37,7 @@ function ekg_spenden_seite(): void {
 
 add_action( 'admin_post_ekg_spenden', static function (): void {
 	check_admin_referer( 'ekg_spenden' );
-	if ( ! current_user_can( 'manage_options' ) ) {
+	if ( ! ekg_spenden_darf() ) {
 		wp_die( 'Keine Berechtigung.' );
 	}
 	$ein    = (array) ( wp_unslash( $_POST )['spenden'] ?? array() );

@@ -65,12 +65,15 @@ function ekg_termin_adresse( int $id ): array {
 /* ---------- Gemeinde > Räume & Adressen ---------- */
 
 add_action( 'admin_menu', static function (): void {
-	add_submenu_page( 'ekg', 'Räume & Adressen', 'Räume & Adressen', 'ekg_zeiten_pflegen', 'ekg-raeume', 'ekg_seite_raeume' );
+	add_submenu_page( 'ekg', 'Räume & Adressen', 'Räume & Adressen', function_exists( 'ekg_abschnitt_recht' ) ? ekg_abschnitt_recht( 'raeume' ) : 'manage_options', 'ekg-raeume', 'ekg_seite_raeume' );
 }, 10 );
 
+/** Wer darf hier hinein? Festgelegt unter Gemeinde > Rollen & Rechte. Vor EKG Kern 0.20.0 nur Administratoren. */
 function ekg_raeume_darf(): bool {
-	return current_user_can( 'ekg_zeiten_pflegen' ) && in_array( EKG_HAUPTBEREICH, ekg_bereiche_der_person( get_current_user_id() ), true );
+	return current_user_can( function_exists( 'ekg_abschnitt_recht' ) ? ekg_abschnitt_recht( 'raeume' ) : 'manage_options' );
 }
+
+add_filter( 'ekg_abschnitte', static fn( array $a ): array => $a + array( 'raeume' => array( 'name' => 'Räume & Adressen', 'text' => 'An welcher Adresse ein Raum liegt.', 'seite' => 'ekg-raeume' ) ) );
 
 add_filter( 'ekg_abkuerzungen', static function ( array $gruppen ): array {
 	if ( ekg_raeume_darf() ) {

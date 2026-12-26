@@ -118,7 +118,7 @@ function ekg_bloecke_startwert( $angabe ): array {
 }
 
 add_action( 'admin_menu', static function (): void {
-	add_submenu_page( 'ekg', 'Blöcke im Editor', 'Blöcke im Editor', 'manage_options', 'ekg-bloecke', 'ekg_seite_bloecke' );
+	add_submenu_page( 'ekg', 'Blöcke im Editor', 'Blöcke im Editor', ekg_abschnitt_recht( 'bloecke' ), 'ekg-bloecke', 'ekg_seite_bloecke' );
 }, 11 );
 
 function ekg_seite_bloecke(): void {
@@ -166,7 +166,7 @@ function ekg_seite_bloecke(): void {
 
 add_action( 'admin_post_ekg_bloecke', static function (): void {
 	check_admin_referer( 'ekg_bloecke' );
-	if ( ! current_user_can( 'manage_options' ) ) {
+	if ( ! ekg_darf_abschnitt( 'bloecke' ) ) {
 		wp_die( 'Keine Berechtigung.' );
 	}
 	$ab = isset( $_POST['zuruecksetzen'] ) ? array() : ekg_bloecke_abweichungen( wp_unslash( $_POST['bloecke'] ?? array() ) );

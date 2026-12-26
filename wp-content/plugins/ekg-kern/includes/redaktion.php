@@ -18,15 +18,11 @@ function ekg_rollen_anlegen(): void {
 	$freigabe  = $redaktion + array_fill_keys( array(
 		'publish_posts', 'edit_published_posts', 'delete_published_posts', 'delete_others_posts', 'edit_private_posts', 'read_private_posts',
 		'publish_pages', 'edit_published_pages', 'delete_pages', 'delete_published_pages', 'delete_others_pages', 'edit_private_pages', 'read_private_pages',
-		'ekg_zeiten_pflegen',
 	), true );
 	remove_role( 'ekg_redaktion' );
 	remove_role( 'ekg_freigabe' );
 	add_role( 'ekg_redaktion', 'Redaktion', $redaktion );
 	add_role( 'ekg_freigabe', 'Freigabe', $freigabe );
-	foreach ( array( 'administrator', 'editor' ) as $rolle ) {
-		get_role( $rolle )?->add_cap( 'ekg_zeiten_pflegen' );
-	}
 }
 
 /** Nur die beiden eigenen Rollen sind auf Bereiche beschränkt. */

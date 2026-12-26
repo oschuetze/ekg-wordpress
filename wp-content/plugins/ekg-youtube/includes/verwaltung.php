@@ -2,12 +2,15 @@
 /** Gemeinde > YouTube: Einrichtung, offene Zuordnungen und alle Videos. */
 defined( 'ABSPATH' ) || exit;
 
+/** Wer darf hier hinein? Festgelegt unter Gemeinde > Rollen & Rechte. Vor EKG Kern 0.20.0 nur Administratoren. */
 function ekg_youtube_darf(): bool {
-	return current_user_can( 'ekg_zeiten_pflegen' ) && in_array( EKG_HAUPTBEREICH, ekg_bereiche_der_person( get_current_user_id() ), true );
+	return current_user_can( function_exists( 'ekg_abschnitt_recht' ) ? ekg_abschnitt_recht( 'youtube' ) : 'manage_options' );
 }
 
+add_filter( 'ekg_abschnitte', static fn( array $a ): array => $a + array( 'youtube' => array( 'name' => 'YouTube', 'text' => 'Videos abrufen und Gottesdiensten zuordnen. Kanal und Schlüssel bleiben bei der Administration.', 'seite' => 'ekg-youtube' ) ) );
+
 add_action( 'admin_menu', static function (): void {
-	add_submenu_page( 'ekg', 'YouTube', 'YouTube', 'ekg_zeiten_pflegen', 'ekg-youtube', 'ekg_youtube_seite' );
+	add_submenu_page( 'ekg', 'YouTube', 'YouTube', function_exists( 'ekg_abschnitt_recht' ) ? ekg_abschnitt_recht( 'youtube' ) : 'manage_options', 'ekg-youtube', 'ekg_youtube_seite' );
 }, 13 );
 
 add_filter( 'ekg_hinweistexte', static fn( array $t ): array => $t + array(

@@ -2,7 +2,7 @@
 /**
  * Plugin Name:       EKG Losungen
  * Description:       Zeigt jeden Tag Losung und Lehrtext der Herrnhuter Brüdergemeine. Der ganze Jahrgang liegt auf dem eigenen Server, ein täglicher Abruf ist nicht nötig.
- * Version:           1.0.3
+ * Version:           1.0.4
  * Requires at least: 7.0
  * Requires Plugins:  ekg-kern
  * Requires PHP:      8.1
@@ -15,7 +15,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-const EKG_LOSUNGEN_VERSION = '1.0.3';
+const EKG_LOSUNGEN_VERSION = '1.0.4';
 
 /** Lädt das Plugin erst, wenn alles Nötige da ist. Mit einem zu alten EKG Kern bliebe sonst die ganze Website stehen. */
 $ekg_laden = static function (): void {

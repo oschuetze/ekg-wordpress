@@ -4,7 +4,7 @@
  *
  * - Schreiben und versenden dürfen nur die Personen, die bei der Liste eingetragen sind, auch die Administration nicht automatisch.
  * - Ohne zuständige Person ist eine Liste aus, auch wenn der Haken gesetzt ist (zum Beispiel nach dem Löschen eines Kontos).
- * - Abonnenten sehen die Zuständigen und die Administration.
+ * - Abonnenten sehen die Zuständigen und wer die Listen verwaltet, in der Voreinstellung die Administration.
  */
 defined( 'ABSPATH' ) || exit;
 
@@ -39,8 +39,15 @@ function ekg_nl_darf( string $liste, int $person = 0 ): bool {
 	return $person && in_array( $person, ekg_nl_zustaendige( ekg_nl_listen()[ $liste ] ?? ekg_nl_vorgabe() ), true );
 }
 
+/** Darf Listen anlegen, Zuständige eintragen und Adressen verwalten. Festgelegt unter Gemeinde > Rollen & Rechte, vor EKG Kern 0.20.0 nur Administratoren. */
+function ekg_nl_verwaltet( int $person = 0 ): bool {
+	return user_can( $person ?: get_current_user_id(), function_exists( 'ekg_abschnitt_recht' ) ? ekg_abschnitt_recht( 'newsletter' ) : 'manage_options' );
+}
+
+add_filter( 'ekg_abschnitte', static fn( array $a ): array => $a + array( 'newsletter' => array( 'name' => 'Newsletter-Listen', 'text' => 'Listen anlegen, Zuständige eintragen, Adressen der Abonnenten verwalten. Schreiben dürfen trotzdem nur die Zuständigen.', 'seite' => 'ekg-newsletter-listen', 'menue' => 'ekg-newsletter' ) ) );
+
 function ekg_nl_darf_abos( string $liste ): bool {
-	return isset( ekg_nl_listen()[ $liste ] ) && ( ekg_nl_darf( $liste ) || current_user_can( 'manage_options' ) );
+	return isset( ekg_nl_listen()[ $liste ] ) && ( ekg_nl_darf( $liste ) || ekg_nl_verwaltet() );
 }
 
 /** Rechte entstehen allein aus der Zuständigkeit. „ekg_newsletter“ öffnet das Menü. */
@@ -51,7 +58,7 @@ add_filter( 'user_has_cap', static function ( array $hat, array $verlangt, array
 	}
 	$zustaendig = ! empty( $hat['edit_posts'] ) && array_filter( ekg_nl_listen(), static fn( array $l ): bool => in_array( $person->ID, array_map( 'intval', $l['personen'] ), true ) );
 	foreach ( $meine as $recht ) {
-		$hat[ $recht ] = $zustaendig || ( 'ekg_newsletter' === $recht && ! empty( $hat['manage_options'] ) );
+		$hat[ $recht ] = $zustaendig || ( 'ekg_newsletter' === $recht && ekg_nl_verwaltet( $person->ID ) );
 	}
 	return $hat;
 }, 10, 4 );

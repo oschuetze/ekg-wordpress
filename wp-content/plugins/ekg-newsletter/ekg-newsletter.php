@@ -2,7 +2,7 @@
 /**
  * Plugin Name:       EKG Newsletter
  * Description:       Newsletter mit festen Zuständigen je Liste: Anmeldung mit Bestätigung per Mail, Ausgaben im normalen Editor, Testmail, Versand in Paketen, Abmeldelink in jeder Mail. Keine Auswertung von Öffnungen oder Klicks.
- * Version:           1.0.0
+ * Version:           1.0.1
  * Requires at least: 7.0
  * Requires Plugins:  ekg-kern
  * Requires PHP:      8.1
@@ -13,7 +13,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-const EKG_NEWSLETTER_VERSION = '1.0.0';
+const EKG_NEWSLETTER_VERSION = '1.0.1';
 
 /** Lädt das Plugin erst, wenn alles Nötige da ist. Mit einem zu alten EKG Kern bliebe sonst die ganze Website stehen. */
 $ekg_laden = static function (): void {
