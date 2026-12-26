@@ -33,6 +33,14 @@ require_once __DIR__ . '/inc/kopf.php';
 require_once __DIR__ . '/inc/startseite.php';
 require_once __DIR__ . '/inc/listen.php';
 
+/** In Überschriften darf die Zeile nach einem Schrägstrich umbrechen, sonst reißt „Jugendreferent/Jugendreferentin“ auf dem Handy mitten im Wort. */
+add_filter( 'render_block', static function ( string $html, array $block ): string {
+	if ( ! str_starts_with( (string) $block['blockName'], 'ekg/' ) && 'core/heading' !== $block['blockName'] ) {
+		return $html;
+	}
+	return preg_replace_callback( '~<h([1-4])\b.*?</h\1>~su', static fn( array $m ): string => preg_replace( '~(?<=\pL)/(?=\pL)(?![^<]*>)~u', '/<wbr>', $m[0] ), $html ) ?? $html;
+}, 10, 2 );
+
 /** Keine Verbindung zu fremden Servern: Emojis und Avatare kämen sonst von wordpress.org. */
 add_action( 'init', static function (): void {
 	remove_action( 'wp_head', 'print_emoji_detection_script', 7 );
