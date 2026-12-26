@@ -235,6 +235,7 @@ $oben = preg_match( '/<div class="fensterbereich">.*?<\/main>/s', $html, $x ) &&
 $soll = array_map( static fn( $t ) => get_the_title( $t['id'] ), ekg_besondere_termine( 'kirchengemeinde', 3 ) );
 $ok( 3 === count( $oben ) && $oben === $soll, 'Fenster zeigt die nächsten drei besonderen Veranstaltungen', array( $oben, $soll ) );
 $ok( (bool) array_intersect( $oben, $next ), 'Veranstaltungen aus dem Fenster stehen auch in den nächsten Terminen', array( $oben, $next ) );
+$ok( $next && ! str_contains( $html, 'Besondere Veranstaltung</p>' ) && str_contains( $seite( '/termine/' ), 'Besondere Veranstaltung</p>' ), 'Hinweis „Besondere Veranstaltung“ nur im Kalender' );
 $ok( ! array_intersect( $oben, $vor ), '„Darauf freuen wir uns“ wiederholt das Fenster nicht', array( $oben, $vor ) );
 $ok( $vor && ! array_intersect( $vor, $next ) && count( $vor ) === count( array_unique( $vor ) ), '„Darauf freuen wir uns“ wiederholt nichts', array( $next, $vor ) );
 /* Abgesagte Termine: nicht auf der Startseite, im Kalender nur auf Wunsch */

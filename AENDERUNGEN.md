@@ -2,6 +2,9 @@
 
 Neueste Fassung je Paket zuerst. Die Überschrift muss genau „## paket version“ lauten, die Punkte erscheinen in WordPress unter „Details der Version ansehen“ und in der Veröffentlichung auf GitHub.
 
+## ekg-termine 0.10.1
+- Unter „Was als Nächstes kommt“ steht der Hinweis „Besondere Veranstaltung“ nicht mehr. Im Kalender bleibt er.
+
 ## ekg-kirchenfenster 0.10.0
 - Neu: Oben auf der Startseite stehen jetzt bis zu drei besondere Veranstaltungen gleich groß neben dem nächsten Gottesdienst. Bisher war dort nur die nächste zu sehen.
 - Gibt es nur eine besondere Veranstaltung, sieht der Kopfbereich aus wie bisher. Ab der vierten stehen sie unter „Darauf freuen wir uns“.
