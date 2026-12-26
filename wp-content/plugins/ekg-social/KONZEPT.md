@@ -119,16 +119,25 @@ So funktioniert es technisch:
 
 Canva wird **pro Person** verbunden. Canva-Bearbeitungslinks gelten nämlich nur für das Konto, das das Design angelegt hat. Die Designs landen in den „Projekten“ dieser Person in Canva. Die Links gelten 30 Tage. Danach legt „In Canva gestalten“ ein neues Design an.
 
-Einrichtung, einmalig, etwa 20 Minuten:
-1. Im Canva-Konto die **Zwei-Faktor-Anmeldung** einschalten. Ohne sie lässt Canva keine Integration anlegen.
-2. Auf [canva.com/developers](https://www.canva.com/developers/) → **Integrationen** → **Integration erstellen**. Typ **„Öffentlich“ (Public)**. „Privat“ gibt es nur mit Canva Enterprise. Name z. B. „Website der Kirchengemeinde“.
-3. **Client-ID** kopieren und ein **Client-Secret** erzeugen. Das Secret wird nur einmal angezeigt. Beides in WordPress unter Einstellungen → Social Media eintragen.
-4. Unter **Scopes** anhaken: `asset:read`, `asset:write`, `design:meta:read`, `design:content:read`, `design:content:write`, `profile:read`.
-5. Unter **Authentication → Redirect URLs** die Weiterleitungs-URL aus WordPress eintragen: `https://ihre-gemeinde.de/wp-json/ekg-social/v1/canva/oauth`.
-6. Unter **Return navigation** einschalten und die Rückkehr-URL eintragen: `https://ihre-gemeinde.de/wp-json/ekg-social/v1/canva/rueckkehr`.
-7. In WordPress **„Mit Canva verbinden“** klicken, entweder in den Einstellungen oder in der Teilen-Seitenleiste.
+Einrichtung, einmalig, etwa 20 Minuten (Stand Dezember 2026, nach der [Anleitung von Canva](https://www.canva.dev/docs/connect/creating-integrations/); einzelne deutsche Bezeichnungen können abweichen):
+1. Unter [canva.com/developers/apps](https://www.canva.com/developers/apps) mit dem Canva-Konto anmelden und **„App erstellen“** wählen. Verlangt Canva dabei die Zwei-Faktor-Anmeldung, zuerst im Canva-Konto einschalten.
+2. Bei „Wie wird deine App auf Canva zugreifen?“ **„Nutzer melden sich bei Canva an“** wählen. „Canva-APIs ohne Benutzeranmeldung verwenden“ passt nicht zu diesem Plugin und wird nach Verbrauch abgerechnet. Die Auswahl lässt sich später nicht mehr ändern.
+3. **App-Name** eintragen, höchstens 18 Zeichen, z. B. „Gemeinde-Website“.
+4. Bei der Frage, wer die App nutzen darf, **„Alle auf Canva“ (Anyone on Canva)** wählen. Eine App nur für das eigene Team gibt es nur mit Canva Enterprise. Dann die App erstellen.
+5. Links **„Outside Canva“** öffnen und auf **„Start integrating“** klicken. Erst danach erscheinen die folgenden Abschnitte. **„Canva REST APIs“** muss eingeschaltet sein.
+6. **Credentials:** Client-ID kopieren und das Client-Secret erzeugen. Das Secret wird nur einmal angezeigt. Beides in WordPress unter Einstellungen → Social Media bei „Canva“ eintragen und speichern.
+7. **Scopes** anhaken:
+   - `design:content`: Lesen und Schreiben
+   - `design:meta`: Lesen
+   - `asset`: Lesen und Schreiben
+   - `profile`: Lesen
+8. **Redirect URLs:** Bei „URL 1“ die Weiterleitungs-URL aus WordPress eintragen: `https://ihre-gemeinde.de/wp-json/ekg-social/v1/canva/oauth`.
+9. **Return navigation** einschalten und die Rückkehr-URL aus WordPress eintragen: `https://ihre-gemeinde.de/wp-json/ekg-social/v1/canva/rueckkehr`.
+10. In WordPress **„Mit Canva verbinden“** klicken, entweder in den Einstellungen oder in der Teilen-Seitenleiste.
 
-**Offene Frage zur Freigabe:** Öffentliche Integrationen werden von Canva geprüft, bevor *alle* Canva-Nutzer sie verwenden dürfen. Ob das Team schon vor dieser Prüfung mitmachen darf, konnte ich in der Canva-Dokumentation nicht sicher klären. Sicher geht es für die Person, die die Integration angelegt hat. Wenn andere Teammitglieder beim Verbinden abgewiesen werden, gibt es zwei Wege: die Integration bei Canva zur Prüfung einreichen (vorher die lokale Test-URL entfernen) oder in WordPress mit dem gemeinsamen Canva-Zugang der Gemeinde verbinden.
+Zieht die Website auf eine andere Adresse um, müssen die beiden URLs aus Schritt 8 und 9 bei Canva angepasst werden.
+
+**Offene Frage zur Freigabe:** Zum Verbinden des eigenen Kontos muss die App nicht bei Canva zur Prüfung eingereicht werden. Ob auch andere aus dem Team sie ohne diese Prüfung nutzen können, geht aus der Canva-Dokumentation nicht hervor. Wenn andere beim Verbinden abgewiesen werden, gibt es zwei Wege: die App bei Canva zur Prüfung einreichen (vorher die lokale Test-URL entfernen) oder in WordPress mit dem gemeinsamen Canva-Zugang der Gemeinde verbinden.
 
 Grenzen: Ein Design je Kanal und Beitrag. Exportiert wird nur die erste Seite. Premium-Elemente, für die die Lizenz fehlt, lassen den Export scheitern. Mit dem Nonprofit-Konto ist das selten. Canva erlaubt pro Person 20 Design-Anlagen pro Minute und 500 Exporte pro Tag, für 1–2 Posts pro Woche mehr als genug.
 

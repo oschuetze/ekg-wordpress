@@ -242,7 +242,7 @@ final class EKG_Social_Settings {
 				</table>
 
 				<h2>Canva</h2>
-				<p>Damit lassen sich die Bilder pro Kanal in Canva gestalten (Text aufs Bild, Vorlagen, KI-Bilder) und fertig zurückholen. Braucht eine eigene Canva-Integration. Anleitung: <code>KONZEPT.md</code> im Plugin-Ordner, Abschnitt 6.</p>
+				<p>Damit lassen sich die Bilder pro Kanal in Canva gestalten (Text aufs Bild, Vorlagen, KI-Bilder) und fertig zurückholen. Braucht eine eigene Canva-App. Anleitung: <code>KONZEPT.md</code> im Plugin-Ordner, Abschnitt 6.</p>
 				<table class="form-table" role="presentation">
 					<tr>
 						<th scope="row"><label for="ekg-c-id">Client-ID</label></th>
@@ -255,12 +255,12 @@ final class EKG_Social_Settings {
 					<tr>
 						<th scope="row">Weiterleitungs-URL</th>
 						<td><code><?php echo esc_html( EKG_Social_Canva::oauth_url() ); ?></code>
-							<p class="description">In der Canva-Integration unter „Authentication → Redirect URLs“ eintragen.</p></td>
+							<p class="description">In der Canva-App unter „Outside Canva“ bei „Redirect URLs“ als „URL 1“ eintragen.</p></td>
 					</tr>
 					<tr>
 						<th scope="row">Rückkehr-URL</th>
 						<td><code><?php echo esc_html( EKG_Social_Canva::return_url() ); ?></code>
-							<p class="description">Unter „Return navigation“ einschalten und hier eintragen. Dann zeigt Canva oben einen Knopf „Zurück zur Website“.</p></td>
+							<p class="description">Ebenfalls unter „Outside Canva“ die „Return navigation“ einschalten und diese Adresse dort eintragen. Dann zeigt Canva oben einen Knopf „Zurück zur Website“.</p></td>
 					</tr>
 				</table>
 

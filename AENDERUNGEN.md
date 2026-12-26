@@ -2,6 +2,10 @@
 
 Neueste Fassung je Paket zuerst. Die Überschrift muss genau „## paket version“ lauten, die Punkte erscheinen in WordPress unter „Details der Version ansehen“ und in der Veröffentlichung auf GitHub.
 
+## ekg-social 0.5.1
+- Die Anleitung zum Einrichten von Canva beschreibt jetzt die neue Oberfläche bei Canva, Schritt für Schritt.
+- Die Hinweise in den Einstellungen unter „Canva“ nennen die Stellen so, wie sie dort jetzt heißen. An bestehenden Verbindungen und Eingaben ändert sich nichts.
+
 ## ekg-kern 0.21.0
 - Neu: Im Kontaktformular der Kirchengemeinde gibt es eine dritte Auswahl „Website-Team“ für Fehler auf der Website, Rückmeldungen und Wünsche dazu.
 - Diese Nachrichten gehen an alle Administratoren der Website. Soll stattdessen ein bestimmtes Postfach sie bekommen, tragen Sie es unter „Gemeinde > Formulare & Mail“ ein. Dort lassen sich auch der Name und der Hinweis ändern.
