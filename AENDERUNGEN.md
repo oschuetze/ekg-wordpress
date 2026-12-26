@@ -2,6 +2,11 @@
 
 Neueste Fassung je Paket zuerst. Die Überschrift muss genau „## paket version“ lauten, die Punkte erscheinen in WordPress unter „Details der Version ansehen“ und in der Veröffentlichung auf GitHub.
 
+## ekg-social 0.5.7
+- Die Anleitung zum Einrichten von Canva beschreibt jetzt die neue Oberfläche bei Canva, Schritt für Schritt.
+- Die Anleitung für Facebook und Instagram erklärt genauer, welche Berechtigungen die App bei Meta braucht und was bei der Meldung „Invalid Scopes“ zu tun ist.
+- Die Hinweise in den Einstellungen unter „Canva“ nennen die Stellen so, wie sie dort jetzt heißen. An bestehenden Verbindungen und Eingaben ändert sich nichts.
+
 ## ekg-kern 0.23.0
 - Neu: In der Mediathek und beim Auswählen eines Bildes gibt es den Haken „Nicht beschneiden“. Er ist für Bilder mit Schrift, Logos und Plakate gedacht. Die Website zeigt solche Bilder dann immer vollständig.
 - Alle anderen Bilder werden weiter passend zugeschnitten. Haben Sie beim Bild den „Wichtigsten Bildbereich“ gesetzt, richtet sich der Ausschnitt jetzt auch auf der Website danach.
