@@ -168,7 +168,24 @@
 		);
 	}
 
+	/* Änderung an Veröffentlichtem: Hinweis über dem Text. Nach der Freigabe gibt es die Arbeitskopie nicht mehr, deshalb geht es zurück zur Liste. */
+	function Aenderung() {
+		const fertig = useSelect( ( s ) => true === s( 'core/editor' ).getCurrentPostAttribute( 'ekg_uebernommen' ) && ! s( 'core/editor' ).isSavingPost(), [] );
+		wp.element.useEffect( () => {
+			dispatch( 'core/notices' ).createNotice( K.aenderung.kopie ? 'info' : 'warning', K.aenderung.text, { id: 'ekg-aenderung', isDismissible: ! K.aenderung.kopie, actions: K.aenderung.links } );
+		}, [] );
+		wp.element.useEffect( () => {
+			if ( fertig ) {
+				window.location.replace( K.aenderung.fertig );
+			}
+		}, [ fertig ] );
+		return null;
+	}
+
 	const kaesten = [];
+	if ( K.aenderung ) {
+		kaesten.push( Aenderung );
+	}
 	if ( K.teilbar ) {
 		kaesten.push( Bereich );
 		dispatch( 'core/editor' ).removeEditorPanel( 'taxonomy-panel-bereich' );

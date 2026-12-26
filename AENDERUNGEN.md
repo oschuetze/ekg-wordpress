@@ -2,6 +2,23 @@
 
 Neueste Fassung je Paket zuerst. Die Überschrift muss genau „## paket version“ lauten, die Punkte erscheinen in WordPress unter „Details der Version ansehen“ und in der Veröffentlichung auf GitHub.
 
+## ekg-kern 0.19.0
+- Neu: Wer die Rolle „Redaktion“ hat, kann jetzt auch Veröffentlichtes ändern. Bis zur Freigabe bleibt die bisherige Fassung online. Der Weg: auf der Website unten „Diese Seite ändern“ wählen, bearbeiten und „Zur Überprüfung einreichen“.
+- Neu: Wer für den Bereich freigibt, bekommt eine Mail mit einem Link. Er führt zur Seite „Was ist neu?“, die alte und neue Fassung nebeneinander zeigt. Dort lässt sich die Änderung freigeben, in der Vorschau ansehen oder mit einer Nachricht zurückgeben.
+- Neu: Das Menü „Zur Freigabe“ zeigt alles, was auf eine Prüfung wartet, in einer Liste: Nachrichten, Termine, Seiten, Personen, Jahreslosungen und Gemeindebriefe. Im Kasten „Für Mitarbeitende“ steht dafür ein gemeinsamer Link mit der Anzahl.
+- Wird die veröffentlichte Fassung zwischendurch geändert, geht nichts verloren: Übernommen wird nur, was in der Änderung wirklich anders ist. Doppelt Geändertes ist beim Prüfen gekennzeichnet.
+- Für eingereichte Jahreslosungen kommt jetzt ebenfalls eine Mail.
+
+## ekg-termine 0.8.1
+- Beim Prüfen einer Änderung stehen Beginn, Ort, Wiederholung und die übrigen Angaben in lesbarer Form da. Dafür muss EKG Kern 0.19.0 installiert sein.
+- Die Raumprüfung meldet bei der Änderung eines Termins nicht den Termin selbst als Belegung.
+
+## ekg-churchtools 0.4.2
+- Auch in einer Änderung, die auf Freigabe wartet, bleiben Titel, Beginn und Ende eines Gottesdienstes aus ChurchTools gesperrt.
+
+## ekg-gemeindebrief 1.1.4
+- Gemeindebriefe, die auf Freigabe warten, stehen jetzt in der gemeinsamen Liste „Zur Freigabe“ und nicht mehr als eigener Link im Kasten „Für Mitarbeitende“. Dafür muss EKG Kern 0.19.0 installiert sein.
+
 ## ekg-kern 0.18.0
 - Neue Inhalte haben ihren Bereich jetzt schon vorausgewählt: Wer auf einer Seite der Kirchengemeinde „Neu anlegen“ wählt, bekommt die Kirchengemeinde, auf den Seiten einer Kita diese Kita. Das gilt für den Kasten „Für Mitarbeitende“ und für „Neu“ in der Leiste ganz oben.
 - In der Verwaltung zählt der Bereich, nach dem die Liste gerade gefiltert ist. Sonst ist der eigene Bereich gewählt, bei mehreren die Kirchengemeinde, wenn sie dazugehört.

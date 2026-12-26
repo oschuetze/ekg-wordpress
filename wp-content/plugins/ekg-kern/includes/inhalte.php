@@ -104,6 +104,7 @@ add_action( 'init', static function (): void {
 		),
 		static function ( array $a, string $inhalt, $block ): string {
 			$seite = ekg_block_inhalt( $block );
+			$seite = ekg_aenderung_original( $seite ) ?: $seite;   // auch in der Vorschau einer Änderung
 			$html  = '';
 			if ( $a['termine'] > 0 && function_exists( 'ekg_termine_liste' ) ) {
 				$termine = ekg_termine_liste( array( 'seite' => $seite, 'anzahl' => min( 50, $a['termine'] ) ) );

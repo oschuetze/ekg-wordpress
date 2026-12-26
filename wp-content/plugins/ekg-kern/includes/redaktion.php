@@ -63,7 +63,7 @@ add_filter( 'map_meta_cap', static function ( array $rechte, string $recht, int 
 	if ( ! $post || ! in_array( $post->post_type, ekg_bereich_typen(), true ) || ! ekg_ist_beschraenkt( $person ) ) {
 		return $rechte;
 	}
-	return ekg_darf_bereich( $person, ekg_bereiche_des_inhalts( $post->ID ) ) ? $rechte : array( 'do_not_allow' );
+	return ekg_darf_bereich( $person, ekg_bereiche_des_inhalts( ekg_aenderung_original( $post->ID ) ?: $post->ID ) ) ? $rechte : array( 'do_not_allow' );
 }, 10, 4 );
 
 /** Beim Speichern im Editor zählt der gerade gewählte Bereich, nicht nur der bisherige. */
@@ -95,19 +95,21 @@ function ekg_freigebende( array $slugs ): array {
 
 add_action( 'wp_after_insert_post', static function ( int $id, WP_Post $post, bool $update, ?WP_Post $vorher ): void {
 	$alt = $vorher ? $vorher->post_status : '';
-	if ( $post->post_status === $alt || ! in_array( $post->post_type, ekg_bereich_typen(), true ) ) {
+	if ( $post->post_status === $alt || ! in_array( $post->post_type, ekg_freigabe_typen(), true ) ) {
 		return;
 	}
-	$titel = get_the_title( $post );
-	$typ   = get_post_type_object( $post->post_type )->labels->singular_name;
+	$titel = html_entity_decode( get_the_title( $post ), ENT_QUOTES, 'UTF-8' );
+	$typ   = ekg_art_name( $post->post_type );
 	if ( 'pending' === $post->post_status ) {
-		$an    = wp_list_pluck( ekg_freigebende( ekg_bereiche_des_inhalts( $id ) ), 'user_email' ) ?: array( get_option( 'admin_email' ) );
+		$an    = wp_list_pluck( ekg_freigebende( ekg_freigabe_bereiche( $id ) ), 'user_email' ) ?: array( get_option( 'admin_email' ) );
 		$autor = get_userdata( get_current_user_id() ?: (int) $post->post_author );
+		$name  = $autor ? $autor->display_name : 'Jemand aus der Redaktion';
+		$text  = ekg_aenderung_original( $id )
+			? sprintf( "%s hat eine Änderung zur Freigabe eingereicht. Bis zur Freigabe bleibt die bisherige Fassung online.\n\n%s: %s\n\nÄnderung prüfen und freigeben:\n%s", $name, $typ, $titel, ekg_pruef_url( $id ) )
+			: sprintf( "%s hat etwas zur Freigabe eingereicht.\n\n%s: %s\n\nPrüfen und veröffentlichen:\n%s", $name, $typ, $titel, admin_url( 'post.php?post=' . $id . '&action=edit' ) );
+		$text .= "\n\nAlles, was auf Freigabe wartet:\n" . ekg_freigabe_url();
 		foreach ( $an as $adresse ) {
-			wp_mail( $adresse, 'Zur Freigabe: ' . $titel, sprintf(
-				"%s hat etwas zur Freigabe eingereicht.\n\n%s: %s\n\nPrüfen und veröffentlichen:\n%s",
-				$autor ? $autor->display_name : 'Jemand aus der Redaktion', $typ, $titel, admin_url( 'post.php?post=' . $id . '&action=edit' )
-			) );
+			wp_mail( $adresse, 'Zur Freigabe: ' . $titel, $text );
 		}
 	} elseif ( 'publish' === $post->post_status && 'pending' === $alt && (int) $post->post_author !== get_current_user_id() ) {
 		$autor = get_userdata( (int) $post->post_author );

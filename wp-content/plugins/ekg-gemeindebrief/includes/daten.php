@@ -152,11 +152,18 @@ add_action( 'enqueue_block_editor_assets', static function (): void {
 	) ) . ';', 'before' );
 } );
 
+add_filter( 'ekg_feldnamen', static fn( array $f, callable $ja, callable $anhang ): array => $f + array(
+	'ekg_ausgabe'     => array( 'Ausgabe', static fn( string $w ): string => $w ? ekg_datum_text( $w . '-01', 'F Y' ) : '' ),
+	'ekg_pdf'         => array( 'PDF', $anhang ),
+	'ekg_pdf_auswahl' => array( 'Titelbild und Einleitung im PDF', null ),
+), 10, 3 );
+
 add_filter( 'ekg_abkuerzungen', static function ( array $a ): array {
 	if ( current_user_can( 'edit_posts' ) && in_array( EKG_HAUPTBEREICH, ekg_bereiche_der_person( get_current_user_id() ), true ) ) {
 		$a['Neu anlegen']['Gemeindebrief']       = admin_url( 'post-new.php?post_type=gemeindebrief' );
 		$a['Ansehen & ändern']['Gemeindebriefe'] = admin_url( 'edit.php?post_type=gemeindebrief' );
-		foreach ( array( 'pending' => 'Zur Freigabe', 'future' => 'Geplant' ) as $status => $wort ) {
+		// Mit EKG Kern ab 0.19.0 steht alles zur Freigabe schon in der gemeinsamen Liste.
+		foreach ( ( function_exists( 'ekg_freigabe_url' ) ? array() : array( 'pending' => 'Zur Freigabe' ) ) + array( 'future' => 'Geplant' ) as $status => $wort ) {
 			$n = ekg_anzahl_mit_status( 'gemeindebrief', $status );
 			if ( $n ) {
 				$a['Offen'][ $wort . ': ' . $n . ' ' . ( 1 === $n ? 'Gemeindebrief' : 'Gemeindebriefe' ) ] = admin_url( 'edit.php?post_type=gemeindebrief&post_status=' . $status );
