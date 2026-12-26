@@ -169,6 +169,15 @@ EKG_Social_Planung::planen( get_post( $offen[4] ), array( 'facebook' ), $in( '+2
 $ist = array_values( array_intersect( array_map( static fn( $e ) => $e['post']->ID, EKG_Social_Planung::ohne_freigabe() ), $offen ) );
 $ok( array( $offen[2], $offen[1], $offen[0] ) === $ist, 'Freigabe fehlt', array( $offen, $ist ) );
 
+// Gemeinsame Liste „Zur Freigabe“ von EKG Kern
+EKG_Social_Planung::planen( get_post( $offen[1] ), array( 'facebook' ), $in( '+3 days' ) );
+$liste = static fn( int $wer ): array => ( static function () use ( $wer, $offen ): array { wp_set_current_user( $wer ); return EKG_Social_Beitrag::freigaben( array( array( 'id' => $offen[3], 'original' => 0 ), array( 'id' => $offen[3], 'original' => $offen[4], 'hinweis' => 'Änderung' ) ) ); } )();
+$l = $liste( $chef ); $neu_dabei = array_values( array_filter( $l, static fn( $e ) => in_array( $e['id'], array( $offen[0], $offen[1], $offen[4] ), true ) ) );
+$ok( 1 === count( $neu_dabei ) && $offen[1] === $neu_dabei[0]['id'] && str_contains( $neu_dabei[0]['hinweis'], 'geplant' ) && abs( time() - $neu_dabei[0]['seit'] ) < 600, 'Eingereichtes steht in der gemeinsamen Liste', $l );
+$ok( empty( $l[0]['hinweis'] ) && str_starts_with( $l[1]['hinweis'], 'Änderung, für Social Media geplant' ), 'Zeitpunkt bei anderen Inhalten, bei Änderungen vom Original', $l );
+$ok( 2 === count( $liste( $kita ) ) && 2 === count( $liste( $team ) ), 'nur für Personen, die freigeben dürfen' );
+wp_set_current_user( $chef );
+
 // Endgültig gelöscht
 $nr = EKG_Social_Planung::planen( get_post( $b ), array( 'facebook' ), $in( '+1 day' ) );
 wp_delete_post( $b, true );

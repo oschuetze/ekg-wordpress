@@ -12,7 +12,7 @@ final class EKG_Social_Editor {
 
 	public static function enqueue(): void {
 		$screen = get_current_screen();
-		if ( ! $screen || ! in_array( $screen->post_type, ekg_social_post_types(), true ) ) {
+		if ( ! $screen || ! in_array( $screen->post_type, ekg_social_post_types(), true ) || ekg_social_arbeitskopie( (int) get_the_ID() ) ) {
 			return;
 		}
 		wp_enqueue_script(
