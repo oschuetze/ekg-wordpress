@@ -27,6 +27,6 @@ Sobald die Änderung auf `main` ist, veröffentlicht `.github/workflows/veroeffe
 
 ## Tests
 
-Nur in einem Test-WordPress ausführen. Zuerst `php -S localhost:9100 tests/mock-churchtools.php` starten, dann `wp eval-file tests/demo.php` (erfundene Beispieldaten), danach `funktionen.php`, `suchmaschinen.php`, `youtube.php`, `anmeldung.php`, `gemeindebrief.php`, `newsletter.php` und `testinhalte.php` ebenso. Im Browser mit Playwright: `ansicht.js`, `kontrast.js`, `browser.js`, `abkuerzungen.js`, `vorauswahl.js`, `gemeindebrief.js`, `youtube.js`, `anmeldung.js`, `newsletter.js`. `funktionen.php` erwartet frische Beispieldaten.
+Nur in einem Test-WordPress ausführen. Zuerst `php -S localhost:9100 tests/mock-churchtools.php` starten, dann `wp eval-file tests/demo.php` (erfundene Beispieldaten), danach `funktionen.php`, `suchmaschinen.php`, `youtube.php`, `anmeldung.php`, `gemeindebrief.php`, `newsletter.php`, `social.php` und `testinhalte.php` ebenso. Im Browser mit Playwright: `ansicht.js`, `kontrast.js`, `browser.js`, `abkuerzungen.js`, `vorauswahl.js`, `gemeindebrief.js`, `youtube.js`, `anmeldung.js`, `newsletter.js`, `social.js`. `funktionen.php` erwartet frische Beispieldaten.
 
 Für `ekg-push`: `PHP_CLI_SERVER_WORKERS=8 php -S localhost:9200 tests/mock-push.php` starten, dann `push.php` (löscht alle Geräte und Push-Nachrichten im Test-WordPress) und im Browser `push.js`. Was `push.js` sonst braucht, steht dort oben.

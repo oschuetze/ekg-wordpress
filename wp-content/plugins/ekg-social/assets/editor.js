@@ -77,8 +77,23 @@
 		return datum + ', ' + zeit + ' Uhr' + ( ort ? ' · ' + ort : '' );
 	}
 
+	/** HTML in Klartext, Absätze und Zeilenumbrüche bleiben. Gleiche Regeln wie EKG_Social_Vorschlag::absaetze() in PHP. */
+	function absaetze( html ) {
+		const div = document.createElement( 'div' );
+		div.innerHTML = ( html || '' ).replace( /\s*\n\s*/g, ' ' ).replace( /<br\s*\/?>|<\/li>/gi, '\n' ).replace( /<\/(p|h[1-6]|ul|ol|blockquote)>/gi, '\n\n' );
+		return ( div.textContent || '' ).replace( /[^\S\n]+/g, ' ' ).replace( / *\n */g, '\n' ).replace( /\n{3,}/g, '\n\n' ).trim();
+	}
+
 	/** Vorschlagstexte aus Titel, Auszug, Link und ggf. Termin. */
 	function vorlagen( p ) {
+		if ( cfg.beitrag ) {
+			const text = absaetze( p.inhalt ) || p.titel;
+			return {
+				facebook: ( text + ( p.link ? '\n\nMehr dazu: ' + p.link : '' ) ).trim(),
+				instagram: ( text + ( p.link && cfg.linkhinweis ? '\n\n' + cfg.linkhinweis : '' ) + ( cfg.hashtags ? '\n\n' + cfg.hashtags : '' ) ).trim(),
+				google: text,
+			};
+		}
 		const kopf = p.titel + '\n\n' + ( p.termin ? p.termin + '\n\n' : '' );
 		const auszug = p.auszug ? p.auszug + '\n\n' : '';
 		return {
@@ -206,6 +221,67 @@
 		);
 	}
 
+	/** Lokale Zeit im Format von <input type="datetime-local">. */
+	function fuerFeld( d ) {
+		const z = ( n ) => String( n ).padStart( 2, '0' );
+		return d.getFullYear() + '-' + z( d.getMonth() + 1 ) + '-' + z( d.getDate() ) + 'T' + z( d.getHours() ) + ':' + z( d.getMinutes() );
+	}
+
+	/** Vorschlag für den Zeitpunkt: bei Terminen drei Tage vorher, sonst morgen, jeweils 17 Uhr. */
+	function zeitVorschlag( beginn ) {
+		const morgen = new Date();
+		morgen.setDate( morgen.getDate() + 1 );
+		morgen.setHours( 17, 0, 0, 0 );
+		const vorher = beginn ? new Date( beginn ) : null;
+		if ( vorher && ! isNaN( vorher ) ) {
+			vorher.setDate( vorher.getDate() - 3 );
+			vorher.setHours( 17, 0, 0, 0 );
+			if ( vorher > morgen ) {
+				return fuerFeld( vorher );
+			}
+		}
+		return fuerFeld( morgen );
+	}
+
+	/** „Für später planen“: Zeitpunkt wählen, vorhandene Planungen ansehen und löschen. */
+	function Planen( { post, gewaehlt, veroeffentlicht, testmodus, beginn } ) {
+		const pfad = '/ekg-social/v1/planung/' + post.id;
+		const [ liste, setListe ] = useState( [] );
+		const [ zeit, setZeit ] = useState( '' );
+		const [ arbeitet, setArbeitet ] = useState( false );
+		const [ meldung, setMeldung ] = useState( null );
+		useEffect( () => {
+			if ( post.id ) {
+				apiFetch( { path: pfad } ).then( setListe ).catch( () => {} );
+			}
+		}, [ post.id ] );
+		const wert = zeit || zeitVorschlag( beginn );
+		const aufruf = ( anfrage, ok ) => {
+			setArbeitet( true );
+			setMeldung( null );
+			apiFetch( anfrage ).then( ( l ) => {
+				setListe( l );
+				setMeldung( { status: 'success', text: ok } );
+			} ).catch( ( e ) => setMeldung( { status: 'error', text: ( e && e.message ) || 'Unbekannter Fehler.' } ) ).finally( () => setArbeitet( false ) );
+		};
+		const namen = ( k ) => k.map( ( x ) => KANAELE[ x ].name ).join( ', ' );
+		const neu = post.status === 'auto-draft';
+		return el( PanelBody, { title: 'Für später planen' + ( liste.length ? ' (' + liste.length + ')' : '' ), initialOpen: true, className: 'ekg-social-planen' },
+			liste.length ? el( 'ul', { className: 'ekg-social-planliste' }, liste.map( ( p ) => el( 'li', { key: p.id },
+				el( 'strong', null, p.zeit ), el( 'br' ), namen( p.kanaele ), ' ',
+				el( Button, { variant: 'link', isDestructive: true, disabled: arbeitet, 'aria-label': 'Planung löschen: ' + p.zeit, onClick: () => aufruf( { path: pfad + '/' + p.id, method: 'DELETE' }, 'Planung gelöscht.' ) }, 'Löschen' )
+			) ) ) : null,
+			el( TextControl, { __nextHasNoMarginBottom: true, type: 'datetime-local', label: 'Tag und Uhrzeit', value: wert, min: fuerFeld( new Date() ), onChange: setZeit } ),
+			el( 'p', { className: 'ekg-social-hinweis', style: { marginTop: 4 } }, gewaehlt.length ? 'Geht an: ' + namen( gewaehlt ) + '.' : 'Kein Kanal gewählt.' ),
+			post.dirty || neu ? el( Notice, { status: 'warning', isDismissible: false }, 'Bitte zuerst speichern.' ) : null,
+			! veroeffentlicht && post.status !== 'future' && ! neu ? el( 'p', null, cfg.beitrag ? 'Geht nur hinaus, wenn der Beitrag bis dahin freigegeben ist.' : 'Geht nur hinaus, wenn die Seite bis dahin veröffentlicht ist.' ) : null,
+			el( Button, { variant: 'secondary', __next40pxDefaultSize: true, isBusy: arbeitet, disabled: arbeitet || post.dirty || neu || ! gewaehlt.length, onClick: () => aufruf( { path: pfad, method: 'POST', data: { kanaele: gewaehlt, zeit: wert } }, 'Eingeplant.' ) }, testmodus ? 'Einplanen (Testmodus)' : 'Einplanen' ),
+			meldung ? el( Notice, { status: meldung.status, isDismissible: false, className: 'ekg-social-ergebnis' }, meldung.text ) : null,
+			el( 'p', { className: 'ekg-social-hinweis', style: { marginTop: 12 } }, 'Es zählt, was zum geplanten Zeitpunkt hier steht. Änderungen am Text gelten also auch für schon Geplantes.' ),
+			cfg.uebersicht ? el( 'p', null, el( 'a', { href: cfg.uebersicht }, 'Alles Geplante und Gesendete ansehen' ) ) : null
+		);
+	}
+
 	function Teilen() {
 		const post = useSelect( ( select ) => {
 			const ed = select( 'core/editor' );
@@ -314,12 +390,16 @@
 		const [ fehler, setFehler ] = useState( '' );
 
 		// Termin-Felder aus dem Plugin „EKG Termine“, falls vorhanden.
-		const hatTermin = !! post.meta.ekg_beginn;
-		const termin = terminText( post.meta.ekg_beginn, post.meta.ekg_ort );
+		const serie = !! ( post.meta.ekg_serie || post.meta.ekg_serie_zusatz ) && cfg.termin;
+		const beginn = ( serie ? cfg.termin.beginn : post.meta.ekg_beginn ) || '';
+		const ende = ( serie ? cfg.termin.ende : post.meta.ekg_ende ) || '';
+		const hatTermin = !! beginn;
+		const termin = terminText( beginn, post.meta.ekg_ort );
 		const v = vorlagen( {
 			titel: post.titel,
 			auszug: klartext( post.auszug || post.inhalt, 280 ),
-			link: post.link,
+			link: cfg.beitrag ? ( post.meta.ekg_social_link || '' ) : post.link,
+			inhalt: cfg.beitrag ? post.inhalt : '',
 			termin,
 			hatTermin,
 		} );
@@ -333,15 +413,15 @@
 			instagram: Object.assign( {}, daten.instagram, {
 				text: daten.instagram.text || v.instagram,
 				bild_titel: daten.instagram.bild_titel || post.titel,
-				bild_zeile: daten.instagram.bild_zeile || terminZeile( post.meta.ekg_beginn ),
+				bild_zeile: daten.instagram.bild_zeile || terminZeile( beginn ),
 				bild_ort: daten.instagram.bild_ort || ( post.meta.ekg_ort || '' ),
 			} ),
 			google: Object.assign( {}, g, {
 				text: g.text || v.google,
 				typ: gTyp,
 				event_titel: g.event_titel || post.titel.slice( 0, 58 ),
-				beginn: g.beginn || ( post.meta.ekg_beginn || '' ),
-				ende: g.ende || ( post.meta.ekg_ende || '' ),
+				beginn: g.beginn || beginn,
+				ende: g.ende || ende,
 			} ),
 		};
 
@@ -434,6 +514,21 @@
 		return el( 'div', { className: 'ekg-social' },
 			s.testmodus ? el( Notice, { status: 'warning', isDismissible: false }, 'Testmodus: Es wird nichts veröffentlicht.' ) : null,
 			canvaMeldung ? el( Notice, { status: /Canva:|nicht|abgelaufen|abgebrochen/.test( canvaMeldung ) ? 'error' : 'success', onRemove: () => setCanvaMeldung( '' ) }, canvaMeldung ) : null,
+
+			cfg.beitrag ? el( Fragment, null,
+				el( Notice, { status: 'info', isDismissible: false }, 'Dieser Beitrag erscheint nur auf Social Media, nicht auf der Website. „Freigeben“ heißt: Er ist fertig und darf geteilt oder eingeplant werden.' ),
+				el( PanelBody, { title: 'Link', initialOpen: true },
+					el( TextControl, {
+						__nextHasNoMarginBottom: true,
+						type: 'url',
+						label: 'Link zum Beitrag (freiwillig)',
+						help: 'Zum Beispiel das Predigtvideo oder eine Seite der Website.',
+						placeholder: 'https://',
+						value: post.meta.ekg_social_link || '',
+						onChange: ( t ) => editPost( { meta: { ekg_social_link: t } } ),
+					} )
+				)
+			) : null,
 
 			el( PanelBody, { title: 'Bild', initialOpen: true },
 				bild
@@ -580,7 +675,7 @@
 
 			el( PanelBody, { title: 'Senden', initialOpen: true, className: 'ekg-social-senden' },
 				! cfg.darfTeilen ? el( 'p', null, 'Teilen dürfen nur Personen, die auch veröffentlichen dürfen.' ) : null,
-				! veroeffentlicht ? el( Notice, { status: 'warning', isDismissible: false }, 'Erst veröffentlichen, dann teilen. Vorher funktionieren Link und Bild nicht.' ) : null,
+				! veroeffentlicht ? el( Notice, { status: 'warning', isDismissible: false }, cfg.beitrag ? 'Erst freigeben, dann teilen. Einplanen geht schon vorher.' : 'Erst veröffentlichen, dann teilen. Einplanen geht schon vorher.' ) : null,
 				veroeffentlicht && post.dirty ? el( Notice, { status: 'warning', isDismissible: false }, 'Es gibt ungespeicherte Änderungen. Bitte zuerst „Aktualisieren“.' ) : null,
 				! s.facebook.bereit && ! s.google.bereit && cfg.einstellungen
 					? el( 'p', null, el( 'a', { href: cfg.einstellungen }, 'Konten verbinden (Einstellungen → Social Media)' ) )
@@ -602,12 +697,20 @@
 				laeuft ? el( Spinner ) : null,
 				fehler ? el( Notice, { status: 'error', isDismissible: false, className: 'ekg-social-ergebnis' }, fehler ) : null,
 				ergebnisse ? Object.keys( ergebnisse ).map( ( k ) => el( Ergebnis, { key: k, kanal: k, e: ergebnisse[ k ] } ) ) : null
-			)
+			),
+
+			cfg.darfTeilen ? el( Planen, { post, gewaehlt, veroeffentlicht, testmodus: s.testmodus, beginn } ) : null
 		);
 	}
 
-	// Nach der Rückkehr aus Canva die Seitenleiste gleich öffnen.
-	if ( /[?&](ekg_canva|ekg_canva_meldung)=/.test( window.location.search ) ) {
+	// Social-Media-Beiträge werden nicht veröffentlicht, sondern freigegeben.
+	if ( cfg.beitrag ) {
+		const WOERTER = { Publish: 'Freigeben', Published: 'Freigegeben', 'Publish: %s': 'Freigeben: %s', 'Are you ready to publish?': 'Bereit zur Freigabe?', 'Double-check your settings before publishing.': 'Danach darf der Beitrag geteilt werden. Auf der Website erscheint er nicht.', 'Post published.': 'Beitrag freigegeben.' };
+		wp.hooks.addFilter( 'i18n.gettext', 'ekg-social/freigeben', ( t, text ) => WOERTER[ text ] || t );
+	}
+
+	// Bei Social-Media-Beiträgen und nach der Rückkehr aus Canva die Seitenleiste gleich öffnen.
+	if ( cfg.beitrag || /[?&](ekg_canva|ekg_canva_meldung)=/.test( window.location.search ) ) {
 		wp.domReady( () => setTimeout( () => {
 			try {
 				wp.data.dispatch( 'core/interface' ).enableComplementaryArea( 'core', 'ekg-social/ekg-social-sidebar' );

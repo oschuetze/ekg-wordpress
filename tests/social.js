@@ -1,0 +1,55 @@
+// Social Media im Browser: Beitrag vorbereiten, freigeben, einplanen, verschieben, senden, noch einmal planen.
+// Braucht admin/admin, wp im Pfad (oder WP=anderer Befehl) und den Testmodus. Leert die Liste der Sendungen.
+// Aufruf: NODE_PATH=$(npm root -g) node tests/social.js [Bildordner]
+const { chromium } = require('playwright'); const { execFileSync } = require('child_process');
+const basis = process.env.EKG_URL || 'http://localhost:8080', ziel = process.argv[2] || '/tmp/bilder';
+let f = 0; const ok = (g, w, i) => { if (!g) { f++; console.log('FEHLER', w, i ?? ''); } else console.log('ok', w); };
+const wp = (c) => execFileSync(process.env.WP || 'wp', ['eval', c], { encoding: 'utf8' }).trim();
+const leeren = () => wp(`global $wpdb; $wpdb->query( 'DELETE FROM ' . EKG_Social_Planung::tabelle() ); foreach ( get_posts( array( 'post_type' => array( 'ekg_social_beitrag', 'post' ), 'numberposts' => -1, 'post_status' => 'any', 'title' => 'Test: Kopf hoch!' ) ) as $p ) { wp_delete_post( $p->ID, true ); }`);
+require('fs').mkdirSync(ziel, { recursive: true });
+(async () => {
+  leeren();
+  const b = await chromium.launch(); const s = await (await b.newContext({ viewport: { width: 1360, height: 1100 }, locale: 'de-DE', timezoneId: 'Europe/Berlin', reducedMotion: 'reduce' })).newPage();
+  const js = []; s.on('pageerror', (e) => js.push(e.message)); s.setDefaultTimeout(15000);
+  const bild = (n, voll) => s.screenshot({ path: `${ziel}/social-${n}.png`, fullPage: !!voll });
+  const gespeichert = async () => { await s.waitForFunction(() => { const e = wp.data.select('core/editor'); return !e.isSavingPost() && !e.isEditedPostDirty(); }); await s.waitForTimeout(500); };
+  try {
+    await s.goto(basis + '/wp-login.php'); await s.fill('#user_login', 'admin'); await s.fill('#user_pass', 'admin'); await s.click('#wp-submit'); await s.waitForURL(/wp-admin/);
+    await s.goto(basis + '/wp-admin/post-new.php?post_type=ekg_social_beitrag'); await s.waitForFunction(() => window.wp?.data?.select('core/editor')?.getCurrentPostId());
+    await s.evaluate(() => wp.data.dispatch('core/preferences').set('core/edit-post', 'welcomeGuide', false));
+    const leiste = s.locator('.ekg-social'); await leiste.waitFor(); ok(/nur auf Social Media/.test(await leiste.innerText()), 'Seitenleiste ist gleich offen');
+    ok(/Bitte zuerst speichern/.test(await leiste.innerText()) && await leiste.getByRole('button', { name: /^Einplanen/ }).isDisabled(), 'ungespeichert: Planen gesperrt');
+    await s.evaluate(() => { wp.data.dispatch('core/editor').editPost({ title: 'Test: Kopf hoch!' }); const e = wp.data.dispatch('core/block-editor'); e.resetBlocks([wp.blocks.createBlock('core/paragraph', { content: 'Leicht gesagt,<br>wenn alles <strong>schwer</strong> ist &amp; bleibt.' }), wp.blocks.createBlock('core/paragraph', { content: 'Was hilft dir?' })]); });
+    await leiste.getByLabel('Link zum Beitrag (freiwillig)').fill('https://example.org/predigt');
+    ok(await s.getByRole('button', { name: 'Freigeben', exact: true }).count() >= 1, 'Knopf heißt „Freigeben“', await s.locator('.editor-header__settings').innerText());
+    await s.evaluate(() => wp.data.dispatch('core/editor').savePost()); await gespeichert();
+    const id = await s.evaluate(() => wp.data.select('core/editor').getCurrentPostId());
+    await leiste.getByRole('button', { name: 'Facebook', exact: true }).click();
+    const imEditor = await leiste.getByLabel('Text', { exact: true }).first().inputValue(), vomServer = wp(`echo EKG_Social_Vorschlag::texte( get_post( ${id} ) )['facebook'];`);
+    ok(imEditor === vomServer && imEditor.includes('Leicht gesagt,\nwenn alles schwer ist & bleibt.\n\nWas hilft dir?'), 'Editor und Server schlagen denselben Text vor', [imEditor, vomServer]);
+    ok(/bis dahin freigegeben/.test(await leiste.innerText()), 'Entwurf: Hinweis auf die Freigabe'); await leiste.getByRole('button', { name: 'Facebook', exact: true }).click();
+    await leiste.getByLabel('Tag und Uhrzeit').fill('2027-11-20T18:30'); await leiste.getByRole('button', { name: /^Einplanen/ }).click(); await leiste.locator('.ekg-social-planliste li').waitFor();
+    ok(/20\. November 2027, 18:30 Uhr/.test(await leiste.locator('.ekg-social-planliste').innerText()), 'eingeplant', await leiste.locator('.ekg-social-planliste').innerText());
+    await leiste.locator('.ekg-social-planen').scrollIntoViewIfNeeded(); await s.waitForTimeout(1500); await bild('editor');
+
+    await s.goto(basis + '/wp-admin/edit.php?post_type=ekg_social_beitrag&page=ekg-social-planung'); ok(/Noch nicht freigegeben/.test(await s.innerText('.wrap')), 'Übersicht warnt vor fehlender Freigabe');
+    wp(`wp_publish_post( ${id} );`); await s.reload(); ok(!/Noch nicht freigegeben/.test(await s.innerText('.wrap')), 'freigegeben'); 
+    await s.getByText('Zeit ändern').click(); await s.getByLabel('Neuer Zeitpunkt').fill('2027-11-21T09:15'); await bild('geplant', true); await s.getByRole('button', { name: 'Zeit speichern' }).click();
+    ok(/Die Zeit ist geändert/.test(await s.innerText('.wrap')) && /21\. November 2027, 09:15/.test(await s.innerText('table')), 'verschoben');
+    wp(`global $wpdb; $wpdb->query( 'UPDATE ' . EKG_Social_Planung::tabelle() . ' SET zeit = ' . ( time() - 5 ) ); do_action( 'ekg_social_faellig' );`);
+    await s.goto(basis + '/wp-admin/edit.php?post_type=ekg_social_beitrag&page=ekg-social-planung&reiter=gesendet'); ok(/Test: Kopf hoch!/.test(await s.innerText('table')) && /\(Test\)/.test(await s.innerText('table')), 'steht unter „Gesendet“');
+    await s.getByText('Nochmal planen').click(); await bild('gesendet', true); await s.getByRole('checkbox', { name: 'Google-Profil' }).uncheck(); await s.getByLabel('Zeitpunkt', { exact: true }).fill('2027-12-01T17:00'); await s.getByRole('button', { name: 'Einplanen' }).click();
+    ok(/noch einmal eingeplant/.test(await s.innerText('.wrap')) && /1\. Dezember 2027, 17:00/.test(await s.innerText('table')) && !/Google/.test(await s.innerText('table')), 'noch einmal geplant');
+    await s.setViewportSize({ width: 390, height: 844 }); await s.reload(); ok(await s.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'passt aufs Handy'); await bild('handy', true); await s.setViewportSize({ width: 1360, height: 1100 });
+    await s.getByRole('button', { name: /Planung löschen/ }).click(); ok(/Planung ist gelöscht/.test(await s.innerText('.wrap')) && /noch nichts/.test(await s.innerText('.wrap')), 'gelöscht');
+    await s.goto(basis + '/wp-admin/edit.php?post_type=ekg_social_beitrag'); ok(await s.locator('.column-ekg_geteilt').count() > 1, 'Spalte „Social Media“'); await bild('vorrat', true);
+
+    // Seiten und Nachrichten behalten den Knopf „Veröffentlichen“, Planen geht dort auch.
+    await s.goto(basis + '/wp-admin/post-new.php'); await s.waitForFunction(() => window.wp?.data?.select('core/editor')?.getCurrentPostId()); await s.evaluate(() => wp.data.dispatch('core/preferences').set('core/edit-post', 'welcomeGuide', false));
+    ok(await s.getByRole('button', { name: 'Veröffentlichen', exact: true }).count() >= 1, 'Nachricht: „Veröffentlichen“ bleibt');
+    await s.evaluate(() => { wp.data.dispatch('core/editor').editPost({ title: 'Test: Kopf hoch!' }); wp.data.dispatch('core/interface').enableComplementaryArea('core', 'ekg-social/ekg-social-sidebar'); }); await s.evaluate(() => wp.data.dispatch('core/editor').savePost()); await gespeichert();
+    await s.locator('.ekg-social').getByRole('button', { name: /^Einplanen/ }).click(); await s.locator('.ekg-social-planliste li').waitFor(); ok(/17:00 Uhr/.test(await s.locator('.ekg-social-planliste').innerText()), 'Nachricht für morgen, 17 Uhr eingeplant');
+    await s.locator('.ekg-social-planliste').getByRole('button').click(); await s.locator('.ekg-social-planliste li').waitFor({ state: 'detached' }); ok(true, 'in der Seitenleiste gelöscht');
+  } catch (e) { f++; console.log('FEHLER', e.message.slice(0, 900)); await bild('fehler'); }
+  ok(!js.length, 'keine JavaScript-Fehler', js); await b.close(); leeren(); console.log(f ? f + ' Fehler' : 'alles in Ordnung'); process.exit(f ? 1 : 0);
+})();

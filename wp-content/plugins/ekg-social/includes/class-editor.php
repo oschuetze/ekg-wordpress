@@ -18,7 +18,7 @@ final class EKG_Social_Editor {
 		wp_enqueue_script(
 			'ekg-social-editor',
 			EKG_SOCIAL_URL . 'assets/editor.js',
-			array( 'wp-plugins', 'wp-editor', 'wp-edit-post', 'wp-element', 'wp-components', 'wp-data', 'wp-core-data', 'wp-api-fetch', 'wp-block-editor', 'wp-media-utils', 'wp-dom-ready' ),
+			array( 'wp-plugins', 'wp-editor', 'wp-edit-post', 'wp-element', 'wp-components', 'wp-data', 'wp-core-data', 'wp-api-fetch', 'wp-block-editor', 'wp-media-utils', 'wp-dom-ready', 'wp-hooks', 'wp-i18n' ),
 			EKG_SOCIAL_VERSION,
 			true
 		);
@@ -40,6 +40,9 @@ final class EKG_Social_Editor {
 					'darfTeilen'    => current_user_can( 'publish_posts' ),
 					'canva'         => EKG_Social_Canva::configured(),
 					'standardHintergrund' => (int) EKG_Social_Settings::get( 'ig_hintergrund' ),
+					'beitrag'       => EKG_Social_Beitrag::TYP === $screen->post_type,
+					'termin'        => ( $p = get_post() ) ? EKG_Social_Vorschlag::termin( $p ) : null,   // bei Serien der nächste Einzeltermin
+					'uebersicht'    => ekg_social_darf( get_current_user_id() ) ? EKG_Social_Uebersicht::url() : '',
 					'textImBild'    => EKG_Social_Instagram_Bild::verfuegbar(),
 				)
 			) . ';',

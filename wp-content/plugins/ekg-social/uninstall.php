@@ -7,3 +7,5 @@ delete_option( 'ekg_social_google' );
 delete_transient( 'ekg_social_google_access' );
 delete_metadata( 'user', 0, 'ekg_social_canva_token', '', true );
 delete_transient( 'ekg_social_canva_jwks' );
+delete_option( 'ekg_social_tabelle' );
+$GLOBALS['wpdb']->query( 'DROP TABLE IF EXISTS ' . $GLOBALS['wpdb']->prefix . 'ekg_social_sendungen' );   // phpcs:ignore

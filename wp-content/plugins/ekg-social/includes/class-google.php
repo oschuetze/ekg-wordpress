@@ -193,7 +193,7 @@ final class EKG_Social_Google {
 				),
 			);
 		}
-		if ( ! empty( $data['button'] ) && 'KEINER' !== $data['button'] ) {
+		if ( ! empty( $data['button'] ) && 'KEINER' !== $data['button'] && ! empty( $data['link'] ) ) {
 			$post['callToAction'] = array(
 				'actionType' => $data['button'],
 				'url'        => $data['link'],

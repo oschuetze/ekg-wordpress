@@ -175,11 +175,11 @@ final class EKG_Social_Meta {
 		} else {
 			$res = EKG_Social_Http::post_form(
 				self::graph( $conn['page_id'] . '/feed' ),
-				array(
+				array_filter( array(
 					'message'      => $text,
 					'link'         => $link,
 					'access_token' => self::page_token(),
-				)
+				) )
 			);
 			$id = is_wp_error( $res ) ? null : ( $res['id'] ?? '' );
 		}

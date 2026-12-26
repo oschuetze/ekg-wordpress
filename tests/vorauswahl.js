@@ -16,8 +16,7 @@ const basis = process.env.EKG_URL || 'http://localhost:8080', bilder = process.a
   const speichern = p => p.evaluate(async () => { const d = wp.data.dispatch('core/editor'); d.editPost({ title: 'Test: Vorauswahl' }); await d.savePost(); const s = wp.data.select('core/editor'); const r = await wp.apiFetch({ path: `/wp/v2/${{ post: 'posts', page: 'pages' }[s.getCurrentPostType()]}/${s.getCurrentPostId()}?context=edit&_=${Date.now()}` }); return r.bereich.map(id => ekgKern.bereiche.find(x => x.id === id).slug).join(); });
   const loeschen = p => p.evaluate(() => { const s = wp.data.select('core/editor'); return wp.apiFetch({ path: `/wp/v2/${{ post: 'posts', page: 'pages' }[s.getCurrentPostType()]}/${s.getCurrentPostId()}?force=true`, method: 'DELETE' }); });
 
-  const admin = async () => {
-    const p = await anmelden('admin', 'admin');
+  const admin = async p => {
     for (const [seite, soll] of [['/', 'kirchengemeinde'], ['/kita-hirtenweg/', 'hirtenweg'], ['/kiga-horber-wald/', 'horber-wald']]) {
       await p.goto(basis + seite);
       const ziele = [];
@@ -32,8 +31,8 @@ const basis = process.env.EKG_URL || 'http://localhost:8080', bilder = process.a
     ok(await editor(p, basis + '/wp-admin/post-new.php'), 'kirchengemeinde', 'ohne Angabe');
     ok(await editor(p, basis + '/wp-admin/post-new.php?bereich=gibt-es-nicht'), 'kirchengemeinde', 'unbekannter Bereich');
   };
-  const seiten = async () => {
-    const p = await anmelden('admin', 'admin'), neu = basis + '/wp-admin/post-new.php?post_type=page&bereich=kirchengemeinde';
+  const seiten = async p => {
+    const neu = basis + '/wp-admin/post-new.php?post_type=page&bereich=kirchengemeinde';
     const unter = async slug => { await p.evaluate(async s => { const [e] = await wp.apiFetch({ path: '/wp/v2/pages?slug=' + s }); wp.data.dispatch('core/editor').editPost({ parent: e.id }); }, slug); await p.waitForTimeout(1500); };
     await editor(p, neu); await unter('kita-hirtenweg'); ok(await gewaehlt(p), 'hirtenweg', 'neue Seite folgt der übergeordneten Seite');
     await unter('kiga-horber-wald'); ok(await gewaehlt(p), 'horber-wald', 'und auch einem Wechsel'); ok(await speichern(p), 'horber-wald', 'gespeicherte Unterseite'); await loeschen(p);
@@ -47,6 +46,8 @@ const basis = process.env.EKG_URL || 'http://localhost:8080', bilder = process.a
     const q = await anmelden('abk_red', 'test-abk_red');
     await q.goto(basis + '/kita-hirtenweg/'); ok(await editor(q, await link(q, '.abk-gruppen a', 'Nachricht')), 'kirchengemeinde', 'Gemeinde-Konto auf einer Kita-Seite: eigener Bereich');
   };
-  await Promise.all([admin(), seiten(), konten()]);
+  // Nur einmal als admin anmelden: Bei gleichzeitigen Anmeldungen desselben Kontos verliert WordPress eine Sitzung.
+  const a = await anmelden('admin', 'admin');
+  await Promise.all([admin(a), seiten(await a.context().newPage()), konten()]);
   await b.close(); console.log(fehler ? fehler + ' Fehler' : 'alles in Ordnung'); process.exit(fehler ? 1 : 0);
 })();

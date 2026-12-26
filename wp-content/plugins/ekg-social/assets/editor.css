@@ -17,3 +17,6 @@
 .ekg-social .ekg-social-igvorschau img { width: 100%; height: auto; display: block; border: 1px solid #dcdcde; }
 .ekg-social .ekg-social-igvorschau .components-spinner { margin: 0 0 0 6px; }
 .ekg-social .ekg-social-kanalbild .ekg-social-aktionen + .ekg-social-aktionen { margin-top: 8px; }
+.ekg-social .ekg-social-planliste { margin: 0 0 16px; }
+.ekg-social .ekg-social-planliste li { margin: 0 0 8px; padding: 8px; background: #f6f7f7; border-radius: 2px; }
+.ekg-social .ekg-social-planen .components-notice { margin: 8px 0; }

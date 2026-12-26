@@ -7,6 +7,14 @@ Neueste Fassung je Paket zuerst. Die Überschrift muss genau „## paket version
 - In der Verwaltung zählt der Bereich, nach dem die Liste gerade gefiltert ist. Sonst ist der eigene Bereich gewählt, bei mehreren die Kirchengemeinde, wenn sie dazugehört.
 - Eine neue Seite übernimmt den Bereich der übergeordneten Seite, sobald diese gewählt ist. Ändern lässt sich der Bereich weiterhin.
 
+## ekg-social 0.4.0
+- Neu: Beiträge lassen sich für einen bestimmten Tag und eine Uhrzeit planen. Das geht in der Seitenleiste „Auf Social Media teilen“ unter „Für später planen“, bei Nachrichten, Terminen, Seiten und Social-Media-Beiträgen.
+- Neu: Menü „Social Media“ mit einem Vorrat an Beiträgen, die nur auf Social Media erscheinen und nicht auf der Website. Sie lassen sich in Ruhe vorbereiten. Senden und Planen geht wie bei Nachrichten, hinaus geht nur, was freigegeben ist.
+- Neu: Die Seite „Social Media > Geplant & gesendet“ zeigt, was ansteht, was gesendet wurde und was nicht geklappt hat. Dort lässt sich die Zeit ändern, eine Planung löschen und ein alter Beitrag mit „Nochmal planen“ wiederholen.
+- Es zählt immer, was zum geplanten Zeitpunkt am Beitrag steht. Abgesagte oder vorbeigegangene Termine und gelöschte Beiträge gehen nicht mehr hinaus. Klappt etwas nicht, kommt eine Mail an die Person, die geplant hat.
+- Gesendet wird beim ersten Aufruf der Website nach dem geplanten Zeitpunkt, nachts also manchmal später. Nach mehr als 12 Stunden Verspätung wird nicht mehr gesendet, sondern gemeldet.
+- Bei Serien nennt der Textvorschlag den nächsten Termin.
+
 ## ekg-kern 0.17.0
 - Der Filter heißt jetzt in allen Listen „Bereiche“ und sieht überall gleich aus. Bei den Funktionen hieß er bisher „Gehört zu“, ebenso die Spalte dort.
 - Auch bei Seiten und Personen steht die Zeile „Bereiche“ jetzt über der Liste, mit der Zahl der Einträge. Sie ersetzt das Auswahlfeld „Alle Bereiche“.
