@@ -1,4 +1,4 @@
-// Prüft: Das Untermenü rechts im Kopf der Unterseiten beginnt links auf derselben Linie wie die Seitenleiste darunter, und kein Menüpunkt ragt heraus.
+// Prüft: Das Untermenü rechts im Kopf der Unterseiten beginnt links auf derselben Linie wie der Text im Kasten der Seitenleiste darunter, und kein Menüpunkt ragt heraus.
 // Aufruf: NODE_PATH=$(npm root -g) node untermenue.js   (braucht die Beispieldaten aus demo.php)
 const { chromium } = require('playwright');
 const basis = process.env.EKG_URL || 'http://localhost:8080';
@@ -15,12 +15,12 @@ const ohneLeiste = ['/gottesdienste/', '/gemeindeleben/musik/', '/lebensfeste/',
     for (const s of [...mitLeiste, ...ohneLeiste]) {
       await p.goto(basis + s, { waitUntil: 'load' });
       const m = await p.evaluate(() => {
-        const nav = document.querySelector('.titelscheibe .bereich'), leiste = document.querySelector('main .zweispaltig>:nth-child(2)');
+        const nav = document.querySelector('.titelscheibe .bereich'), leiste = document.querySelector('main .seitenleiste .kasten h2, main .seitenleiste .kasten dl');
         return { nav: nav && nav.getBoundingClientRect().left, leiste: leiste && leiste.getBoundingClientRect().left,
           zuBreit: nav ? [...nav.querySelectorAll('a')].filter(a => a.scrollWidth > a.clientWidth + 1 || a.getBoundingClientRect().right > nav.getBoundingClientRect().right + 1).map(a => a.textContent) : [] };
       });
       if (m.nav === null) { melde(false, `${breite} ${s} hat kein Untermenü`); continue; }
-      if (mitLeiste.includes(s)) melde(m.leiste > breite / 2 && Math.abs(m.nav - m.leiste) < 1, `${breite} ${s} Untermenü ${m.nav}, Seitenleiste ${m.leiste}`);
+      if (mitLeiste.includes(s)) melde(m.leiste > breite / 2 && Math.abs(m.nav - m.leiste) < 1, `${breite} ${s} Untermenü ${m.nav}, Text im Kasten ${m.leiste}`);
       melde(!m.zuBreit.length, `${breite} ${s} Menüpunkte passen ${m.zuBreit}`);
     }
   }
