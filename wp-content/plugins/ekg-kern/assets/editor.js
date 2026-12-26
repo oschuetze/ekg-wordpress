@@ -45,6 +45,35 @@
 		);
 	}
 
+	/* Eine neue Seite folgt dem Bereich ihrer übergeordneten Seite, solange niemand selbst einen anderen gewählt hat. */
+	function BereichFolgt() {
+		const { neu, eltern, ids } = useSelect( ( s ) => {
+			const e = s( 'core/editor' );
+			const id = e.getEditedPostAttribute( 'parent' );
+			return {
+				neu: 'auto-draft' === e.getCurrentPostAttribute( 'status' ),
+				eltern: id ? s( 'core' ).getEntityRecord( 'postType', 'page', id ) : null,
+				ids: e.getEditedPostAttribute( 'bereich' )
+			};
+		}, [] );
+		const { editPost } = useDispatch( 'core/editor' );
+		const automatisch = wp.element.useRef( null );
+		const ziel = eltern && eltern.bereich ? eltern.bereich.join() : '';
+		wp.element.useEffect( () => {
+			if ( ! neu || ! ids ) {
+				return;
+			}
+			if ( null === automatisch.current ) {
+				automatisch.current = ids.join();
+			}
+			if ( ziel && ids.join() === automatisch.current && ziel !== automatisch.current ) {
+				automatisch.current = ziel;
+				editPost( { bereich: eltern.bereich } );
+			}
+		}, [ neu, ziel, !! ids ] );
+		return null;
+	}
+
 	/* „Gehört zu Seite“ und „Hervorheben“ */
 	function Verknuepfung() {
 		const [ meta, set ] = useMeta();
@@ -144,6 +173,7 @@
 		kaesten.push( Bereich );
 		dispatch( 'core/editor' ).removeEditorPanel( 'taxonomy-panel-bereich' );
 	}
+	if ( 'page' === K.typ ) { kaesten.push( BereichFolgt ); }
 	if ( K.verknuepfbar || K.hervorhebbar ) { kaesten.push( Verknuepfung ); }
 	if ( 'person' === K.typ ) {
 		kaesten.push( Person, Funktionen );

@@ -2,6 +2,11 @@
 
 Neueste Fassung je Paket zuerst. Die Überschrift muss genau „## paket version“ lauten, die Punkte erscheinen in WordPress unter „Details der Version ansehen“ und in der Veröffentlichung auf GitHub.
 
+## ekg-kern 0.18.0
+- Neue Inhalte haben ihren Bereich jetzt schon vorausgewählt: Wer auf einer Seite der Kirchengemeinde „Neu anlegen“ wählt, bekommt die Kirchengemeinde, auf den Seiten einer Kita diese Kita. Das gilt für den Kasten „Für Mitarbeitende“ und für „Neu“ in der Leiste ganz oben.
+- In der Verwaltung zählt der Bereich, nach dem die Liste gerade gefiltert ist. Sonst ist der eigene Bereich gewählt, bei mehreren die Kirchengemeinde, wenn sie dazugehört.
+- Eine neue Seite übernimmt den Bereich der übergeordneten Seite, sobald diese gewählt ist. Ändern lässt sich der Bereich weiterhin.
+
 ## ekg-social 0.4.0
 - Neu: Beiträge lassen sich für einen bestimmten Tag und eine Uhrzeit planen. Das geht in der Seitenleiste „Auf Social Media teilen“ unter „Für später planen“, bei Nachrichten, Terminen, Seiten und Social-Media-Beiträgen.
 - Neu: Menü „Social Media“ mit einem Vorrat an Beiträgen, die nur auf Social Media erscheinen und nicht auf der Website. Sie lassen sich in Ruhe vorbereiten. Senden und Planen geht wie bei Nachrichten, hinaus geht nur, was freigegeben ist.
