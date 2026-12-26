@@ -87,6 +87,27 @@ final class EKG_Social_Planung {
 		return (int) $wpdb->get_var( $wpdb->prepare( 'SELECT COUNT(*) FROM ' . self::tabelle() . " WHERE stand IN ($in)", ...$staende ) );   // phpcs:ignore
 	}
 
+	/** @return array<int,int> Beitrag => nächster geplanter Zeitpunkt */
+	public static function naechste(): array {
+		global $wpdb;
+		return array_map( 'intval', array_column( $wpdb->get_results( 'SELECT post_id, MIN(zeit) AS zeit FROM ' . self::tabelle() . " WHERE stand = 'geplant' GROUP BY post_id", ARRAY_A ), 'zeit', 'post_id' ) );   // phpcs:ignore
+	}
+
+	/** Was ohne Freigabe nicht hinausgeht: Vorbereitetes und alles, was schon eingeplant ist. Das Dringendste zuerst.
+	 *  @return array<array{post: WP_Post, zeit: int}> zeit = 0: noch nicht eingeplant */
+	public static function ohne_freigabe(): array {
+		$zeiten = self::naechste();
+		$offen  = array( 'pending', 'draft' );
+		$posts  = get_posts( array( 'post_type' => EKG_Social_Beitrag::TYP, 'post_status' => $offen, 'numberposts' => -1 ) );
+		if ( $zeiten ) {
+			$posts = array_merge( $posts, get_posts( array( 'post_type' => array_diff( ekg_social_post_types(), array( EKG_Social_Beitrag::TYP ) ), 'post_status' => $offen, 'post__in' => array_keys( $zeiten ), 'numberposts' => -1 ) ) );
+		}
+		$liste = array_map( static fn( WP_Post $p ): array => array( 'post' => $p, 'zeit' => $zeiten[ $p->ID ] ?? 0 ), $posts );
+		$rang  = static fn( array $e ): array => array( $e['zeit'] ?: PHP_INT_MAX, 'pending' === $e['post']->post_status ? 0 : 1, $e['post']->post_modified );
+		usort( $liste, static fn( array $a, array $b ): int => $rang( $a ) <=> $rang( $b ) );
+		return $liste;
+	}
+
 	public static function zeit_text( int $zeit ): string {
 		return wp_date( 'D, j. F Y, H:i', $zeit ) . ' Uhr';
 	}
@@ -110,6 +131,9 @@ final class EKG_Social_Planung {
 
 	/** @return int|WP_Error Nummer der Planung */
 	public static function planen( WP_Post $post, array $kanaele, string $eingabe ) {
+		if ( ekg_social_arbeitskopie( $post->ID ) ) {
+			return new WP_Error( 'ekg_social_kopie', 'Das ist eine Änderung, die noch auf Freigabe wartet. Bitte am veröffentlichten Inhalt planen.', array( 'status' => 400 ) );
+		}
 		$zeit = self::zeit_lesen( $eingabe );
 		if ( is_wp_error( $zeit ) ) {
 			return $zeit;

@@ -161,6 +161,23 @@ $vorher = EKG_Social_Planung::anzahl( array( 'fertig' ) );
 $r = $rest( 'POST', '/ekg-social/v1/teilen/' . $b, array( 'kanaele' => array( 'facebook' ), 'daten' => EKG_Social_Vorschlag::effektiv( get_post( $b ) ) ) );
 $ok( 200 === $r->get_status() && $r->get_data()['ergebnisse']['facebook']['ok'] && EKG_Social_Planung::anzahl( array( 'fertig' ) ) === $vorher + 1 && '' === get_post_meta( $b, 'ekg_social', true ), 'sofort geteilt', $r->get_data() );
 
+// Freigabe fehlt: Dringendes zuerst, Entwürfe von Nachrichten nur, wenn sie eingeplant sind
+$offen = array();
+foreach ( array( array( EKG_Social_Beitrag::TYP, 'draft' ), array( EKG_Social_Beitrag::TYP, 'pending' ), array( 'post', 'draft' ), array( 'post', 'pending' ), array( EKG_Social_Beitrag::TYP, 'publish' ) ) as [ $typ, $stand ] ) { $offen[] = $neu( array( 'post_type' => $typ, 'post_status' => $stand ) ); }
+EKG_Social_Planung::planen( get_post( $offen[2] ), array( 'facebook' ), $in( '+2 days' ) );
+EKG_Social_Planung::planen( get_post( $offen[4] ), array( 'facebook' ), $in( '+2 days' ) );
+$ist = array_values( array_intersect( array_map( static fn( $e ) => $e['post']->ID, EKG_Social_Planung::ohne_freigabe() ), $offen ) );
+$ok( array( $offen[2], $offen[1], $offen[0] ) === $ist, 'Freigabe fehlt', array( $offen, $ist ) );
+
+// Gemeinsame Liste „Zur Freigabe“ von EKG Kern
+EKG_Social_Planung::planen( get_post( $offen[1] ), array( 'facebook' ), $in( '+3 days' ) );
+$liste = static fn( int $wer ): array => ( static function () use ( $wer, $offen ): array { wp_set_current_user( $wer ); return EKG_Social_Beitrag::freigaben( array( array( 'id' => $offen[3], 'original' => 0 ), array( 'id' => $offen[3], 'original' => $offen[4], 'hinweis' => 'Änderung' ) ) ); } )();
+$l = $liste( $chef ); $neu_dabei = array_values( array_filter( $l, static fn( $e ) => in_array( $e['id'], array( $offen[0], $offen[1], $offen[4] ), true ) ) );
+$ok( 1 === count( $neu_dabei ) && $offen[1] === $neu_dabei[0]['id'] && str_contains( $neu_dabei[0]['hinweis'], 'geplant' ) && abs( time() - $neu_dabei[0]['seit'] ) < 600, 'Eingereichtes steht in der gemeinsamen Liste', $l );
+$ok( empty( $l[0]['hinweis'] ) && str_starts_with( $l[1]['hinweis'], 'Änderung, für Social Media geplant' ), 'Zeitpunkt bei anderen Inhalten, bei Änderungen vom Original', $l );
+$ok( ! in_array( $offen[1], array_column( $liste( $kita ), 'id' ), true ) && in_array( $offen[1], array_column( $liste( $team ), 'id' ), true ), 'die Redaktion sieht Eingereichtes, eine Kita nicht' );
+wp_set_current_user( $chef );
+
 // Endgültig gelöscht
 $nr = EKG_Social_Planung::planen( get_post( $b ), array( 'facebook' ), $in( '+1 day' ) );
 wp_delete_post( $b, true );
