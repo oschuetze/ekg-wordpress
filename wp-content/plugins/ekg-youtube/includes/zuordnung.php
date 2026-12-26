@@ -79,15 +79,3 @@ add_action( 'before_delete_post', static function ( int $id ): void {
 		}
 	}
 } );
-
-/* Livestream je Gottesdienst */
-add_action( 'init', static function (): void {
-	register_post_meta( 'veranstaltung', 'ekg_livestream', array(
-		'type' => 'boolean', 'single' => true, 'default' => false, 'show_in_rest' => true, 'sanitize_callback' => 'rest_sanitize_boolean',
-		'auth_callback' => static fn( $e, $k, $id ) => current_user_can( 'edit_post', $id ),
-	) );
-}, 12 );
-function ekg_livestream_url(): string {
-	$o = ekg_youtube_optionen();
-	return $o['livestream'] ?: ( $o['kanal'] ? 'https://www.youtube.com/channel/' . $o['kanal'] . '/live' : '' );
-}

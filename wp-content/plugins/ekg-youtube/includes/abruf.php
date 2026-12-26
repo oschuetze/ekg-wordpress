@@ -24,7 +24,7 @@ add_filter( 'ekg_gemeinde_abschnitte', static fn( array $a ): array => array( 'y
 add_action( 'ekg_youtube_abruf', static fn() => ekg_youtube_abrufen() );
 
 function ekg_youtube_optionen(): array {
-	return (array) get_option( 'ekg_youtube', array() ) + array( 'kanal' => '', 'schluessel' => '', 'livestream' => '' );
+	return (array) get_option( 'ekg_youtube', array() ) + array( 'kanal' => '', 'schluessel' => '' );
 }
 
 /** @return array|string|WP_Error JSON als Array, sonst der Text der Antwort */
