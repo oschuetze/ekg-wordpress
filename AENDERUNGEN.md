@@ -2,6 +2,16 @@
 
 Neueste Fassung je Paket zuerst. Die Überschrift muss genau „## paket version“ lauten, die Punkte erscheinen in WordPress unter „Details der Version ansehen“ und in der Veröffentlichung auf GitHub.
 
+## ekg-kern 0.23.0
+- Neu: In der Mediathek und beim Auswählen eines Bildes gibt es den Haken „Nicht beschneiden“. Er ist für Bilder mit Schrift, Logos und Plakate gedacht. Die Website zeigt solche Bilder dann immer vollständig.
+- Alle anderen Bilder werden weiter passend zugeschnitten. Haben Sie beim Bild den „Wichtigsten Bildbereich“ gesetzt, richtet sich der Ausschnitt jetzt auch auf der Website danach.
+
+## ekg-kirchenfenster 0.11.0
+- Bilder mit dem Haken „Nicht beschneiden“ stehen auf der Startseite, bei Terminen, in den Listen und auf der eigenen Seite ganz auf weißer Fläche. Text, Datum und Bildnachweis liegen daneben und verdecken nichts. Bitte zusammen mit „EKG Kern“ aktualisieren.
+
+## ekg-social 0.5.6
+- Der Hinweis beim „Wichtigsten Bildbereich“ nennt jetzt auch die Website.
+
 ## ekg-youtube 1.1.0
 - Der Schalter „Livestream“ am Termin, der Knopf „Zum Livestream“ auf der Seite des Gottesdienstes und das Feld für die Adresse des Livestreams sind entfernt. Predigtvideos erscheinen wie bisher.
 
