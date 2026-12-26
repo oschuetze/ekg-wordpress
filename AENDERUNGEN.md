@@ -2,6 +2,9 @@
 
 Neueste Fassung je Paket zuerst. Die Überschrift muss genau „## paket version“ lauten, die Punkte erscheinen in WordPress unter „Details der Version ansehen“ und in der Veröffentlichung auf GitHub.
 
+## ekg-social 0.5.4
+- Behoben: Im Instagram-Bild ragt ein langer Name der Kirchengemeinde nicht mehr in die farbigen Scheiben rechts unten. Er wird etwas kleiner geschrieben und, wenn das nicht reicht, auf zwei Zeilen verteilt.
+
 ## ekg-kern 0.22.0
 - Die „Dringende Meldung“ gibt es nicht mehr. Das Feld unter „Gemeinde > Öffnungszeiten & Kontakt“ und der Link im Kasten „Für Mitarbeitende“ sind entfernt, der rote Balken erscheint auf keiner Seite mehr.
 - Alle anderen Angaben auf dieser Seite bleiben unverändert.

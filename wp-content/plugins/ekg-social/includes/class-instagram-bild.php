@@ -157,12 +157,19 @@ final class EKG_Social_Instagram_Bild {
 		$zeile     = self::umbrechen( $ig['bild_zeile'], $zeile_size, $f_semi, $text_w - 46 );
 		$ort       = self::umbrechen( $ig['bild_ort'], 34, $f_reg, $text_w );
 		$titel_lh  = (int) round( $titel_size * 1.15 );
+		// Der Name der Gemeinde darf nicht in die Seitenscheiben ragen: erst verkleinern, dann umbrechen.
+		$abs_size = 26;
+		while ( $abs_size > 22 && self::breite( $abs_size, $f_reg, $absender ) > $text_w ) {
+			--$abs_size;
+		}
+		$abs_zeilen = self::umbrechen( $absender, $abs_size, $f_reg, $text_w );
+		$abs_lh     = 36;
 
 		$hoehe = $rand                                         // oben
 			+ ( $zeile ? count( $zeile ) * 48 + 18 : 0 )
 			+ count( $titel ) * $titel_lh
 			+ ( $ort ? 18 + count( $ort ) * 46 : 0 )
-			+ ( $absender ? 70 : 0 )
+			+ ( $abs_zeilen ? 70 + ( count( $abs_zeilen ) - 1 ) * $abs_lh : 0 )
 			+ $rand - 10;                                       // unten
 		$hoehe = max( $hoehe, (int) round( $h * 0.3 ) );
 		$top   = $h - $hoehe;
@@ -198,8 +205,10 @@ final class EKG_Social_Instagram_Bild {
 				$y += 46;
 			}
 		}
-		if ( $absender ) {
-			imagettftext( $img, 26, 0, $rand, $h - $rand + 10, self::farbe( $img, $c[1], 40 ), $f_reg, $absender );
+		$y = $h - $rand + 10 - ( count( $abs_zeilen ) - 1 ) * $abs_lh;
+		foreach ( $abs_zeilen as $a ) {
+			imagettftext( $img, $abs_size, 0, $rand, $y, self::farbe( $img, $c[1], 40 ), $f_reg, $a );
+			$y += $abs_lh;
 		}
 
 		imageinterlace( $img, true );
