@@ -311,6 +311,17 @@ $ok( true === apply_filters( 'allowed_block_types_all', true, new WP_Block_Edito
 $ok( 1 === count( ekg_gemeinde_pruefen( array( 'bloecke' => array( 'post' => array( 'an' => array( 'core/columns' ) ), 'gibtsnicht' => array( 'an' => array( 'x' ) ) ) ) ) ), 'Blockauswahl im Gemeinde-Plugin wird geprüft' );
 false === $alt ? delete_option( 'ekg_bloecke' ) : update_option( 'ekg_bloecke', $alt );
 
+/* Links zu den zugeordneten Seiten */
+$block = static fn( int $id ) => ( new WP_Block( array( 'blockName' => 'ekg/zugehoerige-seiten', 'attrs' => array() ), array( 'postId' => $id ) ) )->render();
+$neu = static fn( string $typ, string $titel, string $status = 'publish' ) => wp_insert_post( array( 'post_type' => $typ, 'post_title' => $titel, 'post_status' => $status ) );
+$nz = $neu( 'post', 'Prüfnachricht' ); $s1 = $neu( 'page', 'Prüfseite A & B' ); $s2 = $neu( 'page', 'Prüfseite zwei' ); $s3 = $neu( 'page', 'Prüfentwurf', 'draft' );
+$ok( '' === $block( $nz ), 'Ohne Zuordnung kein Kasten' );
+foreach ( array( $s3, $s2, $s1, $s2, 99999999 ) as $s ) { add_post_meta( $nz, 'ekg_seite', $s ); }
+$x = $block( $nz ); $ok( array( $s2, $s1 ) === wp_list_pluck( ekg_seiten_zu( $nz ), 'ID' ) && 2 === substr_count( $x, '<a ' ) && str_contains( $x, esc_url( get_permalink( $s1 ) ) ) && ! str_contains( $x, 'Prüfentwurf' ), 'Knopf je veröffentlichter Seite, keine doppelt', $x );
+$ok( 1 === preg_match( '~A (&amp;|&#038;) B<~', $x ), 'Sonderzeichen im Seitentitel', $x );
+wp_trash_post( $s1 ); wp_trash_post( $s2 ); $ok( '' === $block( $nz ), 'Gelöschte Seiten erscheinen nicht' );
+foreach ( array( $nz, $s1, $s2, $s3 ) as $s ) { wp_delete_post( $s, true ); }
+
 /* Icon im Browser-Tab */
 $alt = (int) get_option( 'site_icon' ); $merker = get_option( 'ekg_startwerte' ); $neu_starten = static function ( int $icon ) use ( $merker ): int { $m = $merker; unset( $m['icon'], $m['stand'] ); update_option( 'ekg_startwerte', $m ); update_option( 'site_icon', $icon ); ekg_startwerte_uebernehmen(); return (int) get_option( 'site_icon' ); };
 $i1 = $neu_starten( 0 );
