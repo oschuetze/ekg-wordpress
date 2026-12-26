@@ -2,6 +2,10 @@
 
 Neueste Fassung je Paket zuerst. Die Überschrift muss genau „## paket version“ lauten, die Punkte erscheinen in WordPress unter „Details der Version ansehen“ und in der Veröffentlichung auf GitHub.
 
+## ekg-kirchenfenster 0.12.1
+- Behoben: Lange Wörter wie „Jugendreferent/Jugendreferentin“ machten Nachrichten und andere Kästen auf dem Handy breiter als den Bildschirm. Jetzt bleibt alles in der Breite, auf allen Seiten.
+- Überschriften brechen nach einem Schrägstrich um. Auf dem Handy werden nur noch lange Wörter getrennt, und nicht mehr nach zwei Buchstaben wie bei „Ad-vents“.
+
 ## ekg-kirchenfenster 0.12.0
 - Neu: Unter der Liste der Nachrichten lässt sich auswählen, wie viele Nachrichten auf einer Seite stehen, zum Beispiel 20, 50 oder 100. Beim Weiterblättern bleibt die Auswahl erhalten.
 - Wie viele es ohne Auswahl sind, steht wie bisher unter „Einstellungen > Lesen“.
