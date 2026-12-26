@@ -2,6 +2,10 @@
 
 Neueste Fassung je Paket zuerst. Die Überschrift muss genau „## paket version“ lauten, die Punkte erscheinen in WordPress unter „Details der Version ansehen“ und in der Veröffentlichung auf GitHub.
 
+## ekg-social 0.5.2
+- Neu: In Nachrichten, Seiten und Terminen steht in der rechten Spalte jetzt der Knopf „Auf Social Media teilen“. Er öffnet die Einstellungen für Facebook, Instagram und Google mit Text, Bild und Planung. Bisher ging das nur über das kleine Teilen-Symbol oben rechts, das leicht zu übersehen war und auf dem Handy fehlte.
+- Darunter steht, welche Konten verbunden sind. Wie bisher wird nichts von selbst gesendet, sondern erst nach „Jetzt teilen“ oder „Einplanen“.
+
 ## ekg-kern 0.21.0
 - Neu: Im Kontaktformular der Kirchengemeinde gibt es eine dritte Auswahl „Website-Team“ für Fehler auf der Website, Rückmeldungen und Wünsche dazu.
 - Diese Nachrichten gehen an alle Administratoren der Website. Soll stattdessen ein bestimmtes Postfach sie bekommen, tragen Sie es unter „Gemeinde > Formulare & Mail“ ein. Dort lassen sich auch der Name und der Hinweis ändern.
