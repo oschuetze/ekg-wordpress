@@ -23,6 +23,10 @@
 	wp.media.view.AttachmentsBrowser = Browser.extend( {
 		createToolbar() {
 			Browser.prototype.createToolbar.apply( this, arguments );
+			// Beim Sortieren einer Galerie gibt es nichts zu filtern.
+			if ( ! this.options.search ) {
+				return;
+			}
 			// Auch dort, wo WordPress keinen Typ-Filter zeigt (z. B. Bildauswahl im Block-Editor).
 			this.toolbar.set( 'ekgFormatLabel', new wp.media.view.Label( {
 				value: 'Nach Format filtern',
