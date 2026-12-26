@@ -2,6 +2,10 @@
 
 Neueste Fassung je Paket zuerst. Die Überschrift muss genau „## paket version“ lauten, die Punkte erscheinen in WordPress unter „Details der Version ansehen“ und in der Veröffentlichung auf GitHub.
 
+## ekg-kirchenfenster 0.12.2
+- Auf Unterseiten beginnt das Untermenü rechts neben der Überschrift jetzt auf derselben Linie wie die Spalte darunter, zum Beispiel „Weitere Nachrichten“. Die Überschrift hat dadurch mehr Platz.
+- In schmalen Fenstern, etwa auf dem Tablet, stehen lange Untermenüs in einer Spalte statt in zwei gedrängten.
+
 ## ekg-kern 0.23.1
 - Fehlt beim Speichern das Copyright eines Bildes, nennt die Meldung jetzt auch, wo das Bild steht: als Beitragsbild oder im Text. Bisher war das nicht zu erkennen, wenn Sie gerade das Beitragsbild getauscht hatten und ein weiteres Bild im Text stand.
 
