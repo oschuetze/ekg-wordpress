@@ -2,6 +2,10 @@
 
 Neueste Fassung je Paket zuerst. Die Überschrift muss genau „## paket version“ lauten, die Punkte erscheinen in WordPress unter „Details der Version ansehen“ und in der Veröffentlichung auf GitHub.
 
+## ekg-social 0.5.8
+- Beim Auswählen eines Bildes stehen die Filter für Typ, Datum und Format jetzt ordentlich nebeneinander. Bisher war „Nach Format filtern“ abgeschnitten und sah aus wie eine halb aufgeklappte Liste unter „Nach Datum filtern“.
+- In schmalen Fenstern und auf dem Handy stehen die Filter und die Suche in zwei Reihen und überdecken sich nicht mehr.
+
 ## ekg-kirchenfenster 0.12.1
 - Behoben: Lange Wörter wie „Jugendreferent/Jugendreferentin“ machten Nachrichten und andere Kästen auf dem Handy breiter als den Bildschirm. Jetzt bleibt alles in der Breite, auf allen Seiten.
 - Überschriften brechen nach einem Schrägstrich um. Auf dem Handy werden nur noch lange Wörter getrennt, und nicht mehr nach zwei Buchstaben wie bei „Ad-vents“.
