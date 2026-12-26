@@ -55,7 +55,9 @@ require('fs').mkdirSync(ziel, { recursive: true });
     // Seiten und Nachrichten behalten den Knopf „Veröffentlichen“, Planen geht dort auch.
     await s.goto(basis + '/wp-admin/post-new.php'); await s.waitForFunction(() => window.wp?.data?.select('core/editor')?.getCurrentPostId()); await s.evaluate(() => wp.data.dispatch('core/preferences').set('core/edit-post', 'welcomeGuide', false));
     ok(await s.getByRole('button', { name: 'Veröffentlichen', exact: true }).count() >= 1, 'Nachricht: „Veröffentlichen“ bleibt');
-    await s.evaluate(() => { wp.data.dispatch('core/editor').editPost({ title: 'Test: Kopf hoch!' }); wp.data.dispatch('core/interface').enableComplementaryArea('core', 'ekg-social/ekg-social-sidebar'); }); await s.evaluate(() => wp.data.dispatch('core/editor').savePost()); await gespeichert();
+    const einstieg = s.locator('.ekg-social-einstieg'); await einstieg.waitFor(); ok(/erbunden/.test(await einstieg.innerText()), 'Nachricht: Knopf in der rechten Spalte nennt den Stand der Konten', await einstieg.innerText()); await bild('einstieg');
+    await einstieg.getByRole('button', { name: 'Auf Social Media teilen' }).click(); await s.locator('.ekg-social').waitFor(); ok(true, 'Knopf öffnet die Seitenleiste');
+    await s.evaluate(() => wp.data.dispatch('core/editor').editPost({ title: 'Test: Kopf hoch!' })); await s.evaluate(() => wp.data.dispatch('core/editor').savePost()); await gespeichert();
     await s.locator('.ekg-social').getByRole('button', { name: /^Einplanen/ }).click(); await s.locator('.ekg-social-planliste li').waitFor(); ok(/17:00 Uhr/.test(await s.locator('.ekg-social-planliste').innerText()), 'Nachricht für morgen, 17 Uhr eingeplant');
     await s.locator('.ekg-social-planliste').getByRole('button').click(); await s.locator('.ekg-social-planliste li').waitFor({ state: 'detached' }); ok(true, 'in der Seitenleiste gelöscht');
   } catch (e) { f++; console.log('FEHLER', e.message.slice(0, 900)); await bild('fehler'); }
