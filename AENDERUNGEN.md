@@ -2,6 +2,10 @@
 
 Neueste Fassung je Paket zuerst. Die Überschrift muss genau „## paket version“ lauten, die Punkte erscheinen in WordPress unter „Details der Version ansehen“ und in der Veröffentlichung auf GitHub.
 
+## ekg-social 0.5.8
+- Beim Auswählen eines Bildes stehen die Filter für Typ, Datum und Format jetzt ordentlich nebeneinander. Bisher war „Nach Format filtern“ abgeschnitten und sah aus wie eine halb aufgeklappte Liste unter „Nach Datum filtern“.
+- In schmalen Fenstern und auf dem Handy stehen die Filter und die Suche in zwei Reihen und überdecken sich nicht mehr.
+
 ## ekg-social 0.5.7
 - Die Anleitung zum Einrichten von Canva beschreibt jetzt die neue Oberfläche bei Canva, Schritt für Schritt.
 - Die Anleitung für Facebook und Instagram erklärt genauer, welche Berechtigungen die App bei Meta braucht und was bei der Meldung „Invalid Scopes“ zu tun ist.
