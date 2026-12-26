@@ -1,0 +1,175 @@
+<?php
+// Social Media: Vorrat, Planung, Wiederholen. Aufruf: wp eval-file tests/social.php   (nur im Test-WordPress, leert die Liste der Sendungen)
+global $wpdb;
+$f  = 0;
+$ok = static function ( $c, string $w, $i = '' ) use ( &$f ): void { echo ( $c ? 'ok ' : 'FEHLER ' ) . $w . ( $c ? '' : ' ' . print_r( $i, true ) ) . "\n"; $f += $c ? 0 : 1; };
+$P  = 'EKG_Social_Planung';
+$t  = EKG_Social_Planung::tabelle();
+$wpdb->query( "DELETE FROM $t" );
+$optionen = array( 'ekg_social_settings' => get_option( 'ekg_social_settings' ), 'ekg_social_meta' => get_option( 'ekg_social_meta' ) );
+$weg = array();
+$mails = array();
+add_filter( 'pre_wp_mail', static function ( $x, $m ) use ( &$mails ) { $mails[] = $m; return true; }, 10, 2 );
+$person = static function ( string $name, string $rolle ) use ( &$weg ): int {
+	$id = username_exists( $name ) ?: wp_insert_user( array( 'user_login' => $name, 'user_pass' => wp_generate_password(), 'user_email' => "$name@example.org", 'role' => $rolle ) );
+	return $id;
+};
+$chef = $person( 'sm_freigabe', 'ekg_freigabe' );
+$team = $person( 'sm_redaktion', 'ekg_redaktion' );
+$kita = $person( 'sm_kita', 'ekg_freigabe' );
+update_user_meta( $kita, 'ekg_bereiche', array( 'kita-hirtenweg' ) );
+$neu  = static function ( array $a, array $meta = array() ) use ( &$weg ): int {
+	$id = wp_insert_post( wp_slash( $a + array( 'post_status' => 'publish', 'post_type' => EKG_Social_Beitrag::TYP, 'post_title' => 'Kopf hoch!' ) ) );
+	foreach ( $meta as $k => $v ) { update_post_meta( $id, $k, wp_slash( $v ) ); }
+	return $weg[] = $id;
+};
+$rest = static function ( string $art, string $pfad, array $daten = array() ) { $r = new WP_REST_Request( $art, $pfad ); foreach ( $daten as $k => $v ) { $r->set_param( $k, $v ); } return rest_do_request( $r ); };
+$in   = static fn( string $wann ): string => wp_date( 'Y-m-d\TH:i', strtotime( $wann ) );
+$faellig = static fn( int $id, int $vor = 60 ) => $wpdb->update( $t, array( 'zeit' => time() - $vor ), array( 'id' => $id ) );
+update_option( 'ekg_social_settings', array( 'testmodus' => true, 'hashtags' => '#test', 'ig_linkhinweis' => 'Link in der Bio.', 'absender' => 'Test' ) );
+delete_option( 'ekg_social_meta' );
+wp_set_current_user( $chef );
+
+// Rechte
+$b = $neu( array( 'post_content' => "<!-- wp:paragraph -->\n<p>Erster <strong>Satz</strong> &amp; mehr.<br>Neue Zeile.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:paragraph -->\n<p>Zweiter Absatz.</p>\n<!-- /wp:paragraph -->" ), array( 'ekg_social_link' => 'https://example.org/predigt' ) );
+$pfad = '/ekg-social/v1/planung/' . $b;
+wp_set_current_user( 0 );
+$ok( 401 === $rest( 'GET', '/wp/v2/ekg_social_beitrag' )->get_status() && 401 === $rest( 'GET', '/wp/v2/ekg_social_beitrag/' . $b )->get_status(), 'Vorbereitetes ist nicht öffentlich' );
+$ok( ! is_post_type_viewable( EKG_Social_Beitrag::TYP ), 'keine Seite auf der Website' );
+wp_set_current_user( $team );
+$ok( current_user_can( 'ekg_social_vorbereiten' ) && 403 === $rest( 'POST', $pfad, array( 'kanaele' => array( 'facebook' ), 'zeit' => $in( '+1 day' ) ) )->get_status(), 'Redaktion bereitet vor, plant aber nicht' );
+wp_set_current_user( $kita );
+$ok( ! current_user_can( 'ekg_social_vorbereiten' ) && ! current_user_can( 'edit_post', $b ), 'Kita bearbeitet die Beiträge der Gemeinde nicht' );
+wp_set_current_user( $team );
+$e = $neu( array( 'post_status' => 'draft', 'post_title' => 'Entwurf vom Team' ) );
+wp_update_post( array( 'ID' => $e, 'post_status' => 'pending' ) );
+$ok( $mails && str_contains( implode( ' ', array_column( $mails, 'to' ) ), 'sm_freigabe@' ), 'Mail zur Freigabe', $mails );
+wp_set_current_user( $chef );
+$mails = array();
+wp_update_post( array( 'ID' => $e, 'post_status' => 'publish' ) );
+$ok( 1 === count( $mails ) && str_starts_with( $mails[0]['subject'], 'Freigegeben' ), 'Mail nach der Freigabe', $mails );
+
+// Vorschläge
+$v = EKG_Social_Vorschlag::effektiv( get_post( $b ) );
+$ok( "Erster Satz & mehr.\nNeue Zeile.\n\nZweiter Absatz.\n\nMehr dazu: https://example.org/predigt" === $v['facebook']['text'], 'Text mit Absätzen und Link', $v['facebook']['text'] );
+$ok( str_ends_with( $v['instagram']['text'], "Link in der Bio.\n\n#test" ) && 'Kopf hoch!' === $v['instagram']['bild_titel'] && 'STANDARD' === $v['google']['typ'], 'Instagram und Google', $v );
+
+// Planen
+$r = $rest( 'POST', $pfad, array( 'kanaele' => array( 'facebook', 'instagram' ), 'zeit' => $in( '+1 day' ) ) );
+$ok( 200 === $r->get_status() && 1 === count( $r->get_data() ), 'eingeplant', $r->get_data() );
+$nr = $r->get_data()[0]['id'];
+$ok( wp_next_scheduled( EKG_Social_Planung::HAKEN, array( $nr ) ) === EKG_Social_Planung::eine( $nr )->zeit, 'Aufgabe steht zur richtigen Zeit' );
+$ok( 409 === $rest( 'POST', $pfad, array( 'kanaele' => array( 'facebook' ), 'zeit' => $in( '+1 day' ) ) )->get_status(), 'nicht doppelt zur selben Zeit' );
+$ok( 400 === $rest( 'POST', $pfad, array( 'kanaele' => array( 'facebook' ), 'zeit' => $in( '-1 hour' ) ) )->get_status() && 400 === $rest( 'POST', $pfad, array( 'kanaele' => array( 'facebook' ), 'zeit' => '2027-02-31T10:00' ) )->get_status(), 'Vergangenheit und falsches Datum abgelehnt' );
+$sommer = new DateTimeImmutable( ( (int) wp_date( 'Y' ) + 1 ) . '-07-01T17:00', wp_timezone() );
+$ok( EKG_Social_Planung::zeit_lesen( $sommer->format( 'Y-m-d\TH:i' ) ) === $sommer->getTimestamp(), 'Sommerzeit' );
+EKG_Social_Planung::abarbeiten();
+$ok( 'geplant' === EKG_Social_Planung::eine( $nr )->stand, 'vor der Zeit geschieht nichts' );
+$ok( true === EKG_Social_Planung::verschieben( $nr, $in( '+3 days' ) ) && wp_next_scheduled( EKG_Social_Planung::HAKEN, array( $nr ) ) === EKG_Social_Planung::eine( $nr )->zeit, 'verschoben' );
+
+// Senden im Testmodus, ohne angemeldete Person, mit dem Text von jetzt
+wp_update_post( array( 'ID' => $b, 'post_content' => '<!-- wp:paragraph --><p>Verbessert.</p><!-- /wp:paragraph -->' ) );
+$faellig( $nr );
+wp_set_current_user( 0 );
+EKG_Social_Planung::abarbeiten();
+$p = EKG_Social_Planung::eine( $nr );
+$ok( 'fertig' === $p->stand && $p->ergebnis['facebook']['test'] && str_starts_with( $p->ergebnis['facebook']['text'], 'Verbessert.' ), 'gesendet mit dem aktuellen Text', $p );
+$ok( 2 === count( EKG_Social_Share::log( $b ) ) && str_contains( EKG_Social_Share::log( $b )[0]['nutzer'], '(geplant)' ), 'Protokoll am Beitrag' );
+wp_set_current_user( $chef );
+$ok( is_wp_error( EKG_Social_Planung::verschieben( $nr, $in( '+5 days' ) ) ) && is_wp_error( EKG_Social_Planung::loeschen( $nr ) ), 'Gesendetes lässt sich nicht verschieben oder löschen' );
+
+// Echt senden, Meta nachgebaut
+update_option( 'ekg_social_settings', array( 'testmodus' => false, 'hashtags' => '#test', 'absender' => 'Test' ) );
+update_option( 'ekg_social_meta', array( 'page_id' => '1', 'page_name' => 'Seite', 'page_token' => EKG_Social_Crypt::encrypt( 'x' ), 'ig_id' => '2', 'ig_username' => 'test' ) );
+$anfragen = array();
+$kaputt   = false;
+$mock     = static function ( $x, $a, $url ) use ( &$anfragen, &$kaputt ) {
+	$anfragen[] = array( $url, $a['body'] ?? array() );
+	$k = match ( true ) {
+		$kaputt && str_contains( $url, '/2/media' )  => array( 'error' => array( 'message' => 'Absicht', 'code' => 1 ) ),
+		str_contains( $url, 'media_publish' )        => array( 'id' => '99' ),
+		str_contains( $url, '/2/media' )             => array( 'id' => '98' ),
+		str_contains( $url, '/98' )                  => array( 'status_code' => 'FINISHED' ),
+		str_contains( $url, '/99' )                  => array( 'permalink' => 'https://www.instagram.com/p/x/' ),
+		default                                      => array( 'id' => '1_5' ),
+	};
+	return array( 'response' => array( 'code' => isset( $k['error'] ) ? 400 : 200, 'message' => '' ), 'headers' => array(), 'cookies' => array(), 'body' => wp_json_encode( $k ) );
+};
+add_filter( 'pre_http_request', $mock, 10, 3 );
+$post_anzahl = static function ( string $teil ) use ( &$anfragen ): int { return count( array_filter( $anfragen, static fn( $q ) => str_contains( $q[0], $teil ) ) ); };
+$nr = EKG_Social_Planung::planen( get_post( $b ), array( 'facebook', 'instagram', 'google' ), $in( '+1 day' ) );
+$ok( array( 'facebook', 'instagram' ) === EKG_Social_Planung::eine( $nr )->kanaele, 'nicht verbundene Kanäle fallen weg' );
+$faellig( $nr );
+EKG_Social_Planung::abarbeiten();
+EKG_Social_Planung::abarbeiten();
+$p = EKG_Social_Planung::eine( $nr );
+$ok( 'fertig' === $p->stand && 'https://www.instagram.com/p/x/' === $p->ergebnis['instagram']['url'], 'noch einmal gesendet, mit Link', $p );
+$ok( 1 === $post_anzahl( 'media_publish' ) && 1 === $post_anzahl( '/1/feed' ), 'jeder Kanal genau einmal', $anfragen );
+
+// Fehler auf einem Kanal
+$kaputt = true; $mails = array();
+$nr = EKG_Social_Planung::planen( get_post( $b ), array( 'facebook', 'instagram' ), $in( '+1 day' ) );
+$faellig( $nr ); EKG_Social_Planung::abarbeiten();
+$p = EKG_Social_Planung::eine( $nr );
+$ok( 'fehler' === $p->stand && $p->ergebnis['facebook']['ok'] && ! $p->ergebnis['instagram']['ok'] && str_contains( $p->grund, 'Instagram' ) && ! str_contains( $p->grund, 'Facebook' ), 'Fehler je Kanal festgehalten', $p );
+$ok( 1 === count( $mails ) && 'sm_freigabe@example.org' === $mails[0]['to'], 'Mail an die planende Person', $mails );
+$kaputt = false; $anfragen = array();
+
+// Wann nicht gesendet wird
+$pruefe = static function ( int $id, int $vor = 60 ) use ( $in, $faellig ): object {
+	$nr = EKG_Social_Planung::planen( get_post( $id ), array( 'facebook' ), $in( '+1 day' ) );
+	$faellig( $nr, $vor ); EKG_Social_Planung::abarbeiten();
+	return EKG_Social_Planung::eine( $nr );
+};
+$entwurf = $neu( array( 'post_status' => 'draft' ) );
+$p = $pruefe( $entwurf );
+$ok( 'geplant' === $p->stand, 'nicht freigegeben: wartet' );
+wp_update_post( array( 'ID' => $entwurf, 'post_status' => 'publish' ) ); EKG_Social_Planung::abarbeiten();
+$ok( 'fertig' === EKG_Social_Planung::eine( $p->id )->stand, 'nach der Freigabe geht er hinaus' );
+$entwurf = $neu( array( 'post_status' => 'draft' ) );
+$ok( 'gestoppt' === $pruefe( $entwurf, 13 * HOUR_IN_SECONDS )->stand, 'nie freigegeben: nach zwölf Stunden Schluss' );
+$ok( 'gestoppt' === $pruefe( $b, 13 * HOUR_IN_SECONDS )->stand, 'viel zu spät: nicht mehr senden' );
+$termin = static fn( string $von, array $m = array() ) => $neu( array( 'post_type' => 'veranstaltung', 'post_title' => 'Konzert' ), $m + array( 'ekg_beginn' => $in( $von ), 'ekg_ort' => 'Kirche' ) );
+$ok( 'gestoppt' === $pruefe( $termin( '+5 days', array( 'ekg_abgesagt' => '1' ) ) )->stand, 'abgesagter Termin' );
+$ok( 'gestoppt' === $pruefe( $termin( '-1 hour' ), 2 * HOUR_IN_SECONDS )->stand, 'Termin inzwischen vorbei' );
+$ok( 'fertig' === $pruefe( $termin( '-3 days' ) )->stand, 'Rückblick auf einen alten Termin geht' );
+$papier = $neu( array() );
+$nr = EKG_Social_Planung::planen( get_post( $papier ), array( 'facebook' ), $in( '+1 day' ) );
+wp_trash_post( $papier ); $faellig( $nr ); EKG_Social_Planung::abarbeiten();
+$ok( 'gestoppt' === EKG_Social_Planung::eine( $nr )->stand, 'Beitrag im Papierkorb' );
+
+// Beitrag und Teilen zur selben Zeit
+$n = $neu( array( 'post_type' => 'post', 'post_status' => 'future', 'post_title' => 'Morgen', 'post_date' => wp_date( 'Y-m-d H:i:s', time() + 3600 ) ) );
+$nr = EKG_Social_Planung::planen( get_post( $n ), array( 'facebook' ), $in( '+2 hours' ) );
+$wpdb->update( $wpdb->posts, array( 'post_date' => wp_date( 'Y-m-d H:i:s', time() - 60 ), 'post_date_gmt' => gmdate( 'Y-m-d H:i:s', time() - 60 ) ), array( 'ID' => $n ) ); clean_post_cache( $n );
+$faellig( $nr ); $anfragen = array(); EKG_Social_Planung::abarbeiten();
+$ok( 'publish' === get_post_status( $n ) && 'fertig' === EKG_Social_Planung::eine( $nr )->stand && str_contains( print_r( $anfragen, true ), '/morgen' ), 'erst veröffentlicht, dann geteilt', $anfragen );
+
+// Serie: nächster Einzeltermin statt des ersten
+$s = $termin( '-20 days', array( 'ekg_serie' => 'FREQ=WEEKLY' ) );
+ekg_termin_neu_berechnen( $s );
+$ok( EKG_Social_Vorschlag::termin( get_post( $s ) )['beginn'] > $in( 'now' ), 'Serie nennt den nächsten Termin', EKG_Social_Vorschlag::termin( get_post( $s ) ) );
+
+// Unterbrochen
+$nr = EKG_Social_Planung::planen( get_post( $b ), array( 'facebook' ), $in( '+1 day' ) );
+$wpdb->update( $t, array( 'stand' => 'laeuft', 'ergebnis' => wp_json_encode( array( 'seit' => time() - 3600 ) ) ), array( 'id' => $nr ) );
+$anfragen = array(); EKG_Social_Planung::abarbeiten();
+$ok( 'fehler' === EKG_Social_Planung::eine( $nr )->stand && ! $anfragen, 'Unterbrochenes wird nicht wiederholt' );
+
+// Sofort teilen: leere Felder bleiben leer, Eintrag in der Übersicht
+$vorher = EKG_Social_Planung::anzahl( array( 'fertig' ) );
+$r = $rest( 'POST', '/ekg-social/v1/teilen/' . $b, array( 'kanaele' => array( 'facebook' ), 'daten' => EKG_Social_Vorschlag::effektiv( get_post( $b ) ) ) );
+$ok( 200 === $r->get_status() && $r->get_data()['ergebnisse']['facebook']['ok'] && EKG_Social_Planung::anzahl( array( 'fertig' ) ) === $vorher + 1 && '' === get_post_meta( $b, 'ekg_social', true ), 'sofort geteilt', $r->get_data() );
+
+// Endgültig gelöscht
+$nr = EKG_Social_Planung::planen( get_post( $b ), array( 'facebook' ), $in( '+1 day' ) );
+wp_delete_post( $b, true );
+$ok( null === EKG_Social_Planung::eine( $nr ) && ! wp_next_scheduled( EKG_Social_Planung::HAKEN, array( $nr ) ), 'mit dem Beitrag verschwindet die Planung' );
+
+remove_filter( 'pre_http_request', $mock );
+foreach ( $weg as $id ) { wp_delete_post( $id, true ); }
+foreach ( array( $chef, $team, $kita ) as $u ) { require_once ABSPATH . 'wp-admin/includes/user.php'; wp_delete_user( $u ); }
+$wpdb->query( "DELETE FROM $t" );
+foreach ( $optionen as $k => $w ) { false === $w ? delete_option( $k ) : update_option( $k, $w ); }
+echo $f ? "$f Fehler\n" : "alles in Ordnung\n";
+exit( $f ? 1 : 0 );

@@ -1,8 +1,8 @@
 <?php
 /**
  * Plugin Name:       EKG Social Media teilen
- * Description:       Teilt Beiträge, Seiten und Termine der Website auf Facebook, Instagram und im Google-Unternehmensprofil. Eigener Text pro Kanal, Bildzuschnitt per Fokuspunkt, kein Abo.
- * Version:           0.3.4
+ * Description:       Teilt Beiträge, Seiten und Termine der Website auf Facebook, Instagram und im Google-Unternehmensprofil. Sofort oder zu einer geplanten Zeit, auch mit vorbereiteten Beiträgen nur für Social Media. Eigener Text pro Kanal, Bildzuschnitt per Fokuspunkt, kein Abo.
+ * Version:           0.4.0
  * Requires at least: 6.5
  * Requires PHP:      8.1
  * Author:            Ev. Kirchengemeinde Neuhausen a.d.F.
@@ -13,7 +13,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'EKG_SOCIAL_VERSION', '0.3.4' );
+define( 'EKG_SOCIAL_VERSION', '0.4.0' );
 define( 'EKG_SOCIAL_FILE', __FILE__ );
 define( 'EKG_SOCIAL_DIR', plugin_dir_path( __FILE__ ) );
 define( 'EKG_SOCIAL_URL', plugin_dir_url( __FILE__ ) );
@@ -28,6 +28,10 @@ require_once EKG_SOCIAL_DIR . 'includes/class-canva.php';
 require_once EKG_SOCIAL_DIR . 'includes/class-instagram-bild.php';
 require_once EKG_SOCIAL_DIR . 'includes/class-formatfilter.php';
 require_once EKG_SOCIAL_DIR . 'includes/class-share.php';
+require_once EKG_SOCIAL_DIR . 'includes/class-vorschlag.php';
+require_once EKG_SOCIAL_DIR . 'includes/class-beitrag.php';
+require_once EKG_SOCIAL_DIR . 'includes/class-planung.php';
+require_once EKG_SOCIAL_DIR . 'includes/class-uebersicht.php';
 require_once EKG_SOCIAL_DIR . 'includes/class-editor.php';
 
 add_action( 'plugins_loaded', static function () {
@@ -36,6 +40,9 @@ add_action( 'plugins_loaded', static function () {
 	EKG_Social_Canva::init();
 	EKG_Social_Formatfilter::init();
 	EKG_Social_Share::init();
+	EKG_Social_Beitrag::init();
+	EKG_Social_Planung::init();
+	EKG_Social_Uebersicht::init();
 	EKG_Social_Editor::init();
 } );
 
@@ -44,5 +51,5 @@ add_action( 'plugins_loaded', static function () {
  * Das Theme kann die Liste über den Filter erweitern.
  */
 function ekg_social_post_types(): array {
-	return apply_filters( 'ekg_social_post_types', array( 'post', 'page', 'veranstaltung' ) );
+	return apply_filters( 'ekg_social_post_types', array( 'post', 'page', 'veranstaltung', EKG_Social_Beitrag::TYP ) );
 }
