@@ -2,7 +2,7 @@
 /**
  * Plugin Name:       EKG Social Media teilen
  * Description:       Teilt Beiträge, Seiten und Termine der Website auf Facebook, Instagram und im Google-Unternehmensprofil. Sofort oder zu einer geplanten Zeit, auch mit vorbereiteten Beiträgen nur für Social Media. Eigener Text pro Kanal, Bildzuschnitt per Fokuspunkt, kein Abo.
- * Version:           0.5.4
+ * Version:           0.5.6
  * Requires at least: 6.5
  * Requires PHP:      8.1
  * Author:            Ev. Kirchengemeinde Neuhausen a.d.F.
@@ -13,7 +13,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'EKG_SOCIAL_VERSION', '0.5.4' );
+define( 'EKG_SOCIAL_VERSION', '0.5.6' );
 define( 'EKG_SOCIAL_FILE', __FILE__ );
 define( 'EKG_SOCIAL_DIR', plugin_dir_path( __FILE__ ) );
 define( 'EKG_SOCIAL_URL', plugin_dir_url( __FILE__ ) );
