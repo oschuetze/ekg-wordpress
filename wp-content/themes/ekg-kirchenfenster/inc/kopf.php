@@ -163,12 +163,7 @@ add_action( 'init', static function (): void {
 		$bereich = ekg_bereich();
 		$kita    = EKG_HAUPTBEREICH !== $bereich;
 		$baum    = ekg_menue( $bereich );
-		$html    = '';
-		$meldung = ekg_meldung();
-		if ( $meldung ) {
-			$html .= '<aside class="meldung" aria-label="Dringende Meldung"><div class="wrap"><p>' . esc_html( $meldung['text'] ) . '</p>' . ( $meldung['link'] ? '<a href="' . esc_url( $meldung['link'] ) . '">Mehr erfahren</a>' : '' ) . '</div></aside>';
-		}
-		$html .= '<div class="logoleiste"><div class="wrap">';
+		$html    = '<div class="logoleiste"><div class="wrap">';
 		if ( $kita ) {
 			$d     = ekg_bereich_daten( $bereich );
 			$html .= '<a class="kita-name" href="' . esc_url( home_url( $d['startseite'] ) ) . '"><span class="kita-marke" aria-hidden="true"></span><span>' . esc_html( $d['name'] ) . '<small>' . esc_html( ekg_profil( 'kurzname' ) ) . '</small></span></a>';

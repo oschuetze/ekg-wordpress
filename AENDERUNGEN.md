@@ -2,6 +2,13 @@
 
 Neueste Fassung je Paket zuerst. Die Überschrift muss genau „## paket version“ lauten, die Punkte erscheinen in WordPress unter „Details der Version ansehen“ und in der Veröffentlichung auf GitHub.
 
+## ekg-kern 0.22.0
+- Die „Dringende Meldung“ gibt es nicht mehr. Das Feld unter „Gemeinde > Öffnungszeiten & Kontakt“ und der Link im Kasten „Für Mitarbeitende“ sind entfernt, der rote Balken erscheint auf keiner Seite mehr.
+- Alle anderen Angaben auf dieser Seite bleiben unverändert.
+
+## ekg-kirchenfenster 0.9.8
+- Der rote Balken für die „Dringende Meldung“ ist entfernt. Sonst ändert sich am Aussehen nichts.
+
 ## ekg-social 0.5.2
 - Neu: In Nachrichten, Seiten und Terminen steht in der rechten Spalte jetzt der Knopf „Auf Social Media teilen“. Er öffnet die Einstellungen für Facebook, Instagram und Google mit Text, Bild und Planung. Bisher ging das nur über das kleine Teilen-Symbol oben rechts, das leicht zu übersehen war und auf dem Handy fehlte.
 - Darunter steht, welche Konten verbunden sind. Wie bisher wird nichts von selbst gesendet, sondern erst nach „Jetzt teilen“ oder „Einplanen“.
