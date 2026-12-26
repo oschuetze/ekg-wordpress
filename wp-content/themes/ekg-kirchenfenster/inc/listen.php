@@ -2,9 +2,52 @@
 /** Listen aus der Hauptabfrage: Nachrichten, Suche, Archiv der Jahreslosungen. */
 defined( 'ABSPATH' ) || exit;
 
+/** Zur Wahl stehende Einträge pro Seite: die übliche Zahl und größere. */
+function ekg_anzahl_stufen( int $standard, array $weitere = array( 10, 20, 50, 100 ) ): array {
+	return array( $standard, ...array_values( array_filter( $weitere, static fn( $n ) => $n > $standard ) ) );
+}
+
+/** Gewählte Einträge pro Seite aus der Adresse („?anzahl=50“). Andere Werte zählen nicht, damit niemand riesige Seiten abrufen kann. */
+function ekg_anzahl_gewaehlt( array $stufen ): int {
+	$wahl = absint( is_scalar( $_GET['anzahl'] ?? null ) ? $_GET['anzahl'] : 0 );
+	return in_array( $wahl, $stufen, true ) ? $wahl : $stufen[0];
+}
+
+/** Auswahlfeld „Einträge pro Seite“. Es führt zur ersten Seite. Passt alles in die kleinste Stufe, bleibt es weg. */
+function ekg_anzahl_feld( array $stufen, int $gesamt, string $ziel, string $was, array $mitnehmen = array() ): string {
+	if ( $gesamt <= $stufen[0] || count( $stufen ) < 2 ) {
+		return '';
+	}
+	$html = '';
+	foreach ( array_filter( $mitnehmen, 'strlen' ) as $name => $wert ) {
+		$html .= '<input type="hidden" name="' . esc_attr( $name ) . '" value="' . esc_attr( $wert ) . '">';
+	}
+	$html .= '<label for="anzahl">' . esc_html( $was ) . ' pro Seite</label><select id="anzahl" name="anzahl">';
+	foreach ( $stufen as $n ) {
+		$html .= '<option value="' . $n . '"' . selected( $n, ekg_anzahl_gewaehlt( $stufen ), false ) . '>' . $n . '</option>';
+	}
+	return '<form class="anzahlwahl" method="get" action="' . esc_url( $ziel ) . '">' . $html . '</select><button class="btn" type="submit">Anzeigen</button></form>';
+}
+
+/** Übliche Zahl der Nachrichten: Einstellungen > Lesen. */
+function ekg_nachrichten_stufen(): array {
+	return ekg_anzahl_stufen( max( 1, (int) get_option( 'posts_per_page' ) ) );
+}
+
+add_action( 'pre_get_posts', static function ( WP_Query $q ): void {
+	if ( isset( $_GET['anzahl'] ) && ! is_admin() && $q->is_main_query() && $q->is_home() && ! $q->is_feed() ) {
+		$q->set( 'posts_per_page', ekg_anzahl_gewaehlt( ekg_nachrichten_stufen() ) );
+	}
+} );
+
+/** Dieselbe Liste in anderer Länge soll nicht mehrfach bei Google stehen. */
+add_filter( 'wp_robots', static fn( array $r ): array => isset( $_GET['anzahl'] ) ? array( 'noindex' => true, 'follow' => true ) + $r : $r );
+
 function ekg_seitenzahlen(): string {
-	$l = paginate_links( array( 'type' => 'list', 'prev_text' => '← Zurück', 'next_text' => 'Weiter →' ) );
-	return $l ? '<nav class="seitenzahlen" aria-label="Seiten">' . $l . '</nav>' : '';
+	global $wp_query;
+	$l    = paginate_links( array( 'type' => 'list', 'prev_text' => '← Zurück', 'next_text' => 'Weiter →' ) );
+	$feld = is_home() ? ekg_anzahl_feld( ekg_nachrichten_stufen(), (int) $wp_query->found_posts, (string) strtok( get_pagenum_link( 1, false ), '?' ), 'Nachrichten' ) : '';
+	return ( $l ? '<nav class="seitenzahlen" aria-label="Seiten">' . $l . '</nav>' : '' ) . $feld;
 }
 
 function ekg_nachricht_eintrag( WP_Post $p ): string {
