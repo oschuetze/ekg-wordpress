@@ -2,6 +2,9 @@
 
 Neueste Fassung je Paket zuerst. Die Überschrift muss genau „## paket version“ lauten, die Punkte erscheinen in WordPress unter „Details der Version ansehen“ und in der Veröffentlichung auf GitHub.
 
+## ekg-kern 0.23.1
+- Fehlt beim Speichern das Copyright eines Bildes, nennt die Meldung jetzt auch, wo das Bild steht: als Beitragsbild oder im Text. Bisher war das nicht zu erkennen, wenn Sie gerade das Beitragsbild getauscht hatten und ein weiteres Bild im Text stand.
+
 ## ekg-social 0.5.7
 - Die Anleitung zum Einrichten von Canva beschreibt jetzt die neue Oberfläche bei Canva, Schritt für Schritt.
 - Die Anleitung für Facebook und Instagram erklärt genauer, welche Berechtigungen die App bei Meta braucht und was bei der Meldung „Invalid Scopes“ zu tun ist.
