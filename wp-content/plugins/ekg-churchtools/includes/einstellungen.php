@@ -148,7 +148,7 @@ function ekg_ct_feld_dienste( array $gewaehlt ): void {
 	$gruppen = ekg_ct_auswahl()['dienste'];
 	$hinweis = 'Nur aus diesen Diensten erscheinen Namen auf der Website, sobald die Person zugesagt hat. Alle anderen Namen bleiben intern.';
 	if ( ! $gruppen ) {
-		printf( '<tr><th><label for="ct-dienst">Nummern der Predigtdienste</label></th><td><input type="text" id="ct-dienst" name="ct[dienste]" value="%s"><p class="description">%s Nach „Verbindung prüfen“ stehen hier die Dienste mit Namen zur Auswahl, auch die für Pfarrer/in, Musik, Kinderkirche und Kirchencafé.</p></td></tr>', esc_attr( implode( ',', $gewaehlt ) ), esc_html( $hinweis ) );
+		printf( '<tr><th><label for="ct-dienst">Nummern der Predigtdienste</label></th><td><input type="text" id="ct-dienst" name="ct[dienste]" value="%s"><p class="description">%s Nach „Verbindung prüfen“ stehen hier die Dienste mit Namen zur Auswahl, auch die für Musik, Kinderkirche und Kirchencafé.</p></td></tr>', esc_attr( implode( ',', $gewaehlt ) ), esc_html( $hinweis ) );
 		return;
 	}
 	$namen   = ekg_ct_auswahl_dienste();
@@ -159,7 +159,7 @@ function ekg_ct_feld_dienste( array $gewaehlt ): void {
 	foreach ( array_diff( array_merge( ...array_column( $spalten, 1 ) ), array_keys( $namen ) ) as $id ) {
 		$gruppen['Für den ChurchTools-Benutzer nicht sichtbar'][ $id ] = 'Nummer ' . $id;
 	}
-	echo '<tr><th>Dienste</th><td><input type="hidden" name="ct[dienste_tabelle]" value="1"><ul class="ul-disc" style="margin-top:0;max-width:760px"><li><strong>Predigt und Pfarrer/in:</strong> ' . esc_html( $hinweis ) . ' Wer selbst predigt, steht nur bei „Predigt“.</li><li><strong>Orgel und Musikteam:</strong> Ist in einem der angehakten Dienste jemand eingetragen, steht am Gottesdienst „mit Orgel“ oder „mit Musikteam“, ohne Namen.</li><li><strong>Kinderkirche, Kirchencafé und Ankommen:</strong> Ist einer der angehakten Dienste eingeplant, erscheint der Hinweis am Gottesdienst. Auch noch unbesetzte Plätze zählen. Steht statt einer Person „KEINE“ darin, erscheint nichts.</li></ul>';
+	echo '<tr><th>Dienste</th><td><input type="hidden" name="ct[dienste_tabelle]" value="1"><ul class="ul-disc" style="margin-top:0;max-width:760px"><li><strong>Predigt:</strong> ' . esc_html( $hinweis ) . '</li><li><strong>Orgel und Musikteam:</strong> Ist in einem der angehakten Dienste jemand eingetragen, steht am Gottesdienst „mit Orgel“ oder „mit Musikteam“, ohne Namen.</li><li><strong>Kinderkirche, Kirchencafé und Ankommen:</strong> Ist einer der angehakten Dienste eingeplant, erscheint der Hinweis am Gottesdienst. Auch noch unbesetzte Plätze zählen. Steht statt einer Person „KEINE“ darin, erscheint nichts.</li></ul>';
 	echo '<table class="widefat striped" id="ct-dienste" style="max-width:960px"><thead><tr><th scope="col" style="padding:8px 10px">Dienst</th>';
 	foreach ( $spalten as [ $titel ] ) {
 		echo '<th scope="col" style="padding:8px 10px;text-align:center">' . esc_html( $titel ) . '</th>';

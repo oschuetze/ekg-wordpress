@@ -46,8 +46,8 @@ $ok( array( true, false, false ) === $x && array( false, false, false ) === $y, 
 $ok( null === ekg_ct_ausloeser( 'kinderkirche', null ) && array() === ekg_ct_angebote( array(), '', array( 'kinderkirche' => null, 'kirchencafe' => null ) ), 'unbekannte Dienste ändern nichts' );
 foreach ( array( 'TAUFEN' => 1, 'TAUFEN: 2' => 1, 'TAUFEN2' => 1, "Joh 3,16\nTaufen möglich" => 1, 'evtl. Taufe(n)' => 1, 'Keine Taufen' => 0, 'KEINE  TAUFE' => 0, 'Taufe entfällt' => 0, 'Taufe nicht möglich' => 0, 'Täufer' => 0, 'Taufbecken putzen' => 0 ) as $t => $soll ) { $ok( (bool) $soll === ekg_ct_notiz_lesen( $t )['ekg_taufe'], "Taufe erkannt: $t" ); }
 foreach ( array( 'ABENDMAHL' => 1, 'mit Heiligem Abendmahl' => 1, 'Abendmahlsgottesdienst' => 1, 'kein  Abendmahl' => 0, 'KEIN heiliges Abendmahl' => 0, 'Ohne Abendmahl' => 0, 'Abendmahl entfällt' => 0, 'Abendmahl: nein' => 0, 'keine Taufe, aber Abendmahl' => 1 ) as $t => $soll ) { $ok( (bool) $soll === ekg_ct_notiz_lesen( $t )['ekg_abendmahl'], "Abendmahl erkannt: $t" ); }
-$mn = array( 1 => 'Predigt', 30 => 'Orgel', 31 => 'Organist/in', 32 => 'Musikalische Leitung', 33 => 'Musiker 1', 34 => 'Musiker 2', 35 => 'Pfarrer', 36 => 'Technik' );
-$ok( array( array( 35 ), array( 30, 31 ), array( 32, 33, 34 ) ) === array_map( static fn( $a ) => ekg_ct_ausloeser( $a, $mn ), array( 'pfarrer', 'orgel', 'musikteam' ) ), 'Pfarrer, Orgel und Musikteam am Namen erkannt' );
+$mn = array( 1 => 'Predigt', 30 => 'Orgel', 31 => 'Organist/in', 32 => 'Musikalische Leitung', 33 => 'Musiker 1', 34 => 'Musiker 2', 36 => 'Technik' );
+$ok( array( array( 30, 31 ), array( 32, 33, 34 ) ) === array_map( static fn( $a ) => ekg_ct_ausloeser( $a, $mn ), array( 'orgel', 'musikteam' ) ), 'Orgel und Musikteam am Namen erkannt' );
 $mu = static fn( array $dienste, string $notiz = '' ) => array_values( ekg_ct_angebote( array( 'note' => $notiz, 'eventServices' => $dienste ), 'Gottesdienst', array( 'orgel' => array( 30 ), 'musikteam' => array( 32, 33, 34 ) ) ) );
 $x = array( $mu( array( $di( 30, 'Olaf Orgel' ), $di( 33, null ) ) ), $mu( array( $di( 30, 'KEINE Orgel' ), $di( 33, 'KEIN' ), $di( 34, null, 5 ) ) ), $mu( array( $di( 30, '?' ), $di( 32, 'Mia Musik' ) ) ), $mu( array( $di( 30, 'Olaf Orgel' ) ), 'ohne Orgel' ), $mu( array() ) );
 $ok( $x === array( array( true, false ), array( false, true ), array( false, true ), array( false, false ), array( false, false ) ), 'Orgel und Musikteam nur mit eingetragener Person', $x );
@@ -63,8 +63,8 @@ $so = (int) wp_date( 'Y' ) + 1; $so = date_create_immutable( $so . '-06-01', wp_
 $g = array(
 	$gd( $so_text, array( 'ekg_taufe' => true, 'ekg_kinderkirche' => true, 'ekg_kirchencafe' => true, 'ekg_ankommen' => true ) ), $gd( $mo_text ), $gd( $so_text ), $gd( $mo_text, array( 'ekg_ankommen' => true ) ),
 	$gd( $so_text, array( 'ekg_taufe' => true, 'ekg_ankommen' => true ), 'Im Gottesdienst werden sieben Jugendliche getauft.' ), $gd( '2020-06-07T10:00', array( 'ekg_taufe' => true ) ), $gd( $so_text, array( 'ekg_taufe' => true, 'ekg_abgesagt' => true ) ),
-	$gd( $so_text, array( 'ekg_abendmahl' => true, 'ekg_prediger' => 'Max Muster', 'ekg_pfarrer' => 'Pfarrer Max Muster und Erika Beispiel', 'ekg_orgel' => true, 'ekg_musikteam' => true ) ), $gd( $so_text, array( 'ekg_abendmahl' => true, 'ekg_prediger' => 'Max Muster', 'ekg_pfarrer' => 'Max Muster', 'ekg_musikteam' => true ), 'Wir feiern Abendmahl im Kreis.' ),
-	$gd( $so_text, array( 'ekg_pfarrer' => 'Erika Beispiel' ) ), $gd( $so_text, array( 'ekg_pfarrer' => 'Erika Beispiel', 'ekg_prediger_zeigen' => '' ) ),
+	$gd( $so_text, array( 'ekg_abendmahl' => true, 'ekg_prediger' => 'Max Muster', 'ekg_orgel' => true, 'ekg_musikteam' => true ) ), $gd( $so_text, array( 'ekg_abendmahl' => true, 'ekg_prediger' => 'Max Muster', 'ekg_musikteam' => true ), 'Wir feiern Abendmahl im Kreis.' ),
+	$gd( $so_text, array( 'ekg_prediger' => 'Erika Beispiel', 'ekg_prediger_zeigen' => '' ) ),
 );
 $h = $seite( $g[0] ); $ok( str_contains( $h, 'Ankommen ab 9.45 Uhr' ) && str_contains( $h, 'Kinderkirche' ) && str_contains( $h, 'Kirchencafé' ) && str_contains( $h, 'Möglichkeit zur Taufe' ) && str_contains( $h, 'mailto:buero@example.org' ) && ! str_contains( $h, '{' ), 'alle vier Texte mit Uhrzeit und Kontakt', $h );
 $a = ekg_gottesdienst_angaben( $g[0] ); $ok( 'ab 9.45 Uhr' === $a['Ankommen'] && 'möglich' === $a['Taufe'] && ! isset( $a['Wir feiern'] ), 'Kasten: Ankommen und „Taufe: möglich“', $a );
@@ -72,8 +72,8 @@ $ok( '' === trim( $seite( $g[1] ) ) && ! str_contains( $seite( $g[2] ), 'Ankomme
 $h = $seite( $g[4] ); $a = ekg_gottesdienst_angaben( $g[4] ); $ok( ! str_contains( $h, 'Möglichkeit' ) && str_contains( $h, 'Ankommen' ) && 'Taufe' === ( $a['Wir feiern'] ?? '' ), 'eigener Text zur Taufe hat Vorrang', array( $h, $a ) );
 $ok( ! str_contains( $seite( $g[5] ), 'kasten' ) && ! str_contains( $seite( $g[6] ), 'kasten' ), 'nicht bei vergangenen und abgesagten Gottesdiensten' );
 $ok( str_contains( $seite( $g[7] ), $texte_vorher['abendmahl_titel'] ) && ! str_contains( $seite( $g[8] ), 'gottesdienst-texte' ), 'Text zum Abendmahl, eigener Text hat Vorrang' );
-$a = array_map( 'ekg_gottesdienst_angaben', array_slice( $g, 7 ) ); $ok( 'Max Muster' === $a[0]['Predigt'] && 'Erika Beispiel' === $a[0]['Pfarrer/in'] && 'mit Orgel und Musikteam' === $a[0]['Musik'] && ! isset( $a[1]['Pfarrer/in'] ) && 'mit Musikteam' === $a[1]['Musik'] && 'Erika Beispiel' === $a[2]['Pfarrer/in'] && ! isset( $a[3]['Pfarrer/in'] ), 'Pfarrer/in ohne Doppelung mit der Predigt, abschaltbar, Musik ohne Namen', $a );
-$ok( str_contains( ekg_termin_kurztext( ekg_termin_einzeln( $g[7] ) ), 'Predigt: Max Muster, Pfarrer/in: Erika Beispiel, mit Orgel und Musikteam' ), 'dieselben Angaben in den Listen' );
+$a = array_map( 'ekg_gottesdienst_angaben', array_slice( $g, 7 ) ); $ok( 'Max Muster' === $a[0]['Predigt'] && 'mit Orgel und Musikteam' === $a[0]['Musik'] && 'mit Musikteam' === $a[1]['Musik'] && ! isset( $a[2]['Predigt'] ) && ! isset( $a[2]['Musik'] ), 'Predigt abschaltbar, Musik ohne Namen', $a );
+$ok( str_contains( ekg_termin_kurztext( ekg_termin_einzeln( $g[7] ) ), 'Predigt: Max Muster, mit Orgel und Musikteam' ), 'dieselben Angaben in den Listen' );
 update_option( 'ekg_gottesdiensttexte', array() ); $ok( '' === trim( $seite( $g[0] ) ) && 'Taufe' === ekg_gottesdienst_angaben( $g[0] )['Wir feiern'], 'ohne Texte bleibt alles wie bisher' ); update_option( 'ekg_gottesdiensttexte', $texte_vorher );
 foreach ( $g as $id ) { wp_delete_post( $id, true ); }
 
@@ -92,7 +92,7 @@ $ok( ! $wpdb->get_var( "SELECT COUNT(*) FROM $wpdb->postmeta WHERE meta_value LI
 update_post_meta( $p->ID, 'ekg_prediger', 'Von Hand geändert' );
 update_post_meta( $p->ID, 'ekg_beginn', '2030-01-01T10:00' ); wp_update_post( array( 'ID' => $p->ID, 'post_title' => 'Anders' ) );
 $ok( '2026-12-27T10:00' === get_post_meta( $p->ID, 'ekg_beginn', true ) && 'Gottesdienst' === get_post( $p->ID )->post_title, 'Titel und Zeit gesperrt' );
-$m = static fn( string $k ) => get_post_meta( $ct( 104 )->ID, $k, true ); $ok( $m( 'ekg_kirchencafe' ) && $m( 'ekg_ankommen' ) && ! $m( 'ekg_kinderkirche' ) && ! $wpdb->get_var( "SELECT COUNT(*) FROM $wpdb->postmeta WHERE meta_value LIKE '%Carla Kaffee%' OR meta_value LIKE '%Olga Orgelspiel%' OR meta_value LIKE '%Mia Musikus%'" ) && $m( 'ekg_orgel' ) && $m( 'ekg_musikteam' ) && 'Paula Pfarramt' === $m( 'ekg_pfarrer' ), 'Dienstplan übernommen, ohne Namen der Eingeteilten' );
+$m = static fn( string $k ) => get_post_meta( $ct( 104 )->ID, $k, true ); $ok( $m( 'ekg_kirchencafe' ) && $m( 'ekg_ankommen' ) && ! $m( 'ekg_kinderkirche' ) && ! $wpdb->get_var( "SELECT COUNT(*) FROM $wpdb->postmeta WHERE meta_value LIKE '%Carla Kaffee%' OR meta_value LIKE '%Olga Orgelspiel%' OR meta_value LIKE '%Mia Musikus%'" ) && $m( 'ekg_orgel' ) && $m( 'ekg_musikteam' ), 'Dienstplan übernommen, ohne Namen der Eingeteilten' );
 $zustand( 'geaendert' ); $mails = array(); $e = ekg_ct_abgleichen();
 $ok( 'Gottesdienst mit Chor' === get_post( $p->ID )->post_title && '2026-12-27T11:00' === get_post_meta( $p->ID, 'ekg_beginn', true ), 'Änderung übernommen', $e );
 $ok( 'Von Hand geändert' === get_post_meta( $p->ID, 'ekg_prediger', true ) && 'Johannes 3,16' === get_post_meta( $p->ID, 'ekg_bibelstelle', true ), 'Handänderung bleibt, anderes Feld wird erneuert' );
@@ -306,7 +306,7 @@ $ok( array( 2, 4, 5 ) === array_keys( $g ) && array( array( '08:00', '12:00' ), 
 $ok( '„api“' === ekg_ct_benutzername( array( 'id' => 5, 'firstName' => 'api', 'lastName' => '', 'cmsUserId' => 'api' ) ) && '„Web Seite“ (Anmeldename „web“)' === ekg_ct_benutzername( array( 'id' => 5, 'firstName' => 'Web', 'lastName' => 'Seite', 'cmsUserId' => 'web' ) ) && 'Nummer 5' === ekg_ct_benutzername( array( 'id' => 5 ) ), 'Name des ChurchTools-Benutzers' );
 $x = ekg_ct_pruefen(); $ok( 'success' === $x[0][0] && str_contains( $x[0][1], '„api“' ), 'Verbindungsprüfung nennt den Benutzer', $x );
 $felder = static function () { ob_start(); ekg_ct_feld_kalender( 2 ); ekg_ct_feld_dienste( array( 1, 54 ) ); return ob_get_clean(); };
-$x = $felder(); $ok( 1 === preg_match( '~value="2"\s+selected~', $x ) && 9 === substr_count( $x, 'checked=' ) && str_contains( $x, 'Programm' ) && str_contains( $x, 'Nummer 54' ) && ! str_contains( $x, '<b>Musik' ), 'Kalender und Dienste zur Auswahl, Gespeichertes vorgewählt', $x );
+$x = $felder(); $ok( 1 === preg_match( '~value="2"\s+selected~', $x ) && 8 === substr_count( $x, 'checked=' ) && str_contains( $x, 'Programm' ) && str_contains( $x, 'Nummer 54' ) && ! str_contains( $x, '<b>Musik' ), 'Kalender und Dienste zur Auswahl, Gespeichertes vorgewählt', $x );
 delete_option( 'ekg_ct_auswahl' ); $zustand( 'ohne-dienste' ); $r = implode( ' ', wp_list_pluck( ekg_ct_pruefen(), 1 ) ); $x = $felder(); $zustand( '' );
 $ok( str_contains( $r, 'Die Dienste ließen sich nicht laden' ) && str_contains( $x, '<select' ) && str_contains( $x, 'value="1,54"' ), 'Fehlt das Recht für Dienste, bleiben die Nummern', $r );
 $zustand( 'aus' ); ekg_ct_auswahl_laden(); $zustand( '' ); $ok( 3 === count( ekg_ct_auswahl()['kalender'] ), 'Ausfall löscht die Auswahl nicht' ); ekg_ct_auswahl_laden();

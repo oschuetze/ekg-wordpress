@@ -67,7 +67,6 @@
 		const [ meta, set ] = useMeta();
 		return el( Panel, { name: 'ekg-gottesdienst', title: 'Gottesdienst' },
 			el( Feld, { label: 'Predigt', value: meta.ekg_prediger || '', onChange: set( 'ekg_prediger' ) } ),
-			el( Feld, { label: 'Pfarrer/in', value: meta.ekg_pfarrer || '', onChange: set( 'ekg_pfarrer' ), help: 'Wer selbst predigt, steht auf der Website nur bei „Predigt“.' } ),
 			el( Schalter, { label: 'Namen auf der Website zeigen', checked: meta.ekg_prediger_zeigen !== false, onChange: set( 'ekg_prediger_zeigen' ) } ),
 			el( Schalter, { label: 'Mit Orgel', checked: !! meta.ekg_orgel, onChange: set( 'ekg_orgel' ) } ),
 			el( Schalter, { label: 'Mit Musikteam', checked: !! meta.ekg_musikteam, onChange: set( 'ekg_musikteam' ) } ),

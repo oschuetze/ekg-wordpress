@@ -75,7 +75,6 @@ function ekg_ct_dienst_besetzt( array $ereignis, array $nummern ): bool {
  */
 function ekg_ct_angebot_arten(): array {
 	return array(
-		'pfarrer'      => array( 'Pfarrer/in', '/\bpfarrer/iu' ),
 		'orgel'        => array( 'Orgel', '/\borgel|\borganist/iu' ),
 		'musikteam'    => array( 'Musikteam', '/musikalische leitung|\bmusiker|\bmusik[- ]?team/iu' ),
 		'kinderkirche' => array( 'Kinderkirche', '/kinderkirche/iu' ),

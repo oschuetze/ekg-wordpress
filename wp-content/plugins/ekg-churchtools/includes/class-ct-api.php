@@ -10,8 +10,7 @@ final class EKG_CT_Api {
 			'token'    => '',        // verschlüsselt
 			'kalender' => 0,
 			'dienste'  => '',        // Nummern der Predigtdienste
-			'dienste_pfarrer'      => null,   // Nummern der auslösenden Dienste; null = noch nicht ausgewählt, am Namen erkennen
-			'dienste_orgel'        => null,
+			'dienste_orgel'        => null,   // Nummern der auslösenden Dienste; null = noch nicht ausgewählt, am Namen erkennen
 			'dienste_musikteam'    => null,
 			'dienste_kinderkirche' => null,
 			'dienste_kirchencafe'  => null,
