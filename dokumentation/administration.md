@@ -54,6 +54,10 @@ Abschnitte, die nicht nach Bereichen getrennt sind, sehen nur Personen, die für
 
 Fest bei der Administration bleiben Formulare & Mail, ChurchTools, Social-Media-Zugänge, Einrichtung, Bereiche, Hauptmenü, Design, Benutzer, Plugins, Updates und diese Seite selbst.
 
+### Kommentare
+
+Kommentare sind auf der ganzen Website fest abgeschaltet, auch bei Bildern. Der Menüpunkt „Kommentare“ und „Einstellungen > Diskussion“ fehlen deshalb. Interne Notizen im Editor gehen weiter, Besucher sehen sie nicht.
+
 ## Einstellungen im Überblick
 
 | Wo | Wofür |
