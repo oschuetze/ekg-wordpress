@@ -54,6 +54,8 @@ $spaet = $neu( array( 'post_title' => 'DASH später' ), 'kirchengemeinde', array
 $serie = $neu( array( 'post_title' => 'DASH Serie', 'post_content' => 'Text' ), 'kirchengemeinde', array( 'ekg_beginn' => $tag( 1 ), 'ekg_serie' => 'FREQ=DAILY' ) );
 $ok( array( 'Es gibt noch keinen Text.', 'Bei einem Bild fehlt das Copyright.' ) === ekg_termin_luecken( $leer ), 'leerer Absatz und Bild ohne Copyright fallen auf', ekg_termin_luecken( $leer ) );
 update_post_meta( $bild, 'ekg_copyright', 'Foto: Test' ); $ok( 1 === count( ekg_termin_luecken( $leer ) ), 'mit Copyright bleibt nur der Text' );
+wp_set_object_terms( $leer, 'gottesdienst', 'terminart' ); $ok( ! ekg_termin_luecken( $leer ), 'Gottesdienst braucht keinen eigenen Text', ekg_termin_luecken( $leer ) );
+delete_post_meta( $bild, 'ekg_copyright' ); $ok( array( 'Bei einem Bild fehlt das Copyright.' ) === ekg_termin_luecken( $leer ), 'fehlendes Copyright fällt auch beim Gottesdienst auf', ekg_termin_luecken( $leer ) );
 $ok( ! ekg_termin_luecken( $voll ) && ! ekg_termin_luecken( $ab ), 'fertige und abgesagte Termine ohne Hinweis' );
 $als( 'dash_frei' ); $ids = array_column( ekg_dashboard_termine(), 'id' );
 $ok( in_array( $leer, $ids, true ) && in_array( $ab, $ids, true ) && ! in_array( $spaet, $ids, true ) && ! in_array( $voll, $ids, true ), 'eigener Bereich, 14 Tage', $ids );

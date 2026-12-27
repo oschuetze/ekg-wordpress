@@ -8,7 +8,7 @@ add_filter( 'ekg_dashboard', static fn( array $k ): array => $k + array(
 	'termine' => array( 'titel' => 'Nächste Termine', 'darf' => current_user_can( 'edit_posts' ), 'inhalt' => 'ekg_kasten_termine', 'spalte' => 'side' ),
 ) );
 
-/** Was an einem Termin noch fehlt, in Worten. Abgesagte brauchen nichts mehr. @return string[] */
+/** Was an einem Termin noch fehlt, in Worten. Abgesagte brauchen nichts mehr, bei Gottesdiensten ist ein eigener Text freiwillig. @return string[] */
 function ekg_termin_luecken( int $id ): array {
 	$post = get_post( $id );
 	if ( ! $post || get_post_meta( $id, 'ekg_abgesagt', true ) ) {
@@ -16,7 +16,7 @@ function ekg_termin_luecken( int $id ): array {
 	}
 	$fehlt = array();
 	$text  = html_entity_decode( wp_strip_all_tags( strip_shortcodes( $post->post_excerpt . $post->post_content ) ), ENT_QUOTES | ENT_HTML5, 'UTF-8' );
-	if ( '' === preg_replace( '/[\s\x{a0}]+/u', '', $text ) ) {
+	if ( ! has_term( 'gottesdienst', 'terminart', $id ) && '' === preg_replace( '/[\s\x{a0}]+/u', '', $text ) ) {
 		$fehlt[] = 'Es gibt noch keinen Text.';
 	}
 	$bilder = ekg_bilder_ohne_copyright( ekg_bilder_in( $post->post_content, (int) get_post_thumbnail_id( $post ) ) );
