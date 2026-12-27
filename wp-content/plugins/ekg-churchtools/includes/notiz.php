@@ -1,5 +1,5 @@
 <?php
-/** Erkennt Bibelstelle, Abendmahl, Taufe, Kinderkirche, Kirchencafé und Ankommen in Notiz und Diensten. Die Notiz selbst wird nicht gespeichert. */
+/** Erkennt Bibelstelle, Abendmahl, Taufe, Kinderkirche, Kirchencafé, Ankommen, Orgel und Musikteam in Notiz und Diensten. Die Notiz selbst wird nicht gespeichert. */
 defined( 'ABSPATH' ) || exit;
 
 function ekg_ct_bibelstelle( string $text ): string {
@@ -31,12 +31,12 @@ function ekg_ct_bibelstelle( string $text ): string {
 /** @return array{ekg_bibelstelle:string, ekg_abendmahl:bool, ekg_taufe:bool} */
 function ekg_ct_notiz_lesen( string $notiz, string $titel = '' ): array {
 	$text = html_entity_decode( wp_strip_all_tags( str_replace( array( '<br>', '<br/>', '<br />', '</p>' ), "\n", $notiz ) ), ENT_QUOTES | ENT_HTML5, 'UTF-8' );
-	$alles = $text . "\n" . $titel;
-	$ohne  = '(?<!kein )(?<!keine )(?<!ohne )';
+	// Verneintes zuerst entfernen: „kein Abendmahl“, „ohne Taufe“, „Taufe entfällt“.
+	$alles = preg_replace( array( '/\b(?:kein(?:e[nmrs]?)?|ohne)\h+(?:heilige[ns]?\h+)?(?:abendmahl|tauf)\pL*/iu', '/\b(?:abendmahl|taufen?)\h*:?\h*(?:nein|entfällt|entfallen|fällt aus|fallen aus|(?:ist |sind )?nicht möglich)\b/iu' ), '', $text . "\n" . $titel );
 	return array(
 		'ekg_bibelstelle' => ekg_ct_bibelstelle( $text ),
-		'ekg_abendmahl'   => (bool) preg_match( '/' . $ohne . '\b(?:heiliges )?abendmahl/iu', $alles ),
-		'ekg_taufe'       => (bool) preg_match( '/' . $ohne . '\b(?:taufen?|taufgottesdienst|tauffest)\b/iu', $alles ),
+		'ekg_abendmahl'   => (bool) preg_match( '/(?<!\pL)abendmahl/iu', $alles ),
+		'ekg_taufe'       => (bool) preg_match( '/(?<!\pL)(?:taufen?|taufgottesdienst|tauffest)(?!\pL)/iu', $alles ),
 	);
 }
 
@@ -47,6 +47,49 @@ function ekg_ct_erwaehnt( string $text, string $muster ): ?bool {
 	}
 	// „Krippenspiel der Kinderkirche“ ist kein Angebot neben dem Gottesdienst.
 	return preg_match( '/(?<!der )\b' . $muster . '/iu', $text ) ? true : null;
+}
+
+/** Steht statt einer Person „KEINE …“ im Dienst? */
+function ekg_ct_dienst_faellt_aus( array $dienst ): bool {
+	return empty( $dienst['personId'] ) && preg_match( '/\b(?:kein(?:e[nmrs]?)?|nicht|ohne|entfällt|fällt aus|ausfall)\b/iu', (string) ( $dienst['name'] ?? '' ) );
+}
+
+/**
+ * Ist in einem dieser Dienste jemand eingetragen? Anders als bei ekg_ct_dienst_geplant() zählen offene Plätze nicht:
+ * „Musiker 1“ bis „Musiker 5“ stehen oft in jedem Gottesdienst, auch wenn niemand spielt.
+ *
+ * @param int[] $nummern Auslösende Dienste
+ */
+function ekg_ct_dienst_besetzt( array $ereignis, array $nummern ): bool {
+	foreach ( (array) ( $ereignis['eventServices'] ?? array() ) as $d ) {
+		if ( in_array( (int) ( $d['serviceId'] ?? 0 ), $nummern, true ) && ! ekg_ct_dienst_faellt_aus( $d ) && ( ! empty( $d['personId'] ) || preg_match( '/\pL/u', (string) ( $d['name'] ?? '' ) ) ) ) {
+			return true;
+		}
+	}
+	return false;
+}
+
+/**
+ * Was sich aus Diensten ableiten lässt: Schlüssel => [Spalte in den Einstellungen, Erkennung am Namen].
+ * Die Auswahl steht in der Option unter „dienste_<Schlüssel>“.
+ */
+function ekg_ct_angebot_arten(): array {
+	return array(
+		'pfarrer'      => array( 'Pfarrer/in', '/\bpfarrer/iu' ),
+		'orgel'        => array( 'Orgel', '/\borgel|\borganist/iu' ),
+		'musikteam'    => array( 'Musikteam', '/musikalische leitung|\bmusiker|\bmusik[- ]?team/iu' ),
+		'kinderkirche' => array( 'Kinderkirche', '/kinderkirche/iu' ),
+		'kirchencafe'  => array( 'Kirchencafé und Ankommen', '/kirchen?-?caf/iu' ),
+	);
+}
+
+/** @return array<string,int[]|null> Auslösende Dienste je Angebot. ChurchTools wird nur gefragt, solange eine Auswahl fehlt. */
+function ekg_ct_alle_ausloeser(): array {
+	$arten = array_keys( ekg_ct_angebot_arten() );
+	$o     = EKG_CT_Api::optionen();
+	$fehlt = array_filter( $arten, static fn( $a ) => null === $o[ 'dienste_' . $a ] );
+	$namen = $fehlt ? ekg_ct_dienstnamen() : null;
+	return array_combine( $arten, array_map( static fn( $a ) => ekg_ct_ausloeser( $a, $namen ), $arten ) );
 }
 
 /**
@@ -61,7 +104,7 @@ function ekg_ct_dienst_geplant( array $ereignis, array $nummern ): ?bool {
 		if ( ! in_array( (int) ( $d['serviceId'] ?? 0 ), $nummern, true ) ) {
 			continue;
 		}
-		if ( empty( $d['personId'] ) && preg_match( '/\b(?:keine?r?|nicht|ohne|entfällt|fällt aus|ausfall)\b/iu', (string) ( $d['name'] ?? '' ) ) ) {
+		if ( ekg_ct_dienst_faellt_aus( $d ) ) {
 			return false;
 		}
 		$geplant = true;
@@ -72,7 +115,7 @@ function ekg_ct_dienst_geplant( array $ereignis, array $nummern ): ?bool {
 /**
  * Nummern der Dienste, die ein Angebot auslösen. Solange niemand ausgewählt hat, zählt der Name, zum Beispiel „Kinderkirche 1“.
  *
- * @param string                 $angebot kinderkirche oder kirchencafe
+ * @param string                 $angebot Schlüssel aus ekg_ct_angebot_arten()
  * @param array<int,string>|null $namen   Dienste aus ChurchTools, null = unbekannt
  * @return int[]|null null = weder ausgewählt noch erkennbar
  */
@@ -81,7 +124,7 @@ function ekg_ct_ausloeser( string $angebot, ?array $namen ): ?array {
 	if ( null !== $gewaehlt ) {
 		return ekg_ct_nummern( $gewaehlt );
 	}
-	$muster = array( 'kinderkirche' => '/kinderkirche/iu', 'kirchencafe' => '/kirchen?-?caf/iu' )[ $angebot ];
+	$muster = ekg_ct_angebot_arten()[ $angebot ][1];
 	return null === $namen ? null : array_map( 'intval', array_keys( array_filter( $namen, static fn( $n ) => (bool) preg_match( $muster, (string) $n ) ) ) );
 }
 
@@ -89,8 +132,10 @@ function ekg_ct_ausloeser( string $angebot, ?array $namen ): ?array {
  * Was gibt es rund um den Gottesdienst? „Keine …“ in der Notiz gilt zuerst, dann der Dienstplan, dann eine Erwähnung in Notiz oder Titel.
  * Zum Ankommen gibt es keinen eigenen Dienst: Der Kaffee dafür kommt vom Kirchencafé.
  *
- * @param array{kinderkirche:int[]|null, kirchencafe:int[]|null} $ausloeser Fehlt eine Angabe (null), bleibt dieses Angebot unverändert.
- * @return array{ekg_kinderkirche?:bool, ekg_kirchencafe?:bool, ekg_ankommen?:bool}
+ * Orgel und Musikteam zählen nur, wenn dort jemand eingetragen ist. Namen kommen dabei nicht heraus.
+ *
+ * @param array<string,int[]|null> $ausloeser Fehlt eine Angabe (null), bleibt dieses Angebot unverändert.
+ * @return array{ekg_kinderkirche?:bool, ekg_kirchencafe?:bool, ekg_ankommen?:bool, ekg_orgel?:bool, ekg_musikteam?:bool}
  */
 function ekg_ct_angebote( array $ereignis, string $titel, array $ausloeser ): array {
 	$text = html_entity_decode( wp_strip_all_tags( ( $ereignis['note'] ?? '' ) . "\n" . ( $ereignis['description'] ?? '' ) . "\n" . $titel ), ENT_QUOTES | ENT_HTML5, 'UTF-8' );
@@ -99,12 +144,17 @@ function ekg_ct_angebote( array $ereignis, string $titel, array $ausloeser ): ar
 		return false === $notiz ? false : ( ekg_ct_dienst_geplant( $ereignis, $ausloeser[ $angebot ] ) ?? (bool) $notiz );
 	};
 	$felder = array();
-	if ( null !== $ausloeser['kinderkirche'] ) {
+	if ( isset( $ausloeser['kinderkirche'] ) ) {
 		$felder['ekg_kinderkirche'] = $gibt( 'kinderkirche', 'kinderkirche' );
 	}
-	if ( null !== $ausloeser['kirchencafe'] ) {
+	if ( isset( $ausloeser['kirchencafe'] ) ) {
 		$felder['ekg_kirchencafe'] = $gibt( 'kirchencafe', 'kirchen?-?caf' );
 		$felder['ekg_ankommen']    = ekg_ct_erwaehnt( $text, 'ankommen' ) ?? $felder['ekg_kirchencafe'];
+	}
+	foreach ( array( 'orgel' => 'orgel', 'musikteam' => 'musik[- ]?team' ) as $was => $muster ) {
+		if ( isset( $ausloeser[ $was ] ) ) {
+			$felder[ 'ekg_' . $was ] = false !== ekg_ct_erwaehnt( $text, $muster ) && ekg_ct_dienst_besetzt( $ereignis, $ausloeser[ $was ] );
+		}
 	}
 	return $felder;
 }

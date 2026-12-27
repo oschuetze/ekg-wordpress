@@ -236,6 +236,8 @@
 		"ankommen_minuten": 15,
 		"kinderkirche_titel": "Parallel zum Gottesdienst ist Kinderkirche.",
 		"kirchencafe_titel": "Im Anschluss laden wir zum Kirchencafé ein.",
+		"abendmahl_titel": "Im Gottesdienst feiern wir das Abendmahl.",
+		"abendmahl_text": "Mit Traubensaft und Einzelbechern.",
 		"taufe_titel": "In diesem Gottesdienst besteht die Möglichkeit zur Taufe.",
 		"taufe_text": "Infos und Anmeldung im Gemeindebüro\nTelefon: {telefon}\nE-Mail: {mail}"
 	},

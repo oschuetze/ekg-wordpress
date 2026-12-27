@@ -2,7 +2,7 @@
 /**
  * Plugin Name:       EKG Termine
  * Description:       Termine mit Serien, Räumen, Kalender, Kalender-Abo und Gottesdienstangaben. Gibt schema.org-Event-Daten aus, damit Termine in der Google-Suche als Veranstaltung erscheinen können.
- * Version:           0.12.0
+ * Version:           0.13.0
  * Requires at least: 7.0
  * Requires Plugins:  ekg-kern
  * Requires PHP:      8.1
@@ -29,7 +29,7 @@ require_once __DIR__ . '/includes/ical.php';
 require_once __DIR__ . '/includes/raumpruefung.php';
 require_once __DIR__ . '/includes/dashboard.php';
 
-const EKG_TERMINE_VERSION = '0.12.0';
+const EKG_TERMINE_VERSION = '0.13.0';
 
 /** Felder: Name => [Typ, Standard] */
 function ekg_termine_felder(): array {
@@ -50,7 +50,10 @@ function ekg_termine_felder(): array {
 		'ekg_serie_zusatz'    => array( 'string', '' ),    // zusätzliche Tage, gleiches Format
 		'ekg_bibelstelle'     => array( 'string', '' ),
 		'ekg_prediger'        => array( 'string', '' ),
-		'ekg_prediger_zeigen' => array( 'boolean', true ),
+		'ekg_pfarrer'         => array( 'string', '' ),
+		'ekg_prediger_zeigen' => array( 'boolean', true ),   // gilt für Predigt und Pfarrer/in
+		'ekg_orgel'           => array( 'boolean', false ),
+		'ekg_musikteam'       => array( 'boolean', false ),
 		'ekg_abendmahl'       => array( 'boolean', false ),
 		'ekg_taufe'           => array( 'boolean', false ),
 		'ekg_kinderkirche'    => array( 'boolean', false ),   // läuft parallel zum Gottesdienst
@@ -126,7 +129,10 @@ add_filter( 'ekg_feldnamen', static function ( array $f, callable $ja ): array {
 		'ekg_serie_zusatz'    => array( 'Zusätzlich am', $tage ),
 		'ekg_bibelstelle'     => array( 'Bibelstelle', null ),
 		'ekg_prediger'        => array( 'Predigt', null ),
+		'ekg_pfarrer'         => array( 'Pfarrer/in', null ),
 		'ekg_prediger_zeigen' => array( 'Namen auf der Website zeigen', $ja ),
+		'ekg_orgel'           => array( 'Mit Orgel', $ja ),
+		'ekg_musikteam'       => array( 'Mit Musikteam', $ja ),
 		'ekg_abendmahl'       => array( 'Abendmahl', $ja ),
 		'ekg_taufe'           => array( 'Taufe', $ja ),
 		'ekg_kinderkirche'    => array( 'Kinderkirche parallel', $ja ),

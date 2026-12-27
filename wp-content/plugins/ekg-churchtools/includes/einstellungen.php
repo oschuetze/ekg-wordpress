@@ -140,34 +140,33 @@ function ekg_ct_auswahl_dienste(): array {
 }
 
 /**
- * Tabelle aller Dienste: Wer predigt, was löst Kinderkirche und Kirchencafé aus?
+ * Tabelle aller Dienste: Wer predigt, was löst welche Angabe am Gottesdienst aus?
  *
  * @param int[] $gewaehlt Predigtdienste
  */
 function ekg_ct_feld_dienste( array $gewaehlt ): void {
 	$gruppen = ekg_ct_auswahl()['dienste'];
-	$hinweis = 'Nur die Namen aus diesen Diensten erscheinen auf der Website, alle anderen bleiben intern.';
+	$hinweis = 'Nur aus diesen Diensten erscheinen Namen auf der Website, sobald die Person zugesagt hat. Alle anderen Namen bleiben intern.';
 	if ( ! $gruppen ) {
-		printf( '<tr><th><label for="ct-dienst">Nummern der Predigtdienste</label></th><td><input type="text" id="ct-dienst" name="ct[dienste]" value="%s"><p class="description">%s Nach „Verbindung prüfen“ stehen hier die Dienste mit Namen zur Auswahl, auch die für Kinderkirche und Kirchencafé.</p></td></tr>', esc_attr( implode( ',', $gewaehlt ) ), esc_html( $hinweis ) );
+		printf( '<tr><th><label for="ct-dienst">Nummern der Predigtdienste</label></th><td><input type="text" id="ct-dienst" name="ct[dienste]" value="%s"><p class="description">%s Nach „Verbindung prüfen“ stehen hier die Dienste mit Namen zur Auswahl, auch die für Pfarrer/in, Musik, Kinderkirche und Kirchencafé.</p></td></tr>', esc_attr( implode( ',', $gewaehlt ) ), esc_html( $hinweis ) );
 		return;
 	}
 	$namen   = ekg_ct_auswahl_dienste();
-	$spalten = array(
-		'dienste'              => array( 'Predigt', $gewaehlt ),
-		'dienste_kinderkirche' => array( 'Kinderkirche', ekg_ct_ausloeser( 'kinderkirche', $namen ) ),
-		'dienste_kirchencafe'  => array( 'Kirchencafé und Ankommen', ekg_ct_ausloeser( 'kirchencafe', $namen ) ),
-	);
+	$spalten = array( 'dienste' => array( 'Predigt', $gewaehlt ) );
+	foreach ( ekg_ct_angebot_arten() as $was => [ $titel ] ) {
+		$spalten[ 'dienste_' . $was ] = array( $titel, ekg_ct_ausloeser( $was, $namen ) );
+	}
 	foreach ( array_diff( array_merge( ...array_column( $spalten, 1 ) ), array_keys( $namen ) ) as $id ) {
 		$gruppen['Für den ChurchTools-Benutzer nicht sichtbar'][ $id ] = 'Nummer ' . $id;
 	}
-	echo '<tr><th>Dienste</th><td><input type="hidden" name="ct[dienste_tabelle]" value="1"><ul class="ul-disc" style="margin-top:0;max-width:760px"><li><strong>Predigt:</strong> ' . esc_html( $hinweis ) . '</li><li><strong>Kinderkirche, Kirchencafé und Ankommen:</strong> Ist einer der angehakten Dienste eingeplant, erscheint der Hinweis am Gottesdienst. Auch noch unbesetzte Plätze zählen. Steht statt einer Person „KEINE“ darin, erscheint nichts.</li></ul>';
-	echo '<table class="widefat striped" id="ct-dienste" style="max-width:760px"><thead><tr><th scope="col" style="padding:8px 10px">Dienst</th>';
+	echo '<tr><th>Dienste</th><td><input type="hidden" name="ct[dienste_tabelle]" value="1"><ul class="ul-disc" style="margin-top:0;max-width:760px"><li><strong>Predigt und Pfarrer/in:</strong> ' . esc_html( $hinweis ) . ' Wer selbst predigt, steht nur bei „Predigt“.</li><li><strong>Orgel und Musikteam:</strong> Ist in einem der angehakten Dienste jemand eingetragen, steht am Gottesdienst „mit Orgel“ oder „mit Musikteam“, ohne Namen.</li><li><strong>Kinderkirche, Kirchencafé und Ankommen:</strong> Ist einer der angehakten Dienste eingeplant, erscheint der Hinweis am Gottesdienst. Auch noch unbesetzte Plätze zählen. Steht statt einer Person „KEINE“ darin, erscheint nichts.</li></ul>';
+	echo '<table class="widefat striped" id="ct-dienste" style="max-width:960px"><thead><tr><th scope="col" style="padding:8px 10px">Dienst</th>';
 	foreach ( $spalten as [ $titel ] ) {
 		echo '<th scope="col" style="padding:8px 10px;text-align:center">' . esc_html( $titel ) . '</th>';
 	}
 	echo '</tr></thead>';
 	foreach ( $gruppen as $gruppe => $dienste ) {
-		echo '<tbody><tr><th scope="rowgroup" colspan="4" style="padding:8px 10px"><strong>' . esc_html( $gruppe ) . '</strong></th></tr>';
+		echo '<tbody><tr><th scope="rowgroup" colspan="' . ( count( $spalten ) + 1 ) . '" style="padding:8px 10px"><strong>' . esc_html( $gruppe ) . '</strong></th></tr>';
 		foreach ( $dienste as $id => $name ) {
 			echo '<tr><td>' . esc_html( $name ) . '</td>';
 			foreach ( $spalten as $feld => [ $titel, $an ] ) {
@@ -246,20 +245,22 @@ add_action( 'admin_post_ekg_ct', static function (): void {
 	$url = untrailingslashit( esc_url_raw( trim( $ct['url'] ?? '' ), array( 'https' ) ) );
 	// Bei neuer Adresse muss der Token neu eingegeben werden, damit er nie an einen fremden Server geht.
 	$token = ! empty( $ct['token'] ) ? EKG_Krypt::verschluesseln( trim( $ct['token'] ) ) : ( $url === $alt['url'] ? $alt['token'] : '' );
+	// Stand die Tabelle noch nicht auf der Seite, bleibt es bei der früheren Auswahl oder der Erkennung am Namen.
+	$auswahl = array();
+	foreach ( array_keys( ekg_ct_angebot_arten() ) as $was ) {
+		$auswahl[ 'dienste_' . $was ] = empty( $ct['dienste_tabelle'] ) ? $alt[ 'dienste_' . $was ] : implode( ',', ekg_ct_nummern( $ct[ 'dienste_' . $was ] ?? '' ) );
+	}
 	update_option( 'ekg_churchtools', array(
 		'url'      => $url,
 		'token'    => $token,
 		'kalender' => absint( $ct['kalender'] ?? 0 ),
 		'raum'     => sanitize_title( $ct['raum'] ?? '' ),
 		'dienste'  => implode( ',', ekg_ct_nummern( $ct['dienste'] ?? '' ) ),
-		// Stand die Tabelle noch nicht auf der Seite, bleibt es bei der früheren Auswahl oder der Erkennung am Namen.
-		'dienste_kinderkirche' => empty( $ct['dienste_tabelle'] ) ? $alt['dienste_kinderkirche'] : implode( ',', ekg_ct_nummern( $ct['dienste_kinderkirche'] ?? '' ) ),
-		'dienste_kirchencafe'  => empty( $ct['dienste_tabelle'] ) ? $alt['dienste_kirchencafe'] : implode( ',', ekg_ct_nummern( $ct['dienste_kirchencafe'] ?? '' ) ),
 		// Solange die Arten noch nicht zur Auswahl standen, bleibt eine frühere Auswahl stehen.
 		'raumarten' => ekg_ct_auswahl()['raumarten'] ? implode( ',', ekg_ct_nummern( $ct['raumarten'] ?? '' ) ) : $alt['raumarten'],
 		'monate'   => max( 1, min( 24, absint( $ct['monate'] ?? 12 ) ) ),
 		'aktiv'    => ! empty( $ct['aktiv'] ),
-	), false );
+	) + $auswahl, false );
 	$bericht = array();
 	// Ein neuer Token wird immer gleich geprüft, damit Kalender und Dienste zur Auswahl stehen.
 	if ( isset( $p['pruefen'] ) || ! empty( $ct['token'] ) ) {

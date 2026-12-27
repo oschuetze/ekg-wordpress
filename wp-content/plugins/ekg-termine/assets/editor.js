@@ -67,14 +67,17 @@
 		const [ meta, set ] = useMeta();
 		return el( Panel, { name: 'ekg-gottesdienst', title: 'Gottesdienst' },
 			el( Feld, { label: 'Predigt', value: meta.ekg_prediger || '', onChange: set( 'ekg_prediger' ) } ),
+			el( Feld, { label: 'Pfarrer/in', value: meta.ekg_pfarrer || '', onChange: set( 'ekg_pfarrer' ), help: 'Wer selbst predigt, steht auf der Website nur bei „Predigt“.' } ),
 			el( Schalter, { label: 'Namen auf der Website zeigen', checked: meta.ekg_prediger_zeigen !== false, onChange: set( 'ekg_prediger_zeigen' ) } ),
+			el( Schalter, { label: 'Mit Orgel', checked: !! meta.ekg_orgel, onChange: set( 'ekg_orgel' ) } ),
+			el( Schalter, { label: 'Mit Musikteam', checked: !! meta.ekg_musikteam, onChange: set( 'ekg_musikteam' ) } ),
 			el( Feld, { label: 'Bibelstelle', value: meta.ekg_bibelstelle || '', onChange: set( 'ekg_bibelstelle' ), help: 'z. B. 1. Könige 8,22-28' } ),
 			el( Schalter, { label: 'Abendmahl', checked: !! meta.ekg_abendmahl, onChange: set( 'ekg_abendmahl' ) } ),
 			el( Schalter, { label: 'Taufe', checked: !! meta.ekg_taufe, onChange: set( 'ekg_taufe' ) } ),
 			el( Schalter, { label: 'Kinderkirche parallel', checked: !! meta.ekg_kinderkirche, onChange: set( 'ekg_kinderkirche' ) } ),
 			el( Schalter, { label: 'Kirchencafé im Anschluss', checked: !! meta.ekg_kirchencafe, onChange: set( 'ekg_kirchencafe' ) } ),
 			el( Schalter, { label: 'Ankommen vor Beginn', checked: !! meta.ekg_ankommen, onChange: set( 'ekg_ankommen' ) } ),
-			el( Klein, {}, 'Die Texte zu Taufe, Kinderkirche, Kirchencafé und Ankommen stehen unter „Gemeinde > Gottesdienst-Texte“.' )
+			el( Klein, {}, 'Die Texte zu Abendmahl, Taufe, Kinderkirche, Kirchencafé und Ankommen stehen unter „Gemeinde > Gottesdienst-Texte“.' )
 		);
 	}
 
