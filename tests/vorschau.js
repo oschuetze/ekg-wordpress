@@ -79,6 +79,10 @@ const weg = `foreach ( get_posts( array( 'post_type' => 'any', 'post_status' => 
   ok(await p.locator('.user-email-wrap').isVisible() && await p.locator('.user-pass1-wrap').count() === 1, 'E-Mail und Passwort bleiben'); await bild(p, 'profil', { fullPage: true });
   await p.click('#submit'); await p.waitForLoadState();
   ok(wp(`$u = get_user_by( 'login', 'vorschau-red' ); echo $u->user_url, '|', $u->description, '|', $u->admin_color;`) === 'https://example.org/|Bleibt erhalten|ocean', 'Speichern lässt ausgeblendete Angaben unverändert', wp(`$u = get_user_by( 'login', 'vorschau-red' ); echo $u->user_url, '|', $u->description, '|', $u->admin_color;`));
+  const admin = await (await b.newContext(opt)).newPage();
+  await admin.goto(basis + '/wp-login.php'); await admin.fill('#user_login', 'admin'); await admin.fill('#user_pass', 'admin'); await admin.click('#wp-submit'); await admin.waitForLoadState();
+  await admin.goto(basis + '/wp-admin/user-new.php');
+  ok(!await admin.locator('#url').isVisible() && !await admin.locator('label[for=url]').isVisible() && await admin.locator('#last_name').isVisible() && await admin.locator('#email').isVisible(), '„Benutzer hinzufügen“ ohne Feld „Website“'); await bild(admin, 'benutzer-hinzufuegen', { fullPage: true });
   ok(!fehler.length, 'keine JavaScript-Fehler', fehler);
   wp(weg); await b.close(); console.log(f ? f + ' Fehler' : 'Alles in Ordnung'); process.exit(f ? 1 : 0);
 })().catch((e) => { console.error(e); wp(weg); process.exit(1); });

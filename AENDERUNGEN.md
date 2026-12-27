@@ -2,6 +2,9 @@
 
 Neueste Fassung je Paket zuerst. Die Überschrift muss genau „## paket version“ lauten, die Punkte erscheinen in WordPress unter „Details der Version ansehen“ und in der Veröffentlichung auf GitHub.
 
+## ekg-kern 0.28.1
+- Das Feld „Website“ ist jetzt auch auf der Seite „Benutzer hinzufügen“ ausgeblendet.
+
 ## ekg-kern 0.28.0
 - Ist das Plugin „Two Factor“ eingeschaltet, zeigt ein neuer Kasten auf dem Dashboard, wer die Zwei-Faktor-Anmeldung nutzt: Administratoren mit Namen, alle anderen Rollen nur als Zahl. Den Kasten sieht nur die Administration.
 - Fehlt sie bei einem Administrator, steht oben auf dem Dashboard ein roter Hinweis mit einem Knopf zum Einrichten.

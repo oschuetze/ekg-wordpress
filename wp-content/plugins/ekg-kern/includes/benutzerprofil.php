@@ -14,6 +14,10 @@ function ekg_profil_aufraeumen(): void {
 }
 add_action( 'admin_head-profile.php', 'ekg_profil_aufraeumen' );
 add_action( 'admin_head-user-edit.php', 'ekg_profil_aufraeumen' );
+/** „Benutzer hinzufügen“ hat für die Zeilen keine eigenen Klassen. */
+add_action( 'admin_head-user-new.php', static function (): void {
+	echo '<style>.form-field:has(#url){display:none}</style>';
+} );
 
 /**
  * Anwendungspasswörter umgehen Zwei-Faktor-Anmeldungen und werden nicht gebraucht, die Verbindung mit Claude hat ein eigenes Verfahren.
