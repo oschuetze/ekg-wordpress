@@ -121,7 +121,7 @@ Ein Backup umfasst **drei Teile**: Datenbank, `wp-content` und `wp-config.php`. 
 
 - **Wöchentlich:** Aktualisierungen, liegengebliebene Freigaben
 - **Monatlich:** Testmail, Bilder ohne Copyright (Mediathek, Filter „nur Bilder ohne Copyright“)
-- **Vierteljährlich:** Konten, Rechte, Zwei-Faktor-Anmeldung, Backup
+- **Vierteljährlich:** nicht verwendete Medien (Mediathek in der Listenansicht, Haken „nur nicht verwendete“ und dann „Filtern“). Vor dem Löschen prüfen: Links aus Mails oder von anderen Websites erkennt die Website nicht. Außerdem Konten, Rechte, Zwei-Faktor-Anmeldung, Backup
 - **Im November und Dezember:** neuer Jahrgang der Losungen, Jahreslosung, Schließzeiten
 
 Kommt ein neuer externer Dienst hinzu, gehört er in die Datenschutzerklärung.

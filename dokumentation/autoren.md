@@ -76,6 +76,7 @@ Nicht möglich auf diesem Weg: die Adresse der Seite ändern oder eine Änderung
 - **Alternativtext:** Beschreiben Sie in einem Satz, was zu sehen ist. Das hilft Menschen, die das Bild nicht sehen.
 - **Wichtigster Bildbereich:** Klicken Sie auf die Stelle, die beim Zuschneiden sichtbar bleiben soll.
 - **Nicht beschneiden:** Für Plakate und Logos, die ganz zu sehen sein müssen.
+- **Verwendet in:** Zeigt, wo das Bild oder die Datei auf der Website vorkommt. Schauen Sie hier nach, bevor Sie etwas löschen oder austauschen.
 
 ## Videos
 
