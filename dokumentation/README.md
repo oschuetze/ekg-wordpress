@@ -10,6 +10,11 @@ Hier steht, wie die Website bedient, gepflegt und weiterentwickelt wird. Jede An
 | [Administration](administration.md) | WordPress-Administratorinnen und -Administratoren: einrichten, Konten, Updates |
 | [Entwicklung](entwickler.md) | Alle, die am Code arbeiten |
 
+Schritt für Schritt, für Redaktion und Freigabe:
+
+- [Gemeindebrief veröffentlichen](gemeindebrief.md)
+- [Auf Social Media teilen und planen](social-media.md)
+
 ## Wer darf was?
 
 | | Redaktion | Freigabe | Administration |
@@ -18,7 +23,7 @@ Hier steht, wie die Website bedient, gepflegt und weiterentwickelt wird. Jede An
 | Änderungen an Veröffentlichtem | als Vorschlag, wartet auf Freigabe | sofort | sofort |
 | Veröffentlichen | nein | im eigenen Bereich | überall |
 | Löschen | nur eigene Entwürfe, keine Seiten | im eigenen Bereich | überall |
-| Auf Social Media teilen | vorbereiten und planen | ja | ja |
+| Auf Social Media teilen und planen | nur vorbereiten | ja | ja |
 | Push-Nachricht senden | nein | ja | ja |
 | Öffnungszeiten & Kontakt | nein | im eigenen Bereich | überall |
 | Einstellungen, Konten, Updates | nein | nein | ja |

@@ -101,11 +101,15 @@ Unter **Personen** ist der Titel der Name, dazu kommen Aufgabe und Reihenfolge. 
 
 ## Gemeindebrief
 
-Dashboard > **Neuer Gemeindebrief**. Von oben nach unten ausfüllen: Ausgabe, PDF, Titelbild und Einleitung. Nach der Freigabe steht die neue Ausgabe von selbst auf der Startseite.
+Dashboard > **Neuer Gemeindebrief**. Titelbild und Einleitung holt die Website aus dem PDF, Sie wählen die passenden Seiten aus. Prüfen Sie den Text und vor allem den **Namen unter der Einleitung**: Unterschriften fehlen oft, weil sie im PDF ein Bild sind.
+
+Alle Schritte stehen unter [Gemeindebrief veröffentlichen](gemeindebrief.md).
 
 ## Social Media
 
-In der rechten Spalte öffnet **Auf Social Media teilen** eine Leiste mit Texten und Bildern je Kanal. Sie können Beiträge vorbereiten und einplanen. Gesendet werden sie nur, wenn sie bis dahin freigegeben sind. Beiträge nur für Social Media entstehen unter **Social Media > Beitrag vorbereiten**.
+In der rechten Spalte öffnet **Auf Social Media teilen** eine Leiste. Dort bereiten Sie am Entwurf Bild, Bildausschnitt und die Texte für Facebook, Instagram und Google vor. Beiträge nur für Social Media entstehen unter **Social Media > Beitrag vorbereiten**. Teilen und einplanen kann die Freigabe.
+
+Alle Schritte und Tipps für die Texte stehen unter [Auf Social Media teilen und planen](social-media.md).
 
 ## Gut schreiben
 

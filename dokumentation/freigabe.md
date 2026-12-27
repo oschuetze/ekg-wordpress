@@ -58,15 +58,15 @@ Für Wichtiges und Kurzfristiges gedacht. Zu viele Nachrichten führen dazu, das
 
 ## Social Media
 
-Sie können sofort teilen oder einplanen. Teilen geht erst, wenn der Inhalt veröffentlicht und gespeichert ist.
+Die Redaktion bereitet Texte und Bilder vor, **teilen und einplanen können nur Sie**. Prüfen Sie vorher die drei Bildvorschauen und die Texte je Kanal. Was geplant, gesendet oder liegen geblieben ist, steht unter **Social Media > Geplant & gesendet**.
 
-- Jeder Kanal hat eigenen Text und eigenes Bild. Unter dem Bild sehen Sie, wie es zugeschnitten wird.
-- Unter **Social Media > Geplant & gesendet** stehen Geplantes, Gesendetes, Fehlgeschlagenes und was noch freigegeben werden muss. **Nochmal planen** wiederholt einen alten Beitrag.
-- Abgesagte und vergangene Termine werden nicht gesendet.
-- Ist ein geplanter Beitrag mehr als zwölf Stunden überfällig, geht er nicht mehr hinaus. Wer ihn geplant hat, bekommt eine Mail.
-- Steht dort **Testmodus**, wird nichts gesendet.
+Alle Schritte stehen unter [Auf Social Media teilen und planen](social-media.md).
 
 Geteilte Beiträge ändern sich nicht mit, wenn Sie den Inhalt auf der Website korrigieren. Das müssen Sie im jeweiligen Kanal tun.
+
+## Gemeindebrief
+
+Vergleichen Sie vor dem Veröffentlichen Titelbild, PDF und Einleitung mit dem Heft, besonders den **Namen unter der Einleitung**. Er wird nicht immer mit ausgelesen. Die ganze Prüfliste steht unter [Gemeindebrief veröffentlichen](gemeindebrief.md#5-text-und-unterschrift-prüfen).
 
 ## Öffnungszeiten & Kontakt
 
