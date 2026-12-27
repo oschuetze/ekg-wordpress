@@ -2,6 +2,9 @@
 
 Neueste Fassung je Paket zuerst. Die Überschrift muss genau „## paket version“ lauten, die Punkte erscheinen in WordPress unter „Details der Version ansehen“ und in der Veröffentlichung auf GitHub.
 
+## ekg-kirchenfenster 0.14.4
+- Auf der Startseite steht der Kurztext am Rechner jetzt auch in den kleineren Kacheln unter „Aktuelles“, wenn er neben oder unter dem ganzen Bild Platz hat. Auf der breiten Kachel mit zugeschnittenem Foto steht er in höchstens zwei Zeilen. In den schmalsten Kacheln und dort, wo er zu viel vom Foto verdecken würde, bleibt er weg.
+
 ## ekg-push 1.1.2
 - Der Hinweis auf die Push-Nachrichten steht neben dem Kalender jetzt unter „Kalender abonnieren“ statt darüber. Auf dem Handy bleibt er über der Terminliste.
 
