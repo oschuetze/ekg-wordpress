@@ -9,6 +9,10 @@ Neueste Fassung je Paket zuerst. Die Überschrift muss genau „## paket version
 - Über dem Kalender steht nicht mehr, wie viele Termine es sind. Ist ein Filter gesetzt, steht dort weiterhin, wonach ausgewählt wurde.
 - Besondere Veranstaltungen sind im Kalender nur noch farblich hervorgehoben, der Schriftzug „Besondere Veranstaltung“ entfällt. Vorleseprogramme nennen beides weiterhin.
 
+## ekg-kirchenfenster 0.14.2
+- In den Kacheln, zum Beispiel unter „Hilfsangebote“, stehen die Überschriften einer Reihe jetzt alle auf einer Höhe. Bisher rutschten sie je nach Länge des Textes nach oben oder unten.
+- Auf den Kacheln der Kitas stehen auch die Links am unteren Rand auf einer Höhe.
+
 ## ekg-kirchenfenster 0.14.1
 - Die Auswahl „Nachrichten pro Seite“ und „Videos pro Seite“ steht jetzt in derselben Zeile wie die Seitenzahlen. Auf dem Handy rutscht sie darunter, wenn der Platz nicht reicht.
 - Unter den Videos stehen die Kästchen der Seitenzahlen wieder auf gleicher Höhe.
