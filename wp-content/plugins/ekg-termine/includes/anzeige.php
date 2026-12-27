@@ -93,11 +93,11 @@ function ekg_termin_zeile( array $t ): string {
 	return '<li>' . ekg_termin_datum( $t ) . '<div>' . ekg_termin_titel( $t ) . '<p>' . esc_html( ekg_termin_kurztext( $t ) ) . '</p></div><span class="uhr">' . esc_html( ekg_termin_uhr( $t ) ) . '</span></li>';
 }
 
-/** Zeile im Kalender, mit Foto, wenn es eines gibt. */
+/** Zeile im Kalender, mit Foto, wenn es eines gibt. Besondere Veranstaltungen sind farbig hinterlegt, das Wort dazu hören nur Vorleseprogramme. */
 function ekg_termin_eintrag( array $t ): string {
 	$bild     = get_post_thumbnail_id( $t['id'] );
 	$besonder = get_post_meta( $t['id'], 'ekg_besonders', true );
-	return '<li class="' . esc_attr( ekg_termin_klasse( $t['id'] ) ) . '">' . ekg_termin_datum( $t ) . '<div>' . ekg_termin_art_html( $t['id'] ) . ( $besonder ? '<p class="etikett">Besondere Veranstaltung</p>' : '' ) . ekg_termin_titel( $t ) . '<p>' . esc_html( ekg_termin_kurztext( $t ) ) . '</p></div>'
+	return '<li class="' . esc_attr( ekg_termin_klasse( $t['id'] ) ) . '">' . ekg_termin_datum( $t ) . '<div>' . ekg_termin_art_html( $t['id'] ) . ( $besonder ? '<p class="sr-only">Besondere Veranstaltung</p>' : '' ) . ekg_termin_titel( $t ) . '<p>' . esc_html( ekg_termin_kurztext( $t ) ) . '</p></div>'
 		. '<span class="uhr">' . esc_html( ekg_termin_uhr( $t ) ) . '</span>' . ( $bild ? '<div class="foto">' . wp_get_attachment_image( $bild, 'medium', false, array( 'alt' => '' ) ) . ekg_bildnachweis_html( $bild ) . '</div>' : '' ) . '</li>';
 }
 
@@ -260,7 +260,7 @@ function ekg_kalender_blaettern( array $f, array $abfrage, string $mehr ): strin
 	return $html . $mehr ? '<p class="weiter">' . $html . $mehr . '</p>' : '';
 }
 
-/** Sichtbare Zeile über der Liste: Anzahl, aktive Filter und der Weg zurück. */
+/** Zeile über der Liste: aktive Filter und der Weg zurück. Die Anzahl der Termine hören nur Vorleseprogramme. */
 function ekg_kalender_stand( array $f, array $abfrage ): string {
 	$monat = 'monat' === $f['ansicht'];
 	$zeit  = $monat ? array( 'von' => $f['monat'] . '-01', 'bis' => date_create_immutable( $f['monat'] . '-01' )->format( 'Y-m-t' ) ) : ( $f['ab'] ? array( 'von' => $f['ab'] ) : array() );
@@ -275,7 +275,8 @@ function ekg_kalender_stand( array $f, array $abfrage ): string {
 	if ( $f['suche'] ) {
 		$aktiv[] = '„' . $f['suche'] . '“';
 	}
-	return '<p class="stand"><span role="status"><strong>' . ( 1 === $n ? '1 Termin' : $n . ' Termine' ) . '</strong>' . ( $monat ? ' im ' . esc_html( ekg_datum_text( $f['monat'] . '-01', 'F Y' ) ) : ( $f['ab'] ? ' ab ' . esc_html( ekg_datum_text( $f['ab'] ) ) : '' ) ) . ( $aktiv ? ' für ' . esc_html( implode( ', ', $aktiv ) ) : '' ) . '</span>'
+	$sichtbar = implode( ', ', array_filter( array( ! $monat && $f['ab'] ? 'Ab ' . ekg_datum_text( $f['ab'] ) : '', $aktiv ? 'Auswahl: ' . implode( ', ', $aktiv ) : '' ) ) );
+	return '<p class="stand"><span role="status"><span class="sr-only">' . ( 1 === $n ? '1 Termin' : $n . ' Termine' ) . ( $monat ? ' im ' . esc_html( ekg_datum_text( $f['monat'] . '-01', 'F Y' ) ) : '' ) . '. </span>' . esc_html( $sichtbar ) . '</span>'
 		. ( $aktiv ? ' <a href="' . esc_url( ekg_kalender_url( array( 'ansicht' => $f['ansicht'], 'monat' => $f['monat'], 'abgesagt' => $f['abgesagt'] ) ) ) . '">Filter zurücksetzen</a>' : '' ) . '</p>'
 		. ( $weg ? '<p class="stand-abgesagt">' . ( 1 === $weg ? '1 abgesagter Termin' : $weg . ' abgesagte Termine' ) . ( $f['abgesagt'] ? ( 1 === $weg ? ' wird' : ' werden' ) . ' mit angezeigt' : '' ) . ' <a href="' . esc_url( ekg_kalender_url( $f, array( 'abgesagt' => $f['abgesagt'] ? '' : '1' ) ) ) . '">' . ( $f['abgesagt'] ? 'ausblenden' : 'anzeigen' ) . '<span class="sr-only">: abgesagte Termine</span></a></p>' : '' );
 }
@@ -306,7 +307,7 @@ function ekg_kalender_monat( array $f, array $abfrage ): string {
 			$html .= '<ul>';
 			foreach ( $tage[ $tag ] as $t ) {
 				$besonder = get_post_meta( $t['id'], 'ekg_besonders', true );
-				$html    .= '<li class="' . esc_attr( ekg_termin_klasse( $t['id'] ) ) . '"><a href="' . esc_url( ekg_termin_url( $t ) ) . '"><span>' . esc_html( ekg_termin_uhr( $t ) ) . '</span> ' . ekg_titel_html( $t['id'] ) . ( $besonder ? '<em>Besondere Veranstaltung</em>' : '' ) . '</a></li>';
+				$html    .= '<li class="' . esc_attr( ekg_termin_klasse( $t['id'] ) ) . '"><a href="' . esc_url( ekg_termin_url( $t ) ) . '"><span>' . esc_html( ekg_termin_uhr( $t ) ) . '</span> ' . ( $besonder ? '<span class="sr-only">Besondere Veranstaltung: </span>' : '' ) . ekg_titel_html( $t['id'] ) . '</a></li>';
 			}
 			$html .= '</ul>';
 		}

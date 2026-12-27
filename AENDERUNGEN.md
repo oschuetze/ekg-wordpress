@@ -2,6 +2,13 @@
 
 Neueste Fassung je Paket zuerst. Die Überschrift muss genau „## paket version“ lauten, die Punkte erscheinen in WordPress unter „Details der Version ansehen“ und in der Veröffentlichung auf GitHub.
 
+## ekg-push 1.1.2
+- Der Hinweis auf die Push-Nachrichten steht neben dem Kalender jetzt unter „Kalender abonnieren“ statt darüber. Auf dem Handy bleibt er über der Terminliste.
+
+## ekg-termine 0.11.1
+- Über dem Kalender steht nicht mehr, wie viele Termine es sind. Ist ein Filter gesetzt, steht dort weiterhin, wonach ausgewählt wurde.
+- Besondere Veranstaltungen sind im Kalender nur noch farblich hervorgehoben, der Schriftzug „Besondere Veranstaltung“ entfällt. Vorleseprogramme nennen beides weiterhin.
+
 ## ekg-kirchenfenster 0.14.2
 - In den Kacheln, zum Beispiel unter „Hilfsangebote“, stehen die Überschriften einer Reihe jetzt alle auf einer Höhe. Bisher rutschten sie je nach Länge des Textes nach oben oder unten.
 - Auf den Kacheln der Kitas stehen auch die Links am unteren Rand auf einer Höhe.

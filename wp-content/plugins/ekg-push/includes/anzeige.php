@@ -50,8 +50,8 @@ function ekg_push_hinweis( string $klasse ): string {
 	return '<div class="push-hinweis ' . $klasse . '">' . ekg_push_glocke( 28 ) . '<p>Neuigkeiten aufs Handy bekommen: <a href="' . esc_url( $link ) . '"><span>Push-Nachrichten</span> einschalten</a></p></div>';
 }
 
-/** Hinweis beim Kalender: am Rechner über „Kalender abonnieren“. Am Handy stünde er dort unter allen Terminen, deshalb über der Liste. push.css zeigt immer nur einen. */
-add_filter( 'render_block_ekg/kalender-abo', static fn( string $html ): string => ekg_push_hinweis( 'breit' ) . $html );
+/** Hinweis beim Kalender: am Rechner unter „Kalender abonnieren“. Am Handy stünde er dort unter allen Terminen, deshalb über der Liste. push.css zeigt immer nur einen. */
+add_filter( 'render_block_ekg/kalender-abo', static fn( string $html ): string => $html . ekg_push_hinweis( 'breit' ) );
 add_filter( 'render_block_ekg/kalender', static function ( string $html ): string {
 	$stelle = strpos( $html, '<p class="stand">' );
 	return false === $stelle ? $html : substr_replace( $html, ekg_push_hinweis( 'schmal' ), $stelle, 0 );
