@@ -26,6 +26,32 @@ final class EKG_Social_Images {
 	public static function init(): void {
 		add_action( 'init', array( __CLASS__, 'register_meta' ) );
 		add_action( 'delete_attachment', array( __CLASS__, 'delete_crops' ) );
+		add_filter( 'ekg_bild_felder', array( __CLASS__, 'verwendung' ) );
+		add_filter( 'ekg_bild_einstellungen', array( __CLASS__, 'verwendung_einstellung' ) );
+	}
+
+	/** Mediathek, „Verwendet in“: Bilder aus der Seitenleiste „Teilen“ und aus Canva. */
+	public static function verwendung( array $felder ): array {
+		$lesen = static fn( $wert ): array => (array) json_decode( (string) $wert, true );
+		return $felder + array(
+			EKG_Social_Share::META      => array(
+				'Social Media',
+				static function ( $wert ) use ( $lesen ): array {
+					$daten = $lesen( $wert );
+					return array_merge( array( $daten['bild_id'] ?? 0 ), array_values( (array) ( $daten['bilder'] ?? array() ) ) );
+				},
+			),
+			EKG_Social_Canva::POST_META => array( 'Canva', static fn( $wert ): array => array_column( $lesen( $wert ), 'bild_id' ) ),
+		);
+	}
+
+	public static function verwendung_einstellung( array $liste ): array {
+		$liste[] = array(
+			'id'   => (int) EKG_Social_Settings::get( 'ig_hintergrund' ),
+			'name' => 'Hintergrund für Instagram-Bilder',
+			'url'  => admin_url( 'options-general.php?page=' . EKG_Social_Settings::PAGE ),
+		);
+		return $liste;
 	}
 
 	public static function register_meta(): void {

@@ -31,6 +31,9 @@ add_action( 'init', static function (): void {
 	}
 }, 20 );
 
+/** Mediathek, „Verwendet in“: eigenes Bild der Nachricht. */
+add_filter( 'ekg_bild_felder', static fn( array $f ): array => $f + array( 'ekg_push' => array( 'Push-Nachricht', static fn( $wert ): array => array( ekg_push_angaben( $wert )['bild'] ) ) ) );
+
 function ekg_push_angaben( $w ): array {
 	$w = (array) $w;
 	return array(

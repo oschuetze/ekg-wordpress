@@ -5,3 +5,10 @@
 .media-sidebar .compat-item { padding-top: 16px; }
 .compat-field-ekg_copyright .label, .compat-field-ekg_copyright label { font-weight: 600; }
 .compat-field-ekg_copyright input.text:placeholder-shown { border: 2px solid #b32d2e; background: #fcf0f1; }
+.ekg-verwendung { margin: 0; padding: 0; list-style: none; }
+.compat-item .ekg-verwendung { padding-top: 6px; }
+.ekg-verwendung li { margin: 0 0 8px; line-height: 1.4; overflow-wrap: anywhere; }
+.ekg-verwendung-art { display: block; color: #50575e; font-size: 12px; }
+.ekg-verwendung-rest summary { cursor: pointer; color: #2271b1; padding: 2px 0 8px; }
+.compat-item .ekg-verwendung-keine { margin: 0; padding-top: 6px; }
+.column-ekg_verwendung { width: 20%; }

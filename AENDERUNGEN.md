@@ -2,6 +2,20 @@
 
 Neueste Fassung je Paket zuerst. Die Überschrift muss genau „## paket version“ lauten, die Punkte erscheinen in WordPress unter „Details der Version ansehen“ und in der Veröffentlichung auf GitHub.
 
+## ekg-kern 0.29.0
+- In der Mediathek steht bei jedem Bild und jeder Datei „Verwendet in“: alle Seiten, Nachrichten, Termine und andere Stellen, mit Link zum Bearbeiten. Auch Entwürfe und das Logo zählen mit.
+- Die Listenansicht der Mediathek zeigt die Fundstellen in einer eigenen Spalte. Mit dem Haken „nur nicht verwendete“ sehen Sie alle Medien ohne Fundstelle.
+- Bitte zusammen mit „EKG Social“ 0.6.1, „EKG Push“ 1.1.3 und „EKG Gemeindebrief“ 1.2.1 aktualisieren, sonst fehlen deren Bilder und PDFs in der Anzeige.
+
+## ekg-social 0.6.1
+- Die Mediathek zeigt bei „Verwendet in“ auch Bilder, die nur für Social Media ausgewählt sind.
+
+## ekg-push 1.1.3
+- Die Mediathek zeigt bei „Verwendet in“ auch Bilder, die nur für eine Push-Nachricht ausgewählt sind.
+
+## ekg-gemeindebrief 1.2.1
+- Die Mediathek zeigt bei „Verwendet in“ auch die PDFs der Ausgaben.
+
 ## ekg-kern 0.28.1
 - Das Feld „Website“ ist jetzt auch auf der Seite „Benutzer hinzufügen“ ausgeblendet.
 

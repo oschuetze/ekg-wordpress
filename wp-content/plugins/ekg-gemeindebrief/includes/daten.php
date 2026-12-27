@@ -197,6 +197,9 @@ add_action( 'enqueue_block_editor_assets', static function (): void {
 	wp_enqueue_script( 'ekg-gemeindebrief-editor', plugins_url( 'assets/editor.js', __DIR__ ), array( 'ekg-gemeindebrief-pdf', 'wp-plugins', 'wp-editor', 'wp-element', 'wp-components', 'wp-data', 'wp-core-data', 'wp-blocks', 'wp-block-editor', 'wp-escape-html' ), EKG_GEMEINDEBRIEF_VERSION, true );
 } );
 
+/** Mediathek, „Verwendet in“: das PDF der Ausgabe. */
+add_filter( 'ekg_bild_felder', static fn( array $f ): array => $f + array( 'ekg_pdf' => array( 'PDF der Ausgabe', static fn( $wert ): array => array( (int) $wert ) ) ) );
+
 add_filter( 'ekg_feldnamen', static fn( array $f, callable $ja, callable $anhang ): array => $f + array(
 	'ekg_ausgabe'     => array( 'Ausgabe', static fn( string $w ): string => $w ? ekg_datum_text( $w . '-01', 'F Y' ) : '' ),
 	'ekg_heft'        => array( 'Heftnummer', null ),
