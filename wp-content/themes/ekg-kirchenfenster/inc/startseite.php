@@ -83,4 +83,14 @@ add_action( 'init', static function (): void {
 		}
 		return '<div ' . get_block_wrapper_attributes( array( 'class' => 'hinweiszeile' ) ) . '>' . $zeilen . '</div>';
 	}, 'vorlage' );
+	ekg_block( 'offene-stellen', 'Offene Stellen', 'Schmaler Streifen mit allen Stellenanzeigen, deren „Stelle offen bis“ noch nicht vorbei ist. Ohne offene Stelle bleibt er unsichtbar.', 'businessperson', array(), static function (): string {
+		$stellen = function_exists( 'ekg_offene_stellen' ) ? ekg_offene_stellen() : array();   // ekg-kern vor 0.31.0 kennt das Feld nicht
+		if ( ! $stellen ) {
+			return ekg_leerhinweis( 'Hier erscheinen Stellenanzeigen mit „Stelle offen bis“.' );
+		}
+		$links = implode( '', array_map( static fn( WP_Post $p ): string => '<li><a href="' . esc_url( get_permalink( $p ) ) . '">' . esc_html( wp_strip_all_tags( get_the_title( $p ) ) ) . '</a></li>', $stellen ) );
+		$seite = ekg_stellen_seite( $stellen );
+		return '<section ' . get_block_wrapper_attributes( array( 'class' => 'stellen', 'aria-labelledby' => 'stellen-titel' ) ) . '><h3 id="stellen-titel">Wir suchen Verstärkung</h3><ul>' . $links . '</ul>'
+			. ( $seite ? '<p><a href="' . esc_url( get_permalink( $seite ) ) . '">Alle Stellenangebote →</a></p>' : '' ) . '</section>';
+	}, 'vorlage' );
 }, 11 );

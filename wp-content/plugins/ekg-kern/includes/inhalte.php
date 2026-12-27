@@ -30,6 +30,9 @@ add_action( 'init', static function (): void {
 			'type' => 'integer', 'single' => false, 'show_in_rest' => true, 'sanitize_callback' => 'absint', 'auth_callback' => $darf,
 		) );
 	}
+	register_post_meta( 'post', 'ekg_offen_bis', array(
+		'type' => 'string', 'single' => true, 'default' => '', 'show_in_rest' => true, 'sanitize_callback' => 'ekg_datum', 'auth_callback' => $darf,
+	) );
 	foreach ( ekg_hervorhebbare_typen() as $typ ) {
 		register_post_meta( $typ, 'ekg_hervorheben_bis', array(
 			'type' => 'string', 'single' => true, 'default' => '', 'show_in_rest' => true, 'sanitize_callback' => 'ekg_datum', 'auth_callback' => $darf,
@@ -49,13 +52,43 @@ function ekg_highlights( int $anzahl = 2 ): array {
 	) );
 }
 
+/** Stellenanzeigen der Kirchengemeinde (oder dort zusätzlich gezeigte), die noch offen sind. Die neueste steht vorn. */
+function ekg_offene_stellen(): array {
+	return ekg_posts_im_bereich( EKG_HAUPTBEREICH, array(
+		'numberposts'  => 20,
+		'has_password' => false,
+		'meta_query'   => array( array( 'key' => 'ekg_offen_bis', 'value' => ekg_heute(), 'compare' => '>=' ) ),
+	) );
+}
+
+/** Die Übersicht aller Stellen: die Seite, zu der die Anzeigen gehören, sonst die mitgelieferte. */
+function ekg_stellen_seite( array $stellen ): ?WP_Post {
+	foreach ( $stellen as $p ) {
+		$seiten = ekg_seiten_zu( $p->ID );
+		if ( $seiten ) {
+			return $seiten[0];
+		}
+	}
+	$seite = get_page_by_path( 'ueber-uns/stellenangebote' );
+	return $seite && 'publish' === $seite->post_status ? $seite : null;
+}
+
 /** Entfallen mit 0.22.0. Bleibt leer stehen, weil das Theme bis 0.9.7 die Funktion noch aufruft und sonst jede Seite abbricht, wenn nur dieses Plugin aktualisiert ist. */
 function ekg_meldung(): ?array {
 	return null;
 }
 
+/** Nachrichten zu einer Seite. Stellenanzeigen, deren „Stelle offen bis“ vorbei ist, fehlen. */
 function ekg_nachrichten_zu( int $seite, int $anzahl ): array {
-	return get_posts( array( 'post_type' => 'post', 'numberposts' => $anzahl, 'meta_query' => array( array( 'key' => 'ekg_seite', 'value' => $seite ) ) ) );
+	return get_posts( array( 'post_type' => 'post', 'numberposts' => $anzahl, 'meta_query' => array(
+		array( 'key' => 'ekg_seite', 'value' => $seite ),
+		array(
+			'relation' => 'OR',
+			array( 'key' => 'ekg_offen_bis', 'compare' => 'NOT EXISTS' ),
+			array( 'key' => 'ekg_offen_bis', 'value' => '' ),
+			array( 'key' => 'ekg_offen_bis', 'value' => ekg_heute(), 'compare' => '>=' ),
+		),
+	) ) );
 }
 
 /** Der Rückweg: veröffentlichte Seiten, zu denen eine Nachricht oder ein Termin gehört. Reihenfolge wie im Editor. */

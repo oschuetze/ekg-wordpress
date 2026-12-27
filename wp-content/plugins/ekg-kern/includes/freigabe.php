@@ -140,6 +140,7 @@ function ekg_feldnamen(): array {
 		'ekg_auch_in'            => array( 'Zusätzlich anzeigen in', static fn( string $w ): string => ekg_bereich_daten( $w )['name'] ),
 		'ekg_seite'              => array( 'Gehört zu Seite', $seite ),
 		'ekg_hervorheben_bis'    => array( 'Auf der Startseite hervorheben bis', $tag ),
+		'ekg_offen_bis'          => array( 'Stelle offen bis', $tag ),
 		'ekg_aufgabe'            => array( 'Aufgabe', null ),
 		'ekg_telefon'            => array( 'Telefon', null ),
 		'ekg_mail'               => array( 'E-Mail', null ),
