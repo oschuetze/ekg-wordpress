@@ -85,6 +85,29 @@ add_filter( 'pre_site_transient_update_plugins', $falsch ); $h = $inhalt( 'aktua
 $ok( str_contains( $h, 'EKG Kern' ) && str_contains( $h, '→ 99.0' ) && str_contains( $h, 'plugin=ekg-kern' ), 'Update mit Version und „Was ist neu?“', $h );
 remove_filter( 'pre_site_transient_update_plugins', $falsch );
 
+/* Zwei-Faktor-Anmeldung. Ohne das Plugin „Two Factor“ steht eine kleine Attrappe für dessen Abfrage. */
+$als( 'admin' );
+if ( ! class_exists( 'Two_Factor_Core' ) ) {
+	$ok( ! isset( ekg_dashboard_kaesten()['zwei_faktor'] ), 'ohne Two Factor kein Kasten' );
+	class Two_Factor_Core { public static function is_user_using_two_factor( $person = null ) { return (bool) apply_filters( 'two_factor_is_required_for_user', false, $person ); } }
+}
+$konten['dash_adm'] = wp_insert_user( array( 'user_login' => 'dash_adm', 'user_pass' => 'test-dash_adm', 'user_email' => 'dash_adm@example.org', 'display_name' => 'DASH <i>Kim</i>', 'role' => 'administrator' ) );
+wp_update_user( array( 'ID' => $konten['dash_red'], 'display_name' => 'DASH Redaktion' ) );
+$mit     = array( $konten['dash_frei'] );
+$faktor  = static function ( $an, $person ) use ( &$mit ): bool { return in_array( $person->ID, $mit, true ); };
+$hinweis = static function (): string { set_current_screen( 'dashboard' ); ob_start(); do_action( 'admin_notices' ); return html_entity_decode( ob_get_clean(), ENT_QUOTES | ENT_HTML5, 'UTF-8' ); };
+add_filter( 'two_factor_is_required_for_user', $faktor, 10, 2 );
+$h = $inhalt( 'zwei_faktor' ); $r = ekg_zwei_faktor_stand()['rollen'];
+$ok( str_contains( $h, 'Kim' ) && ! str_contains( $h, '<i>' ) && str_contains( $h, 'Nicht eingeschaltet' ), 'Administratoren mit Namen und Stand', $h );
+$ok( ! str_contains( $h, 'DASH Redaktion' ) && 1 === $r['ekg_freigabe']['an'] && 2 <= $r['ekg_freigabe']['alle'] && 0 === $r['ekg_redaktion']['an'], 'andere Rollen nur als Zahl', $r );
+$h = $hinweis(); $ok( str_contains( $h, 'Ihr eigenes Konto' ) && str_contains( $h, '#two-factor-options' ) && str_contains( $h, 'Außerdem fehlt sie bei: ' ), 'Hinweis für sich und andere', $h );
+$mit = array( 1 ); $h = $hinweis(); $ok( ! str_contains( $h, 'Ihr eigenes Konto' ) && str_contains( $h, 'Noch nicht eingeschaltet bei: ' ), 'Hinweis nur für andere', $h );
+$mit = get_users( array( 'role' => 'administrator', 'fields' => 'ID' ) ); $mit = array_map( 'intval', $mit );
+$ok( ! str_contains( $hinweis(), 'Zwei-Faktor' ) && isset( ekg_dashboard_kaesten()['zwei_faktor'] ), 'alle Administratoren geschützt: kein Hinweis, Kasten bleibt' );
+$mit = array();
+foreach ( array( 'dash_red', 'dash_frei' ) as $wer ) { $als( $wer ); $ok( ! isset( ekg_dashboard_kaesten()['zwei_faktor'] ) && ! str_contains( $hinweis(), 'Zwei-Faktor' ), "$wer sieht weder Kasten noch Hinweis" ); }
+remove_filter( 'two_factor_is_required_for_user', $faktor );
+
 $wpdb->delete( EKG_Social_Planung::tabelle(), array( 'post_id' => $b ) ); $wpdb->query( $wpdb->prepare( 'DELETE FROM ' . ekg_anm_tabelle() . ' WHERE termin = %d', $t1 ) );
 foreach ( $weg as $id ) { wp_delete_post( $id, true ); }
 require_once ABSPATH . 'wp-admin/includes/user.php'; foreach ( $konten as $id ) { wp_delete_user( $id ); }
