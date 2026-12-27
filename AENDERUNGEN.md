@@ -2,6 +2,9 @@
 
 Neueste Fassung je Paket zuerst. Die Überschrift muss genau „## paket version“ lauten, die Punkte erscheinen in WordPress unter „Details der Version ansehen“ und in der Veröffentlichung auf GitHub.
 
+## ekg-kirchenfenster 0.14.3
+- Absätze und Listen auf Seiten, in Nachrichten und bei Terminen sind jetzt so breit wie die großen Bilder. Bisher brach der Text deutlich früher um.
+
 ## ekg-kern 0.26.0
 - Das Dashboard hat eigene Kästen: „Schnellzugriff“ mit Knöpfen für neue Nachricht, neuen Termin und neuen Gemeindebrief, „Zur Freigabe“ mit allem, was wartet, und „Aktualisierungen“ mit den verfügbaren Updates (nur für Administratoren).
 - Jede Person sieht nur die Kästen, die zu ihrer Rolle und ihren Bereichen passen. Über „Ansicht anpassen“ oben rechts lässt sich jeder Kasten aus- und wieder einblenden, verschieben geht mit der Maus.
