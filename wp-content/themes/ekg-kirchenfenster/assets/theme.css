@@ -288,6 +288,8 @@ main.seite{padding-block:clamp(2rem,4vw,3.5rem) clamp(3rem,6vw,5rem)}
 .entry-content>*+*{margin-top:1rem}
 .entry-content>h2{margin-top:2.4rem}
 .entry-content ul:not([class]),.entry-content ol:not([class]),.wp-block-list{padding-left:1.4rem;max-width:66ch}
+/* Fließtext so breit wie Bilder in der Größe „Groß“ (1024 px), neben einer Seitenleiste so breit wie die Spalte. :where, damit eigene Breiten von Blöcken weiter gelten. */
+p:where(.entry-content>*,.entry-content .wp-block-paragraph),.entry-content>ul:not([class]),.entry-content>ol:not([class]),.entry-content .wp-block-list{max-width:1024px}
 .entry-content li+li{margin-top:.3rem}
 .has-einleitung-font-size{font-weight:300;line-height:1.5}
 .wp-block-post-featured-image{margin:0 0 1.4rem}

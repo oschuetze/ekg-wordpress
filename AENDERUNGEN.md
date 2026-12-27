@@ -5,6 +5,9 @@ Neueste Fassung je Paket zuerst. Die Überschrift muss genau „## paket version
 ## ekg-kirchenfenster 0.14.4
 - Auf der Startseite steht der Kurztext am Rechner jetzt auch in den kleineren Kacheln unter „Aktuelles“, wenn er neben oder unter dem ganzen Bild Platz hat. Auf der breiten Kachel mit zugeschnittenem Foto steht er in höchstens zwei Zeilen. In den schmalsten Kacheln und dort, wo er zu viel vom Foto verdecken würde, bleibt er weg.
 
+## ekg-kirchenfenster 0.14.3
+- Absätze und Listen auf Seiten, in Nachrichten und bei Terminen sind jetzt so breit wie die großen Bilder. Bisher brach der Text deutlich früher um.
+
 ## ekg-kern 0.26.0
 - Das Dashboard hat eigene Kästen: „Schnellzugriff“ mit Knöpfen für neue Nachricht, neuen Termin und neuen Gemeindebrief, „Zur Freigabe“ mit allem, was wartet, und „Aktualisierungen“ mit den verfügbaren Updates (nur für Administratoren).
 - Jede Person sieht nur die Kästen, die zu ihrer Rolle und ihren Bereichen passen. Über „Ansicht anpassen“ oben rechts lässt sich jeder Kasten aus- und wieder einblenden, verschieben geht mit der Maus.
