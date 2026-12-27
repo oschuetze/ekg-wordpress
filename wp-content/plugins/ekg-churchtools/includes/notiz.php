@@ -75,21 +75,37 @@ function ekg_ct_dienst_besetzt( array $ereignis, array $nummern ): bool {
  */
 function ekg_ct_angebot_arten(): array {
 	return array(
-		'pfarrer'      => array( 'Pfarrer/in', '/\bpfarrer/iu' ),
 		'orgel'        => array( 'Orgel', '/\borgel|\borganist/iu' ),
 		'musikteam'    => array( 'Musikteam', '/musikalische leitung|\bmusiker|\bmusik[- ]?team/iu' ),
+		'musik'        => array( 'Chor und weitere Musik', '/chor\b|bläser|violine|geige|cello|flöte|trompete/iu' ),
 		'kinderkirche' => array( 'Kinderkirche', '/kinderkirche/iu' ),
 		'kirchencafe'  => array( 'Kirchencafé und Ankommen', '/kirchen?-?caf/iu' ),
 	);
 }
 
-/** @return array<string,int[]|null> Auslösende Dienste je Angebot. ChurchTools wird nur gefragt, solange eine Auswahl fehlt. */
+/**
+ * Chor und weitere Musik: Hier erscheint der Name des Dienstes, zum Beispiel „Kirchenchor“, nie der einer Person.
+ * Aus „Violine 1“ und „Violine 2“ wird einmal „Violine“.
+ *
+ * @param int[]             $nummern Ausgewählte Dienste
+ * @param array<int,string> $namen   Alle Dienste aus ChurchTools
+ */
+function ekg_ct_weitere_musik( array $ereignis, array $nummern, array $namen, string $text ): string {
+	$musik = array();
+	foreach ( $nummern as $nr ) {
+		$name = trim( preg_replace( '/\s*\d+$/', '', str_replace( ',', ' ', sanitize_text_field( $namen[ $nr ] ?? '' ) ) ) );
+		if ( '' !== $name && ekg_ct_dienst_besetzt( $ereignis, array( $nr ) ) && false !== ekg_ct_erwaehnt( $text, preg_quote( $name, '/' ) ) ) {
+			$musik[] = $name;
+		}
+	}
+	return implode( ', ', array_unique( $musik ) );
+}
+
+/** @return array<string,array|null> Auslösende Dienste je Angebot, dazu unter „namen“ alle Dienste (Nummer => Name). */
 function ekg_ct_alle_ausloeser(): array {
 	$arten = array_keys( ekg_ct_angebot_arten() );
-	$o     = EKG_CT_Api::optionen();
-	$fehlt = array_filter( $arten, static fn( $a ) => null === $o[ 'dienste_' . $a ] );
-	$namen = $fehlt ? ekg_ct_dienstnamen() : null;
-	return array_combine( $arten, array_map( static fn( $a ) => ekg_ct_ausloeser( $a, $namen ), $arten ) );
+	$namen = ekg_ct_dienstnamen();
+	return array_combine( $arten, array_map( static fn( $a ) => ekg_ct_ausloeser( $a, $namen ), $arten ) ) + array( 'namen' => $namen );
 }
 
 /**
@@ -134,8 +150,8 @@ function ekg_ct_ausloeser( string $angebot, ?array $namen ): ?array {
  *
  * Orgel und Musikteam zählen nur, wenn dort jemand eingetragen ist. Namen kommen dabei nicht heraus.
  *
- * @param array<string,int[]|null> $ausloeser Fehlt eine Angabe (null), bleibt dieses Angebot unverändert.
- * @return array{ekg_kinderkirche?:bool, ekg_kirchencafe?:bool, ekg_ankommen?:bool, ekg_orgel?:bool, ekg_musikteam?:bool}
+ * @param array<string,array|null> $ausloeser siehe ekg_ct_alle_ausloeser(). Fehlt eine Angabe (null), bleibt dieses Angebot unverändert.
+ * @return array{ekg_kinderkirche?:bool, ekg_kirchencafe?:bool, ekg_ankommen?:bool, ekg_orgel?:bool, ekg_musikteam?:bool, ekg_musik?:string}
  */
 function ekg_ct_angebote( array $ereignis, string $titel, array $ausloeser ): array {
 	$text = html_entity_decode( wp_strip_all_tags( ( $ereignis['note'] ?? '' ) . "\n" . ( $ereignis['description'] ?? '' ) . "\n" . $titel ), ENT_QUOTES | ENT_HTML5, 'UTF-8' );
@@ -155,6 +171,9 @@ function ekg_ct_angebote( array $ereignis, string $titel, array $ausloeser ): ar
 		if ( isset( $ausloeser[ $was ] ) ) {
 			$felder[ 'ekg_' . $was ] = false !== ekg_ct_erwaehnt( $text, $muster ) && ekg_ct_dienst_besetzt( $ereignis, $ausloeser[ $was ] );
 		}
+	}
+	if ( isset( $ausloeser['musik'], $ausloeser['namen'] ) ) {
+		$felder['ekg_musik'] = ekg_ct_weitere_musik( $ereignis, $ausloeser['musik'], $ausloeser['namen'], $text );
 	}
 	return $felder;
 }
