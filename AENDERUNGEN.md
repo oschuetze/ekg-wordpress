@@ -2,6 +2,16 @@
 
 Neueste Fassung je Paket zuerst. Die Überschrift muss genau „## paket version“ lauten, die Punkte erscheinen in WordPress unter „Details der Version ansehen“ und in der Veröffentlichung auf GitHub.
 
+## ekg-kern 0.32.0
+- Nachrichten haben unter „Zuordnung“ das neue Feld „Sichtbar bis“. Es ersetzt „Stelle offen bis“ aus 0.31.0. Danach verschwindet die Nachricht von der Startseite, aus „Aktuelles“ und von den zugeordneten Seiten. Ohne Datum bleibt sie unbegrenzt sichtbar.
+- Der direkte Link zu einer abgelaufenen Nachricht geht weiter und zeigt oben einen Hinweis. Auch die Suche findet sie noch.
+- Neue Kategorie „Stellenangebot“: Sie macht eine Nachricht zur Stellenanzeige. Die Anzeige steht dann von selbst auf der Startseite und auf der Seite „Stellenangebote“.
+- Bitte zusammen mit „EKG Kirchenfenster“ 0.17.0 aktualisieren.
+
+## ekg-kirchenfenster 0.17.0
+- Der Streifen „Wir suchen Verstärkung“ zeigt alle Nachrichten der Kategorie „Stellenangebot“, bis ihr „Sichtbar bis“ vorbei ist.
+- Abgelaufene Nachrichten zeigen oben den Hinweis „Diese Nachricht ist nicht mehr aktuell“.
+
 ## ekg-kern 0.31.0
 - Nachrichten haben unter „Zuordnung“ das neue Feld „Stelle offen bis“. Damit wird eine Nachricht zur Stellenanzeige und steht bis zu diesem Tag auf der Startseite.
 - Ist der Tag vorbei, verschwindet die Anzeige auch von der Seite, zu der sie gehört. Unter „Aktuelles“ bleibt sie erhalten.
