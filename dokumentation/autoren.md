@@ -1,0 +1,125 @@
+# Anleitung für Autorinnen und Autoren
+
+Zurück zur [Übersicht](README.md). Diese Anleitung gilt für Konten mit der Rolle **Redaktion**.
+
+**Das Wichtigste:** Sie können nichts kaputt machen. Alles, was Sie schreiben oder ändern, prüft erst eine Person mit der Rolle „Freigabe“, bevor es auf der Website erscheint.
+
+## Anmelden und zurechtfinden
+
+Ganz unten auf der Website steht **Anmelden**. Danach finden Sie dort den Kasten **„Für Mitarbeitende“** mit den wichtigsten Wegen. Auf jeder Seite, die Sie bearbeiten dürfen, führt ein Knopf wie „Diese Seite ändern“ direkt in den Editor.
+
+Das Dashboard zeigt:
+
+- **Schnellzugriff:** neue Nachricht, neuer Termin, neuer Gemeindebrief
+- **Zur Freigabe:** was noch wartet
+- **Nächste Termine:** die nächsten 14 Tage, mit rotem Hinweis, wenn Text oder Copyright fehlen
+- **Anmeldungen** und **Geplante Beiträge**
+
+Kästen, die Sie nicht brauchen, blenden Sie oben rechts über **Ansicht anpassen** aus.
+
+## Ihr Bereich
+
+Sie arbeiten in den Bereichen, für die Ihr Konto zuständig ist, zum Beispiel für eine Kita. Dort können Sie auch Entwürfe anderer Personen bearbeiten. Fehlt Ihnen ein Bereich, wenden Sie sich an die Administration.
+
+Jeder Inhalt gehört zu genau einem Bereich. Soll er auch anderswo erscheinen, wählen Sie das unter **Zusätzlich anzeigen in**.
+
+## Nachricht schreiben
+
+1. Dashboard > **Neue Nachricht**.
+2. Titel und Text eingeben. Mit dem Pluszeichen fügen Sie weitere Blöcke ein, zum Beispiel Bild, Liste, Infobox oder Zeitleiste.
+3. Rechts das **Beitragsbild** wählen und einen kurzen **Auszug** schreiben. Er erscheint in Übersichten.
+4. Gehört die Nachricht zu einer Seite, wählen Sie diese unter **Zuordnung > Gehört zu Seite**. Dann verweisen beide aufeinander.
+5. **Entwurf speichern**, wenn Sie später weiterschreiben wollen.
+6. **Zur Überprüfung einreichen**, wenn alles fertig ist.
+
+Danach bekommen die zuständigen Personen eine Mail. Sie selbst bekommen eine, sobald veröffentlicht wurde.
+
+**Für die Startseite:** „Auf der Startseite hervorheben bis“ hält eine wichtige Nachricht bis zu einem Datum oben.
+
+## Termin anlegen
+
+1. Dashboard > **Neuer Termin**.
+2. Titel und Beschreibung eingeben.
+3. Rechts im Kasten **Termin** Beginn, Ende und Ort eintragen.
+4. Eine **Terminart** wählen. Sie bestimmt die Farbe. Sind mehrere gewählt, zählt die erste.
+5. **Zur Überprüfung einreichen**.
+
+Weitere Kästen, je nach Bedarf:
+
+- **Wiederholung:** täglich, wöchentlich, monatlich oder jährlich, mit letztem Tag und einzelnen Ausfällen.
+- **Raum und Raumprüfung:** zeigt, ob der Raum schon belegt ist. Die Prüfung warnt nur, speichern können Sie trotzdem. **Sie bucht den Raum nicht.** Gebucht wird in ChurchTools.
+- **Gottesdienst:** Predigt, Musik, Abendmahl, Taufe, Kinderkirche und Ähnliches.
+- **Anmeldung:** siehe unten.
+- **Besondere Veranstaltung:** Die nächsten drei erscheinen groß oben auf der Startseite. Bitte sparsam verwenden.
+
+**Termin fällt aus?** Bitte **Abgesagt** ankreuzen, nicht löschen. So sehen alle, dass er nicht stattfindet. Eine Mail an angemeldete Personen geht dabei nicht automatisch hinaus.
+
+**Aus ChurchTools übernommene Gottesdienste:** Titel, Beginn und Ende sind gesperrt und werden in ChurchTools geändert. Die übrigen Felder können Sie ergänzen, Ihre Eingaben bleiben erhalten.
+
+**Ähnlicher Termin wie letztes Jahr?** Öffnen Sie den alten und wählen Sie **Als neuen Entwurf kopieren**. Mit **Nachricht daraus erzeugen** entsteht aus einem Termin eine Nachricht.
+
+## Veröffentlichtes ändern
+
+1. Auf der Website den Knopf „Diese Seite ändern“ benutzen oder in der Liste **Ändern (mit Freigabe)** wählen.
+2. Es entsteht eine Arbeitskopie. Die Website bleibt, wie sie ist.
+3. Ändern und **Zur Überprüfung einreichen**.
+
+Die Freigabe sieht alt und neu nebeneinander. Kommt die Änderung zurück, erhalten Sie eine Mail mit Hinweisen. Überarbeiten Sie die Arbeitskopie und reichen Sie sie erneut ein.
+
+Nicht möglich auf diesem Weg: die Adresse der Seite ändern oder eine Änderung für einen späteren Zeitpunkt planen.
+
+## Bilder
+
+- **Copyright ist Pflicht.** Tragen Sie beim Bild ein, von wem es ist, zum Beispiel „Foto: Kirchengemeinde“. Ohne Angabe lässt sich nichts einreichen. Die Meldung sagt, ob es am Beitragsbild oder an einem Bild im Text liegt.
+- **Copyright-Link** nur ausfüllen, wenn die Lizenz ihn verlangt.
+- Laden Sie nur Bilder hoch, die Sie benutzen dürfen. Bei erkennbaren Personen brauchen Sie deren Einwilligung, bei Kindern die der Sorgeberechtigten.
+- **Alternativtext:** Beschreiben Sie in einem Satz, was zu sehen ist. Das hilft Menschen, die das Bild nicht sehen.
+- **Wichtigster Bildbereich:** Klicken Sie auf die Stelle, die beim Zuschneiden sichtbar bleiben soll.
+- **Nicht beschneiden:** Für Plakate und Logos, die ganz zu sehen sein müssen.
+
+## Videos
+
+Benutzen Sie den Block **Einzelnes YouTube-Video**. Eingebettete Inhalte anderer Anbieter sind aus Datenschutzgründen abgeschaltet. Ein normaler Link geht immer.
+
+## Entwurf herumzeigen
+
+Im Kasten **Vorschau-Link** erzeugen Sie einen Link, mit dem auch Personen ohne Konto den Entwurf lesen können. Er gilt 14 Tage oder bis zur Veröffentlichung. Wer den Link hat, kann den Entwurf sehen, geben Sie ihn also nur gezielt weiter. **Link ungültig machen** beendet das sofort.
+
+## Anmeldung zu einem Termin
+
+1. Termin zuerst als Entwurf speichern.
+2. Im Kasten **Anmeldung** das Formular einrichten: Zeitraum, Plätze (0 heißt unbegrenzt), Warteliste, Preis und Fragen.
+3. Unter **Zugriff** festlegen, wer die Anmeldungen sehen darf. Sobald sich jemand angemeldet hat, kommen nur noch diese Personen und die Administration daran.
+
+Fragen Sie nur, was Sie wirklich brauchen. Fragen nach Gesundheit, etwa Allergien, kennzeichnen Sie als **Gesundheitsangabe**. Dafür wird dann eine eigene Einwilligung eingeholt. Nach der Löschfrist, voreingestellt sind vier Wochen, werden die Daten gelöscht.
+
+Unter **Anmeldungen** können Berechtigte Plätze vergeben, stornieren, „bezahlt“ vermerken, Listen drucken oder als CSV speichern und Nachrichten schreiben. Für eine Absage gibt es dort **Absage an alle vorbereiten**. Gedruckte und gespeicherte Listen löscht niemand automatisch, das müssen Sie selbst tun.
+
+## Personen und Teams
+
+Unter **Personen** ist der Titel der Name, dazu kommen Aufgabe und Reihenfolge. Foto, Telefon und Mail erscheinen nur, wenn die **Einwilligung** vermerkt ist. Ist die Mailadresse nicht öffentlich, führt ein Knopf zum Kontaktformular.
+
+## Gemeindebrief
+
+Dashboard > **Neuer Gemeindebrief**. Von oben nach unten ausfüllen: Ausgabe, PDF, Titelbild und Einleitung. Nach der Freigabe steht die neue Ausgabe von selbst auf der Startseite.
+
+## Social Media
+
+In der rechten Spalte öffnet **Auf Social Media teilen** eine Leiste mit Texten und Bildern je Kanal. Sie können Beiträge vorbereiten und einplanen. Gesendet werden sie nur, wenn sie bis dahin freigegeben sind. Beiträge nur für Social Media entstehen unter **Social Media > Beitrag vorbereiten**.
+
+## Gut schreiben
+
+- Das Wichtigste zuerst: was, wann, wo, für wen.
+- Kurze Sätze, Zwischenüberschriften, keine unerklärten Abkürzungen.
+- Links sagen, wohin sie führen: „Zum Anmeldeformular“ statt „hier“.
+- Bilder nie als Ersatz für Text benutzen. Datum und Ort eines Plakats gehören auch in den Termin.
+
+## Häufige Fragen
+
+| Frage | Antwort |
+| --- | --- |
+| Warum sehe ich „Veröffentlichen“ nicht? | Das macht die Freigabe. Sie reichen ein. |
+| Warum lässt sich mein Beitrag nicht einreichen? | Meist fehlt bei einem Bild das Copyright. Die Meldung nennt das Bild. |
+| Meine Änderung ist nicht zu sehen. | Sie wartet auf Freigabe. Der Stand steht unter **Zur Freigabe**. |
+| Ich habe etwas Falsches eingereicht. | Öffnen, korrigieren, speichern. Ist es schon online, neu ändern und einreichen. |
+| Ich kann etwas nicht löschen. | Löschen können Sie nur eigene Entwürfe. Sonst hilft die Freigabe. |
