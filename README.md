@@ -22,6 +22,10 @@ Plugins und Block-Theme für die Website einer evangelischen Kirchengemeinde mit
 
 Nötig sind WordPress ab 7.0 und PHP ab 8.1.
 
+## Dokumentation
+
+Anleitungen für [Besucherinnen und Besucher](dokumentation/besucher.md), [Autorinnen und Autoren](dokumentation/autoren.md), [Freigebende](dokumentation/freigabe.md), [Administration](dokumentation/administration.md) und [Entwicklung](dokumentation/entwickler.md). Die [Übersicht](dokumentation/README.md) zeigt, welche Rolle was darf.
+
 ## Installieren
 
 Die ZIP-Dateien liegen bei der [neuesten Veröffentlichung](../../releases/latest). In WordPress unter Plugins > Plugin hochladen in dieser Reihenfolge installieren und aktivieren: das Gemeinde-Plugin, `ekg-kern`, `ekg-termine`, dann die übrigen nach Bedarf. Das Theme unter Design > Themes hochladen. Danach Gemeinde > Einrichtung > „Seitenstruktur anlegen“.
@@ -34,7 +38,7 @@ Wer das Repo abspaltet und eigene Fassungen ausliefern will, ändert die Zeile `
 
 ## Entwickeln
 
-Regeln und Ablauf stehen in [AGENTS.md](AGENTS.md).
+Regeln und Ablauf stehen in [AGENTS.md](AGENTS.md), Aufbau, Schnittstellen und Test-WordPress in der [Anleitung für die Entwicklung](dokumentation/entwickler.md).
 
 ## Lizenz
 

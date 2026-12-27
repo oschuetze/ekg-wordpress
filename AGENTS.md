@@ -27,6 +27,8 @@ Auf `main` kommen Änderungen nur über einen Pull Request. Danach packt `.githu
 
 `werkzeuge/getestet-bis.txt` nennt die WordPress-Version, mit der zuletzt getestet wurde.
 
+Ändert sich die Bedienung, die passende Anleitung in `dokumentation/` mitändern. Reine Änderungen dort brauchen keine neue Version.
+
 ## Tests
 
 Nur in einem Test-WordPress ausführen. Zuerst `php -S localhost:9100 tests/mock-churchtools.php` starten, dann `wp eval-file tests/demo.php` (erfundene Beispieldaten), danach `funktionen.php`, `suchmaschinen.php`, `youtube.php`, `anmeldung.php`, `gemeindebrief.php`, `newsletter.php`, `social.php`, `freigabe.php`, `rechte.php`, `claude.php`, `vorschau.php`, `dashboard.php` und `testinhalte.php` ebenso. Im Browser mit Playwright: `ansicht.js`, `lange-woerter.js`, `untermenue.js`, `kontrast.js`, `browser.js`, `abkuerzungen.js`, `vorauswahl.js`, `gemeindebrief.js`, `youtube.js`, `anmeldung.js`, `newsletter.js`, `social.js`, `fokusfeld.js`, `formatfilter.js`, `bildausschnitt.js`, `freigabe.js`, `rechte.js`, `anzahl.js`, `claude.js`, `vorschau.js`, `kopf.js`. `funktionen.php` erwartet frische Beispieldaten.
