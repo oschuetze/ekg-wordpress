@@ -14,6 +14,7 @@ Es gibt keinen Build-Schritt. Texte, Namen und Kommentare sind deutsch.
 - `wp-content/plugins/ekg-*` und `wp-content/themes/ekg-kirchenfenster` sind neutral. Alles, was nur zu Neuhausen gehört, steht in `ekg-gemeinde-neuhausen`.
 - Eine Website läuft bereits damit. Updates dürfen Eingaben nie verändern oder löschen. Startwerte werden genau einmal übernommen.
 - Neue Seiten oder Menüpunkte meldet ein Plugin über den Filter `ekg_bausteine` an.
+- Kästen auf dem Dashboard meldet ein Plugin über den Filter `ekg_dashboard` an (siehe `ekg-kern/includes/dashboard.php`).
 
 ## Jede Änderung an einem Paket
 
@@ -27,6 +28,6 @@ Auf `main` kommen Änderungen nur über einen Pull Request. Danach packt `.githu
 
 ## Tests
 
-Nur in einem Test-WordPress ausführen. Zuerst `php -S localhost:9100 tests/mock-churchtools.php` starten, dann `wp eval-file tests/demo.php` (erfundene Beispieldaten), danach `funktionen.php`, `suchmaschinen.php`, `youtube.php`, `anmeldung.php`, `gemeindebrief.php`, `newsletter.php`, `social.php`, `freigabe.php`, `rechte.php`, `claude.php` und `testinhalte.php` ebenso. Im Browser mit Playwright: `ansicht.js`, `lange-woerter.js`, `untermenue.js`, `kontrast.js`, `browser.js`, `abkuerzungen.js`, `vorauswahl.js`, `gemeindebrief.js`, `youtube.js`, `anmeldung.js`, `newsletter.js`, `social.js`, `fokusfeld.js`, `formatfilter.js`, `bildausschnitt.js`, `freigabe.js`, `rechte.js`, `anzahl.js`, `claude.js`. `funktionen.php` erwartet frische Beispieldaten.
+Nur in einem Test-WordPress ausführen. Zuerst `php -S localhost:9100 tests/mock-churchtools.php` starten, dann `wp eval-file tests/demo.php` (erfundene Beispieldaten), danach `funktionen.php`, `suchmaschinen.php`, `youtube.php`, `anmeldung.php`, `gemeindebrief.php`, `newsletter.php`, `social.php`, `freigabe.php`, `rechte.php`, `claude.php`, `dashboard.php` und `testinhalte.php` ebenso. Im Browser mit Playwright: `ansicht.js`, `lange-woerter.js`, `untermenue.js`, `kontrast.js`, `browser.js`, `abkuerzungen.js`, `vorauswahl.js`, `gemeindebrief.js`, `youtube.js`, `anmeldung.js`, `newsletter.js`, `social.js`, `fokusfeld.js`, `formatfilter.js`, `bildausschnitt.js`, `freigabe.js`, `rechte.js`, `anzahl.js`, `claude.js`. `funktionen.php` erwartet frische Beispieldaten.
 
 Für `ekg-push`: `PHP_CLI_SERVER_WORKERS=8 php -S localhost:9200 tests/mock-push.php` starten, dann `push.php` (löscht alle Geräte und Push-Nachrichten im Test-WordPress) und im Browser `push.js`. Was `push.js` sonst braucht, steht dort oben.
