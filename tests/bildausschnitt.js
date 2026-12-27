@@ -39,14 +39,13 @@ require('fs').mkdirSync(ziel, { recursive: true });
     for (const [pfad, wahl] of [[`/?p=${beitrag}`, '.wp-block-post-featured-image img'], ['/aktuelles/', '.nachricht .foto img.nicht-beschneiden']]) {
       await s.goto(basis + pfad); const v = await s.locator(wahl).first().evaluate(async (e) => { e.loading = 'eager'; await e.decode(); return e.clientWidth / e.clientHeight; }); ok(Math.abs(v - 1200 / 260) < 0.2, `${pfad.replace(/\d+/, '…')}: Seitenverhältnis des Bildes`, v);
     }
-    // Hochkantes Plakat: füllt die Kachel, bleibt auf der eigenen Seite ganz
-    wp(`$d = get_attached_file( ${id} ); $g = imagecreatetruecolor( 700, 1000 ); imagefill( $g, 0, 0, imagecolorallocate( $g, 250, 220, 180 ) ); imagepng( $g, $d ); require_once ABSPATH . 'wp-admin/includes/image.php'; wp_update_attachment_metadata( ${id}, wp_generate_attachment_metadata( ${id}, $d ) ); delete_post_meta( ${id}, 'ekg_fokus' );`);
-    for (const breite of [1360, 390]) {
+    // Hochkantes Plakat: überall ganz, in der Kachel neben dem Text
+    wp(`$d = get_attached_file( ${id} ); $g = imagecreatetruecolor( 700, 1000 ); imagefill( $g, 0, 0, imagecolorallocate( $g, 250, 220, 180 ) ); imagepng( $g, $d ); require_once ABSPATH . 'wp-admin/includes/image.php'; wp_update_attachment_metadata( ${id}, wp_generate_attachment_metadata( ${id}, $d ) ); `);
+    for (const breite of [1360, 1000, 800, 390]) {
       await s.setViewportSize({ width: breite, height: 900 }); await s.goto(basis + '/'); i = await karte();
-      const kachel = await s.evaluate(() => document.querySelector('.glas-nachricht h3 a[href*="bildausschnitt"]').closest('.glas-nachricht').clientWidth);
-      ok(i.passt === 'cover' && i.lage === '50% 0%' && i.bild.r - i.bild.l > kachel - 4 && frei(i.bild, i.text), `${breite}: Plakat füllt die Kachel, oberer Teil, Text daneben`, i);
+      ok(i.passt === 'contain' && i.text.l >= i.bild.r - 1 && frei(i.bild, i.nachweis) && i.bild.b - i.bild.t > 180, `${breite}: Plakat ganz, Text daneben`, i);
+      ok(await s.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), `${breite}: keine Überbreite mit Plakat`);
     }
-    wp(`update_post_meta( ${id}, 'ekg_fokus', array( 'x' => 0.5, 'y' => 0.4 ) );`); await s.goto(basis + '/'); i = await karte(); ok(i.lage === '50% 40%', 'Plakat folgt dem Fokuspunkt', i.lage);
     await s.goto(`${basis}/?p=${beitrag}`); const p = await s.locator('.wp-block-post-featured-image img').evaluate(async (e) => { await e.decode(); return e.clientWidth / e.clientHeight; }); ok(Math.abs(p - 0.7) < 0.02, 'Plakat auf der eigenen Seite ganz', p);
     await s.setViewportSize({ width: 1360, height: 1000 }); await s.goto(`${basis}/wp-admin/upload.php?item=${id}`); await feld.waitFor(); await klick(feld); ok(haken() === 'nein', 'Haken lässt sich entfernen');
   } catch (e) { f++; console.log('FEHLER', e.message.slice(0, 900)); }

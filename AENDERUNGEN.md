@@ -2,6 +2,12 @@
 
 Neueste Fassung je Paket zuerst. Die Überschrift muss genau „## paket version“ lauten, die Punkte erscheinen in WordPress unter „Details der Version ansehen“ und in der Veröffentlichung auf GitHub.
 
+## ekg-kirchenfenster 0.14.0
+- Plakate und andere hochkante Bilder mit dem Haken „Nicht beschneiden“ sind in den Kacheln jetzt wieder ganz zu sehen und dabei größer als früher. Der Text oder das Datum steht daneben. Der Haken gilt damit überall. Bitte zusammen mit „EKG Kern“ aktualisieren.
+
+## ekg-kern 0.24.2
+- Die Hilfe beim Haken „Nicht beschneiden“ erklärt jetzt: Mit Haken ist immer das ganze Bild zu sehen. Ohne Haken füllt das Bild seine Fläche, und der „Wichtigste Bildbereich“ bestimmt den Ausschnitt.
+
 ## ekg-kirchenfenster 0.13.2
 - Auf Unterseiten beginnt das Untermenü rechts neben der Überschrift jetzt auf derselben Linie wie der Text im Kasten darunter, zum Beispiel „Weitere Nachrichten“. Die Überschrift hat dadurch mehr Platz.
 - In schmalen Fenstern, etwa auf dem Tablet, stehen lange Untermenüs in einer Spalte statt in zwei gedrängten.
