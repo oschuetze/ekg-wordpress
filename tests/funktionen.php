@@ -242,7 +242,7 @@ $oben = preg_match( '/<div class="fensterbereich">.*?<\/main>/s', $html, $x ) &&
 $soll = array_map( static fn( $t ) => get_the_title( $t['id'] ), ekg_besondere_termine( 'kirchengemeinde', 3 ) );
 $ok( 3 === count( $oben ) && $oben === $soll, 'Fenster zeigt die nächsten drei besonderen Veranstaltungen', array( $oben, $soll ) );
 $ok( (bool) array_intersect( $oben, $next ), 'Veranstaltungen aus dem Fenster stehen auch in den nächsten Terminen', array( $oben, $next ) );
-$ok( $next && ! str_contains( $html, 'Besondere Veranstaltung</p>' ) && str_contains( $seite( '/termine/' ), 'Besondere Veranstaltung</p>' ), 'Hinweis „Besondere Veranstaltung“ nur im Kalender' );
+$ok( $next && ! str_contains( $html, 'Besondere Veranstaltung</p>' ) && str_contains( $seite( '/termine/' ), '<p class="sr-only">Besondere Veranstaltung</p>' ), 'Hinweis „Besondere Veranstaltung“ nur im Kalender und nur für Vorleseprogramme' );
 $ok( ! preg_match( '/scheibe hl gleich(?:(?!willkommen).)*class="wann"/s', $html ), 'Karten im Fenster ohne Zeile mit Wochentag und Raum' );
 $ok( ! array_intersect( $oben, $vor ), '„Darauf freuen wir uns“ wiederholt das Fenster nicht', array( $oben, $vor ) );
 $ok( $vor && ! array_intersect( $vor, $next ) && count( $vor ) === count( array_unique( $vor ) ), '„Darauf freuen wir uns“ wiederholt nichts', array( $next, $vor ) );
@@ -254,7 +254,7 @@ $ok( ! str_contains( $k, 'Abgesagt</a>' ) && preg_match( '/stand-abgesagt">\d+ a
 $ok( str_contains( $k, 'Alle Termine der Kirchengemeinde im eigenen Kalender' ), 'Abo im Hauptkalender gilt für die Kirchengemeinde' );
 $ok( str_contains( $k1, 'Abend/<wbr>Abgesagt</a>' ) && str_contains( $k1, 'mit angezeigt' ) && str_contains( $k1, 'name="abgesagt" value="1"' ), 'Abgesagte Termine lassen sich einblenden' );
 $km = $seite( '/termine/?ansicht=monat' ); $ok( ! str_contains( $km, 'Abgesagt</a>' ) && str_contains( $seite( '/termine/?ansicht=monat&abgesagt=1' ), 'Abgesagt</a>' ), 'Monatsblatt ebenso' );
-$zahl_k = static fn( string $h ): int => preg_match( '/<strong>(\d+) Termine?</', $h, $x ) ? (int) $x[1] : -1; preg_match( '/stand-abgesagt">(\d+)/', $k, $x ); $ok( $zahl_k( $k ) + (int) $x[1] === $zahl_k( $k1 ), 'Anzahl der Termine passt zur Auswahl' );
+$zahl_k = static fn( string $h ): int => preg_match( '/<span class="sr-only">(\d+) Termine?\b/', $h, $x ) ? (int) $x[1] : -1; preg_match( '/stand-abgesagt">(\d+)/', $k, $x ); $ok( $zahl_k( $k ) + (int) $x[1] === $zahl_k( $k1 ), 'Anzahl der Termine passt zur Auswahl' );
 foreach ( array( $spaet, $normal, $abges, $vorbei, $serie ) as $i ) { wp_delete_post( $i, true ); }
 $ok( ! str_contains( $seite( '/kiga-horber-wald/aktuelles/' ), 'art=gottesdienst' ), 'Kita-Kalender ohne leeren Filter Gottesdienst' );
 [ $s, $d ] = $rest( 'red_kita', '/wp/v2/posts', array( 'title' => 'x', 'status' => 'draft', 'bereich' => array( $t_kita ), 'meta' => array( 'ekg_auch_in' => array( 'kirchengemeinde' ) ) ) );

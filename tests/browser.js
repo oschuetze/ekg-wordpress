@@ -46,7 +46,7 @@ const teil = async (name, fn) => { try { await fn(); } catch (e) { f++; console.
       await p.getByRole('link', { name: 'Ab heute' }).first().click(); ok((await zeilen()).join() === erste, 'Ab heute führt an den Anfang');
       await p.goto(basis + '/termine/?typ=aufwind'); await p.getByRole('navigation', { name: 'Termine nach Art' }).getByRole('link', { name: 'Gruppen' }).click();
       ok(!/typ=/.test(p.url()) && (await zeilen()).length > 0 && await p.locator('[name=typ]').count() === 0, 'unpassende Gottesdienstform fällt weg', p.url());
-      await p.goto(basis + '/termine/?art=konzert'); ok(/^1 Termin für Musik & Konzerte/.test(await p.locator('.stand').innerText()), 'Anzahl und Filter sichtbar, Einzahl stimmt', await p.locator('.stand').innerText());
+      await p.goto(basis + '/termine/?art=konzert'); ok(/^1 Termin\./.test(await p.locator('.stand .sr-only').textContent()) && /Auswahl: Musik & Konzerte/.test(await p.locator('.stand').innerText()), 'Filter sichtbar, Anzahl nur für Vorleseprogramme, Einzahl stimmt', await p.locator('.stand').textContent());
       await p.getByRole('link', { name: 'Filter zurücksetzen' }).click(); ok((await zeilen()).join() === erste, 'Filter zurücksetzen zeigt alles');
       const m = await (async () => { await p.goto(basis + '/termine/?ansicht=monat&monat=2027-01'); return p.locator('.monatsblatt li').count(); })(); ok(m > 15, 'Monatsblatt zeigt jeden einzelnen Termin', m);
       await p.locator('.kopfsuche input').fill('gottes'); await p.keyboard.press('Enter'); await p.waitForURL(/s=gottes/);
