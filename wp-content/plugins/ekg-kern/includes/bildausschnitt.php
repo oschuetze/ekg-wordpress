@@ -2,7 +2,7 @@
 /**
  * Bildausschnitt auf der Website: Viele Flächen schneiden Bilder passend zu.
  * Bilder mit dem Haken „Nicht beschneiden“ erscheinen vollständig, alle anderen richten sich nach dem „Wichtigsten Bildbereich“.
- * Ausnahme: Hochkante Bilder mit Haken wären in den breiten Kacheln winzig. Dort schneidet das Theme sie zu, überall sonst bleiben sie ganz.
+ * Hochkante Bilder mit Haken stellt das Theme in den Kacheln neben den Text, damit sie dort nicht winzig sind.
  * Das Theme gestaltet die Klassen „nicht-beschneiden“ und „hochkant“.
  */
 defined( 'ABSPATH' ) || exit;
@@ -22,7 +22,7 @@ add_filter( 'attachment_fields_to_edit', static function ( array $felder, WP_Pos
 			'input' => 'html',
 			// Das versteckte Feld meldet auch einen entfernten Haken.
 			'html'  => sprintf( '<input type="hidden" name="attachments[%1$d][ekg_nicht_beschneiden]" value="0"><input type="checkbox" id="attachments-%1$d-ekg_nicht_beschneiden" name="attachments[%1$d][ekg_nicht_beschneiden]" value="1" %2$s>', $bild->ID, checked( (bool) get_post_meta( $bild->ID, 'ekg_nicht_beschneiden', true ), true, false ) ),
-			'helps' => 'Für Bilder mit Schrift, Logos und Plakate: Die Website zeigt das ganze Bild. Nur in den Kacheln wird ein hochkantes Bild zugeschnitten, damit es dort nicht winzig ist.',
+			'helps' => 'Für Bilder mit Schrift, Logos und Plakate: Die Website zeigt immer das ganze Bild. Ohne Haken bestimmt der wichtigste Bildbereich den Ausschnitt.',
 		);
 	}
 	return $felder;
@@ -47,12 +47,10 @@ add_filter( 'wp_get_attachment_image_attributes', static function ( array $attri
 		$mass     = wp_get_attachment_metadata( $bild->ID );
 		$hochkant = (int) ( $mass['height'] ?? 0 ) > 1.1 * (int) ( $mass['width'] ?? 0 );
 		$attribute['class'] = trim( ( $attribute['class'] ?? '' ) . ' nicht-beschneiden' . ( $hochkant ? ' hochkant' : '' ) );
-		if ( ! $hochkant ) {
-			return $attribute;
-		}
+		return $attribute;
 	}
-	// Den Punkt setzt „EKG Social“ in der Mediathek. Ohne eigenen Punkt bleibt die Mitte, bei Plakaten der obere Rand mit Motiv oder Überschrift.
-	$fokus = metadata_exists( 'post', $bild->ID, 'ekg_fokus' ) ? get_post_meta( $bild->ID, 'ekg_fokus', true ) : ( empty( $hochkant ) ? null : array( 'x' => 0.5, 'y' => 0 ) );
+	// Den Punkt setzt „EKG Social“ in der Mediathek. Ohne eigenen Punkt bleibt die Mitte.
+	$fokus = metadata_exists( 'post', $bild->ID, 'ekg_fokus' ) ? get_post_meta( $bild->ID, 'ekg_fokus', true ) : null;
 	if ( isset( $fokus['x'], $fokus['y'] ) ) {
 		$prozent            = static fn( $wert ): string => round( max( 0, min( 1, (float) $wert ) ) * 100 ) . '%';
 		$attribute['style'] = 'object-position:' . $prozent( $fokus['x'] ) . ' ' . $prozent( $fokus['y'] ) . ';' . ( $attribute['style'] ?? '' );
