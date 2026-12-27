@@ -17,6 +17,9 @@ final class EKG_Social_Uebersicht {
 	public static function init(): void {
 		add_action( 'admin_menu', array( __CLASS__, 'menue' ) );
 		add_action( 'admin_post_ekg_social_planung', array( __CLASS__, 'speichern' ) );
+		add_filter( 'ekg_dashboard', static fn( array $k ): array => $k + array(
+			'social' => array( 'titel' => 'Geplante Beiträge', 'darf' => current_user_can( 'edit_posts' ) && ekg_social_darf( get_current_user_id() ), 'inhalt' => array( __CLASS__, 'kasten' ), 'spalte' => 'column3' ),
+		) );
 		add_action( 'admin_init', static function (): void {
 			foreach ( array( EKG_Social_Beitrag::TYP, 'post', 'veranstaltung' ) as $typ ) {
 				add_filter( "manage_{$typ}_posts_columns", static fn( array $s ): array => $s + array( 'ekg_geteilt' => 'Social Media' ) );
@@ -52,6 +55,31 @@ final class EKG_Social_Uebersicht {
 			$zeilen[] = 'geteilt: ' . wp_date( 'j.n.Y', reset( $g )->zeit );
 		}
 		echo $zeilen ? implode( '<br>', array_map( 'esc_html', $zeilen ) ) : '<span aria-hidden="true">–</span><span class="screen-reader-text">noch nicht geteilt</span>';
+	}
+
+	/** Kasten auf dem Dashboard, mit EKG Kern ab 0.26.0: was als Nächstes hinausgeht und was zuletzt nicht hinausging. */
+	public static function kasten(): void {
+		$liste = array();
+		foreach ( EKG_Social_Planung::liste( array( 'geplant' ), 0, 5 ) as $p ) {
+			$post    = get_post( $p->post_id );
+			$frei    = $post && in_array( $post->post_status, array( 'publish', 'future' ), true );
+			$liste[] = array(
+				'titel'     => $post ? html_entity_decode( get_the_title( $post ), ENT_QUOTES, 'UTF-8' ) : '(gelöschter Beitrag)',
+				'link'      => $post && current_user_can( 'edit_post', $post->ID ) ? EKG_Social_Beitrag::bearbeiten( $post->ID ) : self::url(),
+				'zeilen'    => array( EKG_Social_Planung::zeit_text( $p->zeit ), implode( ', ', array_map( static fn( $k ) => self::KANAELE[ $k ] ?? $k, $p->kanaele ) ) ),
+				'warnungen' => array( $frei ? '' : 'Noch nicht freigegeben. Ohne Freigabe geht der Beitrag nicht hinaus.' ),
+			);
+		}
+		if ( EKG_Social_Settings::testmodus() ) {
+			echo '<p><strong>Testmodus:</strong> Zurzeit wird nichts wirklich gesendet.</p>';
+		}
+		$n      = EKG_Social_Planung::anzahl( array( 'geplant' ) );
+		$links  = array( ( $n > 5 ? 'Alle ' . $n . ' geplanten Beiträge' : 'Geplant & gesendet' ) => self::url() );
+		$fehler = count( array_filter( EKG_Social_Planung::liste( array( 'fehler' ), 0, 50 ), static fn( $p ) => $p->zeit > time() - 14 * DAY_IN_SECONDS ) );
+		if ( $fehler ) {
+			$links[ 'In den letzten 14 Tagen nicht gesendet: ' . $fehler ] = self::url( 'fehler' );
+		}
+		ekg_kasten_liste( $liste, 'Zurzeit ist nichts geplant.', $links );
 	}
 
 	private static function darf( int $post_id ): bool {
