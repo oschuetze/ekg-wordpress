@@ -14,6 +14,11 @@ function ekg_gemeindebrief_eigener_titel( int $id ): string {
 	return str_contains( $titel, ekg_ausgabe_text( $id ) ) ? '' : $titel;
 }
 
+/** „Heft 1/2025, Dezember bis Februar“ oder „Dezember 2024“. */
+function ekg_gemeindebrief_bezeichnung( int $id ): string {
+	return implode( ', ', array_filter( ekg_gemeindebrief_heft( $id ) ) );
+}
+
 function ekg_gemeindebrief_titelbild( int $id, string $groesse = 'medium_large' ): string {
 	$bild = get_post_thumbnail_id( $id );
 	return $bild ? wp_get_attachment_image( $bild, $groesse, false, array( 'alt' => '' ) ) : '<span class="ohne-titelbild" aria-hidden="true">' . esc_html( ekg_ausgabe_text( $id ) ) . '</span>';
@@ -32,7 +37,7 @@ function ekg_gemeindebrief_gross( WP_Post $p, string $ebene, int $woerter ): str
 	$titel = html_entity_decode( get_the_title( $p ), ENT_QUOTES | ENT_HTML5, 'UTF-8' );
 	$mass  = wp_get_attachment_metadata( get_post_thumbnail_id( $p ) ) ?: array();
 	$quer  = ( $mass['width'] ?? 0 ) > ( $mass['height'] ?? 0 ) ? ' quer' : '';
-	return '<article class="gemeindebrief' . $quer . '"><div class="titelbild">' . ekg_gemeindebrief_titelbild( $p->ID ) . '</div><div>' . ( ekg_gemeindebrief_eigener_titel( $p->ID ) ? '<p class="ausgabe">' . esc_html( ekg_ausgabe_text( $p->ID ) ) . '</p>' : '' ) . '<' . $ebene . '><a href="' . esc_url( $url ) . '">' . esc_html( $titel ) . '</a></' . $ebene . '>' . ( $text ? '<p>' . esc_html( wp_trim_words( $text, $woerter, ' …' ) ) . '</p>' : '' ) . ekg_gemeindebrief_knopf( $p->ID ) . '</div></article>';
+	return '<article class="gemeindebrief' . $quer . '"><div class="titelbild">' . ekg_gemeindebrief_titelbild( $p->ID ) . '</div><div>' . ( ekg_gemeindebrief_eigener_titel( $p->ID ) || ekg_gemeindebrief_heft( $p->ID )[1] ? '<p class="ausgabe">' . esc_html( ekg_gemeindebrief_bezeichnung( $p->ID ) ) . '</p>' : '' ) . '<' . $ebene . '><a href="' . esc_url( $url ) . '">' . esc_html( $titel ) . '</a></' . $ebene . '>' . ( $text ? '<p>' . esc_html( wp_trim_words( $text, $woerter, ' …' ) ) . '</p>' : '' ) . ekg_gemeindebrief_knopf( $p->ID ) . '</div></article>';
 }
 
 add_action( 'init', static function (): void {
@@ -55,8 +60,10 @@ add_action( 'init', static function (): void {
 			$html  = ekg_gemeindebrief_gross( array_shift( $alle ), 'h2', 70 );
 			$jahre = array();
 			foreach ( $alle as $p ) {
-				$jahre[ substr( (string) get_post_meta( $p->ID, 'ekg_ausgabe', true ), 0, 4 ) ][] = '<li><a href="' . esc_url( get_permalink( $p ) ) . '">' . ekg_gemeindebrief_titelbild( $p->ID, 'medium' ) . '<strong>' . esc_html( ekg_ausgabe_text( $p->ID ) ) . '</strong><span>' . esc_html( ekg_gemeindebrief_eigener_titel( $p->ID ) ) . '</span></a></li>';
+				[ $heft, $monate ] = ekg_gemeindebrief_heft( $p->ID );
+				$jahre[ ekg_gemeindebrief_jahr( $p->ID ) ][] = '<li><a href="' . esc_url( get_permalink( $p ) ) . '">' . ekg_gemeindebrief_titelbild( $p->ID, 'medium_large' ) . '<strong>' . esc_html( $heft ) . '</strong>' . ( $monate ? '<em>' . esc_html( $monate ) . '</em> ' : '' ) . '<span>' . esc_html( ekg_gemeindebrief_eigener_titel( $p->ID ) ) . '</span></a></li>';
 			}
+			krsort( $jahre );
 			foreach ( $jahre as $jahr => $eintraege ) {
 				$html .= '<h2>' . (int) $jahr . '</h2><ul class="gemeindebriefe">' . implode( '', $eintraege ) . '</ul>';
 			}
@@ -89,7 +96,9 @@ add_filter( 'ekg_titeldaten', static function ( $daten ) {
 	}
 	if ( is_singular( 'gemeindebrief' ) ) {
 		$start[] = array( 'Gemeindebrief', get_post_type_archive_link( 'gemeindebrief' ) );
-		return array( get_the_title( get_queried_object_id() ), ekg_gemeindebrief_eigener_titel( get_queried_object_id() ) ? 'Gemeindebrief ' . ekg_ausgabe_text( get_queried_object_id() ) : '', $start );
+		$id = get_queried_object_id();
+		[ $heft, $monate ] = ekg_gemeindebrief_heft( $id );
+		return array( get_the_title( $id ), ekg_gemeindebrief_eigener_titel( $id ) || $monate ? 'Gemeindebrief' . ( $monate ? ', ' : ' ' ) . ekg_gemeindebrief_bezeichnung( $id ) : '', $start );
 	}
 	return $daten;
 } );

@@ -57,6 +57,25 @@ add_filter( 'ekg_gemeindebrief_bereich_waehlbar', '__return_true' );
 $c = $rest( $admin, '/' . $id, array( 'status' => 'draft', 'bereich' => array( $kita ) ) );
 $ok( array( 'test-kita' ) === ekg_bereiche_des_inhalts( $id ) && user_can( $fremd, 'ekg_gemeindebrief_anlegen' ), 'mit dem Filter bleibt der Bereich wählbar', array( ekg_bereiche_des_inhalts( $id ), user_can( $fremd, 'ekg_gemeindebrief_anlegen' ), $c->get_status(), $c->get_data()['message'] ?? '' ) );
 
+// Heftnummer und Monate
+$ok( array( '1/2027', '1/2027', '12/2030', '', '', '' ) === array_map( 'ekg_heft_saeubern', array( '1/27', ' 1 / 2027 ', '12/2030', '0/2027', 'Heft 1', '1/1999' ) ), 'Heftnummer wird vereinheitlicht' );
+update_post_meta( $id, 'ekg_ausgabe', '2094-12' );
+$ok( 2094 === ekg_gemeindebrief_jahr( $id ) && 'Dezember 2094' === ekg_gemeindebrief_bezeichnung( $id ), 'ohne Heftnummer zählt die Ausgabe', ekg_gemeindebrief_bezeichnung( $id ) );
+$start = static fn( array $d ): array => array( 'gemeindebrief' => array( 'hefte' => array( '2094-12' => '1/2095 Dezember bis Februar' ) ) ) + $d;
+add_filter( 'ekg_gemeinde', $start, 99 );
+$merker = get_option( 'ekg_gemeindebrief_hefte', array() );
+do_action( 'init' );
+$ok( 2095 === ekg_gemeindebrief_jahr( $id ) && 'Heft 1/2095, Dezember bis Februar' === ekg_gemeindebrief_bezeichnung( $id ), 'Heftnummer aus dem Gemeinde-Plugin nachgetragen', ekg_gemeindebrief_bezeichnung( $id ) );
+update_post_meta( $id, 'ekg_heft', '' );
+do_action( 'init' );
+$ok( 'Dezember 2094' === ekg_gemeindebrief_bezeichnung( $id ), 'geleerte Heftnummer kommt nicht zurück', ekg_gemeindebrief_bezeichnung( $id ) );
+update_post_meta( $id, 'ekg_heft', '7/2095' );
+delete_option( 'ekg_gemeindebrief_hefte' );
+do_action( 'init' );
+$ok( '7/2095' === get_post_meta( $id, 'ekg_heft', true ), 'eigene Heftnummer bleibt', get_post_meta( $id, 'ekg_heft', true ) );
+remove_filter( 'ekg_gemeinde', $start, 99 );
+update_option( 'ekg_gemeindebrief_hefte', $merker );
+
 wp_delete_post( $id, true );
 require_once ABSPATH . 'wp-admin/includes/user.php';
 array_map( 'wp_delete_user', array( $gemeinde, $freigabe, $fremd, $kitafrei ) );

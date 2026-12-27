@@ -2,6 +2,15 @@
 
 Neueste Fassung je Paket zuerst. Die Überschrift muss genau „## paket version“ lauten, die Punkte erscheinen in WordPress unter „Details der Version ansehen“ und in der Veröffentlichung auf GitHub.
 
+## ekg-gemeindebrief 1.2.0
+- Die Übersicht ordnet die Ausgaben nach dem Jahr der Heftnummer und zeigt zum Beispiel „Heft 1/2025, Dezember bis Februar“. Bisher stand dieses Heft unter 2024, weil es im Dezember erscheint.
+- Neue Felder im Kasten „Gemeindebrief“: Heftnummer und Monate. Beide sind freiwillig. Ohne Heftnummer steht wie bisher der Monat da.
+- Zeigen Titelbilder den ganzen Druckbogen, erscheint unter „Gemeindebriefe“ ein Hinweis mit dem Knopf „Titelbilder neu erzeugen“. Er erstellt sie aus den PDFs, die bisherigen Bilder bleiben in der Mediathek.
+- Die Titelbilder in der Übersicht sind größer.
+
+## ekg-gemeinde-neuhausen 1.9.0
+- Heftnummer und Monate der Gemeindebriefe von 2016 bis 1/2027 werden einmalig nachgetragen, abgelesen von den Umschlägen. Bitte zusammen mit „EKG Gemeindebrief“ aktualisieren.
+
 ## ekg-kirchenfenster 0.14.0
 - Plakate und andere hochkante Bilder mit dem Haken „Nicht beschneiden“ sind in den Kacheln jetzt wieder ganz zu sehen und dabei größer als früher. Der Text oder das Datum steht daneben. Der Haken gilt damit überall. Bitte zusammen mit „EKG Kern“ aktualisieren.
 
