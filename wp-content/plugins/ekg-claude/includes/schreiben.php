@@ -37,9 +37,9 @@ function ekg_claude_werkzeuge_schreiben(): array {
 				'titel'       => $titel,
 				'auszug'      => $auszug,
 				'inhalt'      => array( 'type' => 'string', 'maxLength' => 200000, 'description' => 'Der ganze neue Text. ' . $inhalt . ' Bilder und andere Blöcke, die bleiben sollen, samt ihren Kommentaren <!-- wp:… --> unverändert übernehmen.' ),
-				'ersetzungen' => array( 'type' => 'array', 'minItems' => 1, 'maxItems' => 40, 'description' => 'Einzelne Stellen im Text aus inhalt_lesen', 'items' => array( 'type' => 'object', 'additionalProperties' => false, 'properties' => array(
-					'alt' => array( 'type' => 'string', 'minLength' => 1, 'required' => true, 'description' => 'Genau so im Text, dort nur einmal vorhanden' ),
-					'neu' => array( 'type' => 'string', 'required' => true ),
+				'ersetzungen' => array( 'type' => 'array', 'minItems' => 1, 'maxItems' => 40, 'description' => 'Einzelne Stellen im Text aus inhalt_lesen', 'items' => array( 'type' => 'object', 'additionalProperties' => false, 'required' => array( 'alt', 'neu' ), 'properties' => array(
+					'alt' => array( 'type' => 'string', 'minLength' => 1, 'description' => 'Genau so im Text, dort nur einmal vorhanden' ),
+					'neu' => array( 'type' => 'string' ),
 				) ) ),
 				'notiz'       => $notiz,
 			) + ( $mit_terminen ? $zusatz( 'Nur bei Terminen ohne Wiederholung, nur was sich ändert' ) : array() ),
