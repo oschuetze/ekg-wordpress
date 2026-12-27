@@ -46,6 +46,11 @@ require('fs').mkdirSync(ziel, { recursive: true });
       ok(i.passt === 'contain' && i.text.l >= i.bild.r - 1 && frei(i.bild, i.nachweis) && i.bild.b - i.bild.t > 180, `${breite}: Plakat ganz, Text daneben`, i);
       ok(await s.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), `${breite}: keine Überbreite mit Plakat`);
     }
+    // Als zweite Nachricht in der kleineren Kachel: Der Kurztext steht auch dort neben dem Plakat
+    await s.setViewportSize({ width: 1360, height: 900 }); await s.goto(basis + '/'); const zweite = await s.locator('.nachrichten .glas-nachricht').nth(2).locator('time').getAttribute('datetime');
+    wp(`wp_update_post( array( 'ID' => ${beitrag}, 'post_date' => '${zweite} 23:59:00', 'post_date_gmt' => get_gmt_from_date( '${zweite} 23:59:00' ), 'edit_date' => true ) );`); await s.goto(basis + '/');
+    const klein = await s.evaluate(() => { const a = document.querySelector('.glas-nachricht h3 a[href*="bildausschnitt"]').closest('.glas-nachricht'); return { reihe: a.parentElement.className, gross: a.classList.contains('gross'), text: a.querySelector('p').clientHeight }; });
+    ok(!klein.gross && klein.text > 10, 'Kurztext in der kleineren Kachel neben dem Plakat', klein);
     await s.goto(`${basis}/?p=${beitrag}`); const p = await s.locator('.wp-block-post-featured-image img').evaluate(async (e) => { await e.decode(); return e.clientWidth / e.clientHeight; }); ok(Math.abs(p - 0.7) < 0.02, 'Plakat auf der eigenen Seite ganz', p);
     await s.setViewportSize({ width: 1360, height: 1000 }); await s.goto(`${basis}/wp-admin/upload.php?item=${id}`); await feld.waitFor(); await klick(feld); ok(haken() === 'nein', 'Haken lässt sich entfernen');
   } catch (e) { f++; console.log('FEHLER', e.message.slice(0, 900)); }
