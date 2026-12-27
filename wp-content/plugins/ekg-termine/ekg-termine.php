@@ -2,7 +2,7 @@
 /**
  * Plugin Name:       EKG Termine
  * Description:       Termine mit Serien, Räumen, Kalender, Kalender-Abo und Gottesdienstangaben. Gibt schema.org-Event-Daten aus, damit Termine in der Google-Suche als Veranstaltung erscheinen können.
- * Version:           0.14.0
+ * Version:           0.14.1
  * Requires at least: 7.0
  * Requires Plugins:  ekg-kern
  * Requires PHP:      8.1
@@ -29,7 +29,7 @@ require_once __DIR__ . '/includes/ical.php';
 require_once __DIR__ . '/includes/raumpruefung.php';
 require_once __DIR__ . '/includes/dashboard.php';
 
-const EKG_TERMINE_VERSION = '0.14.0';
+const EKG_TERMINE_VERSION = '0.14.1';
 
 /** Felder: Name => [Typ, Standard] */
 function ekg_termine_felder(): array {
@@ -50,8 +50,9 @@ function ekg_termine_felder(): array {
 		'ekg_serie_zusatz'    => array( 'string', '' ),    // zusätzliche Tage, gleiches Format
 		'ekg_bibelstelle'     => array( 'string', '' ),
 		'ekg_prediger'        => array( 'string', '' ),
-		'ekg_prediger_zeigen' => array( 'boolean', true ),
+		'ekg_prediger_zeigen' => array( 'boolean', true ),   // gilt für Predigt und Orgel
 		'ekg_orgel'           => array( 'boolean', false ),
+		'ekg_orgel_name'      => array( 'string', '' ),       // erscheint nur zusammen mit ekg_orgel
 		'ekg_musikteam'       => array( 'boolean', false ),
 		'ekg_musik'           => array( 'string', '' ),       // weitere Musik, mit Komma getrennt: Kirchenchor, Violine
 		'ekg_abendmahl'       => array( 'boolean', false ),
@@ -131,6 +132,7 @@ add_filter( 'ekg_feldnamen', static function ( array $f, callable $ja ): array {
 		'ekg_prediger'        => array( 'Predigt', null ),
 		'ekg_prediger_zeigen' => array( 'Namen auf der Website zeigen', $ja ),
 		'ekg_orgel'           => array( 'Mit Orgel', $ja ),
+		'ekg_orgel_name'      => array( 'Name an der Orgel', null ),
 		'ekg_musikteam'       => array( 'Mit Musikteam', $ja ),
 		'ekg_musik'           => array( 'Weitere Musik', null ),
 		'ekg_abendmahl'       => array( 'Abendmahl', $ja ),

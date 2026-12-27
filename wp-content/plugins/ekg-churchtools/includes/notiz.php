@@ -148,7 +148,7 @@ function ekg_ct_ausloeser( string $angebot, ?array $namen ): ?array {
  * Was gibt es rund um den Gottesdienst? „Keine …“ in der Notiz gilt zuerst, dann der Dienstplan, dann eine Erwähnung in Notiz oder Titel.
  * Zum Ankommen gibt es keinen eigenen Dienst: Der Kaffee dafür kommt vom Kirchencafé.
  *
- * Orgel und Musikteam zählen nur, wenn dort jemand eingetragen ist. Namen kommen dabei nicht heraus.
+ * Orgel und Musikteam zählen nur, wenn dort jemand eingetragen ist. Namen kommen dabei nicht heraus, den für die Orgel liest ekg_ct_namen().
  *
  * @param array<string,array|null> $ausloeser siehe ekg_ct_alle_ausloeser(). Fehlt eine Angabe (null), bleibt dieses Angebot unverändert.
  * @return array{ekg_kinderkirche?:bool, ekg_kirchencafe?:bool, ekg_ankommen?:bool, ekg_orgel?:bool, ekg_musikteam?:bool, ekg_musik?:string}

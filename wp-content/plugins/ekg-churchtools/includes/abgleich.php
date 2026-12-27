@@ -60,7 +60,7 @@ add_filter( 'wp_insert_post_data', static function ( array $daten, array $roh ):
 }, 10, 2 );
 
 /**
- * Namen aus diesen Diensten, nur wenn zugesagt. Gebraucht für die Predigt.
+ * Namen aus diesen Diensten, nur wenn zugesagt. Gebraucht für Predigt und Orgel.
  * Aus anderen Diensten kommt nie ein Name auf die Website, siehe ekg_ct_angebote().
  *
  * @param int[] $dienste
@@ -139,6 +139,7 @@ function ekg_ct_termin_uebernehmen( array $e, int $id, array $ausloeser = array(
 	$vorher  = $zuletzt;
 	$felder  = ekg_ct_notiz_lesen( trim( ( $e['note'] ?? '' ) . "\n" . ( $e['description'] ?? '' ) ), $titel )
 		+ array( 'ekg_prediger' => ekg_ct_namen( $e, ekg_ct_nummern( EKG_CT_Api::optionen()['dienste'] ) ), 'ekg_abgesagt' => ! empty( $e['isCanceled'] ) )
+		+ ( isset( $ausloeser['orgel'] ) ? array( 'ekg_orgel_name' => ekg_ct_namen( $e, $ausloeser['orgel'] ) ) : array() )
 		+ ekg_ct_angebote( $e, $titel, $ausloeser );
 	foreach ( $felder as $feld => $wert ) {
 		if ( ekg_ct_feld_setzen( $id, $feld, $wert, $zuletzt ) ) {
