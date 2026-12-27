@@ -2,6 +2,10 @@
 
 Neueste Fassung je Paket zuerst. Die Überschrift muss genau „## paket version“ lauten, die Punkte erscheinen in WordPress unter „Details der Version ansehen“ und in der Veröffentlichung auf GitHub.
 
+## ekg-kern 0.28.0
+- Ist das Plugin „Two Factor“ eingeschaltet, zeigt ein neuer Kasten auf dem Dashboard, wer die Zwei-Faktor-Anmeldung nutzt: Administratoren mit Namen, alle anderen Rollen nur als Zahl. Den Kasten sieht nur die Administration.
+- Fehlt sie bei einem Administrator, steht oben auf dem Dashboard ein roter Hinweis mit einem Knopf zum Einrichten.
+
 ## ekg-churchtools 0.7.1
 - Aus dem Dienst „Orgel“ kommt jetzt auch der Name, sobald die Person zugesagt hat. Alle anderen Namen aus der Musik bleiben intern.
 - Bitte zusammen mit „EKG Termine“ 0.14.1 aktualisieren.

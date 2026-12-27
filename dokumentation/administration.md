@@ -34,6 +34,12 @@ Die üblichen WordPress-Rollen verschwinden, sobald niemand sie mehr hat.
 
 Hört jemand auf: Konto löschen und die Inhalte einem anderen Konto zuweisen, nicht mitlöschen. Denken Sie auch an Social-Media-Zugänge, Newsletter-Zuständigkeit und den Zugriff auf Anmeldungen.
 
+### Zwei-Faktor-Anmeldung
+
+Mit dem Plugin „Two Factor“ fragt WordPress beim Anmelden zusätzlich nach einem Code, zum Beispiel aus einer App auf dem Handy. Alle Administratoren sollten das einschalten: oben rechts auf den eigenen Namen, **Profil bearbeiten**, Abschnitt des Plugins. Jede Person richtet es selbst ein. Erzeugen Sie dabei auch Wiederherstellungscodes für den Fall, dass das Handy verloren geht.
+
+Solange es bei einem Administrator fehlt, steht auf dem Dashboard ein roter Hinweis. Der Kasten **Zwei-Faktor-Anmeldung** zeigt den Stand: Administratoren mit Namen, andere Rollen nur als Zahl. Beides sieht nur die Administration.
+
 ### Rollen & Rechte
 
 Unter **Gemeinde > Rollen & Rechte** geben Sie einzelne Abschnitte an Redaktion oder Freigabe weiter:
@@ -115,7 +121,7 @@ Ein Backup umfasst **drei Teile**: Datenbank, `wp-content` und `wp-config.php`. 
 
 - **Wöchentlich:** Aktualisierungen, liegengebliebene Freigaben
 - **Monatlich:** Testmail, Bilder ohne Copyright (Mediathek, Filter „nur Bilder ohne Copyright“)
-- **Vierteljährlich:** Konten, Rechte, Backup
+- **Vierteljährlich:** Konten, Rechte, Zwei-Faktor-Anmeldung, Backup
 - **Im November und Dezember:** neuer Jahrgang der Losungen, Jahreslosung, Schließzeiten
 
 Kommt ein neuer externer Dienst hinzu, gehört er in die Datenschutzerklärung.
