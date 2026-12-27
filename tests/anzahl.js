@@ -28,6 +28,13 @@ let f = 0; const ok = (g, w, i) => { if (!g) { f++; console.log('FEHLER', w, i ?
   await Promise.all([p.waitForURL(/anzahl=24/), feld.selectOption('24')]); ok(vorher === 12 && await v() === 24, 'Videos: 24 statt 12', [vorher, await v()]);
   await p.locator('.seitenzahlen .next').click(); await p.waitForURL(/videoseite=2/); ok(/anzahl=24/.test(p.url()), 'Videos: Weiterblättern behält die Auswahl', p.url());
   await p.goto(basis + '/predigten/?video=e'); if (await feld.count()) { await Promise.all([p.waitForURL(/anzahl=24/), feld.selectOption('24')]); ok(/video=e/.test(p.url()), 'Videos: Suche bleibt erhalten', p.url()); } else ok(false, 'Suche nach „e“ liefert zu wenige Videos');
+  for (const [breite, seite] of [[1280, '/aktuelles/'], [1280, '/predigten/'], [390, '/aktuelles/'], [390, '/predigten/']]) {
+    await p.setViewportSize({ width: breite, height: 844 }); await p.goto(basis + seite);
+    const m = await p.evaluate(() => { const r = (x) => { const k = x.getBoundingClientRect(); return [Math.round(k.top), Math.round(k.height)]; }; return { zahlen: [...document.querySelectorAll('.seitenzahlen .page-numbers:not(ul)')].map(r), feld: r(document.querySelector('#anzahl')), breit: document.documentElement.scrollWidth <= innerWidth }; });
+    const oben = m.zahlen[0][0];
+    if (breite > 1000) ok(m.zahlen.every((z) => z[0] === oben) && m.feld[0] === oben && m.feld[1] === m.zahlen[0][1], seite + ' am Rechner: Seitenzahlen und Auswahl in einer Zeile, gleich hoch', m);
+    else ok(m.breit && m.feld[0] > oben && m.zahlen.filter((z, i) => i < 3).every((z) => z[0] === oben), seite + ' am Handy: Auswahl darunter, Kästchen auf einer Höhe', m);
+  }
   const o = await b.newContext({ javaScriptEnabled: false }); const q = await o.newPage(); await q.goto(basis + '/aktuelles/'); await q.locator('#anzahl').selectOption('20'); await q.locator('.anzahlwahl .btn').click();
   ok(await q.locator('.nachrichtenliste > li').count() === 20, 'Ohne JavaScript mit Knopf');
   await b.close(); console.log(f ? f + ' Fehler' : 'alles in Ordnung'); process.exit(f ? 1 : 0);
