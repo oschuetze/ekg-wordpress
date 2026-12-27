@@ -47,6 +47,8 @@ const faltblatt = '<style>@page{size:210mm 910mm;margin:0}body{margin:0;font:10p
     ok(await p.evaluate(() => wp.data.select('core/editor').getEditedPostAttribute('title')) === 'Gemeindebrief Dezember 2026', 'Titel vorgeschlagen');
     await p.fill('input[type=month]', '0002-11'); await p.fill('input[type=month]', '2026-12');
     ok(await p.evaluate(() => wp.data.select('core/editor').getEditedPostAttribute('title')) === 'Gemeindebrief Dezember 2026', 'Titel stimmt nach getippter Jahreszahl');
+    await p.getByLabel('Heftnummer (freiwillig)').fill('Heft eins'); ok(await p.getByText('Sonst wird die Heftnummer nicht gespeichert.').count() === 1, 'falsche Heftnummer: Hinweis');
+    await p.getByLabel('Heftnummer (freiwillig)').fill('1/27'); await p.getByLabel('Monate (freiwillig)').fill('Dezember bis Februar');
     await p.getByRole('button', { name: 'PDF hochladen oder wählen' }).click();
     const reiter = p.locator('#menu-item-browse:visible'); if (await reiter.count()) await reiter.click();
     await p.locator('.media-modal li.attachment[aria-label*="gemeindebrief-test"]').first().click();
@@ -62,6 +64,7 @@ const faltblatt = '<style>@page{size:210mm 910mm;margin:0}body{margin:0;font:10p
     const r = await p.evaluate(async () => { const d = wp.data.dispatch('core/editor'); d.editPost({ status: 'publish' }); await d.savePost(); return { ok: wp.data.select('core/editor').didPostSaveRequestSucceed(), id: wp.data.select('core/editor').getCurrentPostId() }; });
     ok(r.ok, 'veröffentlicht', r);
     const a = await p.goto(basis + '/gemeindebrief/2026-12/'); ok(a.status() === 200 && /Alle Ausgaben/.test(await p.innerText('main')), 'Adresse nach Ausgabe', a.status());
+    ok(/Gemeindebrief, Heft 1\/2027, Dezember bis Februar/.test(await p.innerText('body')), 'Heftnummer und Monate auf der Seite');
     const pdf = await p.locator('main a.btn').first().getAttribute('href'); ok((await p.request.get(pdf)).ok(), 'PDF abrufbar');
     for (const [n, w, h] of [['desktop', 1440, 1000], ['handy', 390, 844]]) {
       await p.setViewportSize({ width: w, height: h });
@@ -87,6 +90,26 @@ const faltblatt = '<style>@page{size:210mm 910mm;margin:0}body{margin:0;font:10p
     await p2.getByRole('button', { name: 'Fertig' }).click(); await p2.getByRole('button', { name: 'Text übernehmen' }).click();
     const bl = await p2.evaluate(() => wp.data.select('core/block-editor').getBlocks().filter((x) => String(x.attributes.content || '')).map((x) => [x.name, String(x.attributes.content)]));
     ok(bl.length === 3 && bl[0][0] === 'core/heading' && bl[0][1] === 'ABSCHNITT NUMMER 10' && bl[1][1].split('Liebe').length === 7 && bl[2][1].startsWith('Ende 10. Liebe') && !/\s-|- /.test(bl[1][1]), 'ganzer Text mit Überschrift über alle Spalten', bl);
+    // Liste der Ausgaben: Titelbilder, die den ganzen Druckbogen zeigen, neu erzeugen. Ein PDF ohne erkennbare Teile übernimmt die Teilung der anderen.
+    const ohneFalz = await c.newPage(); await ohneFalz.setContent(faltblatt.replace('</style>', 'section{position:relative}i{position:absolute;left:10mm;top:-1.5mm;font:10pt sans-serif}</style>').replace(/overflow:hidden;/, '').replace(/<\/article><\/section>/g, '</article><i>Diese Zeile liegt auf dem Falz</i></section>'));
+    const schief = (await ohneFalz.pdf({ preferCSSPageSize: true, printBackground: true })).toString('base64'); await ohneFalz.close();
+    const boegen = await p2.evaluate(async ([b64, gut]) => {
+      const k = document.createElement('canvas'); k.width = 200; k.height = 860; k.getContext('2d').fillRect(0, 0, 200, 860);
+      const hoch = async (blob, name) => { const d = new FormData(); d.append('file', blob, name); d.append('meta[ekg_copyright]', 'Test'); return (await wp.apiFetch({ path: '/wp/v2/media', method: 'POST', body: d })).id; };
+      const bild = await hoch(await new Promise((r) => k.toBlob(r, 'image/jpeg')), 'bogen.jpg'), pdf = await hoch(new Blob([Uint8Array.from(atob(b64), (z) => z.charCodeAt(0))], { type: 'application/pdf' }), 'schief-test.pdf');
+      const r = []; for (const [aus, datei] of [['2097-03', pdf], ['2097-01', gut]]) r.push((await wp.apiFetch({ path: '/wp/v2/gemeindebrief', method: 'POST', data: { title: 'Bogen ' + aus, status: 'publish', featured_media: bild, meta: { ekg_ausgabe: aus, ekg_pdf: datei } } })).id);
+      return { bild, pdf, r };
+    }, [schief, ids['faltblatt-test']]);
+    const p4 = await c.newPage(); p4.on('pageerror', (e) => konsole.push(e.message));
+    await p4.goto(basis + '/wp-admin/edit.php?post_type=gemeindebrief');
+    await p4.evaluate((nr) => { ekgTitelbilder.splice(0, 99, ...ekgTitelbilder.filter((x) => nr.includes(x.id))); }, boegen.r);
+    await p4.evaluate(() => { document.querySelector('#ekg-titelbilder button').click(); });
+    await p4.getByText(/sind neu/).waitFor({ timeout: 60000 });
+    const neu = await p4.evaluate(async ({ r }) => { const a = []; for (const id of r) { const x = await wp.apiFetch({ path: '/wp/v2/gemeindebrief/' + id }), m = await wp.apiFetch({ path: '/wp/v2/media/' + x.featured_media }); a.push([x.meta.ekg_pdf_auswahl.split('-')[0], m.media_details.width, m.media_details.height, m.id]); } return a; }, boegen);
+    ok(neu.every((x) => x[1] === 1200 && x[2] < 800) && neu.map((x) => x[0]).sort().join() === '0,7', 'Titelbilder aus der Liste neu erzeugt, auch ohne erkennbare Teile', [neu, await p4.innerText('#ekg-titelbilder')]);
+    await p4.reload(); ok(!(await p4.locator('#ekg-titelbilder').count()) || !(await p4.evaluate((nr) => ekgTitelbilder.some((x) => nr.includes(x.id)), boegen.r)), 'danach kein Hinweis mehr');
+    await p4.close();
+    await p2.evaluate(async ({ bild, pdf, r, neu }) => { for (const w of [...r.map((i) => '/wp/v2/gemeindebrief/' + i), ...[bild, pdf, ...neu].map((i) => '/wp/v2/media/' + i)]) await wp.apiFetch({ path: w + '?force=true', method: 'DELETE' }); }, { ...boegen, neu: neu.map((x) => x[3]) });
     // Startseite: Der Block ist dort schmal, Text und querformatiges Titelbild brauchen trotzdem Platz.
     await p2.evaluate(async () => { const d = wp.data.dispatch('core/editor'); d.editPost({ status: 'publish', meta: { ekg_ausgabe: '2098-11' } }); await d.savePost(); });
     const nr = await p2.evaluate(() => wp.data.select('core/editor').getCurrentPostId());

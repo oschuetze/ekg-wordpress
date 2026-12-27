@@ -152,6 +152,12 @@ Nur mit dem Plugin `ekg-youtube`. `kanal` ist die Kanal-ID (beginnt mit `UC`), n
 
 Nur mit dem Plugin `ekg-gemeindebrief`. `titelbild` und `einleitung` sind die Nummern der Seiten, aus denen bei der ersten Ausgabe Titelbild und Einleitung entstehen. Ohne Angabe 1 und 3. Bei einem Faltblatt mit mehreren Abschnitten auf einer langen PDF-Seite zählen die Abschnitte. Jede weitere Ausgabe übernimmt die Auswahl der vorigen.
 
+`hefte` ist nur nach einem Umzug nützlich: Es trägt bei vorhandenen Ausgaben Heftnummer und Monate nach, je Ausgabe (Jahr und Monat) eine Zeile. Schon ausgefüllte Ausgaben bleiben unverändert. Bei neuen Ausgaben stehen beide Angaben im Kasten „Gemeindebrief“.
+
+```json
+"hefte": { "2024-12": "1/2025 Dezember bis Februar" }
+```
+
 ### `bloecke`
 
 Freiwillig. Weicht die Gemeinde bei der Blockauswahl im Editor von der Voreinstellung ab, steht hier je Inhaltsart (`post`, `veranstaltung`, `person`, `jahreslosung`, `page`), was dazukommt und was wegfällt:
