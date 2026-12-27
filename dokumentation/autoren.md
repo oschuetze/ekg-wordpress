@@ -12,7 +12,7 @@ Das Dashboard zeigt:
 
 - **Schnellzugriff:** neue Nachricht, neuer Termin, neuer Gemeindebrief
 - **Zur Freigabe:** was noch wartet
-- **Nächste Termine:** die nächsten 14 Tage, mit rotem Hinweis, wenn Text oder Copyright fehlen
+- **Nächste Termine:** die nächsten 14 Tage, mit rotem Hinweis, wenn Text oder Copyright fehlen (bei Gottesdiensten nur beim Copyright, ein eigener Text ist dort freiwillig)
 - **Anmeldungen** und **Geplante Beiträge**
 
 Kästen, die Sie nicht brauchen, blenden Sie oben rechts über **Ansicht anpassen** aus.
