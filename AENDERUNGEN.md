@@ -2,6 +2,10 @@
 
 Neueste Fassung je Paket zuerst. Die Überschrift muss genau „## paket version“ lauten, die Punkte erscheinen in WordPress unter „Details der Version ansehen“ und in der Veröffentlichung auf GitHub.
 
+## ekg-claude 1.0.1
+- Claude kann jetzt auch vorhandene Seiten, Nachrichten und Termine überarbeiten. In der ersten Fassung hat Claude dieses Werkzeug wegen eines Fehlers nicht angenommen und konnte nur Neues anlegen.
+- Seiten, auf denen nur eine einzelne Angabe fehlt, gelten nicht mehr als leer. Die Startseite und andere Seiten, die sich von selbst füllen, auch nicht.
+
 ## ekg-claude 1.0.0
 - Neues Plugin: Texte für die Website im Gespräch mit Claude schreiben. Claude kennt dabei alle veröffentlichten Seiten, Nachrichten und Termine und nicht nur den einen Text.
 - Alles, was Claude schreibt, wartet unter „Zur Freigabe“. Veröffentlichen kann nur ein Mensch in WordPress. Bis dahin bleibt die bisherige Fassung online.

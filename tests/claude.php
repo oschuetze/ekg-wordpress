@@ -85,6 +85,16 @@ $ok( '2025-06-18' === $mcp( 'frei', 'initialize', array( 'protocolVersion' => '2
 $ok( 202 === $mcp( 'frei', 'notifications/initialized', array(), array(), null )->get_status(), 'Benachrichtigung' );
 $ok( -32601 === $mcp( 'frei', 'gibt/es/nicht' )->get_data()['error']['code'] && -32602 === $mcp( 'frei', 'tools/call', array( 'name' => 'nichts' ) )->get_data()['error']['code'], 'unbekannte Methoden und Werkzeuge' );
 $ok( 6 === count( $mcp( 'frei', 'tools/list' )->get_data()['result']['tools'] ), 'sechs Werkzeuge' );
+$form = static function ( $s, string $wo ) use ( &$form ): array { // Claude lehnt ein Werkzeug ab, dessen „required“ keine Liste vorhandener Angaben ist.
+	$s = (array) $s; $e = (array) ( $s['properties'] ?? array() ); $f = array();
+	if ( isset( $s['required'] ) && ( ! is_array( $s['required'] ) || array_diff( $s['required'], array_keys( $e ) ) ) ) { $f[] = $wo; }
+	foreach ( $e + ( isset( $s['items'] ) ? array( 'items' => $s['items'] ) : array() ) as $k => $u ) { $f = array_merge( $f, $form( $u, "$wo/$k" ) ); }
+	return $f;
+};
+$falsch = array(); foreach ( $mcp( 'frei', 'tools/list' )->get_data()['result']['tools'] as $w ) { $falsch = array_merge( $falsch, $form( $w['inputSchema'], $w['name'] ) ); }
+$ok( ! $falsch, 'Beschreibung der Werkzeuge ist gültig', $falsch );
+$luecke = static fn( string $t ): string => ekg_claude_luecke( new WP_Post( (object) array( 'post_content' => $t ) ) ); $platz = '<p><span class="platzhalter">fehlt</span></p>';
+$ok( array( 'ohne eigenen Text', 'noch leer', 'einzelne Angaben fehlen', '' ) === array( $luecke( '' ), $luecke( $platz ), $luecke( '<p>Text</p>' . $platz ), $luecke( '<p>Text</p>' ) ), 'leer, unvollständig und fertig unterschieden' );
 $meta = array( '_meta' => array( 'io.modelcontextprotocol/protocolVersion' => '2026-07-28' ) );
 $a    = $mcp( 'frei', 'server/discover', $meta, array( 'mcp-protocol-version' => '2026-07-28', 'mcp-method' => 'server/discover' ) )->get_data()['result'] ?? array();
 $ok( 'complete' === ( $a['resultType'] ?? '' ) && in_array( '2026-07-28', $a['supportedVersions'], true ), 'neue Fassung: server/discover', $a );

@@ -36,8 +36,13 @@ function ekg_claude_bereichname( string $slug ): string {
 	return html_entity_decode( ekg_bereich_daten( $slug )['name'], ENT_QUOTES, 'UTF-8' ) ?: $slug;
 }
 
-function ekg_claude_ist_leer( WP_Post $p ): bool {
-	return '' === trim( $p->post_content ) || str_contains( $p->post_content, 'class="platzhalter"' );
+/** Was im Text fehlt. Seiten ganz ohne Text füllt oft das Theme, zum Beispiel die Startseite. */
+function ekg_claude_luecke( WP_Post $p ): string {
+	if ( '' === trim( $p->post_content ) ) {
+		return 'ohne eigenen Text';
+	}
+	$ohne = preg_replace( '~<span class="platzhalter">.*?</span>~s', '', $p->post_content, -1, $anzahl );
+	return ! $anzahl ? '' : ( '' === trim( wp_strip_all_tags( $ohne ) ) ? 'noch leer' : 'einzelne Angaben fehlen' );
 }
 
 function ekg_claude_status( WP_Post $p ): string {
@@ -137,7 +142,7 @@ function ekg_claude_ueberblick(): string {
 		$z[]    = "- $name (Kürzel $slug): " . implode( ', ', array_filter( array( $d['strasse'], trim( $d['plz'] . ' ' . $d['ort'] ), $d['telefon'], $d['mail'], $zeiten ? 'Öffnungszeiten: ' . $zeiten : '' ) ) );
 	}
 
-	$z[]     = "\n## Seiten\nAufbau: [Nummer] Titel (Adresse). „noch leer“ heißt, dort fehlt der Text.";
+	$z[]     = "\n## Seiten\nAufbau: [Nummer] Titel (Adresse). „noch leer“ heißt, dort fehlt der Text. „ohne eigenen Text“ heißt, die Seite zeigt nur, was das Theme einsetzt, zum Beispiel Listen.";
 	$kinder  = array();
 	foreach ( array_filter( get_posts( array( 'post_type' => 'page', 'numberposts' => -1, 'orderby' => 'menu_order title', 'order' => 'ASC' ) ), 'ekg_claude_lesbar' ) as $p ) {
 		$kinder[ $p->post_parent ][] = $p;
@@ -146,7 +151,7 @@ function ekg_claude_ueberblick(): string {
 	$baum = static function ( int $eltern, int $tiefe ) use ( &$baum, &$z, $kinder ): void {
 		foreach ( $kinder[ $eltern ] ?? array() as $p ) {
 			$bereich = ekg_bereich_von( $p->ID );
-			$z[]     = str_repeat( '  ', $tiefe ) . '- ' . ekg_claude_zeile( $p, implode( ', ', array_filter( array( 0 === $tiefe && EKG_HAUPTBEREICH !== $bereich ? 'Bereich ' . ekg_claude_bereichname( $bereich ) : '', ekg_claude_ist_leer( $p ) ? 'noch leer' : '' ) ) ) );
+			$z[]     = str_repeat( '  ', $tiefe ) . '- ' . ekg_claude_zeile( $p, implode( ', ', array_filter( array( 0 === $tiefe && EKG_HAUPTBEREICH !== $bereich ? 'Bereich ' . ekg_claude_bereichname( $bereich ) : '', ekg_claude_luecke( $p ) ) ) ) );
 			$baum( $p->ID, $tiefe + 1 );
 		}
 	};
@@ -202,7 +207,7 @@ function ekg_claude_suchen( array $a ): string {
 	foreach ( array_filter( $posts, 'ekg_claude_lesbar' ) as $p ) {
 		$art  = ucfirst( (string) array_search( $p->post_type, $typen, true ) );
 		$wann = 'veranstaltung' === $p->post_type ? ekg_datum_text( (string) get_post_meta( $p->ID, 'ekg_beginn', true ) ) : ( 'post' === $p->post_type ? get_the_date( 'j. F Y', $p ) : '' );
-		$z[]  = "- $art " . ekg_claude_zeile( $p, implode( ', ', array_filter( array( $wann, ekg_claude_bereichname( ekg_bereich_von( $p->ID ) ) ) ) ) ) . "\n  " . ( ekg_claude_ist_leer( $p ) ? 'noch leer' : ekg_claude_auszug( $p ) );
+		$z[]  = "- $art " . ekg_claude_zeile( $p, implode( ', ', array_filter( array( $wann, ekg_claude_bereichname( ekg_bereich_von( $p->ID ) ) ) ) ) ) . "\n  " . ( in_array( ekg_claude_luecke( $p ), array( '', 'einzelne Angaben fehlen' ), true ) ? ekg_claude_auszug( $p ) : ekg_claude_luecke( $p ) );
 	}
 	if ( ! $z ) {
 		return 'Nichts gefunden.';
@@ -278,7 +283,7 @@ function ekg_claude_lesen( array $a ): string {
 	}
 	$z[] = 'stand: ' . ekg_claude_stand( $fassung );
 	$z[] = "\n## Auszug (Kurztext für Kacheln und Listen)\n" . ( $fassung->post_excerpt ?: 'keiner, es erscheint der Anfang des Textes' );
-	$z[] = "\n## Text" . ( ekg_claude_ist_leer( $fassung ) ? ' (noch leer, nur Platzhalter)' : '' ) . "\n" . $fassung->post_content;
+	$z[] = "\n## Text" . ( '' !== ekg_claude_luecke( $fassung ) ? ' (' . ekg_claude_luecke( $fassung ) . ')' : '' ) . "\n" . $fassung->post_content;
 	foreach ( ekg_claude_zusammenhaenge( $p ) as $titel => $zeilen ) {
 		$z[] = "\n## $titel\n- " . implode( "\n- ", $zeilen );
 	}
