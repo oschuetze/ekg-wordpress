@@ -226,7 +226,10 @@ h2.titel{font-size:clamp(1.7rem,3vw,2.4rem);font-weight:700;color:var(--tafel)}
   .n4>:nth-child(3){grid-column:8/10} .n4>:nth-child(4){grid-column:10/13}
   .n5>:nth-child(2),.n5>:nth-child(4){grid-column:8/11} .n5>:nth-child(3),.n5>:nth-child(5){grid-column:11/13}
   .glas-nachricht .feld{padding:1.2rem 1.3rem 1.25rem} .glas-nachricht.gross.mit-foto .feld{margin-right:18%;padding:1.4rem 1.5rem 1.5rem}
-  :is(.n4,.n5) .glas-nachricht:not(.gross) h3{font-size:1.25rem} :is(.n4,.n5) .mit-foto:not(.gross) p{display:none}
+  :is(.n4,.n5) .glas-nachricht:not(.gross) h3{font-size:1.25rem}
+  /* Kurztext: in den schmalsten Kacheln mit Foto kein Platz, in den mittleren nur, wenn er neben oder unter dem ganzen Bild steht. Auf Fotos kurz halten, damit sie sichtbar bleiben. */
+  :is(.n4,.n5)>.mit-foto:not(.gross) p{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden} .n4>.mit-foto:nth-child(2) p{-webkit-line-clamp:2} .n4>.mit-foto:nth-child(2):has(.nicht-beschneiden) p{-webkit-line-clamp:4}
+  :is(.n4>:nth-child(3),.n5>:nth-child(3),.n5>:nth-child(5)).mit-foto:not(.gross) p,:is(.n4>:nth-child(4),.n5>:nth-child(2),.n5>:nth-child(4)).mit-foto:not(.gross,:has(.nicht-beschneiden)) p{display:none}
 }
 
 /* Breite und quadratische Bilder mit dem Haken „Nicht beschneiden“: ganz zu sehen auf weißer Fläche. Text, Datum und Bildnachweis liegen daneben statt darauf. */
@@ -251,7 +254,7 @@ h2.titel{font-size:clamp(1.7rem,3vw,2.4rem);font-weight:700;color:var(--tafel)}
 @container (min-width:760px){.glas-nachricht .foto img.hochkant{height:0;min-height:15rem} .glas-nachricht.gross .foto:has(>.hochkant){flex-basis:55%}}
 /* In schmalen Kacheln ist neben dem Plakat kein Platz für Text. */
 @container (min-width:760px){:is(.n4>:nth-child(3),.n5>:nth-child(3),.n5>:nth-child(5)):has(.hochkant){flex-direction:column} :is(.n4>:nth-child(3),.n5>:nth-child(3),.n5>:nth-child(5)) .foto:has(>.hochkant){flex:1 1 auto} :is(.n4>:nth-child(3),.n5>:nth-child(3),.n5>:nth-child(5)) .foto img.hochkant{min-height:13rem;object-position:center top} :is(.n4>:nth-child(3),.n5>:nth-child(3),.n5>:nth-child(5)):has(.hochkant) .feld{flex:none;align-self:stretch}}
-@container (min-width:760px) and (max-width:1100px){:is(.n4>:nth-child(4),.n5>:nth-child(2),.n5>:nth-child(4)):has(.hochkant){flex-direction:column} :is(.n4>:nth-child(4),.n5>:nth-child(2),.n5>:nth-child(4)) .foto:has(>.hochkant){flex:1 1 auto} :is(.n4>:nth-child(4),.n5>:nth-child(2),.n5>:nth-child(4)) .foto img.hochkant{min-height:13rem;object-position:center top} :is(.n4>:nth-child(4),.n5>:nth-child(2),.n5>:nth-child(4)):has(.hochkant) .feld{flex:none;align-self:stretch}}
+@container (min-width:760px) and (max-width:1100px){.n4>.mit-foto:nth-child(2):not(:has(.nicht-beschneiden)) p{display:none} :is(.n4>:nth-child(4),.n5>:nth-child(2),.n5>:nth-child(4)):has(.hochkant){flex-direction:column} :is(.n4>:nth-child(4),.n5>:nth-child(2),.n5>:nth-child(4)) .foto:has(>.hochkant){flex:1 1 auto} :is(.n4>:nth-child(4),.n5>:nth-child(2),.n5>:nth-child(4)) .foto img.hochkant{min-height:13rem;object-position:center top} :is(.n4>:nth-child(4),.n5>:nth-child(2),.n5>:nth-child(4)):has(.hochkant) .feld{flex:none;align-self:stretch}}
 
 /* Datum und Nachrichten in einfachen Listen */
 .datum{display:grid;justify-items:center;align-content:start;line-height:1;color:var(--aubergine);font-size:.95rem;font-weight:600}
@@ -297,6 +300,8 @@ main.seite{padding-block:clamp(2rem,4vw,3.5rem) clamp(3rem,6vw,5rem)}
 .entry-content>*+*{margin-top:1rem}
 .entry-content>h2{margin-top:2.4rem}
 .entry-content ul:not([class]),.entry-content ol:not([class]),.wp-block-list{padding-left:1.4rem;max-width:66ch}
+/* Fließtext so breit wie Bilder in der Größe „Groß“ (1024 px), neben einer Seitenleiste so breit wie die Spalte. :where, damit eigene Breiten von Blöcken weiter gelten. */
+p:where(.entry-content>*,.entry-content .wp-block-paragraph),.entry-content>ul:not([class]),.entry-content>ol:not([class]),.entry-content .wp-block-list{max-width:1024px}
 .entry-content li+li{margin-top:.3rem}
 .has-einleitung-font-size{font-weight:300;line-height:1.5}
 .wp-block-post-featured-image{margin:0 0 1.4rem}
@@ -318,9 +323,9 @@ dl{margin:0} dt{font-weight:600} dd{margin:0}
 .termin-kopf dl>div{padding:.55rem 0;border-top:1px solid rgba(43,10,40,.25)} .termin-kopf dl>div:first-child{border-top:0;padding-top:0}
 .termin-kopf dl{margin-bottom:.8rem}
 
-.wp-block-audio{max-width:44rem;margin-block:1.4rem} .wp-block-audio audio{width:100%}
-/* ---------- Infobox, Zeitleiste, Diagramm ---------- */
-.infobox{display:grid;grid-template-columns:auto minmax(0,1fr);gap:.2rem 1rem;max-width:44rem;margin-block:1.6rem;padding:1.2rem var(--kasten) 1.3rem;background:var(--ruhig);border-left:6px solid var(--aubergine);color:var(--tafel)}
+.wp-block-audio{max-width:1024px;margin-block:1.4rem} .wp-block-audio audio{width:100%}
+/* ---------- Infobox, Zeitleiste, Diagramm: so breit wie der Fließtext ---------- */
+.infobox{display:grid;grid-template-columns:auto minmax(0,1fr);gap:.2rem 1rem;max-width:1024px;margin-block:1.6rem;padding:1.2rem var(--kasten) 1.3rem;background:var(--ruhig);border-left:6px solid var(--aubergine);color:var(--tafel)}
 .infobox svg{color:var(--aubergine);margin-top:.05rem}
 .infobox-wichtig{background:var(--rose-hell);border-left-color:var(--magenta)} .infobox-wichtig svg{color:var(--magenta)}
 .infobox-tipp{background:var(--grau-hell);border-left-color:var(--reihe-2)} .infobox-tipp svg{color:var(--tafel)}
@@ -328,7 +333,7 @@ dl{margin:0} dt{font-weight:600} dd{margin:0}
 .infobox .infobox-titel{font-size:1.2rem;font-weight:700;line-height:1.35;margin:0 0 .3rem}
 .infobox>div>*+*,.infobox .block-editor-block-list__layout>*+*{margin-top:.7rem}
 
-.zeitleiste{list-style:none;margin:1.8rem 0;padding:0;max-width:52rem}
+.zeitleiste{list-style:none;margin:1.8rem 0;padding:0;max-width:1024px}
 .zeitleiste>li{position:relative;display:grid;grid-template-columns:8rem minmax(0,1fr);gap:.2rem 3rem;margin:0;padding-bottom:2rem}
 .zeitleiste>li::before{content:"";position:absolute;top:.5rem;bottom:-.5rem;left:9.5rem;width:3px;margin-left:-1.5px;background:var(--grau)}
 .zeitleiste>li:last-child{padding-bottom:0} .zeitleiste>li:last-child::before{display:none}
@@ -337,7 +342,7 @@ dl{margin:0} dt{font-weight:600} dd{margin:0}
 .zeitleiste>li>div{grid-column:2;min-width:0} .zeitleiste h3{font-size:1.25rem;line-height:1.4;color:var(--aubergine);margin:0 0 .3rem}
 .zeitleiste>li>div>*+*{margin-top:.6rem}
 
-.diagramm{margin:1.8rem 0;max-width:52rem} .diagramm-titel{font-size:1.25rem;font-weight:700;color:var(--aubergine);margin:0 0 .8rem}
+.diagramm{margin:1.8rem 0;max-width:1024px} .diagramm-titel{font-size:1.25rem;font-weight:700;color:var(--aubergine);margin:0 0 .8rem}
 .diagramm-flaeche{position:relative;font-family:"Sarabun",sans-serif}
 .diagramm-zahlen{margin-top:.6rem} .diagramm-zahlen summary{display:inline-block;padding:.4rem 0;color:var(--magenta);text-decoration:underline;cursor:pointer} .diagramm-zahlen td{text-align:right;white-space:nowrap}
 .fortschritt{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:minmax(0,1fr);gap:1.2rem}
