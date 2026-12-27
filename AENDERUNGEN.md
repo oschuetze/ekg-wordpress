@@ -2,6 +2,10 @@
 
 Neueste Fassung je Paket zuerst. Die Überschrift muss genau „## paket version“ lauten, die Punkte erscheinen in WordPress unter „Details der Version ansehen“ und in der Veröffentlichung auf GitHub.
 
+## ekg-kirchenfenster 0.14.1
+- Die Auswahl „Nachrichten pro Seite“ und „Videos pro Seite“ steht jetzt in derselben Zeile wie die Seitenzahlen. Auf dem Handy rutscht sie darunter, wenn der Platz nicht reicht.
+- Unter den Videos stehen die Kästchen der Seitenzahlen wieder auf gleicher Höhe.
+
 ## ekg-claude 1.0.1
 - Claude kann jetzt auch vorhandene Seiten, Nachrichten und Termine überarbeiten. In der ersten Fassung hat Claude dieses Werkzeug wegen eines Fehlers nicht angenommen und konnte nur Neues anlegen.
 - Seiten, auf denen nur eine einzelne Angabe fehlt, gelten nicht mehr als leer. Die Startseite und andere Seiten, die sich von selbst füllen, auch nicht.
