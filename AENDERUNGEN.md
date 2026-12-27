@@ -2,6 +2,9 @@
 
 Neueste Fassung je Paket zuerst. Die Überschrift muss genau „## paket version“ lauten, die Punkte erscheinen in WordPress unter „Details der Version ansehen“ und in der Veröffentlichung auf GitHub.
 
+## ekg-termine 0.14.2
+- Im Kasten „Nächste Termine“ auf dem Dashboard steht bei Gottesdiensten kein roter Hinweis mehr, wenn sie keinen eigenen Text haben. Der Text ist dort freiwillig. Fehlt bei einem Bild das Copyright, steht das weiterhin da.
+
 ## ekg-kern 0.32.0
 - Nachrichten haben unter „Zuordnung“ das neue Feld „Sichtbar bis“. Es ersetzt „Stelle offen bis“ aus 0.31.0. Danach verschwindet die Nachricht von der Startseite, aus „Aktuelles“ und von den zugeordneten Seiten. Ohne Datum bleibt sie unbegrenzt sichtbar.
 - Der direkte Link zu einer abgelaufenen Nachricht geht weiter und zeigt oben einen Hinweis. Auch die Suche findet sie noch.
