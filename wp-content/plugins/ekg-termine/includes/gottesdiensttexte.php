@@ -1,6 +1,6 @@
 <?php
 /**
- * Wiederkehrende Texte auf der Seite eines Gottesdienstes: Ankommen, Kinderkirche, Kirchencafé, Taufe.
+ * Wiederkehrende Texte auf der Seite eines Gottesdienstes: Ankommen, Kinderkirche, Kirchencafé, Abendmahl, Taufe.
  * Jeder Text steht einmal unter Gemeinde > Gottesdienst-Texte und wird beim Anzeigen eingesetzt, nie im Gottesdienst gespeichert.
  * So gilt eine Änderung sofort überall.
  */
@@ -16,6 +16,8 @@ function ekg_gdtexte_felder(): array {
 		'kinderkirche_text'  => array( 'Text', '', 'text' ),
 		'kirchencafe_titel'  => array( 'Überschrift', 'Leer = kein Hinweis auf der Website.', 'zeile' ),
 		'kirchencafe_text'   => array( 'Text', '', 'text' ),
+		'abendmahl_titel'    => array( 'Überschrift', 'Leer = kein Hinweis auf der Website.', 'zeile' ),
+		'abendmahl_text'     => array( 'Text', '', 'text' ),
 		'taufe_titel'        => array( 'Überschrift', 'Leer = kein Hinweis auf der Website.', 'zeile' ),
 		'taufe_text'         => array( 'Text', '', 'text' ),
 	);
@@ -38,7 +40,7 @@ function ekg_gdtexte(): array {
 /**
  * Welche Hinweise gelten für diesen Gottesdienst? Nur eingerichtete, und nur, solange er bevorsteht und stattfindet.
  *
- * @return array<string,string> Schlüssel ankommen (mit Uhrzeit), kinderkirche, kirchencafe, taufe
+ * @return array<string,string> Schlüssel ankommen (mit Uhrzeit), kinderkirche, kirchencafe, abendmahl, taufe
  */
 function ekg_gdtexte_fuer( int $id ): array {
 	$m = static fn( string $k ) => get_post_meta( $id, $k, true );
@@ -52,7 +54,7 @@ function ekg_gdtexte_fuer( int $id ): array {
 	if ( $d['ankommen_titel'] && $m( 'ekg_ankommen' ) && ! $m( 'ekg_ganztags' ) ) {
 		$gilt['ankommen'] = ekg_uhr( $beginn->modify( '-' . $d['ankommen_minuten'] . ' minutes' )->format( 'H:i' ) );
 	}
-	foreach ( array( 'kinderkirche', 'kirchencafe' ) as $was ) {
+	foreach ( array( 'kinderkirche', 'kirchencafe', 'abendmahl' ) as $was ) {
 		if ( $d[ $was . '_titel' ] && $m( 'ekg_' . $was ) ) {
 			$gilt[ $was ] = '1';
 		}
@@ -66,7 +68,7 @@ function ekg_gdtexte_fuer( int $id ): array {
 
 /** Schreibt die Redaktion im Text schon selbst davon? */
 function ekg_gdtexte_erwaehnt( string $was, string $text ): bool {
-	$muster = array( 'ankommen' => '\bankommen', 'kinderkirche' => 'kinderkirche', 'kirchencafe' => 'kirchen?caf', 'taufe' => '\b(?:ge)?tauf' );
+	$muster = array( 'ankommen' => '\bankommen', 'kinderkirche' => 'kinderkirche', 'kirchencafe' => 'kirchen?caf', 'abendmahl' => 'abendmahl', 'taufe' => '\b(?:ge)?tauf' );
 	return (bool) preg_match( '/' . $muster[ $was ] . '/iu', wp_strip_all_tags( $text ) );
 }
 
@@ -103,7 +105,7 @@ function ekg_gdtexte_recht(): string {
 	return function_exists( 'ekg_abschnitt_recht' ) ? ekg_abschnitt_recht( 'gottesdiensttexte' ) : 'manage_options';
 }
 
-add_filter( 'ekg_abschnitte', static fn( array $a ): array => $a + array( 'gottesdiensttexte' => array( 'name' => 'Gottesdienst-Texte', 'text' => 'Hinweise zu Ankommen, Kinderkirche, Kirchencafé und Taufe bei kommenden Gottesdiensten.', 'seite' => 'ekg-gottesdiensttexte' ) ) );
+add_filter( 'ekg_abschnitte', static fn( array $a ): array => $a + array( 'gottesdiensttexte' => array( 'name' => 'Gottesdienst-Texte', 'text' => 'Hinweise zu Ankommen, Kinderkirche, Kirchencafé, Abendmahl und Taufe bei kommenden Gottesdiensten.', 'seite' => 'ekg-gottesdiensttexte' ) ) );
 
 add_action( 'admin_menu', static function (): void {
 	add_submenu_page( 'ekg', 'Gottesdienst-Texte', 'Gottesdienst-Texte', ekg_gdtexte_recht(), 'ekg-gottesdiensttexte', 'ekg_gdtexte_seite' );
@@ -115,7 +117,8 @@ function ekg_gdtexte_seite(): void {
 		'ankommen'     => array( 'Ankommen', 'Erscheint, wenn am Gottesdienst „Ankommen vor Beginn“ an ist. Die Uhrzeit berechnet die Website aus dem Beginn. Bei Gottesdiensten aus ChurchTools ist es an, wenn dort das Kirchencafé eingeplant ist.' ),
 		'kinderkirche' => array( 'Kinderkirche', 'Erscheint, wenn am Gottesdienst „Kinderkirche parallel“ an ist. Bei Gottesdiensten aus ChurchTools ist es an, wenn dort der Dienst eingeplant ist.' ),
 		'kirchencafe'  => array( 'Kirchencafé', 'Erscheint, wenn am Gottesdienst „Kirchencafé im Anschluss“ an ist. Bei Gottesdiensten aus ChurchTools ist es an, wenn dort der Dienst eingeplant ist.' ),
-		'taufe'        => array( 'Taufe', 'Erscheint, wenn am Gottesdienst „Taufe“ an ist. Bei Gottesdiensten aus ChurchTools reicht das Wort „Taufe“ im Titel oder in der Notiz. Ist keine Taufe mehr möglich, schalten Sie „Taufe“ am Gottesdienst aus.' ),
+		'abendmahl'    => array( 'Abendmahl', 'Erscheint, wenn am Gottesdienst „Abendmahl“ an ist. Bei Gottesdiensten aus ChurchTools reicht das Wort „Abendmahl“ im Titel oder in der Notiz. „Kein Abendmahl“ zählt nicht.' ),
+		'taufe'        => array( 'Taufe', 'Erscheint, wenn am Gottesdienst „Taufe“ an ist. Bei Gottesdiensten aus ChurchTools reicht das Wort „Taufe“ oder „Taufen“ im Titel oder in der Notiz. Ist keine Taufe mehr möglich, schalten Sie „Taufe“ am Gottesdienst aus.' ),
 	);
 	echo '<div class="wrap"><h1>Gottesdienst-Texte</h1>';
 	ekg_admin_hinweis();

@@ -59,12 +59,16 @@ add_filter( 'wp_insert_post_data', static function ( array $daten, array $roh ):
 	return $daten;
 }, 10, 2 );
 
-/** Name aus dem zugesagten Predigtdienst. Aus anderen Diensten kommt nie ein Name auf die Website, siehe ekg_ct_angebote(). */
-function ekg_ct_prediger( array $ereignis ): string {
-	$dienste = array_filter( array_map( 'intval', explode( ',', EKG_CT_Api::optionen()['dienste'] ) ) );
-	$namen   = array();
+/**
+ * Namen aus diesen Diensten, nur wenn zugesagt. Gebraucht für Predigt und Pfarrer/in.
+ * Aus anderen Diensten kommt nie ein Name auf die Website, siehe ekg_ct_angebote().
+ *
+ * @param int[] $dienste
+ */
+function ekg_ct_namen( array $ereignis, array $dienste ): string {
+	$namen = array();
 	foreach ( (array) ( $ereignis['eventServices'] ?? array() ) as $d ) {
-		if ( in_array( (int) ( $d['serviceId'] ?? 0 ), $dienste, true ) && ! empty( $d['agreed'] ) && ! empty( $d['name'] ) ) {
+		if ( in_array( (int) ( $d['serviceId'] ?? 0 ), $dienste, true ) && ! empty( $d['agreed'] ) && ! empty( $d['name'] ) && ! ekg_ct_dienst_faellt_aus( $d ) ) {
 			$namen[] = sanitize_text_field( $d['name'] );
 		}
 	}
@@ -94,8 +98,8 @@ function ekg_ct_dienstnamen(): ?array {
 	return ekg_ct_auswahl_dienste() ?: null;
 }
 
-/** @param array{kinderkirche:int[]|null, kirchencafe:int[]|null} $ausloeser siehe ekg_ct_ausloeser() */
-function ekg_ct_termin_uebernehmen( array $e, int $id, array $ausloeser = array( 'kinderkirche' => null, 'kirchencafe' => null ) ): string {
+/** @param array<string,int[]|null> $ausloeser siehe ekg_ct_alle_ausloeser() */
+function ekg_ct_termin_uebernehmen( array $e, int $id, array $ausloeser = array() ): string {
 	$titel  = sanitize_text_field( $e['name'] ?? '' ) ?: 'Gottesdienst';
 	$beginn = EKG_CT_Api::ortszeit( $e['startDate'] ?? '' );
 	$ende   = EKG_CT_Api::ortszeit( $e['endDate'] ?? '' );
@@ -134,7 +138,8 @@ function ekg_ct_termin_uebernehmen( array $e, int $id, array $ausloeser = array(
 	$zuletzt = (array) ( get_post_meta( $id, '_ekg_ct_zuletzt', true ) ?: array() );
 	$vorher  = $zuletzt;
 	$felder  = ekg_ct_notiz_lesen( trim( ( $e['note'] ?? '' ) . "\n" . ( $e['description'] ?? '' ) ), $titel )
-		+ array( 'ekg_prediger' => ekg_ct_prediger( $e ), 'ekg_abgesagt' => ! empty( $e['isCanceled'] ) )
+		+ array( 'ekg_prediger' => ekg_ct_namen( $e, ekg_ct_nummern( EKG_CT_Api::optionen()['dienste'] ) ), 'ekg_abgesagt' => ! empty( $e['isCanceled'] ) )
+		+ ( isset( $ausloeser['pfarrer'] ) ? array( 'ekg_pfarrer' => ekg_ct_namen( $e, $ausloeser['pfarrer'] ) ) : array() )
 		+ ekg_ct_angebote( $e, $titel, $ausloeser );
 	foreach ( $felder as $feld => $wert ) {
 		if ( ekg_ct_feld_setzen( $id, $feld, $wert, $zuletzt ) ) {
@@ -188,8 +193,7 @@ function ekg_ct_abgleich_lauf() {
 	}
 	$zahl     = array( 'neu' => 0, 'geaendert' => 0, 'unveraendert' => 0, 'fehler' => 0, 'entfernt' => 0, 'offen' => 0, 'gesamt' => count( $ereignisse ), 'hinweis' => '' );
 	$gesehen  = array();
-	$namen    = isset( $o['dienste_kinderkirche'], $o['dienste_kirchencafe'] ) ? null : ekg_ct_dienstnamen();   // nur nötig, solange die Auswahl fehlt
-	$ausloeser = array( 'kinderkirche' => ekg_ct_ausloeser( 'kinderkirche', $namen ), 'kirchencafe' => ekg_ct_ausloeser( 'kirchencafe', $namen ) );
+	$ausloeser = ekg_ct_alle_ausloeser();
 	foreach ( $ereignisse as $e ) {
 		$gesehen[ (string) $e['id'] ] = true;
 		if ( microtime( true ) - $anfang > EKG_CT_LAUFZEIT ) {

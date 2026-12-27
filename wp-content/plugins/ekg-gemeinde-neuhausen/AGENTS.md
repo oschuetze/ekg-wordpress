@@ -138,8 +138,8 @@ Hinweise auf den Seiten kommender Gottesdienste. Später änderbar unter Gemeind
 
 | Feld | Bedeutung |
 |---|---|
-| `ankommen_titel`, `kinderkirche_titel`, `kirchencafe_titel`, `taufe_titel` | Überschrift. Ohne Angabe erscheint dieser Hinweis nicht |
-| `ankommen_text`, `kinderkirche_text`, `kirchencafe_text`, `taufe_text` | Text darunter, freiwillig. Zeilen trennt `\n` |
+| `ankommen_titel`, `kinderkirche_titel`, `kirchencafe_titel`, `abendmahl_titel`, `taufe_titel` | Überschrift. Ohne Angabe erscheint dieser Hinweis nicht |
+| `ankommen_text`, `kinderkirche_text`, `kirchencafe_text`, `abendmahl_text`, `taufe_text` | Text darunter, freiwillig. Zeilen trennt `\n` |
 | `ankommen_minuten` | Minuten vor Beginn, ohne Angabe 15 |
 
 `{ankommen}` wird zur Uhrzeit, `{telefon}` und `{mail}` werden zu den Angaben der Kirchengemeinde.

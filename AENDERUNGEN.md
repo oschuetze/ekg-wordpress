@@ -2,6 +2,22 @@
 
 Neueste Fassung je Paket zuerst. Die Überschrift muss genau „## paket version“ lauten, die Punkte erscheinen in WordPress unter „Details der Version ansehen“ und in der Veröffentlichung auf GitHub.
 
+## ekg-churchtools 0.6.0
+- Aus dem Dienstplan kommen jetzt auch Pfarrer/in, Orgel und Musikteam. Pfarrerinnen und Pfarrer stehen mit Namen am Gottesdienst, sobald sie zugesagt haben. Orgel und Musikteam erscheinen ohne Namen, wenn dort jemand eingetragen ist.
+- Welche Dienste das auslösen, ist unter Gemeinde > ChurchTools in der Tabelle „Dienste“ ankreuzbar. Bis zum ersten Speichern erkennt die Website sie am Namen. Eine frühere Auswahl bleibt erhalten.
+- „Kein Abendmahl“, „keine Taufen“ und „Taufe entfällt“ werden zuverlässiger als Absage erkannt.
+- Bitte zusammen mit „EKG Termine“ 0.13.0 aktualisieren.
+
+## ekg-termine 0.13.0
+- Am Gottesdienst gibt es neue Angaben: Pfarrer/in, Orgel und Musikteam. Sie stehen auf der Terminseite und in den Listen. Wer selbst predigt, wird nur einmal genannt.
+- Neuer Text „Abendmahl“ unter Gemeinde > Gottesdienst-Texte. Er erscheint von selbst bei kommenden Gottesdiensten mit Abendmahl.
+
+## ekg-gemeinde-neuhausen 1.10.0
+- Startwert für den neuen Text zum Abendmahl. Unter Gemeinde > Gottesdienst-Texte lässt er sich ändern.
+
+## ekg-kirchenfenster 0.15.1
+- Beim nächsten Gottesdienst auf der Startseite stehen auch Pfarrer/in, Orgel und Musikteam.
+
 ## ekg-kern 0.27.0
 - Vorschau-Link: Einen Entwurf können jetzt auch Personen ohne Konto lesen. Im Editor rechts unter „Vorschau-Link“ einen Link erzeugen und verschicken. Er gilt 14 Tage oder bis zur Veröffentlichung und lässt sich jederzeit ungültig machen.
 - Neuer Block „Infobox“ für kurze Hinweise in drei Arten: Information, Wichtig und Tipp.
