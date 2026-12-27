@@ -2,6 +2,9 @@
 
 Neueste Fassung je Paket zuerst. Die Überschrift muss genau „## paket version“ lauten, die Punkte erscheinen in WordPress unter „Details der Version ansehen“ und in der Veröffentlichung auf GitHub.
 
+## ekg-kirchenfenster 0.14.3
+- Absätze und Listen auf Seiten, in Nachrichten und bei Terminen sind jetzt so breit wie die großen Bilder. Bisher brach der Text deutlich früher um.
+
 ## ekg-push 1.1.2
 - Der Hinweis auf die Push-Nachrichten steht neben dem Kalender jetzt unter „Kalender abonnieren“ statt darüber. Auf dem Handy bleibt er über der Terminliste.
 
