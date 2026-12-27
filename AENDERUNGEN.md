@@ -2,6 +2,15 @@
 
 Neueste Fassung je Paket zuerst. Die Überschrift muss genau „## paket version“ lauten, die Punkte erscheinen in WordPress unter „Details der Version ansehen“ und in der Veröffentlichung auf GitHub.
 
+## ekg-kern 0.31.0
+- Nachrichten haben unter „Zuordnung“ das neue Feld „Stelle offen bis“. Damit wird eine Nachricht zur Stellenanzeige und steht bis zu diesem Tag auf der Startseite.
+- Ist der Tag vorbei, verschwindet die Anzeige auch von der Seite, zu der sie gehört. Unter „Aktuelles“ bleibt sie erhalten.
+- Bitte zusammen mit „EKG Kirchenfenster“ 0.16.0 aktualisieren.
+
+## ekg-kirchenfenster 0.16.0
+- Unter „Aktuelles“ auf der Startseite steht ein schmaler Streifen „Wir suchen Verstärkung“ mit allen offenen Stellen und einem Link zu den Stellenangeboten. Ist keine Stelle offen, fehlt er.
+- Der Streifen erscheint, sobald bei einer Stellenanzeige „Stelle offen bis“ ausgefüllt ist (ab „EKG Kern“ 0.31.0).
+
 ## ekg-kern 0.30.0
 - Kommentare sind jetzt auf der ganzen Website fest abgeschaltet, auch bei Bildern und bei allem, was später dazukommt. Niemand kann mehr einen Kommentar abschicken.
 - Der Menüpunkt „Kommentare“, das Symbol in der oberen Leiste und „Einstellungen > Diskussion“ sind ausgeblendet.
