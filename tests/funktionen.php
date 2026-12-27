@@ -303,7 +303,7 @@ $ok( array( 1, 54 ) === ekg_ct_nummern( '1, 54,x' ) && array( 1, 54 ) === ekg_ct
 /* Blockauswahl im Editor */
 $alt = get_option( 'ekg_bloecke' ); delete_option( 'ekg_bloecke' );
 $bn = ekg_bloecke_erlaubt( 'post', false ); $bs = ekg_bloecke_erlaubt( 'page', false );
-$ok( ! array_diff( preg_grep( '~^ekg/~', $bn ), array( 'ekg/spendenknopf', 'ekg/video' ) ) && ! array_diff( array( 'core/paragraph', 'core/list-item', 'core/button' ), $bn ) && ! in_array( 'core/embed', $bn, true ) && in_array( 'ekg/oeffnungszeiten', $bs, true ) && in_array( 'core/column', $bs, true ), 'Blöcke für Nachrichten und Seiten', $bn );
+$ok( ! array_diff( preg_grep( '~^ekg/~', $bn ), array( 'ekg/spendenknopf', 'ekg/video', 'ekg/infobox', 'ekg/zeitleiste', 'ekg/zeitleiste-eintrag', 'ekg/diagramm' ) ) && ! array_diff( array( 'core/paragraph', 'core/list-item', 'core/button' ), $bn ) && ! in_array( 'core/embed', $bn, true ) && in_array( 'ekg/oeffnungszeiten', $bs, true ) && in_array( 'core/column', $bs, true ), 'Blöcke für Nachrichten und Seiten', $bn );
 $ok( ! array_intersect( array( 'ekg/kopf', 'ekg/fuss', 'ekg/termin-kopf', 'ekg/person-kopf' ), ekg_bloecke_erlaubt( 'page', true ) ) && in_array( 'core/query', ekg_bloecke_erlaubt( 'page', true ), true ), 'Vorlagenblöcke auf Seiten auch für Administratoren nicht' );
 update_option( 'ekg_bloecke', array( 'post' => array( 'an' => array( 'core/columns' ), 'aus' => array( 'core/audio' ) ) ) ); $bn = ekg_bloecke_erlaubt( 'post', false );
 $ok( in_array( 'core/column', $bn, true ) && ! in_array( 'core/audio', $bn, true ) && in_array( 'core/audio', ekg_bloecke_erlaubt( 'person', false ), true ), 'Abweichungen gelten je Inhaltsart' );

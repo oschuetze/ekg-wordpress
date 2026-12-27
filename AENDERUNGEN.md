@@ -2,6 +2,20 @@
 
 Neueste Fassung je Paket zuerst. Die Überschrift muss genau „## paket version“ lauten, die Punkte erscheinen in WordPress unter „Details der Version ansehen“ und in der Veröffentlichung auf GitHub.
 
+## ekg-kern 0.25.0
+- Vorschau-Link: Einen Entwurf können jetzt auch Personen ohne Konto lesen. Im Editor rechts unter „Vorschau-Link“ einen Link erzeugen und verschicken. Er gilt 14 Tage oder bis zur Veröffentlichung und lässt sich jederzeit ungültig machen.
+- Neuer Block „Infobox“ für kurze Hinweise in drei Arten: Information, Wichtig und Tipp.
+- Neuer Block „Zeitleiste“ für Ereignisse in zeitlicher Folge, zum Beispiel die Geschichte einer Kirche.
+- Neuer Block „Diagramm“: Balken, Säulen, Linie, Kreis und Fortschrittsbalken. Zahlen lassen sich direkt aus Excel einfügen. Unter jedem Diagramm mit Achsen oder Kreis stehen die Zahlen auch als Tabelle.
+- Das Benutzerprofil ist aufgeräumt. Syntaxhervorhebung, Farbschema, Tastaturbefehle, Website und biografische Angaben sind ausgeblendet, schon Eingetragenes bleibt erhalten. Anwendungspasswörter gibt es nur noch bei Konten, die schon welche haben.
+- Bitte zusammen mit „EKG Kirchenfenster“ 0.15.0 aktualisieren, dort steht das Aussehen der neuen Blöcke.
+
+## ekg-kirchenfenster 0.15.0
+- Das Hauptmenü bleibt beim Blättern oben stehen, auf dem Handy die Zeile „Menü“.
+- Die Anmeldeseite und „Passwort vergessen“ haben jetzt Logo, Schrift und Farben der Website.
+- Aussehen für die neuen Blöcke Infobox, Zeitleiste und Diagramm, auch in den Farben der Kitas.
+- Der Abspieler für Audiodateien ist nicht mehr breiter als der Text.
+
 ## ekg-push 1.1.2
 - Der Hinweis auf die Push-Nachrichten steht neben dem Kalender jetzt unter „Kalender abonnieren“ statt darüber. Auf dem Handy bleibt er über der Terminliste.
 

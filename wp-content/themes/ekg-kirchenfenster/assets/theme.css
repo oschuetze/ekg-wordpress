@@ -10,6 +10,9 @@
   --glas-a:#f4c9a3; --glas-b:#e2cbe0; --glas-c:#f6dfd4; --ruhig:#f5edf3; --fuge:7px; --spalt:clamp(1.5rem,4vw,4rem); --kasten:1.4rem;
   /* Eine feste Farbe je Terminart. Rot fehlt mit Absicht: Es steht nur für Warnungen und Fehler. */
   --art-kinder:#f6d98b; --art-jugend:#bfe0dc; --art-gruppe:#dccbe8; --art-fest:#ebbeac;
+  /* Reihen in Diagrammen. Die Reihenfolge ist auf Unterscheidbarkeit geprüft, auch bei Farbfehlsichtigkeit. */
+  --reihe-1:#8d197c; --reihe-2:#cf7c00; --reihe-3:#2a6fb8; --reihe-4:#5f8a1a; --reihe-5:#d4587a; --reihe-6:#5a4fc0;
+  --leiste-hoehe:3.3rem;
 }
 /* Farbreihen für weitere Bereiche wie Kitas: Petrol und Sand, Waldgrün und Lindgelb. Kontraste sind geprüft (tests/kontrast.js). */
 .farben-petrol{
@@ -17,15 +20,18 @@
   --blei:#081a20; --tafel:#0f2b35; --ton-1:#17404e; --ton-2:#1c4a5a; --kreide:#e6f1f4;
   --glas-a:#f7cd8c; --glas-b:#c8e1e6; --glas-c:#fbf0dc; --ruhig:#e9f2f4;
   --art-jugend:#cfe3bd; --art-gruppe:#c8e1e6; --art-fest:#f3c9ae;
+  --reihe-1:#007a9c; --reihe-3:#8d3f9e; --reihe-5:#4a5fc8; --reihe-6:#d4587a;
 }
 .farben-wald{
   --aubergine:#2f5233; --aubergine-deep:#203b24; --magenta:#3b641c; --rose:#e3dfa8; --rose-hell:#f4f3df;
   --blei:#0b1a0e; --tafel:#16301b; --ton-1:#234327; --ton-2:#2b4d2f; --kreide:#ebf3e8;
   --glas-a:#f0d88a; --glas-b:#cfe3bd; --glas-c:#f4f3df; --ruhig:#edf3e8;
   --art-jugend:#c5e2dc; --art-gruppe:#cfe3bd; --art-fest:#f0cbae;
+  --reihe-1:#3f7a1c; --reihe-2:#7a45a8; --reihe-3:#cf7c00; --reihe-4:#0a86c0; --reihe-5:#c23f6a; --reihe-6:#9a7a00;
 }
 *,*::before,*::after{box-sizing:border-box}
-html{-webkit-text-size-adjust:100%;scroll-behavior:smooth;scroll-padding-top:1rem}
+html{-webkit-text-size-adjust:100%;scroll-behavior:smooth;scroll-padding-top:calc(var(--leiste-hoehe) + 1.2rem)}
+html:has(.admin-bar){scroll-padding-top:calc(var(--leiste-hoehe) + 1.2rem + var(--wp-admin--admin-bar--height,0px))}
 body{margin:0;color:var(--text);overflow-wrap:break-word;font-variant-numeric:tabular-nums;scrollbar-color:var(--magenta) var(--grau-hell)}
 .wp-site-blocks>*{margin-block:0!important}
 img{max-width:100%;height:auto;display:block}
@@ -71,6 +77,12 @@ address{font-style:normal}
 .kopfsuche button{min-height:2.75rem;padding:.35rem .8rem;border:1px solid #6d5f6f;background:var(--ruhig);color:var(--aubergine);font:600 1rem/1 "Sarabun",sans-serif;cursor:pointer} .kopfsuche button:hover{background:var(--aubergine);color:var(--weiss)}
 /* Feld und Knopf stoßen aneinander, deshalb liegt der Rahmen innen. */
 .kopfsuche :focus-visible{outline-offset:-3px;border-radius:0} .kopfsuche button:hover:focus-visible{outline-color:var(--weiss);outline-offset:-6px}
+/* Die Menüleiste bleibt beim Blättern oben stehen. „contents“ löst den Rahmen des Kopfes auf, sonst endete das Mitlaufen mit der Titelscheibe.
+   Die Karten (OpenStreetMap) benutzen Ebenen bis 1000. */
+header.wp-block-template-part:has(>.menueleiste){display:contents}
+.menueleiste{position:sticky;top:0;z-index:1010;background:var(--weiss)}
+.admin-bar .menueleiste{top:var(--wp-admin--admin-bar--height,0px)}
+.menueleiste.klebt{box-shadow:0 6px 16px -8px rgba(27,18,25,.45)}
 .menueknopf{display:none}
 .hauptnav{list-style:none;margin:0;padding:0;display:flex;justify-content:space-between;border-block:1px solid var(--grau)}
 .hauptnav>li{position:relative;display:flex}
@@ -306,6 +318,32 @@ dl{margin:0} dt{font-weight:600} dd{margin:0}
 .termin-kopf dl>div{padding:.55rem 0;border-top:1px solid rgba(43,10,40,.25)} .termin-kopf dl>div:first-child{border-top:0;padding-top:0}
 .termin-kopf dl{margin-bottom:.8rem}
 
+.wp-block-audio{max-width:44rem;margin-block:1.4rem} .wp-block-audio audio{width:100%}
+/* ---------- Infobox, Zeitleiste, Diagramm ---------- */
+.infobox{display:grid;grid-template-columns:auto minmax(0,1fr);gap:.2rem 1rem;max-width:44rem;margin-block:1.6rem;padding:1.2rem var(--kasten) 1.3rem;background:var(--ruhig);border-left:6px solid var(--aubergine);color:var(--tafel)}
+.infobox svg{color:var(--aubergine);margin-top:.05rem}
+.infobox-wichtig{background:var(--rose-hell);border-left-color:var(--magenta)} .infobox-wichtig svg{color:var(--magenta)}
+.infobox-tipp{background:var(--grau-hell);border-left-color:var(--reihe-2)} .infobox-tipp svg{color:var(--tafel)}
+.infobox a:not(.btn,.wp-block-button__link){color:var(--aubergine-deep)}
+.infobox .infobox-titel{font-size:1.2rem;font-weight:700;line-height:1.35;margin:0 0 .3rem}
+.infobox>div>*+*,.infobox .block-editor-block-list__layout>*+*{margin-top:.7rem}
+
+.zeitleiste{list-style:none;margin:1.8rem 0;padding:0;max-width:52rem}
+.zeitleiste>li{position:relative;display:grid;grid-template-columns:8rem minmax(0,1fr);gap:.2rem 3rem;margin:0;padding-bottom:2rem}
+.zeitleiste>li::before{content:"";position:absolute;top:.5rem;bottom:-.5rem;left:9.5rem;width:3px;margin-left:-1.5px;background:var(--grau)}
+.zeitleiste>li:last-child{padding-bottom:0} .zeitleiste>li:last-child::before{display:none}
+.zeitleiste>li::after{content:"";position:absolute;top:.4rem;left:9.5rem;width:1rem;height:1rem;margin-left:-.5rem;background:var(--magenta);outline:4px solid var(--weiss)}
+.zeitleiste .zeit{grid-column:1;text-align:right;font-size:1.25rem;font-weight:700;line-height:1.4;color:var(--magenta);margin:0}
+.zeitleiste>li>div{grid-column:2;min-width:0} .zeitleiste h3{font-size:1.25rem;line-height:1.4;color:var(--aubergine);margin:0 0 .3rem}
+.zeitleiste>li>div>*+*{margin-top:.6rem}
+
+.diagramm{margin:1.8rem 0;max-width:52rem} .diagramm-titel{font-size:1.25rem;font-weight:700;color:var(--aubergine);margin:0 0 .8rem}
+.diagramm-flaeche{position:relative;font-family:"Sarabun",sans-serif}
+.diagramm-zahlen{margin-top:.6rem} .diagramm-zahlen summary{display:inline-block;padding:.4rem 0;color:var(--magenta);text-decoration:underline;cursor:pointer} .diagramm-zahlen td{text-align:right;white-space:nowrap}
+.fortschritt{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:minmax(0,1fr);gap:1.2rem}
+.fortschritt li{display:flex;flex-wrap:wrap;justify-content:space-between;gap:.2rem 1.5rem;margin:0} .fortschritt .name{font-weight:600} .fortschritt .wert{margin-left:auto}
+.fortschritt .bahn{flex:0 0 100%;height:1rem;background:var(--grau);print-color-adjust:exact} .fortschritt .bahn>span{display:block;height:100%;background:var(--reihe-1);print-color-adjust:exact}
+
 /* ---------- Terminzeilen ---------- */
 .terminliste{list-style:none;margin:0;padding:0}
 .terminliste>li{display:grid;grid-template-columns:3.6rem minmax(0,1fr) 6.5rem;gap:.6rem 1.4rem;align-items:start;padding:1.1rem 0;border-top:1px solid var(--grau);margin:0}
@@ -362,7 +400,7 @@ input:not([type=checkbox],[type=hidden]),select,textarea{font:inherit;font-weigh
 .person-foto.leer{aspect-ratio:1;background:linear-gradient(var(--aubergine) 0 0) 28% 28%/22% 22% no-repeat,linear-gradient(var(--logo-rot) 0 0) 28% 60%/22% 22% no-repeat,linear-gradient(#b9aeb7 0 0) 60% 28%/22% 22% no-repeat,linear-gradient(var(--magenta) 0 0) 60% 60%/22% 22% no-repeat,var(--grau-hell)}
 .text .person h3{margin:0;font-size:1.25rem} .aufgabe{font-weight:600;color:var(--text-leise)} .person-kontakt{margin-top:.6rem;overflow-wrap:anywhere}
 .team-knopf{margin-top:2.4rem} .wp-block-ekg-personen:has(.team-knopf):not(:has(.person-foto img)) .person-foto{display:none} .wp-block-ekg-personen:has(.team-knopf):not(:has(.person-foto img)) .person{display:block;grid-row:auto}
-@media (max-width:560px){.wp-block-ekg-personen:has(.team-knopf) .personen{grid-template-columns:repeat(2,minmax(0,1fr));gap:1.2rem .9rem}}
+@media (max-width:560px){.zeitleiste>li{grid-template-columns:minmax(0,1fr);padding-left:2rem} .zeitleiste>li::before,.zeitleiste>li::after{left:.5rem} .zeitleiste .zeit{text-align:left} .zeitleiste>li>div{grid-column:1} .infobox{grid-template-columns:minmax(0,1fr)} .wp-block-ekg-personen:has(.team-knopf) .personen{grid-template-columns:repeat(2,minmax(0,1fr));gap:1.2rem .9rem}}
 .wp-block-ekg-person-kopf{display:grid;grid-template-columns:minmax(0,17rem) minmax(0,1fr);gap:1.6rem;margin-bottom:1.6rem}
 .zeiten .benannt{display:block} .zeiten .zeit{white-space:nowrap} .oeffnungszeiten .einleitung{margin-bottom:.8rem}
 .schliesszeiten{margin-top:1.6rem;display:grid;gap:1.6rem} .schliesszeiten table{border-collapse:collapse;width:100%;max-width:44rem} .schliesszeiten caption{text-align:left;font-weight:700;font-size:1.25rem;line-height:1.3;color:var(--tafel);padding-bottom:.5rem}
@@ -413,6 +451,7 @@ input:not([type=checkbox],[type=hidden]),select,textarea{font:inherit;font-weigh
   .js .menue-inhalt{display:none} .js .menueknopf[aria-expanded=true]+.menue-inhalt{display:block}
   .hauptnav{display:grid;grid-template-columns:minmax(0,1fr);border-top:0}
   .hauptnav>li{flex-wrap:wrap;border-bottom:1px solid var(--grau)} .hauptnav>li:last-child{border-bottom:0} .hauptnav>li>a{font-size:1.1rem;padding-left:0} .hauptnav>li.aktiv{box-shadow:none} .hauptnav>li.aktiv>a{text-decoration:underline;text-decoration-thickness:3px} .aufklappen{width:3.4rem}
+  .js .menueknopf[aria-expanded=true]+.menue-inhalt{max-height:calc(100dvh - var(--leiste-hoehe) - var(--wp-admin--admin-bar--height,0px));overflow-y:auto;overscroll-behavior:contain}
   .unter{position:static;width:100%;max-width:none;box-shadow:none;padding-top:0}
   .titelscheibe .bereich.lang{grid-template-columns:minmax(0,1fr)}
 }
@@ -440,5 +479,9 @@ input:not([type=checkbox],[type=hidden]),select,textarea{font:inherit;font-weigh
   .monatsblatt,.monatsblatt tbody,.monatsblatt tr,.monatsblatt td{display:block} .monatsblatt thead,.monatsblatt td.fremd,.monatsblatt td.ohne{display:none} .monatsblatt td{height:auto;padding:.6rem .8rem;margin-bottom:3px} .monatsblatt .wt{display:inline;font-weight:400} .monatsblatt li{font-size:1.05rem} .monatsblatt li span{display:inline} .monatsblatt li a{display:block;padding:.35rem 0}
 }
 @media (max-width:560px){:is(h1,h2,h3,h4){hyphens:auto;hyphenate-limit-chars:14 5 5} .abk-gruppen{grid-template-columns:minmax(0,1fr)} .abk-kopf .btn{margin-left:0} .fuss-spalten,.fuss-spalten:has(>:nth-child(3):last-child){grid-template-columns:minmax(0,1fr)} .alignright,.alignleft{float:none;max-width:100%;margin-inline:0}}
+/* Bis hierhin scrollt die Leiste von WordPress selbst weg. */
+@media (max-width:600px){.admin-bar .menueleiste{top:0}}
+/* Quer gehaltenes Handy: Der Platz gehört dem Inhalt. */
+@media (max-height:26rem){.menueleiste,.admin-bar .menueleiste{position:static} html,html:has(.admin-bar){scroll-padding-top:1rem}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
-@media print{.seitenkopf .hauptmenue,.hilfe,.kopfsuche,.fuss,.abkuerzungen,.filter,.filterform,.anzahlwahl{display:none}}
+@media print{.menueleiste,.diagramm-zahlen,.vorschau-hinweis,.hilfe,.kopfsuche,.fuss,.abkuerzungen,.filter,.filterform,.anzahlwahl{display:none}}

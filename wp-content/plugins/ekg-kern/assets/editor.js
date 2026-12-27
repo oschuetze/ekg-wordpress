@@ -168,6 +168,35 @@
 		);
 	}
 
+	/* Link, mit dem Personen ohne Konto den gespeicherten Entwurf lesen. */
+	function VorschauLink() {
+		const status = useSelect( ( s ) => s( 'core/editor' ).getCurrentPostAttribute( 'status' ), [] );
+		const [ link, setLink ] = wp.element.useState( K.vorschau );
+		const [ laeuft, setLaeuft ] = wp.element.useState( false );
+		if ( ! [ 'draft', 'pending', 'future' ].includes( status ) ) {
+			return null;
+		}
+		const hole = ( method ) => {
+			setLaeuft( true );
+			wp.apiFetch( { path: '/ekg/v1/vorschau/' + K.vorschau.id, method } )
+				.then( setLink, ( e ) => dispatch( 'core/notices' ).createErrorNotice( e.message, { id: 'ekg-vorschau' } ) )
+				.finally( () => setLaeuft( false ) );
+		};
+		const kopiere = () => window.navigator.clipboard.writeText( link.url ).then( () => dispatch( 'core/notices' ).createSuccessNotice( 'Der Vorschau-Link ist kopiert.', { id: 'ekg-vorschau', type: 'snackbar' } ) );
+		const knopf = ( text, variant, onClick, mehr ) => el( Button, Object.assign( { variant, onClick, disabled: laeuft, __next40pxDefaultSize: true, style: { marginRight: 8 } }, mehr ), text );
+		return el( Panel, { name: 'ekg-vorschau', title: 'Vorschau-Link' },
+			link.url
+				? el( wp.element.Fragment, {},
+					el( Text, { label: 'Link für Personen ohne Konto', value: link.url, readOnly: true, onChange: () => {}, onFocus: ( e ) => e.target.select(), help: 'Gilt bis ' + link.bis + ' und zeigt immer den zuletzt gespeicherten Stand.' } ),
+					window.navigator.clipboard && knopf( 'Kopieren', 'primary', kopiere ),
+					knopf( 'Verlängern', 'secondary', () => hole( 'POST' ) ),
+					el( 'div', { style: { marginTop: 8 } }, knopf( 'Link ungültig machen', 'link', () => hole( 'DELETE' ), { isDestructive: true } ) ) )
+				: el( wp.element.Fragment, {},
+					el( 'p', {}, 'Damit können auch Personen ohne Konto diesen Entwurf lesen, zum Beispiel zum Gegenlesen. Der Link gilt ' + K.vorschau.tage + ' Tage oder bis zur Veröffentlichung.' ),
+					knopf( 'Vorschau-Link erzeugen', 'secondary', () => hole( 'POST' ) ) )
+		);
+	}
+
 	/* Änderung an Veröffentlichtem: Hinweis über dem Text. Nach der Freigabe gibt es die Arbeitskopie nicht mehr, deshalb geht es zurück zur Liste. */
 	function Aenderung() {
 		const fertig = useSelect( ( s ) => true === s( 'core/editor' ).getCurrentPostAttribute( 'ekg_uebernommen' ) && ! s( 'core/editor' ).isSavingPost(), [] );
@@ -197,6 +226,7 @@
 		dispatch( 'core/editor' ).removeEditorPanel( 'taxonomy-panel-funktion' );
 	}
 	if ( 'jahreslosung' === K.typ ) { kaesten.push( Losung ); }
+	if ( K.vorschau ) { kaesten.push( VorschauLink ); }
 	kaesten.push( Kopieren );
 	wp.plugins.registerPlugin( 'ekg-kern', { render: () => el( wp.element.Fragment, {}, kaesten.map( ( T, i ) => el( T, { key: i } ) ) ) } );
 
