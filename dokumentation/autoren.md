@@ -36,7 +36,7 @@ Danach bekommen die zuständigen Personen eine Mail. Sie selbst bekommen eine, s
 
 **Für die Startseite:** „Auf der Startseite hervorheben bis“ hält eine wichtige Nachricht bis zu einem Datum oben.
 
-**Stellenanzeigen:** Unter **Zuordnung** bei „Gehört zu Seite“ die Seite „Stellenangebote“ wählen und **Stelle offen bis** ausfüllen. Bis zu diesem Tag steht die Stelle auf der Startseite unter „Wir suchen Verstärkung“. Danach verschwindet sie dort und auf der Seite „Stellenangebote“. Ist die Stelle früher besetzt, tragen Sie den gestrigen Tag ein. Anzeigen der Kitas erscheinen auf der Startseite nur, wenn sie zusätzlich in der Kirchengemeinde angezeigt werden.
+**Stellenanzeigen:** Unter **Zuordnung** bei „Gehört zu Seite“ die Seite „Stellenangebote“ wählen und **Stelle offen bis** ausfüllen. Bis zu diesem Tag steht die Stelle auf der Startseite unter „Wir suchen Verstärkung“. Danach verschwindet sie dort und auf der Seite „Stellenangebote“. Ist die Stelle früher besetzt, tragen Sie den gestrigen Tag ein. Ohne Datum erscheint die Anzeige nicht auf der Startseite, bleibt aber unbegrenzt auf der Seite „Stellenangebote“. Gibt es keine Frist, wählen Sie ein Datum in einigen Monaten und verlängern es bei Bedarf. Anzeigen der Kitas erscheinen auf der Startseite nur, wenn sie zusätzlich in der Kirchengemeinde angezeigt werden.
 
 ## Termin anlegen
 
