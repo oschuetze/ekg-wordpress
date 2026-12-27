@@ -2,7 +2,7 @@
 
 Neueste Fassung je Paket zuerst. Die Überschrift muss genau „## paket version“ lauten, die Punkte erscheinen in WordPress unter „Details der Version ansehen“ und in der Veröffentlichung auf GitHub.
 
-## ekg-kern 0.25.0
+## ekg-kern 0.27.0
 - Vorschau-Link: Einen Entwurf können jetzt auch Personen ohne Konto lesen. Im Editor rechts unter „Vorschau-Link“ einen Link erzeugen und verschicken. Er gilt 14 Tage oder bis zur Veröffentlichung und lässt sich jederzeit ungültig machen.
 - Neuer Block „Infobox“ für kurze Hinweise in drei Arten: Information, Wichtig und Tipp.
 - Neuer Block „Zeitleiste“ für Ereignisse in zeitlicher Folge, zum Beispiel die Geschichte einer Kirche.
@@ -15,6 +15,20 @@ Neueste Fassung je Paket zuerst. Die Überschrift muss genau „## paket version
 - Die Anmeldeseite und „Passwort vergessen“ haben jetzt Logo, Schrift und Farben der Website.
 - Aussehen für die neuen Blöcke Infobox, Zeitleiste und Diagramm, auch in den Farben der Kitas.
 - Der Abspieler für Audiodateien ist nicht mehr breiter als der Text.
+
+## ekg-kern 0.26.0
+- Das Dashboard hat eigene Kästen: „Schnellzugriff“ mit Knöpfen für neue Nachricht, neuen Termin und neuen Gemeindebrief, „Zur Freigabe“ mit allem, was wartet, und „Aktualisierungen“ mit den verfügbaren Updates (nur für Administratoren).
+- Jede Person sieht nur die Kästen, die zu ihrer Rolle und ihren Bereichen passen. Über „Ansicht anpassen“ oben rechts lässt sich jeder Kasten aus- und wieder einblenden, verschieben geht mit der Maus.
+- Die Kästen „Schneller Entwurf“, „WordPress-Veranstaltungen und Neuigkeiten“ und „Willkommen“ entfallen bei allen.
+
+## ekg-termine 0.12.0
+- Neuer Kasten „Nächste Termine“ auf dem Dashboard: die Termine der eigenen Bereiche in den nächsten 14 Tagen. Ein roter Hinweis zeigt, wo noch der Text oder bei einem Bild das Copyright fehlt. Braucht EKG Kern ab 0.26.0.
+
+## ekg-anmeldung 1.2.0
+- Neuer Kasten „Anmeldungen“ auf dem Dashboard: laufende Anmeldungen mit belegten Plätzen, Warteliste und Anmeldeschluss. Zahlen sehen nur Administratoren und die Personen, die beim Termin eingetragen sind, Namen stehen dort keine. Braucht EKG Kern ab 0.26.0.
+
+## ekg-social 0.6.0
+- Neuer Kasten „Geplante Beiträge“ auf dem Dashboard: was als Nächstes auf Facebook, Instagram und im Google-Profil erscheint, ob die Freigabe noch fehlt und ob in den letzten 14 Tagen etwas nicht gesendet wurde. Braucht EKG Kern ab 0.26.0.
 
 ## ekg-push 1.1.2
 - Der Hinweis auf die Push-Nachrichten steht neben dem Kalender jetzt unter „Kalender abonnieren“ statt darüber. Auf dem Handy bleibt er über der Terminliste.
