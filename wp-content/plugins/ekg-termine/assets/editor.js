@@ -67,8 +67,9 @@
 		const [ meta, set ] = useMeta();
 		return el( Panel, { name: 'ekg-gottesdienst', title: 'Gottesdienst' },
 			el( Feld, { label: 'Predigt', value: meta.ekg_prediger || '', onChange: set( 'ekg_prediger' ) } ),
-			el( Schalter, { label: 'Namen auf der Website zeigen', checked: meta.ekg_prediger_zeigen !== false, onChange: set( 'ekg_prediger_zeigen' ) } ),
+			el( Schalter, { label: 'Namen auf der Website zeigen', checked: meta.ekg_prediger_zeigen !== false, onChange: set( 'ekg_prediger_zeigen' ), help: 'Gilt für Predigt und Orgel.' } ),
 			el( Schalter, { label: 'Mit Orgel', checked: !! meta.ekg_orgel, onChange: set( 'ekg_orgel' ) } ),
+			meta.ekg_orgel && el( Feld, { label: 'Name an der Orgel', value: meta.ekg_orgel_name || '', onChange: set( 'ekg_orgel_name' ) } ),
 			el( Schalter, { label: 'Mit Musikteam', checked: !! meta.ekg_musikteam, onChange: set( 'ekg_musikteam' ) } ),
 			el( Feld, { label: 'Weitere Musik', value: meta.ekg_musik || '', onChange: set( 'ekg_musik' ), help: 'Mit Komma getrennt, z. B. Kirchenchor, Violine' } ),
 			el( Feld, { label: 'Bibelstelle', value: meta.ekg_bibelstelle || '', onChange: set( 'ekg_bibelstelle' ), help: 'z. B. 1. Könige 8,22-28' } ),

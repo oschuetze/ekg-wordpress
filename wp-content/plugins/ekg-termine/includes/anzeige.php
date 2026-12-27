@@ -356,9 +356,10 @@ function ekg_naechster_gottesdienst( string $bereich = EKG_HAUPTBEREICH ): ?arra
 	return ekg_termine_liste( array( 'art' => 'gottesdienst', 'bereich' => $bereich, 'abgesagt' => 'ohne', 'anzahl' => 1 ) )[0] ?? null;
 }
 
-/** „mit Orgel, Musikteam und Kirchenchor“, leer ohne Angabe. */
+/** „mit Orgel (Vorname Nachname), Musikteam und Kirchenchor“, leer ohne Angabe. Nur an der Orgel steht ein Name. */
 function ekg_gottesdienst_musik( int $id ): string {
-	$musik = array_filter( array( get_post_meta( $id, 'ekg_orgel', true ) ? 'Orgel' : '', get_post_meta( $id, 'ekg_musikteam', true ) ? 'Musikteam' : '' ) );
+	$name  = get_post_meta( $id, 'ekg_prediger_zeigen', true ) ? trim( (string) get_post_meta( $id, 'ekg_orgel_name', true ) ) : '';
+	$musik = array_filter( array( get_post_meta( $id, 'ekg_orgel', true ) ? 'Orgel' . ( $name ? ' (' . $name . ')' : '' ) : '', get_post_meta( $id, 'ekg_musikteam', true ) ? 'Musikteam' : '' ) );
 	$musik = array_values( array_unique( array_merge( $musik, array_filter( array_map( 'trim', explode( ',', (string) get_post_meta( $id, 'ekg_musik', true ) ) ) ) ) ) );
 	$letzte = array_pop( $musik );
 	return $letzte ? 'mit ' . ( $musik ? implode( ', ', $musik ) . ' und ' : '' ) . $letzte : '';

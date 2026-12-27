@@ -2,6 +2,13 @@
 
 Neueste Fassung je Paket zuerst. Die Überschrift muss genau „## paket version“ lauten, die Punkte erscheinen in WordPress unter „Details der Version ansehen“ und in der Veröffentlichung auf GitHub.
 
+## ekg-churchtools 0.7.1
+- Aus dem Dienst „Orgel“ kommt jetzt auch der Name, sobald die Person zugesagt hat. Alle anderen Namen aus der Musik bleiben intern.
+- Bitte zusammen mit „EKG Termine“ 0.14.1 aktualisieren.
+
+## ekg-termine 0.14.1
+- Am Gottesdienst steht, wer Orgel spielt, zum Beispiel „mit Orgel (Kim Beispiel)“. Der Schalter „Namen auf der Website zeigen“ gilt auch dafür.
+
 ## ekg-churchtools 0.7.0
 - Neue Spalte „Chor und weitere Musik“ in der Tabelle der Dienste. Ist dort jemand eingetragen, steht der Name des Dienstes am Gottesdienst, zum Beispiel „mit Kirchenchor“, „mit Posaunenchor“ oder „mit Violine“. Namen von Personen erscheinen nicht.
 - Chöre und einige Instrumente erkennt die Website bis zum nächsten Speichern selbst. Andere Dienste können Sie anhaken.

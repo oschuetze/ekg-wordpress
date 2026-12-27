@@ -2,7 +2,7 @@
 /**
  * Plugin Name:       EKG ChurchTools
  * Description:       Übernimmt Gottesdienste aus ChurchTools in die Termine der Website und prüft, ob ein Raum frei ist. Liest nur, schreibt nie nach ChurchTools.
- * Version:           0.7.0
+ * Version:           0.7.1
  * Requires at least: 7.0
  * Requires PHP:      8.1
  * Requires Plugins:  ekg-kern, ekg-termine
