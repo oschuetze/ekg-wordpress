@@ -2,10 +2,14 @@
 
 Neueste Fassung je Paket zuerst. Die Überschrift muss genau „## paket version“ lauten, die Punkte erscheinen in WordPress unter „Details der Version ansehen“ und in der Veröffentlichung auf GitHub.
 
-## ekg-churchtools 0.6.1
+## ekg-churchtools 0.7.0
+- Neue Spalte „Chor und weitere Musik“ in der Tabelle der Dienste. Ist dort jemand eingetragen, steht der Name des Dienstes am Gottesdienst, zum Beispiel „mit Kirchenchor“, „mit Posaunenchor“ oder „mit Violine“. Namen von Personen erscheinen nicht.
+- Chöre und einige Instrumente erkennt die Website bis zum nächsten Speichern selbst. Andere Dienste können Sie anhaken.
+- Bitte zusammen mit „EKG Termine“ 0.14.0 aktualisieren.
 - Die Spalte „Pfarrer/in“ in der Tabelle der Dienste entfällt. Den Namen zeigt weiterhin „Predigt“.
 
-## ekg-termine 0.13.1
+## ekg-termine 0.14.0
+- Neues Feld „Weitere Musik“ am Gottesdienst, zum Beispiel für Kirchenchor, Posaunenchor oder Violine. Die Angabe steht auf der Terminseite, in den Listen und auf der Startseite.
 - Das Feld „Pfarrer/in“ am Gottesdienst entfällt.
 
 ## ekg-kirchenfenster 0.15.2

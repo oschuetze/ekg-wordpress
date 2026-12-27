@@ -70,6 +70,7 @@
 			el( Schalter, { label: 'Namen auf der Website zeigen', checked: meta.ekg_prediger_zeigen !== false, onChange: set( 'ekg_prediger_zeigen' ) } ),
 			el( Schalter, { label: 'Mit Orgel', checked: !! meta.ekg_orgel, onChange: set( 'ekg_orgel' ) } ),
 			el( Schalter, { label: 'Mit Musikteam', checked: !! meta.ekg_musikteam, onChange: set( 'ekg_musikteam' ) } ),
+			el( Feld, { label: 'Weitere Musik', value: meta.ekg_musik || '', onChange: set( 'ekg_musik' ), help: 'Mit Komma getrennt, z. B. Kirchenchor, Violine' } ),
 			el( Feld, { label: 'Bibelstelle', value: meta.ekg_bibelstelle || '', onChange: set( 'ekg_bibelstelle' ), help: 'z. B. 1. Könige 8,22-28' } ),
 			el( Schalter, { label: 'Abendmahl', checked: !! meta.ekg_abendmahl, onChange: set( 'ekg_abendmahl' ) } ),
 			el( Schalter, { label: 'Taufe', checked: !! meta.ekg_taufe, onChange: set( 'ekg_taufe' ) } ),

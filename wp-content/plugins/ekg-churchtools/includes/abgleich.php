@@ -98,7 +98,7 @@ function ekg_ct_dienstnamen(): ?array {
 	return ekg_ct_auswahl_dienste() ?: null;
 }
 
-/** @param array<string,int[]|null> $ausloeser siehe ekg_ct_alle_ausloeser() */
+/** @param array<string,array|null> $ausloeser siehe ekg_ct_alle_ausloeser() */
 function ekg_ct_termin_uebernehmen( array $e, int $id, array $ausloeser = array() ): string {
 	$titel  = sanitize_text_field( $e['name'] ?? '' ) ?: 'Gottesdienst';
 	$beginn = EKG_CT_Api::ortszeit( $e['startDate'] ?? '' );

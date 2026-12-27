@@ -356,10 +356,12 @@ function ekg_naechster_gottesdienst( string $bereich = EKG_HAUPTBEREICH ): ?arra
 	return ekg_termine_liste( array( 'art' => 'gottesdienst', 'bereich' => $bereich, 'abgesagt' => 'ohne', 'anzahl' => 1 ) )[0] ?? null;
 }
 
-/** „mit Orgel und Musikteam“, leer ohne Angabe. */
+/** „mit Orgel, Musikteam und Kirchenchor“, leer ohne Angabe. */
 function ekg_gottesdienst_musik( int $id ): string {
 	$musik = array_filter( array( get_post_meta( $id, 'ekg_orgel', true ) ? 'Orgel' : '', get_post_meta( $id, 'ekg_musikteam', true ) ? 'Musikteam' : '' ) );
-	return $musik ? 'mit ' . implode( ' und ', $musik ) : '';
+	$musik = array_values( array_unique( array_merge( $musik, array_filter( array_map( 'trim', explode( ',', (string) get_post_meta( $id, 'ekg_musik', true ) ) ) ) ) ) );
+	$letzte = array_pop( $musik );
+	return $letzte ? 'mit ' . ( $musik ? implode( ', ', $musik ) . ' und ' : '' ) . $letzte : '';
 }
 
 /** Zusatzangaben eines Gottesdienstes als Liste: Ankommen, Predigt, Musik, Bibelstelle, Abendmahl, Taufe, Kinderkirche, Kirchencafé. */
@@ -380,7 +382,7 @@ function ekg_gottesdienst_angaben( int $id ): array {
 	}
 	$musik = ekg_gottesdienst_musik( $id );
 	if ( $musik ) {
-		$liste['Musik'] = $musik;
+		$liste['Musik'] = esc_html( $musik );
 	}
 	$zusatz = array_filter( array( $m( 'ekg_abendmahl' ) ? 'Abendmahl' : '', $m( 'ekg_taufe' ) && ! isset( $hinweise['taufe'] ) ? 'Taufe' : '' ) );
 	if ( $zusatz ) {
