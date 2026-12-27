@@ -99,7 +99,7 @@
 				el( 'p', { style: { fontSize: 12, color: '#50575e' } }, 'Seitentitel eintippen und auswählen. Der Inhalt erscheint dann auch dort und zeigt selbst einen Link zu dieser Seite.' )
 			),
 			K.hervorhebbar && el( Text, { label: 'Auf der Startseite hervorheben bis', type: 'date', value: meta.ekg_hervorheben_bis || '', onChange: set( 'ekg_hervorheben_bis' ), help: 'Gilt für die Startseite der Kirchengemeinde. Inhalte der Kitas erscheinen dort nur, wenn sie zusätzlich in der Kirchengemeinde angezeigt werden.' } ),
-			K.stelle && el( Text, { label: 'Stelle offen bis', type: 'date', value: meta.ekg_offen_bis || '', onChange: set( 'ekg_offen_bis' ), help: 'Nur für Stellenanzeigen: Bis zu diesem Tag steht die Stelle auf der Startseite der Kirchengemeinde unter „Wir suchen Verstärkung“. Danach verschwindet sie dort und auf der zugeordneten Seite. Anzeigen der Kitas bitte zusätzlich in der Kirchengemeinde anzeigen.' } )
+			K.ablaufend && el( Text, { label: 'Sichtbar bis', type: 'date', value: meta.ekg_sichtbar_bis || '', onChange: set( 'ekg_sichtbar_bis' ), help: 'Danach verschwindet die Nachricht von der Startseite, aus „Aktuelles“ und von den zugeordneten Seiten. Der direkte Link geht weiter und zeigt einen Hinweis. Leer = unbegrenzt.' } )
 		);
 	}
 

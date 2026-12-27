@@ -30,7 +30,7 @@ add_action( 'init', static function (): void {
 			'type' => 'integer', 'single' => false, 'show_in_rest' => true, 'sanitize_callback' => 'absint', 'auth_callback' => $darf,
 		) );
 	}
-	register_post_meta( 'post', 'ekg_offen_bis', array(
+	register_post_meta( 'post', 'ekg_sichtbar_bis', array(
 		'type' => 'string', 'single' => true, 'default' => '', 'show_in_rest' => true, 'sanitize_callback' => 'ekg_datum', 'auth_callback' => $darf,
 	) );
 	foreach ( ekg_hervorhebbare_typen() as $typ ) {
@@ -52,43 +52,14 @@ function ekg_highlights( int $anzahl = 2 ): array {
 	) );
 }
 
-/** Stellenanzeigen der Kirchengemeinde (oder dort zusätzlich gezeigte), die noch offen sind. Die neueste steht vorn. */
-function ekg_offene_stellen(): array {
-	return ekg_posts_im_bereich( EKG_HAUPTBEREICH, array(
-		'numberposts'  => 20,
-		'has_password' => false,
-		'meta_query'   => array( array( 'key' => 'ekg_offen_bis', 'value' => ekg_heute(), 'compare' => '>=' ) ),
-	) );
-}
-
-/** Die Übersicht aller Stellen: die Seite, zu der die Anzeigen gehören, sonst die mitgelieferte. */
-function ekg_stellen_seite( array $stellen ): ?WP_Post {
-	foreach ( $stellen as $p ) {
-		$seiten = ekg_seiten_zu( $p->ID );
-		if ( $seiten ) {
-			return $seiten[0];
-		}
-	}
-	$seite = get_page_by_path( 'ueber-uns/stellenangebote' );
-	return $seite && 'publish' === $seite->post_status ? $seite : null;
-}
-
 /** Entfallen mit 0.22.0. Bleibt leer stehen, weil das Theme bis 0.9.7 die Funktion noch aufruft und sonst jede Seite abbricht, wenn nur dieses Plugin aktualisiert ist. */
 function ekg_meldung(): ?array {
 	return null;
 }
 
-/** Nachrichten zu einer Seite. Stellenanzeigen, deren „Stelle offen bis“ vorbei ist, fehlen. */
-function ekg_nachrichten_zu( int $seite, int $anzahl ): array {
-	return get_posts( array( 'post_type' => 'post', 'numberposts' => $anzahl, 'meta_query' => array(
-		array( 'key' => 'ekg_seite', 'value' => $seite ),
-		array(
-			'relation' => 'OR',
-			array( 'key' => 'ekg_offen_bis', 'compare' => 'NOT EXISTS' ),
-			array( 'key' => 'ekg_offen_bis', 'value' => '' ),
-			array( 'key' => 'ekg_offen_bis', 'value' => ekg_heute(), 'compare' => '>=' ),
-		),
-	) ) );
+/** Nachrichten zu einer Seite, ohne abgelaufene. */
+function ekg_nachrichten_zu( int $seite, int $anzahl, array $ohne = array() ): array {
+	return get_posts( array( 'post_type' => 'post', 'numberposts' => $anzahl, 'post__not_in' => $ohne, 'ekg_sichtbar' => true, 'suppress_filters' => false, 'meta_query' => array( array( 'key' => 'ekg_seite', 'value' => $seite ) ) ) );
 }
 
 /** Der Rückweg: veröffentlichte Seiten, zu denen eine Nachricht oder ein Termin gehört. Reihenfolge wie im Editor. */
@@ -150,7 +121,11 @@ add_action( 'init', static function (): void {
 					$html .= '<h2>Nächste Termine</h2><ul class="terminliste">' . implode( '', array_map( 'ekg_termin_zeile', $termine ) ) . '</ul>';
 				}
 			}
-			$nachrichten = $a['nachrichten'] > 0 ? ekg_nachrichten_zu( $seite, min( 50, $a['nachrichten'] ) ) : array();
+			$stellen = ekg_ist_stellen_seite( $seite ) ? ekg_offene_stellen() : array();
+			if ( $stellen ) {
+				$html = '<h2>Offene Stellen</h2><ul class="mehr-nachr">' . implode( '', array_map( 'ekg_nachricht_zeile', $stellen ) ) . '</ul>' . $html;
+			}
+			$nachrichten = $a['nachrichten'] > 0 ? ekg_nachrichten_zu( $seite, min( 50, $a['nachrichten'] ), wp_list_pluck( $stellen, 'ID' ) ) : array();
 			if ( $nachrichten ) {
 				$html .= '<h2>Aktuelles dazu</h2><ul class="mehr-nachr">' . implode( '', array_map( 'ekg_nachricht_zeile', $nachrichten ) ) . '</ul>';
 			}

@@ -238,18 +238,25 @@ add_filter( 'posts_where', static function ( string $wo, WP_Query $q ): string {
 	return $slug ? $wo . ' AND ' . ekg_bereich_sql( $slug, $wpdb->posts ) : $wo;
 }, 10, 2 );
 
-/** Wie get_posts(), aber nur mit Inhalten, die im Bereich sichtbar sind. */
+/** Jede Abfrage mit der Angabe „ekg_sichtbar“ lässt Nachrichten weg, deren „Sichtbar bis“ vorbei ist. */
+add_filter( 'posts_where', static function ( string $wo, WP_Query $q ): string {
+	global $wpdb;
+	return $q->get( 'ekg_sichtbar' ) ? $wo . $wpdb->prepare( " AND NOT EXISTS (SELECT 1 FROM $wpdb->postmeta sb WHERE sb.post_id = $wpdb->posts.ID AND sb.meta_key = 'ekg_sichtbar_bis' AND sb.meta_value <> '' AND sb.meta_value < %s)", ekg_heute() ) : $wo;
+}, 10, 2 );
+
+/** Wie get_posts(), aber nur mit Inhalten, die im Bereich sichtbar und nicht abgelaufen sind. */
 function ekg_posts_im_bereich( string $bereich, array $abfrage ): array {
-	return get_posts( array( 'ekg_bereich' => $bereich, 'suppress_filters' => false ) + $abfrage );
+	return get_posts( array( 'ekg_bereich' => $bereich, 'ekg_sichtbar' => true, 'suppress_filters' => false ) + $abfrage );
 }
 
-/** Nachrichtenübersicht, Archive und Feed gehören der Kirchengemeinde. Die Suche findet weiterhin alles. */
+/** Nachrichtenübersicht, Archive und Feed gehören der Kirchengemeinde. Abgelaufene Nachrichten fehlen dort. Die Suche findet weiterhin alles. */
 add_action( 'pre_get_posts', static function ( WP_Query $q ): void {
 	if ( is_admin() || ! $q->is_main_query() || $q->is_singular() || $q->is_search() ) {
 		return;
 	}
 	if ( $q->is_home() || ( $q->is_feed() && ! $q->is_post_type_archive() ) || $q->is_date() || $q->is_category() || $q->is_tag() || $q->is_author() || $q->is_post_type_archive( 'veranstaltung' ) ) {
 		$q->set( 'ekg_bereich', EKG_HAUPTBEREICH );
+		$q->set( 'ekg_sichtbar', true );
 	}
 } );
 
