@@ -32,6 +32,7 @@ add_action( 'init', static function (): void {
 require_once __DIR__ . '/inc/kopf.php';
 require_once __DIR__ . '/inc/startseite.php';
 require_once __DIR__ . '/inc/listen.php';
+require_once __DIR__ . '/inc/anmeldeseite.php';
 
 /** In Überschriften darf die Zeile nach einem Schrägstrich umbrechen, sonst reißt „Jugendreferent/Jugendreferentin“ auf dem Handy mitten im Wort. */
 add_filter( 'render_block', static function ( string $html, array $block ): string {

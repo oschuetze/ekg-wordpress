@@ -178,10 +178,11 @@ add_action( 'init', static function (): void {
 		}
 		$html .= '</nav><form role="search" class="kopfsuche" method="get" action="' . esc_url( home_url( '/' ) ) . '"><input type="search" name="s" aria-label="Suchwort" placeholder="Suchwort" value="' . ( is_search() ? esc_attr( get_search_query( false ) ) : '' ) . '"><button type="submit">Suchen</button></form></div></div>';
 		$menue = '<nav class="hauptmenue" aria-label="Hauptmenü"><button type="button" class="menueknopf" aria-expanded="false" aria-controls="menue"><span class="wenn-zu">Menü</span><span class="wenn-offen">Menü schließen</span></button><div id="menue" class="menue-inhalt">' . ekg_menue_html( $baum ) . '</div></nav>';
+		$html .= '<div class="menueleiste"><div class="wrap">' . $menue . '</div></div>';
 		if ( is_front_page() ) {
-			return $html . '<div class="seitenkopf"><div class="wrap">' . $menue . '</div></div>';
+			return $html;
 		}
-		return $html . '<div class="seitenkopf"><div class="wrap">' . $menue . ekg_titelscheibe( $baum ) . '</div></div>';
+		return $html . '<div class="seitenkopf"><div class="wrap">' . ekg_titelscheibe( $baum ) . '</div></div>';
 	}, 'vorlage' );
 
 	ekg_block( 'fuss', 'Fuß der Website', 'Kontakt, Öffnungszeiten und Pflichtlinks.', 'align-full-width', array(), static function (): string {

@@ -312,7 +312,7 @@ add_action( 'enqueue_block_editor_assets', static function (): void {
 		return;
 	}
 	$id = get_the_ID();
-	wp_enqueue_script( 'ekg-kern-editor', EKG_KERN_URL . 'assets/editor.js', array( 'wp-plugins', 'wp-editor', 'wp-element', 'wp-components', 'wp-data', 'wp-core-data', 'wp-hooks', 'wp-compose', 'wp-notices', 'wp-block-editor', 'wp-html-entities' ), EKG_KERN_VERSION, true );
+	wp_enqueue_script( 'ekg-kern-editor', EKG_KERN_URL . 'assets/editor.js', array( 'wp-plugins', 'wp-editor', 'wp-element', 'wp-components', 'wp-data', 'wp-core-data', 'wp-hooks', 'wp-compose', 'wp-notices', 'wp-block-editor', 'wp-html-entities', 'wp-api-fetch' ), EKG_KERN_VERSION, true );
 	wp_add_inline_script( 'ekg-kern-editor', 'window.ekgKern = ' . wp_json_encode( array(
 		'typ'           => $typ,
 		'verknuepfbar'  => in_array( $typ, ekg_verknuepfbare_typen(), true ),
@@ -325,6 +325,7 @@ add_action( 'enqueue_block_editor_assets', static function (): void {
 		'kopierUrl'     => $id && in_array( $typ, ekg_kopierbar(), true ) && ! ekg_aenderung_original( $id ) ? html_entity_decode( ekg_kopier_url( $id ) ) : '',
 		'nachrichtUrl'  => $id && 'veranstaltung' === $typ ? html_entity_decode( ekg_kopier_url( $id, 'post' ) ) : '',
 		'aenderung'     => ekg_aenderung_editor( (int) $id ),
+		'vorschau'      => $id && is_post_type_viewable( $typ ) ? array( 'id' => $id, 'tage' => EKG_VORSCHAU_TAGE ) + ( ekg_vorschau_link( $id ) ?? array( 'url' => '', 'bis' => '' ) ) : null,
 		'empfaenger'    => array_map( static fn( $s, $e ) => array( 'value' => $s, 'label' => $e['name'] ), array_keys( ekg_kontakt_empfaenger() ), ekg_kontakt_empfaenger() ),
 	) ) . ';', 'before' );
 } );

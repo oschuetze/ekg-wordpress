@@ -31,3 +31,12 @@ document.querySelectorAll( '.anzahlwahl' ).forEach( function ( form ) {
 	// Nach „Zurück“ merkt sich der Browser die letzte Wahl. Das Feld soll zeigen, was die Seite zeigt.
 	window.addEventListener( 'pageshow', () => form.reset() );
 } );
+
+/* Mitlaufende Menüleiste: Schatten, sobald Inhalt darunter durchläuft. */
+( function () {
+	const leiste = document.querySelector( '.menueleiste' );
+	if ( ! leiste ) { return; }
+	const marke = document.createElement( 'div' );
+	leiste.before( marke );
+	new IntersectionObserver( ( [ m ] ) => leiste.classList.toggle( 'klebt', ! m.isIntersecting && m.boundingClientRect.top < 100 ), { rootMargin: '-' + parseInt( getComputedStyle( leiste ).top || 0, 10 ) + 'px 0px 0px' } ).observe( marke );
+}() );
