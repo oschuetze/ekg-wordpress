@@ -2,6 +2,15 @@
 
 Neueste Fassung je Paket zuerst. Die Überschrift muss genau „## paket version“ lauten, die Punkte erscheinen in WordPress unter „Details der Version ansehen“ und in der Veröffentlichung auf GitHub.
 
+## ekg-claude 1.0.0
+- Neues Plugin: Texte für die Website im Gespräch mit Claude schreiben. Claude kennt dabei alle veröffentlichten Seiten, Nachrichten und Termine und nicht nur den einen Text.
+- Alles, was Claude schreibt, wartet unter „Zur Freigabe“. Veröffentlichen kann nur ein Mensch in WordPress. Bis dahin bleibt die bisherige Fassung online.
+- Claude sieht keine Anmeldungen, keine Newsletter-Adressen, keine passwortgeschützten Seiten und keine Entwürfe anderer.
+- So geht es: Gemeinde > Claude öffnen und der Anleitung folgen. Dort lässt sich die Verbindung auch wieder trennen. Wer die Verbindung nutzen darf, steht unter Gemeinde > Rollen & Rechte. In der Vorgabe sind es Administration und Freigabe.
+
+## ekg-gemeinde-neuhausen 1.9.1
+- Die Vorlage der Datenschutzerklärung hat einen Abschnitt „Texte schreiben mit Claude“. Eine schon ausgefüllte Datenschutzerklärung bleibt unverändert, dort den Abschnitt bitte selbst einfügen.
+
 ## ekg-gemeindebrief 1.2.0
 - Die Übersicht ordnet die Ausgaben nach dem Jahr der Heftnummer und zeigt zum Beispiel „Heft 1/2025, Dezember bis Februar“. Bisher stand dieses Heft unter 2024, weil es im Dezember erscheint.
 - Neue Felder im Kasten „Gemeindebrief“: Heftnummer und Monate. Beide sind freiwillig. Ohne Heftnummer steht wie bisher der Monat da.

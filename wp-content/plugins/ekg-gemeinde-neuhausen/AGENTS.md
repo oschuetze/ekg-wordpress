@@ -4,7 +4,7 @@ Diese Beschreibung richtet sich an Menschen und an KI-Agenten, die ein solches P
 
 ## Wozu es dient
 
-Die Plugins `ekg-kern`, `ekg-termine`, `ekg-churchtools`, `ekg-social`, `ekg-losungen`, `ekg-gemeindebrief`, `ekg-anmeldung`, `ekg-youtube`, `ekg-spenden` und das Theme `ekg-kirchenfenster` sind neutral. Alles, was nur zu einer Gemeinde gehört, steht in einem eigenen kleinen Plugin wie diesem. Es enthält nur Daten und die wenigen Zeilen, die sie an EKG Kern weitergeben.
+Die Plugins `ekg-kern`, `ekg-termine`, `ekg-churchtools`, `ekg-social`, `ekg-losungen`, `ekg-gemeindebrief`, `ekg-anmeldung`, `ekg-youtube`, `ekg-spenden`, `ekg-claude` und das Theme `ekg-kirchenfenster` sind neutral. Alles, was nur zu einer Gemeinde gehört, steht in einem eigenen kleinen Plugin wie diesem. Es enthält nur Daten und die wenigen Zeilen, die sie an EKG Kern weitergeben.
 
 **Es liefert Startwerte.** EKG Kern (ab 0.8.0) übernimmt jeden Wert genau einmal in die Datenbank. Danach zählt nur, was in WordPress steht. Was dort geändert, geleert oder gelöscht wurde, kommt auch nach einem Update dieses Plugins nicht zurück. Ein neuer Wert in `gemeinde.json` wirkt deshalb nur, wenn es ihn vorher noch nicht gab. Einen schon übernommenen Wert ändert man in WordPress.
 

@@ -16,10 +16,11 @@ const weg = `require_once ABSPATH . 'wp-admin/includes/user.php'; foreach ( arra
     await p.goto(basis + '/wp-login.php'); await p.fill('#user_login', name); await p.fill('#user_pass', passwort); await p.click('#wp-submit'); await p.waitForLoadState(); return p;
   };
   const menue = async (p) => { await p.goto(basis + '/wp-admin/profile.php'); return p.locator('#toplevel_page_ekg .wp-submenu a').allInnerTexts(); };
+  const claude = wp(`echo (int) defined( 'EKG_CLAUDE_VERSION' );`) === '1'; // ekg-claude gibt der Freigabe in der Vorgabe einen weiteren Menüpunkt
   const status = async (p, seite) => (await p.goto(basis + '/wp-admin/admin.php?page=' + seite)).status();
   const admin = await anmelden('admin', 'admin'), frei = await anmelden('rb-frei', 'test-rb-frei'), red = await anmelden('rb-red', 'test-rb-red');
 
-  let m = await menue(frei); ok(m.length === 0 && await frei.locator('#toplevel_page_ekg > a[href="admin.php?page=ekg"]').count() === 1, 'Freigabe sieht in der Vorgabe nur die Öffnungszeiten, ohne Untermenü', m);
+  let m = await menue(frei); ok((claude ? m.length === 2 && m.includes('Claude') : m.length === 0) && await frei.locator('#toplevel_page_ekg > a[href="admin.php?page=ekg"]').count() === 1, 'Freigabe sieht in der Vorgabe nur die Öffnungszeiten' + (claude ? ' und Claude' : ', ohne Untermenü'), m);
   m = await menue(red); ok(m.length === 0 && await red.locator('#toplevel_page_ekg').count() === 0, 'Redaktion hat kein Menü „Gemeinde“', m);
   const zu = ['ekg-youtube', 'ekg-losungen', 'ekg-raeume', 'ekg-push', 'ekg-spenden', 'ekg-bloecke', 'ekg-rechte', 'ekg-mail', 'ekg-einrichtung', 'ekg-newsletter-listen', 'ekg-anmeldung-absender'];
   for (const s of zu) ok(await status(frei, s) === 403, 'Freigabe: direkte Adresse zu ' + s);
@@ -32,7 +33,7 @@ const weg = `require_once ABSPATH . 'wp-admin/includes/user.php'; foreach ( arra
   await kreuz('zeiten', 'ekg_freigabe').uncheck(); await kreuz('youtube', 'ekg_freigabe').check(); await kreuz('losungen', 'ekg_redaktion').check(); await kreuz('newsletter', 'ekg_freigabe').check(); await kreuz('bloecke', 'ekg_freigabe').check();
   await admin.click('#speichern'); await admin.waitForLoadState();
   ok(await kreuz('youtube', 'ekg_freigabe').isChecked() && !await kreuz('zeiten', 'ekg_freigabe').isChecked(), 'Auswahl ist gespeichert');
-  m = await menue(frei); ok(m.includes('YouTube') && m.includes('Blöcke im Editor') && m.length === 2, 'Menü der Freigabe folgt der Auswahl', m);
+  m = await menue(frei); ok(m.includes('YouTube') && m.includes('Blöcke im Editor') && m.length === (claude ? 3 : 2), 'Menü der Freigabe folgt der Auswahl', m);
   await frei.locator('#toplevel_page_ekg > a').click(); await frei.waitForLoadState();
   ok(await frei.locator('h1', { hasText: /YouTube|Blöcke/ }).count() === 1, 'Klick auf „Gemeinde“ öffnet den ersten erlaubten Abschnitt', frei.url());
   ok(await status(frei, 'ekg-youtube') === 200 && await status(frei, 'ekg-newsletter-listen') === 200 && await status(frei, 'ekg-bloecke') === 200, 'erlaubte Abschnitte öffnen sich');
