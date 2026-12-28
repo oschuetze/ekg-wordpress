@@ -8,7 +8,7 @@ Ein Block-Theme und mehrere Plugins, ohne Build-Schritt: PHP, JavaScript und CSS
 
 | Paket | Aufgabe |
 | --- | --- |
-| `ekg-kern` | Grundlage: Bereiche, Rollen, Freigabe, Personen, Öffnungszeiten, Formulare, Dashboard, Updates, Blöcke |
+| `ekg-kern` | Grundlage: Bereiche, Rollen, Freigabe, Personen, Öffnungszeiten, Startseiten-Boxen, Formulare, Dashboard, Updates, Blöcke |
 | `ekg-termine` | Termine, Serien, Räume, Kalender, ICS |
 | `ekg-churchtools` | Liest Gottesdienste aus ChurchTools |
 | `ekg-anmeldung` | Anmeldungen zu Terminen |
@@ -29,9 +29,9 @@ Plugins und Theme sind neutral. Namen, Adressen, Texte, Seitenstruktur und Farbe
 
 ## Datenmodell
 
-- **Inhaltstypen:** `post` (Nachricht), `page`, `veranstaltung`, `person`, `jahreslosung`, `gemeindebrief`, `ekg_ausgabe`, `ekg_video`, `ekg_social_beitrag`
+- **Inhaltstypen:** `post` (Nachricht), `page`, `veranstaltung`, `person`, `jahreslosung`, `gemeindebrief`, `ekg_ausgabe`, `ekg_video`, `ekg_social_beitrag`, `ekg_startbox` (Startseiten-Box), `ekg_vorschlag` (Vorschläge von Claude, die nicht am Inhalt selbst stehen)
 - **Taxonomien:** `bereich`, `funktion`, `terminart`, `gottesdiensttyp`, `raum`
-- **Eigene Tabellen** (mit Präfix): `ekg_anmeldungen`, `ekg_newsletter_abos`, `ekg_newsletter_post`, `ekg_push_abos`, `ekg_push_nachrichten`, `ekg_social_sendungen`
+- **Eigene Tabellen** (mit Präfix): `ekg_anmeldungen`, `ekg_newsletter_abos`, `ekg_newsletter_post`, `ekg_push_abos`, `ekg_push_nachrichten`, `ekg_social_sendungen`, `ekg_termine_daten`
 
 ### Bereiche und Rechte
 

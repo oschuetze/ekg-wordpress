@@ -4,7 +4,7 @@ Plugins und Block-Theme für die Website einer evangelischen Kirchengemeinde mit
 
 | Paket | Aufgabe |
 |---|---|
-| `ekg-kern` | Bereiche, Personen, Öffnungszeiten, Jahreslosung, Kontaktformulare, Mailrahmen, Bildnachweise, Freigabe, Updates |
+| `ekg-kern` | Bereiche, Personen, Öffnungszeiten, Jahreslosung, Startseiten-Boxen, Kontaktformulare, Mailrahmen, Bildnachweise, Freigabe, Updates |
 | `ekg-termine` | Termine mit Wiederholung, Kalender, Kalender-Abo, Raumprüfung |
 | `ekg-churchtools` | Gottesdienste, Räume und Belegung aus ChurchTools lesen |
 | `ekg-anmeldung` | Anmeldung zu Terminen mit Warteliste, Kosten und Mails |
@@ -15,7 +15,7 @@ Plugins und Block-Theme für die Website einer evangelischen Kirchengemeinde mit
 | `ekg-youtube` | Neue Videos übernehmen, Predigten den Gottesdiensten zuordnen |
 | `ekg-push` | Push-Nachrichten beim Veröffentlichen, je Bereich abonnierbar, ohne fremden Anbieter |
 | `ekg-social` | Teilen auf Facebook, Instagram und im Google-Unternehmensprofil |
-| `ekg-claude` | Texte mit Claude schreiben, das die Website kennt. Alles landet unter „Zur Freigabe“ |
+| `ekg-claude` | Mit Claude Texte schreiben und Angaben vorbereiten, zum Beispiel zu Bildern, Anmeldungen, Push und Social Media. Claude kennt die Website, alles landet unter „Zur Freigabe“ |
 | `ekg-testinhalte` | Beispielinhalte für den Aufbau, auf Knopfdruck wieder entfernt |
 | `ekg-kirchenfenster` | Theme mit eigenen Farben je Bereich |
 | `ekg-gemeinde-neuhausen` | Alles, was nur zu Neuhausen gehört. Andere Gemeinden schreiben ihr eigenes, siehe [Anleitung](wp-content/plugins/ekg-gemeinde-neuhausen/AGENTS.md) |
