@@ -2,6 +2,9 @@
 
 Neueste Fassung je Paket zuerst. Die Überschrift muss genau „## paket version“ lauten, die Punkte erscheinen in WordPress unter „Details der Version ansehen“ und in der Veröffentlichung auf GitHub.
 
+## ekg-kirchenfenster 0.19.8
+- Nachrichten mit eigenem „Ausschnitt für Teaser“ zeigen unter „Aktuelles“ jetzt auch in den kleinen Kacheln den Kurztext. Auf schmalen Bildschirmen entfällt er dort, wo kein Platz ist.
+
 ## ekg-kern 0.35.1
 - „Ausschnitt für Teaser“: Der Rahmen stimmt jetzt genau mit dem gespeicherten Ausschnitt überein. Auf manchen Bildschirmen fehlte bisher ein Teil am rechten Rand. Bitte schon gewählte Ausschnitte einmal öffnen und den Rahmen neu setzen.
 - Die Vorschau zeigt jetzt die Formate, die unter „Aktuelles“ wirklich vorkommen.
