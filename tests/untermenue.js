@@ -3,13 +3,16 @@
 const { chromium } = require('playwright');
 const basis = process.env.EKG_URL || 'http://localhost:8080';
 const mitLeiste = ['/aktuelles/2026/krippenspiel-wer-spielt-mit/'];   // dazu kommt der erste Termin aus dem Kalender
-const ohneLeiste = ['/gottesdienste/', '/gemeindeleben/musik/', '/lebensfeste/', '/ueber-uns/kirchengemeinderat/'];
+const ohneLeiste = ['/gottesdienste/', '/gemeindeleben/musik/', '/lebensfeste/', '/ueber-uns/kirchengemeinderat/', '/jahreslosung/', '/gemeindebrief/'];   // dazu kommt die erste Ausgabe des Gemeindebriefs
 (async () => {
   const b = await chromium.launch(), p = await b.newPage(); let fehler = 0;
   const melde = (gut, text) => { if (!gut) fehler++; console.log(gut ? 'ok  ' : 'FEHLER', text); };
   await p.goto(basis + '/termine/', { waitUntil: 'load' });
   const termin = await p.evaluate(() => [...document.querySelectorAll('main a')].map(a => new URL(a.href).pathname).find(x => /^\/termine\/[^/]+\/$/.test(x)));
   termin ? mitLeiste.push(termin) : melde(false, 'kein Termin im Kalender');
+  await p.goto(basis + '/gemeindebrief/', { waitUntil: 'load' });
+  const ausgabe = await p.evaluate(() => [...document.querySelectorAll('main a')].map(a => new URL(a.href).pathname).find(x => /^\/gemeindebrief\/[^/]+\/$/.test(x)));
+  ausgabe ? ohneLeiste.push(ausgabe) : console.log('übersprungen: keine Ausgabe des Gemeindebriefs vorhanden (legt gemeindebrief.js an)');
   for (const breite of [901, 1024, 1081, 1280, 1440, 1920]) {
     await p.setViewportSize({ width: breite, height: 900 });
     for (const s of [...mitLeiste, ...ohneLeiste]) {

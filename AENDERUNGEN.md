@@ -8,6 +8,17 @@ Neueste Fassung je Paket zuerst. Die Überschrift muss genau „## paket version
 ## ekg-gemeindebrief 1.2.2
 - Steht im Heft ein Foto mit Namen neben dem Text, rutscht der Name beim Auslesen nicht mehr mitten in einen Satz. Er steht jetzt als eigener Absatz am Ende, und die Absätze bleiben erhalten. Schon veröffentlichte Ausgaben ändern sich dadurch nicht.
 
+## ekg-kern 0.34.0
+- Datum und Uhrzeit stehen in der Verwaltung und im Editor jetzt überall in deutscher Schreibweise: 24.12.2026 und 18:30. Bisher zeigte ein englisch eingestellter Browser 12/24/2026 und 06:30 PM.
+- Das gilt für alle Felder, zum Beispiel bei Terminen, Nachrichten, Startseiten-Boxen, Anmeldungen, Öffnungszeiten, Newsletter, Gemeindebrief und Social Media. Der Kalender zum Aufklappen ist ebenfalls deutsch, Sie können das Datum auch eintippen.
+- Schon eingetragene Daten bleiben unverändert.
+
+## ekg-kirchenfenster 0.19.4
+- Der Streifen „Wir suchen Verstärkung“ auf der Startseite hat jetzt das kräftigere Orange der Termine und hebt sich besser von den Nachrichten ab.
+
+## ekg-kirchenfenster 0.19.3
+- Beim Gemeindebrief stehen rechts im Kopf jetzt auch die anderen Seiten aus „Termine & Aktuelles“, in der Übersicht und bei jeder Ausgabe. Der Menüpunkt „Termine & Aktuelles“ ist dort jetzt ebenfalls hervorgehoben.
+
 ## ekg-newsletter 1.0.3
 - Beim Planen des Versands wählen Sie die Uhrzeit jetzt immer im 24-Stunden-Format. Vorher zeigte ein englisch eingestellter Browser „AM“ und „PM“ an.
 
