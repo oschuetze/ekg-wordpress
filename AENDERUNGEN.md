@@ -2,6 +2,9 @@
 
 Neueste Fassung je Paket zuerst. Die Überschrift muss genau „## paket version“ lauten, die Punkte erscheinen in WordPress unter „Details der Version ansehen“ und in der Veröffentlichung auf GitHub.
 
+## ekg-newsletter 1.0.2
+- Beim Bestätigen steht jetzt „Möchten Sie den Newsletter „…“ per E-Mail bekommen?“. Vorher fehlte das Wort „Newsletter“ vor dem Namen. Dasselbe gilt beim Abbestellen und in den Mails.
+
 ## ekg-kirchenfenster 0.19.1
 - Die Passwortabfrage geschützter Seiten passt jetzt zur Website: ein ruhiger Kasten mit Eingabefeld und farbigem Knopf „Inhalt anzeigen“. Bei einem falschen Passwort steht ein klarer Hinweis direkt am Feld.
 

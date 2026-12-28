@@ -101,7 +101,7 @@ function ekg_nl_inhalt( string $inhalt ): string {
 function ekg_nl_mail_html( string $koerper, string $betreff, string $liste, string $token = '' ): string {
 	$l    = ekg_nl_listen()[ $liste ] ?? ekg_nl_vorgabe();
 	$a    = static fn( string $url, string $text ): string => '<a href="' . esc_url( $url ) . '" style="color:#ffffff;">' . $text . '</a>';
-	$fuss = $a( home_url( '/impressum/' ), 'Impressum' ) . '<br><br>Sie bekommen diese Mail, weil Sie „' . esc_html( $l['name'] ) . '“ abonniert haben.<br>' . $a( $token ? ekg_nl_link( 'abmelden', $token ) : home_url( '/' ), 'Newsletter abbestellen' );
+	$fuss = $a( home_url( '/impressum/' ), 'Impressum' ) . '<br><br>Sie bekommen diese Mail, weil Sie den Newsletter „' . esc_html( $l['name'] ) . '“ abonniert haben.<br>' . $a( $token ? ekg_nl_link( 'abmelden', $token ) : home_url( '/' ), 'Newsletter abbestellen' );
 	return ekg_mail_rahmen( $koerper, $betreff, $fuss );
 }
 
@@ -136,10 +136,10 @@ function ekg_nl_senden( string $liste, string $an, string $betreff, string $text
 
 function ekg_nl_mail_bestaetigen( object $abo ): bool {
 	$name = ekg_nl_listen()[ $abo->liste ]['name'] ?? 'Newsletter';
-	return ekg_nl_senden( $abo->liste, $abo->d['mail'], 'Bitte bestätigen: ' . $name, "Guten Tag,\n\nfür diese Adresse wurde „{$name}“ bestellt. Bitte bestätigen Sie das über diesen Link, erst dann bekommen Sie den Newsletter:\n\n" . ekg_nl_link( 'bestaetigen', $abo->d['token'] ) . "\n\nDer Link gilt " . EKG_NL_FRIST_TAGE . ' Tage. Waren Sie das nicht? Dann brauchen Sie nichts zu tun, Ihre Adresse wird von selbst gelöscht.' );
+	return ekg_nl_senden( $abo->liste, $abo->d['mail'], 'Bitte bestätigen: ' . $name, "Guten Tag,\n\nfür diese Adresse wurde der Newsletter „{$name}“ bestellt. Bitte bestätigen Sie das über diesen Link, erst dann bekommen Sie ihn:\n\n" . ekg_nl_link( 'bestaetigen', $abo->d['token'] ) . "\n\nDer Link gilt " . EKG_NL_FRIST_TAGE . ' Tage. Waren Sie das nicht? Dann brauchen Sie nichts zu tun, Ihre Adresse wird von selbst gelöscht.' );
 }
 
 function ekg_nl_mail_schon_da( object $abo ): bool {
 	$name = ekg_nl_listen()[ $abo->liste ]['name'] ?? 'Newsletter';
-	return ekg_nl_senden( $abo->liste, $abo->d['mail'], 'Sie bekommen „' . $name . '“ schon', "Guten Tag,\n\ngerade wurde „{$name}“ für diese Adresse bestellt. Sie stehen schon auf der Liste und brauchen nichts weiter zu tun.\n\nMöchten Sie den Newsletter abbestellen?\n" . ekg_nl_link( 'abmelden', $abo->d['token'] ) );
+	return ekg_nl_senden( $abo->liste, $abo->d['mail'], 'Sie bekommen den Newsletter „' . $name . '“ schon', "Guten Tag,\n\ngerade wurde der Newsletter „{$name}“ für diese Adresse bestellt. Sie stehen schon auf der Liste und brauchen nichts weiter zu tun.\n\nMöchten Sie ihn abbestellen?\n" . ekg_nl_link( 'abmelden', $abo->d['token'] ) );
 }
