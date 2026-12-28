@@ -2,6 +2,9 @@
 
 Neueste Fassung je Paket zuerst. Die Überschrift muss genau „## paket version“ lauten, die Punkte erscheinen in WordPress unter „Details der Version ansehen“ und in der Veröffentlichung auf GitHub.
 
+## ekg-kirchenfenster 0.18.1
+- Die Passwortabfrage geschützter Seiten passt jetzt zur Website: ein ruhiger Kasten mit Eingabefeld und farbigem Knopf „Inhalt anzeigen“. Bei einem falschen Passwort steht ein klarer Hinweis direkt am Feld.
+
 ## ekg-claude 1.1.0
 - Claude kann jetzt auch Startseiten-Boxen lesen, anlegen und überarbeiten, mit Zeitraum, Knopf und den Gottesdiensten aus dem Kalender. Dafür ist „EKG Kern“ ab 0.33.0 nötig.
 - Wie bei allem anderen wartet jeder Vorschlag unter „Zur Freigabe“. Boxen gehören zur Kirchengemeinde, nur wer dafür zuständig ist, kann sie über Claude bearbeiten.
