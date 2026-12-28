@@ -4,6 +4,7 @@ const { chromium } = require('playwright'); const fs = require('fs');
 const basis = process.env.EKG_URL || 'http://localhost:8080', bilder = process.argv[2]; if (bilder) fs.mkdirSync(bilder, { recursive: true });
 let f = 0; const ok = (g, w, i) => { if (!g) f++; console.log(g ? 'ok' : 'FEHLER', w, g ? '' : JSON.stringify(i) ?? ''); };
 const tag = (t) => new Date(Date.now() + t * 864e5).toLocaleDateString('sv-SE', { timeZone: 'Europe/Berlin' });
+const deutsch = (t) => t.split('-').reverse().join('.');
 (async () => {
   const b = await chromium.launch(), p = await (await b.newContext({ viewport: { width: 1440, height: 1100 }, deviceScaleFactor: bilder ? 2 : 1 })).newPage(), gast = await (await b.newContext({ reducedMotion: 'reduce', deviceScaleFactor: bilder ? 2 : 1 })).newPage();
   p.on('pageerror', (e) => ok(false, 'JavaScript', e.message)); gast.on('pageerror', (e) => ok(false, 'JavaScript Website', e.message));
@@ -18,10 +19,10 @@ const tag = (t) => new Date(Date.now() + t * 864e5).toLocaleDateString('sv-SE', 
   let r = await sichern({ status: 'publish' }); if (r.id) weg.push(r.id); ok(!r.gut && /Zeigen bis/.test(r.hinweis), 'ohne „Zeigen bis“ kommt eine klare Meldung', r);
   await p.evaluate(() => wp.data.dispatch('core/editor').editPost({ status: 'draft' }));
   if (!await p.getByRole('button', { name: 'Zeigen auf der Startseite', exact: true }).count()) await p.evaluate(() => wp.data.dispatch('core/interface').enableComplementaryArea('core', 'edit-post/document'));
-  await auf('Zeigen auf der Startseite'); await p.getByLabel('Zeigen von').fill(tag(2)); await p.getByLabel('Zeigen bis').fill(tag(9));
+  await auf('Zeigen auf der Startseite'); await p.getByLabel('Zeigen von', { exact: true }).fill(deutsch(tag(2))); await p.getByLabel('Zeigen bis', { exact: true }).fill(deutsch(tag(9)));
   await auf('Knopf'); await p.getByLabel('Text des Knopfs').fill('Zur Anmeldung'); await p.getByLabel('Ziel des Knopfs').fill('gebet');
   const vorschlag = p.locator('.block-editor-url-input__suggestion').first(); await vorschlag.waitFor({ timeout: 15000 }).then(() => vorschlag.click(), () => ok(false, 'Vorschläge für das Ziel'));
-  await auf('Gottesdienste aus dem Kalender'); await p.getByLabel('Erster Tag').fill(tag(0)); await p.getByLabel('Letzter Tag').fill(tag(21));
+  await auf('Gottesdienste aus dem Kalender'); await p.getByLabel('Erster Tag', { exact: true }).fill(deutsch(tag(0))); await p.getByLabel('Letzter Tag', { exact: true }).fill(deutsch(tag(21)));
   ok(await p.locator('.ekg-box-ziel').first().evaluate((e) => { const l = e.closest('.interface-complementary-area'); return l.scrollWidth <= l.clientWidth && e.getBoundingClientRect().width > 150; }), 'das Zielfeld passt in die Seitenleiste');
   if (bilder) await p.screenshot({ path: `${bilder}/editor.png` });
   r = await sichern(); ok(r.gut && 'draft' === r.status && r.meta.ekg_box_bis === tag(9) && /^http/.test(r.meta.ekg_box_ziel), 'Entwurf gespeichert, Ziel aus der Suche', r); if (!weg.includes(r.id)) weg.push(r.id);
