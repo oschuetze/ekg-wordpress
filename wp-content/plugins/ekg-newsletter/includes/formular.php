@@ -119,7 +119,7 @@ add_action( 'init', static function (): void {
  */
 function ekg_nl_linkseite( string $was, string $token, bool $abgeschickt ): array {
 	$abo    = ekg_nl_abo_nach_token( $token );
-	$name   = $abo ? '„' . ( ekg_nl_listen()[ $abo->liste ]['name'] ?? 'Newsletter' ) . '“' : '';
+	$name   = $abo ? 'den Newsletter „' . ( ekg_nl_listen()[ $abo->liste ]['name'] ?? 'Newsletter' ) . '“' : '';
 	$knopf  = static fn( string $text ): string => '<form method="post" action="' . esc_url( ekg_nl_link( $was, $token ) ) . '"><p class="knopf" style="margin-top:1rem"><button class="btn" type="submit">' . $text . '</button></p></form>';
 	$melden = static fn( string $art, string $text ): string => '<p class="hinweis ' . $art . '" role="' . ( 'gut' === $art ? 'status' : 'alert' ) . '">' . $text . '</p>';
 	if ( 'abmelden' === $was ) {
