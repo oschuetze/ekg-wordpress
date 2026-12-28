@@ -2,6 +2,9 @@
 
 Neueste Fassung je Paket zuerst. Die Überschrift muss genau „## paket version“ lauten, die Punkte erscheinen in WordPress unter „Details der Version ansehen“ und in der Veröffentlichung auf GitHub.
 
+## ekg-newsletter 1.0.3
+- Beim Planen des Versands wählen Sie die Uhrzeit jetzt immer im 24-Stunden-Format. Vorher zeigte ein englisch eingestellter Browser „AM“ und „PM“ an.
+
 ## ekg-kirchenfenster 0.19.2
 - Der Text in der Startseiten-Box nutzt die Breite der Box und bricht nicht mehr schon nach etwa zwei Dritteln um.
 
