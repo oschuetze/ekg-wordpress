@@ -100,6 +100,24 @@ function ekg_nl_seite(): void {
 	echo '</div>';
 }
 
+/** Tag und Uhrzeit für den geplanten Versand. Die Uhrzeit steht in Auswahllisten, weil ein Zeitfeld des Browsers je nach dessen Sprache AM/PM zeigt. */
+function ekg_nl_zeitfeld( int $zeit ): string {
+	$auswahl = static function ( string $name, string $text, array $werte, string $aktuell ): string {
+		$html = '<select id="nl-' . $name . '" name="' . $name . '" aria-label="' . $text . '">';
+		foreach ( $werte as $w ) {
+			$html .= '<option' . selected( $w, $aktuell, false ) . '>' . $w . '</option>';
+		}
+		return $html . '</select>';
+	};
+	$zwei    = static fn( int $z ): string => sprintf( '%02d', $z );
+	$minute  = $zeit ? wp_date( 'i', $zeit ) : '00';
+	// Früher geplante Ausgaben können eine Minute außerhalb der Fünferschritte haben, sie bleibt erhalten.
+	$minuten = array_unique( array_merge( array_map( $zwei, range( 0, 55, 5 ) ), array( $minute ) ) );
+	sort( $minuten, SORT_STRING );
+	return '<label for="nl-tag">Oder später, am</label> <input type="date" id="nl-tag" name="tag" required min="' . esc_attr( wp_date( 'Y-m-d' ) ) . '" value="' . esc_attr( $zeit ? wp_date( 'Y-m-d', $zeit ) : '' ) . '"> um '
+		. $auswahl( 'stunde', 'Stunde', array_map( $zwei, range( 0, 23 ) ), $zeit ? wp_date( 'H', $zeit ) : '09' ) . ' : ' . $auswahl( 'minute', 'Minute', $minuten, $minute ) . ' Uhr';
+}
+
 function ekg_nl_versand_seite( int $id ): void {
 	$liste = ekg_nl_liste_von( $id );
 	if ( 'ekg_ausgabe' !== get_post_type( $id ) || 'private' !== get_post_status( $id ) || ! ekg_nl_darf( $liste ) ) {
@@ -127,7 +145,7 @@ function ekg_nl_versand_seite( int $id ): void {
 		if ( ! $fehlt ) {
 			$frage = 'Jetzt an ' . $zahl . ' ' . ( 1 === $zahl ? 'Person' : 'Personen' ) . ' verschicken? Das lässt sich nicht zurückholen.';
 			echo ekg_nl_form( 'senden', array( 'ausgabe' => $id ), ' data-frage="' . esc_attr( $frage ) . '"' ) . '<p><button class="button button-primary">Jetzt an ' . (int) $zahl . ' ' . ( 1 === $zahl ? 'Person' : 'Personen' ) . ' verschicken</button></p></form>';
-			echo ekg_nl_form( 'planen', array( 'ausgabe' => $id ) ) . '<p><label for="nl-zeit">Oder später, am</label> <input type="datetime-local" id="nl-zeit" name="zeit" required min="' . esc_attr( wp_date( 'Y-m-d\TH:i' ) ) . '" value="' . esc_attr( 'geplant' === $s['stand'] ? wp_date( 'Y-m-d\TH:i', $s['zeit'] ) : '' ) . '"> <button class="button">' . ( 'geplant' === $s['stand'] ? 'Zeitpunkt ändern' : 'Versand planen' ) . '</button></p><p class="description">Ein geplanter Versand beginnt beim ersten Aufruf der Website oder des Cronjobs nach diesem Zeitpunkt. Das kann später sein als eingestellt, wenn gerade niemand die Website besucht.</p></form>';
+			echo ekg_nl_form( 'planen', array( 'ausgabe' => $id ) ) . '<p>' . ekg_nl_zeitfeld( 'geplant' === $s['stand'] ? $s['zeit'] : 0 ) . ' <button class="button">' . ( 'geplant' === $s['stand'] ? 'Zeitpunkt ändern' : 'Versand planen' ) . '</button></p><p class="description">Ein geplanter Versand beginnt beim ersten Aufruf der Website oder des Cronjobs nach diesem Zeitpunkt. Das kann später sein als eingestellt, wenn gerade niemand die Website besucht.</p></form>';
 		}
 	} elseif ( 'laeuft' === $s['stand'] ) {
 		$z    = ekg_nl_zahlen( $id );
@@ -240,7 +258,8 @@ add_action( 'admin_post_ekg_nl_paket', static function (): void {
 
 add_action( 'admin_post_ekg_nl_planen', static function (): void {
 	$id   = ekg_nl_aktion( 'planen' );
-	$zeit = date_create_immutable_from_format( '!Y-m-d\TH:i', is_string( $_POST['zeit'] ?? null ) ? $_POST['zeit'] : '', wp_timezone() );
+	$teil = static fn( string $name ): string => is_string( $_POST[ $name ] ?? null ) ? $_POST[ $name ] : '';
+	$zeit = date_create_immutable_from_format( '!Y-m-d H:i', $teil( 'tag' ) . ' ' . $teil( 'stunde' ) . ':' . $teil( 'minute' ), wp_timezone() );
 	if ( ! $zeit || $zeit->getTimestamp() <= time() ) {
 		ekg_nl_zurueck( $id, 'nl_zeit_fehler' );
 	}
