@@ -2,6 +2,9 @@
 
 Neueste Fassung je Paket zuerst. Die Überschrift muss genau „## paket version“ lauten, die Punkte erscheinen in WordPress unter „Details der Version ansehen“ und in der Veröffentlichung auf GitHub.
 
+## ekg-kirchenfenster 0.19.4
+- Der Streifen „Wir suchen Verstärkung“ auf der Startseite hat jetzt das kräftigere Orange der Termine und hebt sich besser von den Nachrichten ab.
+
 ## ekg-kirchenfenster 0.19.3
 - Beim Gemeindebrief stehen rechts im Kopf jetzt auch die anderen Seiten aus „Termine & Aktuelles“, in der Übersicht und bei jeder Ausgabe. Der Menüpunkt „Termine & Aktuelles“ ist dort jetzt ebenfalls hervorgehoben.
 
