@@ -7,6 +7,9 @@ Neueste Fassung je Paket zuerst. Die Überschrift muss genau „## paket version
 - Das gilt für alle Felder, zum Beispiel bei Terminen, Nachrichten, Startseiten-Boxen, Anmeldungen, Öffnungszeiten, Newsletter, Gemeindebrief und Social Media. Der Kalender zum Aufklappen ist ebenfalls deutsch, Sie können das Datum auch eintippen.
 - Schon eingetragene Daten bleiben unverändert.
 
+## ekg-kirchenfenster 0.19.3
+- Beim Gemeindebrief stehen rechts im Kopf jetzt auch die anderen Seiten aus „Termine & Aktuelles“, in der Übersicht und bei jeder Ausgabe. Der Menüpunkt „Termine & Aktuelles“ ist dort jetzt ebenfalls hervorgehoben.
+
 ## ekg-newsletter 1.0.3
 - Beim Planen des Versands wählen Sie die Uhrzeit jetzt immer im 24-Stunden-Format. Vorher zeigte ein englisch eingestellter Browser „AM“ und „PM“ an.
 
