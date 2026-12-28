@@ -45,9 +45,65 @@ Gut zu wissen:
 - Liegt Wichtiges weit auseinander, hilft kein Punkt. Wählen Sie dann für diesen Kanal ein eigenes Bild.
 - Plakate mit viel Schrift werden fast immer angeschnitten. Nehmen Sie lieber ein Foto, Titel und Datum setzt die Website bei Instagram selbst ins Bild.
 
-**Welches Bild?** Vorgeschlagen ist das Beitragsbild. **Anderes Bild als das Beitragsbild** ändert es für alle Kanäle. In jedem Kanal gibt es außerdem **Bild aus der Mediathek**, bei Instagram „Hintergrund aus der Mediathek“, nur für diesen Kanal. Ist Canva eingerichtet, lässt sich das Bild dort gestalten und zurückholen.
+**Welches Bild?** Vorgeschlagen ist das Beitragsbild. **Anderes Bild als das Beitragsbild** ändert es für alle Kanäle. In jedem Kanal gibt es außerdem **Bild aus der Mediathek**, bei Instagram „Hintergrund aus der Mediathek“, nur für diesen Kanal. Ist Canva eingerichtet, können Sie das Bild auch [in Canva gestalten](#bild-in-canva-gestalten).
 
 **Fotos von Personen:** Die Einwilligung muss ausdrücklich auch Social Media umfassen, nicht nur die Website. Das gilt besonders bei Kindern.
+
+## Bild in Canva gestalten
+
+Aus der Leiste **Auf Social Media teilen** heraus öffnen Sie Canva, gestalten das Bild und holen es fertig zurück. Herunterladen und Hochladen entfallen. Das geht nur für die Bilder der drei Kanäle. Für Beitragsbilder und Bilder im Text gibt es einen [eigenen Weg](#canva-bild-für-die-website).
+
+**Voraussetzungen:** Die Administration hat Canva eingerichtet, sonst fehlen die Canva-Knöpfe. Außerdem verbinden Sie einmal Ihr eigenes Canva-Konto. Das kann nur, wer veröffentlichen darf, also die Freigabe. Die Redaktion bekommt sonst „Keine Berechtigung“ und nimmt den Weg über die Mediathek.
+
+### Einmalig: Canva verbinden
+
+1. Inhalt **speichern**, denn die Seite wird gleich verlassen.
+2. In der Leiste einen Kanal aufklappen, zum Beispiel **Facebook**, und **Canva verbinden** anklicken.
+3. Bei Canva anmelden und den Zugriff erlauben. Danach sind Sie wieder im Editor.
+
+### Gestalten und zurückholen
+
+1. Oben in der Leiste das **Bild** wählen und den wichtigsten Bildbereich setzen. Dieser Zuschnitt ist in Canva Ihr Startbild.
+2. Inhalt **speichern**.
+3. Den Kanal aufklappen. Bei Instagram zuerst das Format wählen, Hochformat oder Quadrat.
+4. **In Canva gestalten** anklicken, bei Instagram heißt der Knopf **Hintergrund in Canva gestalten**. Canva öffnet sich in einem neuen Tab, das Design hat schon die richtige Größe.
+5. In Canva gestalten. Benutzen Sie nur **eine Seite**, weitere Seiten werden nicht übernommen.
+6. Oben in Canva auf den Knopf zurück zur Website klicken. Der Editor öffnet sich in diesem Tab und holt das Bild. Das kann bis zu einer Minute dauern.
+7. Steht oben „Bild aus Canva übernommen“, noch einmal **speichern**. Den alten Tab mit dem Editor schließen, damit Sie dort nicht aus Versehen einen älteren Stand speichern.
+8. Bei Instagram: Steht der Text schon im Canva-Bild, **Titel, Datum und Ort ins Bild setzen** ausschalten. Sonst steht er doppelt da.
+
+Fehlt der Knopf in Canva, wechseln Sie zurück in den Tab mit dem Editor und klicken dort **Aus Canva übernehmen**.
+
+### Später ändern
+
+| Knopf | Was passiert |
+| --- | --- |
+| **In Canva weiterbearbeiten** | Öffnet dasselbe Design noch einmal. Nach 30 Tagen beginnt dort ein neues. |
+| **Aus Canva übernehmen** | Holt den aktuellen Stand. Das vorige Canva-Bild dieses Kanals wird dabei aus der Mediathek **gelöscht**. |
+| **Neues Canva-Design** | Fängt mit dem Startbild von vorn an. |
+| **Wieder das gemeinsame Bild nehmen**, bei Instagram **Eigenen Hintergrund entfernen** | Der Kanal nimmt wieder das Bild des Beitrags. |
+
+Jedes Design gehört der Person, die es angelegt hat. Andere können es nicht weiterbearbeiten.
+
+### Canva-Bild für die Website
+
+Für das Beitragsbild oder ein Bild im Text gibt es keinen Canva-Knopf. So geht es:
+
+1. In Canva gestalten und das Bild als **JPG** oder **PNG** herunterladen.
+2. Im Editor beim Beitragsbild oder im Bild-Block hochladen.
+3. **Copyright** eintragen, zum Beispiel „Canva“, dazu den Alternativtext.
+4. Bei Plakaten **Nicht beschneiden** ankreuzen. Datum und Ort gehören zusätzlich in den Text oder den Termin.
+
+Nehmen Sie dafür nicht das Bild, das die Leiste für einen Kanal geholt hat. Es verschwindet auch von der Website, sobald jemand den Kanal neu aus Canva übernimmt.
+
+### Wenn etwas nicht klappt
+
+| Meldung oder Problem | Lösung |
+| --- | --- |
+| Es gibt keine Canva-Knöpfe | Canva ist noch nicht eingerichtet, bitte die Administration fragen. |
+| „Canva-Verbindung abgelaufen“ | Seite neu laden und **Canva verbinden** anklicken. |
+| „Canva antwortet nicht rechtzeitig“ | Kurz warten, dann noch einmal auf den Knopf klicken. |
+| Das Bild lässt sich nicht übernehmen | Vielleicht enthält das Design kostenpflichtige Elemente. Ersetzen Sie sie in Canva. |
 
 ## Die unterschiedlichen Texte
 
