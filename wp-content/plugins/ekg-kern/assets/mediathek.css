@@ -12,3 +12,12 @@
 .ekg-verwendung-rest summary { cursor: pointer; color: #2271b1; padding: 2px 0 8px; }
 .compat-item .ekg-verwendung-keine { margin: 0; padding-top: 6px; }
 .column-ekg_verwendung { width: 20%; }
+/* „Bildbeschriftung“ passt nicht in die 80 Pixel, die WordPress im Auswahlfenster vorsieht: Das „g“ rutschte in die nächste Zeile. */
+.media-modal .media-sidebar .setting .name { max-width: none; }
+@media only screen and (min-width: 901px) {
+	.media-modal :is( .media-sidebar, .attachment-details ) .setting .name { box-sizing: border-box; min-width: max( 30%, 104px ); margin-right: 8px; }
+	.media-modal :is( .media-sidebar, .attachment-details ) .setting :is( input:not( [type="checkbox"], [type="radio"] ), textarea, .value ),
+	.media-modal .attachment-details .setting + .description { width: min( 65%, 100% - 116px ); }
+	.media-modal .media-sidebar .setting select { max-width: min( 65%, 100% - 116px ); }
+	.media-modal :is( .media-sidebar, .attachment-details ) .copy-to-clipboard-container { margin-left: calc( max( 35%, 116px ) - 1px ); }
+}
