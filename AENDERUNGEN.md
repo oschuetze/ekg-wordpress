@@ -8,6 +8,9 @@ Neueste Fassung je Paket zuerst. Die Überschrift muss genau „## paket version
 ## ekg-gemeindebrief 1.2.2
 - Steht im Heft ein Foto mit Namen neben dem Text, rutscht der Name beim Auslesen nicht mehr mitten in einen Satz. Er steht jetzt als eigener Absatz am Ende, und die Absätze bleiben erhalten. Schon veröffentlichte Ausgaben ändern sich dadurch nicht.
 
+## ekg-kern 0.34.1
+- Beim Anlegen eines neuen Benutzers lässt sich jetzt gleich ankreuzen, für welche Bereiche die Person zuständig ist. Vorher ging das erst danach im Profil.
+
 ## ekg-kern 0.34.0
 - Datum und Uhrzeit stehen in der Verwaltung und im Editor jetzt überall in deutscher Schreibweise: 24.12.2026 und 18:30. Bisher zeigte ein englisch eingestellter Browser 12/24/2026 und 06:30 PM.
 - Das gilt für alle Felder, zum Beispiel bei Terminen, Nachrichten, Startseiten-Boxen, Anmeldungen, Öffnungszeiten, Newsletter, Gemeindebrief und Social Media. Der Kalender zum Aufklappen ist ebenfalls deutsch, Sie können das Datum auch eintippen.
