@@ -9,7 +9,7 @@ Erscheint eine Predigt bei YouTube, kann die Website daraus eine kurze Zusammenf
 
 ## Sie haben gepredigt und eine Mail bekommen
 
-Öffnen Sie **Prüfen und freigeben**. Eine Anmeldung ist nicht nötig, der Link gilt 60 Tage.
+Öffnen Sie **Prüfen und freigeben**. Eine Anmeldung ist nicht nötig, der Link gilt 60 Tage. Ein zweiter Link in der Mail führt zum Video auf der Website.
 
 - **Zusammenfassung:** Lesen Sie genau. Untertitel enthalten Hörfehler, und KI kann etwas falsch verstehen. Achten Sie auf Namen, Bibelstellen und darauf, ob es Ihre Aussage trifft.
 - **Hauptpunkte:** Sie stehen im Bild. Leere Zeilen fallen weg.

@@ -82,6 +82,9 @@ $m = end( $mails ); $ok( 1 === count( $mails ) && array( 'kim@example.org' ) ===
 preg_match( '~predigt-pruefen=(\d+-[a-f0-9]{40})~', $m['message'], $t ); $schl = $t[1] ?? '';
 $ok( $schl && ! str_contains( wp_json_encode( get_post_meta( $a ) ), explode( '-', $schl )[1] ), 'Schlüssel steht nur in der Mail, nicht in der Datenbank' );
 $ok( str_contains( $m['message'], 'Warten lernen' ) && str_contains( $m['message'], 'wie ein Gärtner' ), 'Mail enthält Punkte und Zusammenfassung' );
+$ok( str_contains( $m['message'], esc_url( ekg_video_adresse( $a ) ) ) && ! str_contains( $m['message'], 'youtube.com' ), 'Mail verlinkt das Video auf der eigenen Website', ekg_video_adresse( $a ) );
+$ohne = ekg_video_speichern( 'eeeeeeeeeee', array( 'titel' => 'Einzelnes Probevideo', 'zeit' => time() - 60 ) ); delete_post_meta( $ohne, 'ekg_termin' ); $_GET['video'] = 'eeeeeeeeeee'; $liste = do_blocks( '<!-- wp:ekg/videos /-->' ); unset( $_GET['video'] );
+$ok( str_ends_with( ekg_video_adresse( $ohne ), '/predigten/?video=eeeeeeeeeee' ) && 1 === substr_count( $liste, '<article' ) && str_contains( $liste, 'Einzelnes Probevideo' ) && str_contains( $liste, 'Alle Videos zeigen' ), 'ohne Gottesdienst führt der Link zum einzelnen Video', ekg_video_adresse( $ohne ) ); ekg_video_loeschen( $ohne );
 
 /* Vor der Freigabe nichts öffentlich */
 wp_set_current_user( 0 ); $html = static fn( int $id, bool $termin = false ): string => ekg_video_eintrag( get_post( $id ), 'h3', $termin );

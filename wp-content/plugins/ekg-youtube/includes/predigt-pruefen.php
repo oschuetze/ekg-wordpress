@@ -83,7 +83,7 @@ function ekg_predigt_pruefseite( string $wert, bool $senden ): array {
 	}
 	$p     = ekg_predigt( $video );
 	$titel = ekg_video_titel( $video );
-	$kopf  = '<p><strong>' . esc_html( $titel ) . '</strong><br><a href="' . esc_url( 'https://www.youtube.com/watch?v=' . get_post_meta( $video, 'ekg_yt_id', true ) ) . '" target="_blank" rel="noopener noreferrer">Video bei YouTube ansehen</a></p>';
+	$kopf  = '<p><strong>' . esc_html( $titel ) . '</strong><br><a href="' . esc_url( ekg_video_adresse( $video ) ) . '" target="_blank" rel="noopener noreferrer">Video ansehen</a></p>';
 	$fehler = '';
 	if ( $senden && 'wartet' === $p['stand'] ) {
 		$e = wp_unslash( $_POST );   // phpcs:ignore WordPress.Security.NonceVerification -- der geheime Schlüssel im Link ist der Nachweis
@@ -101,8 +101,7 @@ function ekg_predigt_pruefseite( string $wert, bool $senden ): array {
 		$p = $fehler ? $p : ekg_predigt( $video );
 	}
 	if ( 'frei' === $p['stand'] ) {
-		$termin = (int) get_post_meta( $video, 'ekg_termin', true );
-		$ziel   = $termin && 'publish' === get_post_status( $termin ) && 'vorschlag' !== get_post_meta( $video, 'ekg_zuordnung', true ) ? ekg_termin_url( array( 'id' => $termin, 'beginn' => (string) get_post_meta( $video, 'ekg_termin_datum', true ) ) ) : home_url( '/predigten/' );
+		$ziel = ekg_video_adresse( $video );
 		return array( 'Vielen Dank, das ist freigegeben', $kopf . '<p>Die Zusammenfassung ist jetzt online.' . ( $p['social'] ? ' Der Beitrag für Social Media ist vorbereitet, das Team prüft ihn vor dem Teilen.' : '' ) . '</p><p><a class="btn" href="' . esc_url( $ziel ) . '">Auf der Website ansehen</a></p><p>Möchten Sie später noch etwas ändern? Dann wenden Sie sich bitte an das Gemeindebüro.</p>' );
 	}
 	if ( 'abgelehnt' === $p['stand'] ) {
