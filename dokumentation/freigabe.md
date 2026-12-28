@@ -46,6 +46,18 @@ Der Eintrag öffnet die Ansicht **„Was ist neu?“** mit den Spalten „Bisher
 
 Einen ausfallenden Termin nicht löschen, sondern **Abgesagt** ankreuzen. Angemeldete Personen benachrichtigen Sie unter **Anmeldungen** mit **Absage an alle vorbereiten**, sofern Sie dort Zugriff haben.
 
+## Seite mit Passwort schützen
+
+Für Seiten, die nur ein bestimmter Kreis lesen soll, zum Beispiel Mitarbeitende. Das geht auch bei Nachrichten und Terminen.
+
+1. Inhalt im Editor öffnen und rechts auf **Status** klicken.
+2. **Passwortgeschützt** ankreuzen, Passwort eintragen und speichern.
+3. Link und Passwort an den Kreis weitergeben, am besten getrennt.
+
+Alle benutzen dasselbe Passwort, ein eigenes Konto braucht niemand. Verlässt jemand den Kreis, ändern Sie das Passwort. Zum Aufheben das Häkchen wieder entfernen.
+
+**Was nicht geschützt ist:** Der Titel bleibt sichtbar, mit „Geschützt:“ davor. Bilder und PDF-Dateien aus der Mediathek kann jeder öffnen, der ihre direkte Adresse kennt. Vertrauliches wie Adresslisten gehört deshalb nicht auf die Website.
+
 ## Push-Nachricht senden
 
 Push-Nachrichten gehen an alle, die sie eingeschaltet haben. Sie lassen sich **nicht zurückholen**.

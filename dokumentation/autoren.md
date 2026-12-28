@@ -145,4 +145,5 @@ Alle Schritte und Tipps für die Texte stehen unter [Auf Social Media teilen und
 | Warum lässt sich mein Beitrag nicht einreichen? | Meist fehlt bei einem Bild das Copyright. Die Meldung nennt das Bild. |
 | Meine Änderung ist nicht zu sehen. | Sie wartet auf Freigabe. Der Stand steht unter **Zur Freigabe**. |
 | Ich habe etwas Falsches eingereicht. | Öffnen, korrigieren, speichern. Ist es schon online, neu ändern und einreichen. |
+| Kann eine Seite ein Passwort bekommen? | Ja, das stellt die [Freigabe](freigabe.md#seite-mit-passwort-schützen) ein. |
 | Ich kann etwas nicht löschen. | Löschen können Sie nur eigene Entwürfe. Sonst hilft die Freigabe. |

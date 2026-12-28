@@ -2,6 +2,9 @@
 
 Neueste Fassung je Paket zuerst. Die Überschrift muss genau „## paket version“ lauten, die Punkte erscheinen in WordPress unter „Details der Version ansehen“ und in der Veröffentlichung auf GitHub.
 
+## ekg-kirchenfenster 0.19.1
+- Die Passwortabfrage geschützter Seiten passt jetzt zur Website: ein ruhiger Kasten mit Eingabefeld und farbigem Knopf „Inhalt anzeigen“. Bei einem falschen Passwort steht ein klarer Hinweis direkt am Feld.
+
 ## ekg-termine 0.15.0
 - Unter „Was als Nächstes kommt“ richtet sich die Aufteilung nach dem Format der Fotos. Ein einzelnes Querformat-Foto steht am Rechner groß neben zwei Terminen, wie unter „Aktuelles“.
 - Bitte zusammen mit „EKG Kirchenfenster“ 0.19.0 aktualisieren.
