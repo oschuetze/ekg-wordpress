@@ -5,10 +5,14 @@
  */
 defined( 'ABSPATH' ) || exit;
 
+function ekg_claude_notiz_schema(): array {
+	return array( 'type' => 'string', 'minLength' => 3, 'maxLength' => 500, 'description' => 'Kurz für die Person, die freigibt: was und warum, dazu offene Fragen und weitere betroffene Seiten.' );
+}
+
 function ekg_claude_werkzeuge_schreiben(): array {
 	$titel  = array( 'type' => 'string', 'minLength' => 2, 'maxLength' => 200, 'description' => 'Titel ohne HTML' );
 	$auszug = array( 'type' => 'string', 'maxLength' => 400, 'description' => 'Ein bis zwei Sätze für Kacheln, Listen und Suchmaschinen, ohne HTML' );
-	$notiz  = array( 'type' => 'string', 'minLength' => 3, 'maxLength' => 500, 'description' => 'Kurz für die Person, die freigibt: was und warum, dazu offene Fragen und weitere betroffene Seiten.' );
+	$notiz  = ekg_claude_notiz_schema();
 	$inhalt = 'Einfaches HTML mit p, h2 bis h4, ul, ol, blockquote, table, hr und a, strong, em, br im Text. Der Titel gehört nicht hinein.';
 	$tag    = array( 'type' => 'string', 'pattern' => '^(\d{4}-\d{2}-\d{2})?$' );
 	$box    = array(
@@ -95,7 +99,8 @@ function ekg_claude_startbox_schreiben( int $id, array $meta ): void {
 
 /** Speichert und reicht ein. Unveränderte Teile des Textes bleiben auch dann erhalten, wenn die Person sie selbst nicht schreiben dürfte. */
 function ekg_claude_einreichen( int $id, array $spalten, string $notiz ): void {
-	update_post_meta( $id, '_ekg_claude', wp_slash( array( 'zeit' => time(), 'notiz' => sanitize_textarea_field( $notiz ) ) ) );
+	$dazu = ( (array) get_post_meta( $id, '_ekg_claude', true ) )['dazu'] ?? array();
+	update_post_meta( $id, '_ekg_claude', wp_slash( array_filter( array( 'zeit' => time(), 'notiz' => sanitize_textarea_field( $notiz ), 'dazu' => $dazu ) ) ) );
 	$ergebnis = ekg_ohne_kses( static fn() => wp_update_post( wp_slash( array( 'ID' => $id, 'post_status' => 'pending' ) + $spalten ), true ) );
 	if ( is_wp_error( $ergebnis ) ) {
 		throw new EKG_Claude_Fehler( 'Speichern ging nicht: ' . $ergebnis->get_error_message() );
@@ -264,7 +269,7 @@ add_filter( 'ekg_freigaben', static function ( array $liste ): array {
 	foreach ( $liste as &$e ) {
 		$c = empty( $e['id'] ) ? null : get_post_meta( (int) $e['id'], '_ekg_claude', true );
 		if ( is_array( $c ) ) {
-			$e['hinweis'] = trim( ( $e['hinweis'] ?? '' ) . ' Mit Claude verfasst: ' . $c['notiz'] );
+			$e['hinweis'] = trim( ( $e['hinweis'] ?? '' ) . ( empty( $c['notiz'] ) ? '' : ' Mit Claude verfasst: ' . $c['notiz'] ) . ( empty( $c['dazu'] ) ? '' : ' Von Claude vorbereitet, noch nicht eingeschaltet: ' . implode( ', ', $c['dazu'] ) . '.' ) );
 		}
 	}
 	return $liste;

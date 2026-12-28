@@ -2,6 +2,13 @@
 
 Neueste Fassung je Paket zuerst. Die Überschrift muss genau „## paket version“ lauten, die Punkte erscheinen in WordPress unter „Details der Version ansehen“ und in der Veröffentlichung auf GitHub.
 
+## ekg-claude 1.4.0
+- Claude kann jetzt Bilder in der Mediathek finden und neue Angaben dafür vorschlagen: Copyright, Copyright-Link, Alternativtext, Titel, Beschriftung und „Nicht beschneiden“, auch für viele Bilder auf einmal.
+- Claude kann Vorlagen für Anmeldungen entwerfen und Termine mit einer Vorlage verknüpfen. Freischalten müssen Sie das Formular selbst.
+- Claude kann Push-Nachrichten und die Texte für Facebook, Instagram und Google vorbereiten. Senden, Teilen und Planen bleiben bei Ihnen.
+- Diese Vorschläge stehen unter „Zur Freigabe“ mit einer Prüfseite „Bisher“ und „Neu“. Dort geben Sie frei oder verwerfen.
+- Bei Anmeldungen sieht Claude nur die Anzahl, nie Namen oder Angaben. Freigeben kann Claude weiterhin nichts.
+
 ## ekg-kern 0.35.2
 - „Zur Freigabe“: War „Sichtbar bis“ oder „Hervorheben bis“ leer, stand im Vergleich das heutige Datum. Jetzt bleibt das Feld dort leer.
 

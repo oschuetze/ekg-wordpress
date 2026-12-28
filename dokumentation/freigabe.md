@@ -113,11 +113,23 @@ Ist das Plugin eingeschaltet, können Sie unter **Gemeinde > Claude** den KI-Ass
 
 Danach schreiben Sie Claude im Gespräch, was Sie brauchen. Zum Beispiel: „Setze die Kategorie Stellenangebot und lass die Anzeige bis 31. März stehen.“ Beispiele stehen auf derselben Seite, dort beenden Sie die Verbindung auch wieder.
 
-Bilder, Anmeldeformulare, Social Media und Push-Nachrichten richten Sie weiter selbst im Editor ein. Neue Kategorien und Räume legt Claude nicht an.
+**Das kann er außerdem vorbereiten:**
+
+| Was | So geht es weiter |
+| --- | --- |
+| Angaben an Bildern, zum Beispiel Copyright oder Alternativtext, auch für viele Bilder auf einmal | Sie geben den Vorschlag frei, dann gilt er. |
+| Vorlagen für Anmeldungen | Nach der Freigabe stehen sie unter **Anmeldungen > Vorlagen**. Konto, Absender, Mailadressen und wer die Liste sieht, tragen Sie dort ein. |
+| Einen Termin mit einer Anmeldevorlage verknüpfen | Nach der Freigabe schalten Sie das Formular unter **Anmeldungen** beim Termin frei. |
+| Überschrift und Text einer Push-Nachricht | Senden Sie im Editor, siehe [Push-Nachricht senden](#push-nachricht-senden). |
+| Texte für Facebook, Instagram und Google | Teilen oder planen Sie im Editor, siehe [Auf Social Media teilen und planen](social-media.md). |
+
+Bei Inhalten, die schon online sind, steht jeder dieser Vorschläge einzeln unter „Zur Freigabe“. Die Prüfseite zeigt „Bisher“ und „Neu“, dort geben Sie frei oder verwerfen. Bei neuen Inhalten stehen die Angaben gleich am Entwurf, und die Liste nennt sie. Von selbst wird nichts freigeschaltet, gesendet oder geteilt.
+
+Neue Bilder, Kategorien und Räume legt Claude nicht an.
 
 **Datenschutz:** Was Sie Claude schreiben und was er auf der Website liest, geht an den Anbieter Anthropic. Geben Sie keine vertraulichen Angaben über Personen ein.
 
-Anmeldungen und Newsletter-Adressen sind für Claude nicht zugänglich. Eine Verbindung endet nach 90 Tagen ohne Nutzung.
+Bei Anmeldungen sieht Claude nur, wie viele Personen angemeldet sind, nicht wer. Newsletter-Adressen sind für ihn nicht zugänglich. Eine Verbindung endet nach 90 Tagen ohne Nutzung.
 
 ## Newsletter
 

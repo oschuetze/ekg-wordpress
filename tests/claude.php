@@ -84,7 +84,7 @@ $ok( 403 === $mcp( 'frei', 'tools/list', array(), array( 'origin' => 'https://ex
 $ok( '2025-06-18' === $mcp( 'frei', 'initialize', array( 'protocolVersion' => '2025-06-18' ) )->get_data()['result']['protocolVersion'] && '2025-11-25' === $mcp( 'frei', 'initialize', array( 'protocolVersion' => '1999-01-01' ) )->get_data()['result']['protocolVersion'], 'ältere Fassungen mit initialize' );
 $ok( 202 === $mcp( 'frei', 'notifications/initialized', array(), array(), null )->get_status(), 'Benachrichtigung' );
 $ok( -32601 === $mcp( 'frei', 'gibt/es/nicht' )->get_data()['error']['code'] && -32602 === $mcp( 'frei', 'tools/call', array( 'name' => 'nichts' ) )->get_data()['error']['code'], 'unbekannte Methoden und Werkzeuge' );
-$ok( 6 === count( $mcp( 'frei', 'tools/list' )->get_data()['result']['tools'] ), 'sechs Werkzeuge' );
+$ok( 13 === count( $mcp( 'frei', 'tools/list' )->get_data()['result']['tools'] ), 'dreizehn Werkzeuge' );
 $form = static function ( $s, string $wo ) use ( &$form ): array { // Claude lehnt ein Werkzeug ab, dessen „required“ keine Liste vorhandener Angaben ist.
 	$s = (array) $s; $e = (array) ( $s['properties'] ?? array() ); $f = array();
 	if ( isset( $s['required'] ) && ( ! is_array( $s['required'] ) || array_diff( $s['required'], array_keys( $e ) ) ) ) { $f[] = $wo; }
@@ -297,7 +297,92 @@ $ok( ! $aend( 'frei', $gid, array( 'heft' => 'drei' ) )[0] && ! $aend( 'frei', $
 $ok( '2/2098' === get_post_meta( $gid, 'ekg_heft', true ) && 'Januar bis März' === get_post_meta( $gid, 'ekg_zeitraum', true ), 'Freigeben übernimmt Heftnummer und Monate' );
 wp_delete_post( $gid, true ); wp_delete_attachment( $pdf, true );
 
-$ok( ! array_filter( $weg, static fn( $i ) => get_post( $i ) && 'publish' === get_post_status( $i ) && get_post_meta( $i, '_ekg_claude', true ) && $i !== $id ), 'nichts davon ist von selbst online gegangen' );
+/* Bilder, Anmeldung, Push und Social Media: alles nur als Vorschlag */
+require_once WP_PLUGIN_DIR . '/ekg-anmeldung/includes/einrichten.php';
+$letzter = static function ( string $art ): ?array { $l = ekg_claude_vorschlaege( $art ); return $l ? end( $l ) : null; };
+$als     = static function ( int $wer, array $v ): string { wp_set_current_user( $wer ); return ekg_claude_darf_uebernehmen( $v ) ? ekg_claude_vorschlag_uebernehmen( $v ) : 'kein Recht'; };
+$bild    = static function ( string $titel, string $c, int $eltern = 0 ): int {
+	$i = wp_insert_attachment( array( 'post_title' => $titel, 'post_mime_type' => 'image/jpeg', 'post_status' => 'inherit', 'post_parent' => $eltern ), sanitize_title( $titel ) . '.jpg' );
+	if ( $c ) { update_post_meta( $i, 'ekg_copyright', $c ); }
+	return $i;
+};
+$b1 = $bild( 'Zupfbild eins', 'Bild: zupfcanva' ); $b2 = $bild( 'Zupfbild zwei', 'Foto: ZupfCanva' ); $b3 = $bild( 'Zupfbild ohne', '' );
+$b4 = $bild( 'Zupfbild geheim', 'Bild: zupfcanva', $p( array( 'post_type' => 'page', 'post_title' => 'Zupf Passwort', 'post_password' => 'x' ) ) );
+$mensch = $p( array( 'post_type' => 'person', 'post_title' => 'Zupf Beispielperson' ) ); $b5 = $bild( 'Zupfbild Person', 'Bild: zupfcanva' ); set_post_thumbnail( $mensch, $b5 );
+ekg_medien_verzeichnis( true );
+$t = $ruf( 'frei', 'bilder_suchen', array( 'copyright' => 'zupfcanva' ) )[1];
+$ok( str_contains( $t, "[$b1]" ) && str_contains( $t, "[$b2]" ) && ! str_contains( $t, "[$b3]" ) && ! str_contains( $t, 'geheim' ) && ! str_contains( $t, 'Zupfbild Person' ) && str_contains( $t, 'Dazu 2,' ), 'Bilder nach Copyright finden, ohne Personen und Passwortgeschütztes', $t );
+$ok( str_contains( $ruf( 'frei', 'bilder_suchen', array( 'suche' => 'zupfbild ohne', 'ohne_copyright' => true ) )[1], "[$b3]" ), 'Bilder ohne Copyright' );
+$bv = static fn( string $wer, array $bilder ): array => $ruf( $wer, 'bilder_aendern', array( 'bilder' => $bilder, 'notiz' => 'Testnotiz Bild' ) );
+$ok( ! $bv( 'frei', array( array( 'id' => $b1, 'copyright' => ' ' ) ) )[0] && ! $bv( 'frei', array( array( 'id' => $b1 ) ) )[0] && ! $bv( 'frei', array( array( 'id' => $b4, 'copyright' => 'x' ) ) )[0] && ! $bv( 'frei', array( array( 'id' => $b5, 'copyright' => 'x' ) ) )[0] && ! $bv( 'frei', array( array( 'id' => $id, 'titel' => 'x' ) ) )[0] && ! $bv( 'frei', array( array( 'id' => $b1, 'copyright_link' => 'javascript:x' ) ) )[0] && ! $letzter( 'bild' ), 'Unsinn und fremde Bilder abgelehnt' );
+$mails = array();
+[ $g, $t ] = $bv( 'frei', array( array( 'id' => $b1, 'copyright' => 'Zupfcanva', 'alternativtext' => 'Eine "Harfe" \\ Laute' ), array( 'id' => $b2, 'copyright' => 'Zupfcanva', 'nicht_beschneiden' => true ) ) );
+$v = $letzter( 'bild' );
+$ok( $g && $v && 2 === count( $v['ziele'] ) && 'Bild: zupfcanva' === get_post_meta( $b1, 'ekg_copyright', true ) && 'pending' === get_post_status( $v['id'] ) && $mails, 'Copyright für zwei Bilder: nur ein Vorschlag', $t );
+[ $g, $t ] = $bv( 'frei', array( array( 'id' => $b2, 'copyright' => 'Zupf Canva' ) ) );
+$n2 = $letzter( 'bild' );
+$ok( $g && array( $b2 ) === array_keys( $n2['ziele'] ) && 'ja' === $n2['ziele'][ $b2 ]['neu']['nicht_beschneiden'] && array( $b1 ) === array_keys( ekg_claude_vorschlag( $v['id'] )['ziele'] ), 'eigener Vorschlag wird je Bild ergänzt', $t );
+$ok( ! $bv( 'admin', array( array( 'id' => $b2, 'copyright' => 'y' ) ) )[0], 'fremder offener Vorschlag sperrt' );
+wp_set_current_user( $frei );
+$l = array_values( array_filter( ekg_freigaben(), static fn( $e ) => $e['id'] === $v['id'] ) );
+$ok( $l && str_contains( $l[0]['hinweis'], 'Testnotiz Bild' ), 'steht unter „Zur Freigabe“', $l );
+$_GET['vorschlag'] = $v['id']; ob_start(); ekg_claude_pruefseite(); $h = ob_get_clean();
+$ok( str_contains( $h, 'Bild: zupfcanva' ) && str_contains( $h, 'Freigeben und übernehmen' ), 'Prüfseite zeigt alt und neu' );
+wp_set_current_user( $red ); ob_start(); ekg_claude_pruefseite(); $h = ob_get_clean();
+$ok( ! str_contains( $h, 'zupfcanva' ) && 'kein Recht' === $als( $red, $v ), 'Redaktion darf nicht freigeben' );
+$ok( '' === $als( $frei, $v ) && '' === $als( $frei, $n2 ) && 'Zupfcanva' === get_post_meta( $b1, 'ekg_copyright', true ) && 'Eine "Harfe" \\ Laute' === get_post_meta( $b1, '_wp_attachment_image_alt', true ) && 'Zupf Canva' === get_post_meta( $b2, 'ekg_copyright', true ) && get_post_meta( $b2, 'ekg_nicht_beschneiden', true ) && ! $letzter( 'bild' ), 'Freigeben übernimmt die Bildangaben' );
+$ok( ! $bv( 'frei', array( array( 'id' => $b1, 'copyright' => 'Zupfcanva' ) ) )[0], 'gleicher Wert: nichts zu ändern' );
+
+$vorher   = get_option( EKG_ANM_VORLAGEN );
+$ein      = array( 'name' => 'Zupf Ausflug', 'plaetze' => 20, 'preis' => '12,50', 'wer' => 'weitere', 'warteliste' => 'begrenzt', 'warteliste_max' => 5, 'fragen' => array( array( 'name' => 'Allergien', 'art' => 'text', 'je' => 'person', 'gesundheit' => true, 'pflicht' => true ), array( 'name' => 'Abfahrt', 'art' => 'auswahl', 'antworten' => array( 'Kirche', 'Bahnhof' ), 'pflicht' => true ) ), 'mails' => array( 'erinnerung' => array( 'betreff' => 'Morgen: {termin}' ) ), 'notiz' => 'Neue Vorlage' );
+$ok( ! $ruf( 'frei', 'anmeldevorlage_anlegen', array( 'preis' => 'viel' ) + $ein )[0] && ! $ruf( 'frei', 'anmeldevorlage_anlegen', array( 'wie' => 'gibt es nicht' ) + $ein )[0] && ! $ruf( 'frei', 'anmeldevorlage_anlegen', array( 'fragen' => array( array( 'name' => 'x', 'art' => 'auswahl' ) ) ) + $ein )[0], 'ungültige Vorlage abgelehnt' );
+$ok( ! $ruf( 'frei', 'anmeldevorlage_anlegen', $ein + array( 'team_mail' => 'x@example.org' ) )[0] && ! $ruf( 'frei', 'anmeldevorlage_anlegen', $ein + array( 'konto' => 'x' ) )[0] && ! $ruf( 'frei', 'anmeldevorlage_anlegen', $ein + array( 'aktiv' => true ) )[0], 'Mailadressen, Konto und Freischalten gibt es nicht' );
+[ $g, $t ] = $ruf( 'frei', 'anmeldevorlage_anlegen', $ein );
+[ $g2 ]    = $ruf( 'frei', 'anmeldevorlage_anlegen', array( 'plaetze' => 22 ) + $ein );
+$v  = $letzter( 'vorlage' ); $e = $v['ziele'][0]['neu']['einstellungen'];
+$ok( $g && $g2 && 1 === count( ekg_claude_vorschlaege( 'vorlage' ) ) && 22 === $e['plaetze'] && 1250 === $e['preis'] && true === $e['frei_zeigen'] && ! $e['felder'][0]['pflicht'] && $e['felder'][0]['gesundheit'] && 'Morgen: {termin}' === $e['mails']['erinnerung']['betreff'] && $vorher === get_option( EKG_ANM_VORLAGEN ), 'Vorlage nur vorgeschlagen, zweiter Versuch ersetzt den ersten', $t );
+$tid = $p( array( 'post_type' => 'veranstaltung', 'post_title' => 'Zupf Ausflugstag' ), array( 'ekg_beginn' => '2097-06-01T10:00' ) ); wp_set_object_terms( $tid, EKG_HAUPTBEREICH, 'bereich' );
+$ae  = static fn( string $wer, array $x ): array => $ruf( $wer, 'anmeldung_einrichten', $x + array( 'notiz' => 'Testnotiz Anmeldung' ) );
+$ok( ! $ae( 'frei', array( 'id' => $seite, 'vorlage' => 'Zupf Ausflug' ) )[0] && ! $ae( 'frei', array( 'id' => $tid, 'vorlage' => 'gibt es nicht' ) )[0] && ! $ae( 'kita', array( 'id' => $tid, 'vorlage' => 'Zupf Ausflug' ) )[0] && ! $ae( 'frei', array( 'id' => $tid, 'vorlage' => 'Zupf Ausflug', 'beginn' => '2097-05-02T10:00', 'ende' => '2097-05-01T10:00' ) )[0], 'falsche Verknüpfung abgelehnt' );
+[ $g, $t ] = $ae( 'frei', array( 'id' => $tid, 'vorlage' => 'zupf ausflug', 'plaetze' => 30, 'beginn' => '2097-04-01T08:00' ) );
+$va = $letzter( 'anmeldung' );
+$ok( $g && $va && null === ekg_anm_konfig( $tid ), 'Verknüpfung wartet, auch mit noch offener Vorlage', $t );
+$ok( '' === $als( $frei, $v ) && ekg_claude_vorlage( 'Zupf Ausflug' ) && ! $ruf( 'frei', 'anmeldevorlage_anlegen', $ein )[0], 'Vorlage freigegeben, derselbe Name geht kein zweites Mal' );
+$ok( '' === $als( $frei, $va ) && ( $k = ekg_anm_konfig( $tid ) ) && false === $k['aktiv'] && 30 === $k['plaetze'] && '2097-04-01T08:00' === $k['beginn'] && array( $frei ) === $k['personen'] && 'aus' === ekg_anm_lage( $tid, $k ), 'nach der Freigabe eingerichtet, aber nicht freigeschaltet', $k ?? null );
+$GLOBALS['wpdb']->insert( ekg_anm_tabelle(), array( 'termin' => $tid, 'status' => 'angemeldet', 'anzahl' => 3, 'daten' => 'Zupfgeheimnis' ) );
+$ok( 1 === (int) $GLOBALS['wpdb']->get_var( 'SELECT COUNT(*) FROM ' . ekg_anm_tabelle() . " WHERE termin = $tid" ), 'Testanmeldung angelegt', $GLOBALS['wpdb']->last_error );
+update_post_meta( $tid, EKG_ANM_META, array( 'team_mail' => 'zupfteam@example.org', 'kontakt' => 'Zupfkontakt' ) + ekg_anm_konfig( $tid ) );
+$t = $ruf( 'frei', 'anmeldungen_ueberblick' )[1] . $lesen( 'frei', $tid )[0];
+$ok( 2 === substr_count( $t, '3 von 30 angemeldet' ) && str_contains( $t, '### Zupf Ausflug' ) && ! str_contains( $t, 'Zupfgeheimnis' ) && ! str_contains( $t, 'zupfteam' ) && ! str_contains( $t, 'Zupfkontakt' ), 'von Anmeldungen nur die Anzahl', $t );
+$ok( ! str_contains( $lesen( 'kita', $tid )[0], 'angemeldet' ) && ! str_contains( $ruf( 'kita', 'anmeldungen_ueberblick' )[1], "[$tid]" ), 'Anzahl nur für Zuständige' );
+$ok( ! $ae( 'frei', array( 'id' => $tid, 'vorlage' => 'Zupf Ausflug' ) )[0], 'laufende Anmeldung bleibt unberührt' );
+$GLOBALS['wpdb']->delete( ekg_anm_tabelle(), array( 'termin' => $tid ) );
+
+$nachrichten = static fn(): int => (int) $GLOBALS['wpdb']->get_var( 'SELECT COUNT(*) FROM ' . ekg_push_tabelle( 'nachrichten' ) );
+$sendungen   = static fn(): int => (int) $GLOBALS['wpdb']->get_var( 'SELECT COUNT(*) FROM ' . EKG_Social_Planung::tabelle() );
+$anfang      = array( $nachrichten(), $sendungen() );
+$push        = static fn( string $wer, array $x ): array => $ruf( $wer, 'push_vorbereiten', $x + array( 'notiz' => 'Testnotiz Push' ) );
+$social      = static fn( string $wer, array $x ): array => $ruf( $wer, 'social_media_vorbereiten', $x + array( 'notiz' => 'Testnotiz Social' ) );
+update_post_meta( $tid, 'ekg_social', wp_slash( '{"bild_id":7,"facebook":{"aktiv":false,"text":""},"google":{"typ":"","button":"CALL"}}' ) );
+$ok( ! $push( 'frei', array( 'id' => $tid ) )[0] && ! $push( 'frei', array( 'id' => $tid, 'text' => str_repeat( 'x', 201 ) ) )[0] && ! $push( 'frei', array( 'id' => $tid, 'an' => true ) )[0] && ! $push( 'kita', array( 'id' => $tid, 'text' => 'x' ) )[0], 'Push: Senden einschalten geht nicht, Länge und Zuständigkeit geprüft' );
+$ok( $push( 'frei', array( 'id' => $tid, 'titel' => 'Zupf "mit"', 'text' => 'Komm \\ mit' ) )[0] && $social( 'frei', array( 'id' => $tid, 'facebook' => "Zeile 1\n\nZeile \"2\" 🎶", 'instagram_bild_titel' => 'Ausflug' ) )[0] && '' === ekg_push_angaben( get_post_meta( $tid, 'ekg_push', true ) )['titel'] && str_contains( $lesen( 'frei', $tid )[0], 'Offener Vorschlag, Push-Nachricht, Überschrift: Zupf "mit"' ), 'Push und Social warten' );
+$ok( '' === $als( $frei, $letzter( 'push' ) ) && '' === $als( $frei, $letzter( 'social' ) ), 'freigegeben' );
+$s = json_decode( get_post_meta( $tid, 'ekg_social', true ), true ); $a = ekg_push_angaben( get_post_meta( $tid, 'ekg_push', true ) );
+$ok( 'Zupf "mit"' === $a['titel'] && 'Komm \\ mit' === $a['text'] && false === $a['an'] && "Zeile 1\n\nZeile \"2\" 🎶" === $s['facebook']['text'] && false === $s['facebook']['aktiv'] && 7 === $s['bild_id'] && 'CALL' === $s['google']['button'] && 'Ausflug' === $s['instagram']['bild_titel'], 'nur die Texte geändert, der Rest bleibt', array( $a, $s ) );
+
+[ $g, $t ] = $ruf( 'frei', 'inhalt_anlegen', array( 'art' => 'termin', 'titel' => 'Zupf neuer Ausflug', 'inhalt' => '<p>Neu</p>', 'termin' => array( 'beginn' => '2097-07-01T10:00' ), 'notiz' => 'Neuer Termin' ) );
+$nid = preg_match( '/als \[(\d+)\]/', $t, $m ) ? (int) $m[1] : 0; $weg[] = $nid;
+$g = $push( 'frei', array( 'id' => $nid, 'text' => 'Neu im Kalender' ) )[0] && $social( 'frei', array( 'id' => $nid, 'google' => 'Neu' ) )[0] && $ae( 'frei', array( 'id' => $nid, 'vorlage' => 'Zupf Ausflug' ) )[0] && $ae( 'frei', array( 'id' => $nid, 'vorlage' => 'Zupf Ausflug', 'plaetze' => 9 ) )[0];
+wp_set_current_user( $frei );
+$l = array_values( array_filter( ekg_freigaben(), static fn( $e ) => $e['id'] === $nid ) );
+$ok( $nid && $g && 'pending' === get_post_status( $nid ) && 9 === ekg_anm_konfig( $nid )['plaetze'] && false === ekg_anm_konfig( $nid )['aktiv'] && ! ekg_claude_vorschlaege() && str_contains( $l[0]['hinweis'], 'Neuer Termin' ) && str_contains( $l[0]['hinweis'], 'noch nicht eingeschaltet: Push-Nachricht, Social-Media-Texte, Anmeldung zum Termin' ), 'bei neuen Inhalten steht alles gleich am Entwurf', $l );
+wp_publish_post( $nid );
+$ok( 'publish' === get_post_status( $nid ) && array( $nachrichten(), $sendungen() ) === $anfang, 'auch nach dem Veröffentlichen ging nichts hinaus' );
+update_option( EKG_ANM_VORLAGEN, $vorher ?: array(), false );
+foreach ( array( $b1, $b2, $b3, $b4, $b5 ) as $i ) { wp_delete_attachment( $i, true ); }
+$ok( ! ekg_claude_vorschlaege(), 'kein Vorschlag bleibt liegen' );
+
+$ok( ! array_filter( array_diff( $weg, array( $nid ) ), static fn( $i ) => get_post( $i ) && 'publish' === get_post_status( $i ) && get_post_meta( $i, '_ekg_claude', true ) && $i !== $id ), 'nichts davon ist von selbst online gegangen' );
 
 wp_set_current_user( $admin );
 foreach ( $weg as $i ) { $o = ekg_offene_aenderung( $i ); if ( $o ) { wp_delete_post( $o->ID, true ); } wp_delete_post( $i, true ); }
