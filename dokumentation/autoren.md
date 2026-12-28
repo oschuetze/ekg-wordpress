@@ -96,9 +96,19 @@ Nicht möglich auf diesem Weg: die Adresse der Seite ändern oder eine Änderung
 - **Hochformat oder Querformat:** Beides geht. Bei Terminen auf der Startseite stehen Fotos im Hochformat neben dem Text, im Querformat je nach Platz darüber oder daneben.
 - **Verwendet in:** Zeigt, wo das Bild oder die Datei auf der Website vorkommt. Schauen Sie hier nach, bevor Sie etwas löschen oder austauschen.
 
+**Passendes Bild finden:** In der Listenansicht der Mediathek filtern Sie nach Format (zum Beispiel „Instagram Hochformat“), **nur Bilder ohne Copyright** oder **nur nicht verwendete**.
+
 ## Videos
 
 Benutzen Sie den Block **Einzelnes YouTube-Video**. Eingebettete Inhalte anderer Anbieter sind aus Datenschutzgründen abgeschaltet. Ein normaler Link geht immer.
+
+## Predigten und Gottesdienste
+
+Videos des YouTube-Kanals holt die Website selbst und ordnet sie dem Gottesdienst zu. Das Hochladen geschieht bei YouTube. Schreiben Sie dort das Datum in den Titel, zum Beispiel „Predigt 14.05.2026 - 1. Könige 8“.
+
+## Newsletter
+
+Schreiben und verschicken können nur Personen, die für eine Liste eingetragen sind, auch mit der Rolle Redaktion. Alle Schritte stehen unter [Newsletter schreiben und verwalten](newsletter.md).
 
 ## Entwurf herumzeigen
 
@@ -110,13 +120,27 @@ Im Kasten **Vorschau-Link** erzeugen Sie einen Link, mit dem auch Personen ohne 
 2. Im Kasten **Anmeldung** das Formular einrichten: Zeitraum, Plätze (0 heißt unbegrenzt), Warteliste, Preis und Fragen.
 3. Unter **Zugriff** festlegen, wer die Anmeldungen sehen darf. Sobald sich jemand angemeldet hat, kommen nur noch diese Personen und die Administration daran.
 
+**Vorlagen** sparen Arbeit bei wiederkehrenden Anmeldungen. Unten beim Einrichten legt **Speichern und als Vorlage ablegen** alle Einstellungen ohne den Zeitraum ab. Beim nächsten Mal setzen Sie die Vorlage ein. Ändern und löschen lassen sie sich unter **Anmeldungen > Vorlagen**. Schon eingerichtete Termine behalten ihre Einstellungen.
+
 Fragen Sie nur, was Sie wirklich brauchen. Fragen nach Gesundheit, etwa Allergien, kennzeichnen Sie als **Gesundheitsangabe**. Dafür wird dann eine eigene Einwilligung eingeholt. Nach der Löschfrist, voreingestellt sind vier Wochen, werden die Daten gelöscht.
 
 Unter **Anmeldungen** können Berechtigte Plätze vergeben, stornieren, „bezahlt“ vermerken, Listen drucken oder als CSV speichern und Nachrichten schreiben. Für eine Absage gibt es dort **Absage an alle vorbereiten**. Gedruckte und gespeicherte Listen löscht niemand automatisch, das müssen Sie selbst tun.
 
 ## Personen und Teams
 
-Unter **Personen** ist der Titel der Name, dazu kommen Aufgabe und Reihenfolge. Foto, Telefon und Mail erscheinen nur, wenn die **Einwilligung** vermerkt ist. Ist die Mailadresse nicht öffentlich, führt ein Knopf zum Kontaktformular.
+Unter **Personen** ist der Titel der Name, dazu kommen Aufgabe und Reihenfolge. Kreuzen Sie unter **Funktionen** die Gruppen an, zu denen die Person gehört, zum Beispiel „Kirchengemeinderat“. Davon hängt ab, in welchen Listen sie auf der Website steht. Eine neue Gruppe legt die [Freigabe](freigabe.md#gruppen-für-personen) an. Foto, Telefon und Mail erscheinen nur, wenn die **Einwilligung** vermerkt ist. Ist die Mailadresse nicht öffentlich, führt ein Knopf zum Kontaktformular.
+
+## Jahreslosung
+
+Einmal im Jahr, am besten im November oder Dezember:
+
+1. **Jahreslosungen > Neue Jahreslosung anlegen**.
+2. Als Titel den **Text der Losung** eintragen.
+3. Rechts **Jahr** und **Bibelstelle** ausfüllen und ein Beitragsbild wählen.
+4. Der große Textbereich ist für „Gedanken zur Jahreslosung“ da und darf leer bleiben.
+5. **Zur Überprüfung einreichen**.
+
+Sie können sie früh vorbereiten: Bis zum 1. Januar sehen Besucherinnen und Besucher sie nicht. Danach wechselt die Website von selbst, die alten stehen weiter im Archiv „Jahreslosung“. Die täglichen Losungen kommen von selbst und haben damit nichts zu tun.
 
 ## Gemeindebrief
 

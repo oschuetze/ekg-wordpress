@@ -14,6 +14,7 @@ Schritt für Schritt, für Redaktion und Freigabe:
 
 - [Gemeindebrief veröffentlichen](gemeindebrief.md)
 - [Auf Social Media teilen und planen](social-media.md)
+- [Newsletter schreiben und verwalten](newsletter.md)
 
 ## Wer darf was?
 
@@ -25,10 +26,41 @@ Schritt für Schritt, für Redaktion und Freigabe:
 | Löschen | nur eigene Entwürfe, keine Seiten | im eigenen Bereich | überall |
 | Auf Social Media teilen und planen | nur vorbereiten | ja | ja |
 | Push-Nachricht senden | nein | ja | ja |
+| Newsletter schreiben und senden | nur Zuständige der Liste | nur Zuständige der Liste | nur Zuständige der Liste |
 | Öffnungszeiten & Kontakt | nein | im eigenen Bereich | überall |
 | Einstellungen, Konten, Updates | nein | nein | ja |
 
 Einzelne Abschnitte der Verwaltung kann die Administration unter **Gemeinde > Rollen & Rechte** anderen Rollen geben. Die Tabelle zeigt die Voreinstellung.
+
+## Welcher Menüpunkt steht wo?
+
+| Menü | Beschrieben in |
+| --- | --- |
+| Dashboard | [Autoren](autoren.md#anmelden-und-zurechtfinden) |
+| Dashboard > Aktualisierungen | [Administration](administration.md#updates) |
+| Zur Freigabe | [Freigabe](freigabe.md#was-wartet-auf-mich) |
+| Beiträge | [Autoren](autoren.md#nachricht-schreiben) |
+| Beiträge > Kategorien, Schlagwörter | [Administration](administration.md#kategorien-terminarten-und-räume) |
+| Medien | [Autoren](autoren.md#bilder) |
+| Seiten | [Autoren](autoren.md#veröffentlichtes-ändern) |
+| Startseiten-Boxen | [Autoren](autoren.md#box-auf-der-startseite) |
+| Personen | [Autoren](autoren.md#personen-und-teams) |
+| Personen > Funktionen | [Freigabe](freigabe.md#gruppen-für-personen) |
+| Jahreslosungen | [Autoren](autoren.md#jahreslosung) |
+| Termine | [Autoren](autoren.md#termin-anlegen) |
+| Termine > Terminarten, Gottesdienstformen, Räume | [Administration](administration.md#kategorien-terminarten-und-räume) |
+| Anmeldungen, Vorlagen | [Autoren](autoren.md#anmeldung-zu-einem-termin) |
+| Anmeldungen > Absender | [Administration](administration.md#absender-für-anmeldungen) |
+| Newsletter | [Newsletter](newsletter.md) |
+| Gemeindebriefe | [Gemeindebrief](gemeindebrief.md) |
+| Social Media | [Social Media](social-media.md) |
+| Social Media > Einstellungen | [Administration](administration.md#social-media) |
+| Gemeinde > Öffnungszeiten & Kontakt | [Freigabe](freigabe.md#öffnungszeiten--kontakt) |
+| Gemeinde > Claude | [Freigabe](freigabe.md#mit-claude-schreiben) |
+| Gemeinde, alle übrigen Punkte | [Administration](administration.md#einstellungen-im-überblick) |
+| Bereiche | [Administration](administration.md#bereiche) |
+| Design, Plugins, Werkzeuge, Einstellungen | [Administration](administration.md#menüpunkte-von-wordpress) |
+| Benutzer | [Administration](administration.md#konten-und-rechte) |
 
 ## Begriffe
 
