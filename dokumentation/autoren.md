@@ -125,6 +125,22 @@ Im Kasten **Vorschau-Link** erzeugen Sie einen Link, mit dem auch Personen ohne 
 
 **Vorlagen** sparen Arbeit bei wiederkehrenden Anmeldungen. Unten beim Einrichten legt **Speichern und als Vorlage ablegen** alle Einstellungen ohne den Zeitraum ab. Beim nächsten Mal setzen Sie die Vorlage ein. Ändern und löschen lassen sie sich unter **Anmeldungen > Vorlagen**. Schon eingerichtete Termine behalten ihre Einstellungen.
 
+Name und E-Mail-Adresse fragt das Formular immer ab. Für jede weitere Frage wählen Sie eine **Art**. Sie bestimmt, was das Formular annimmt:
+
+| Art | Wofür | Was geprüft wird |
+|---|---|---|
+| Kurzer Text | Eine Zeile, zum Beispiel die Adresse | nichts, höchstens 200 Zeichen |
+| Längerer Text | Mehrere Zeilen, zum Beispiel ein Kommentar | nichts, höchstens 2000 Zeichen |
+| Telefon | Telefon oder Handy | gültige Telefonnummer |
+| E-Mail | Eine zusätzliche Mailadresse | gültige Mailadresse |
+| Zahl | Zum Beispiel die Zahl der Kuchen | ganze Zahl, auf Wunsch mit **Mindestens** und **Höchstens** |
+| Datum | Ein beliebiger Tag, zum Beispiel die Anreise | gültiges Datum, auch in der Zukunft |
+| Geburtsdatum | Alter der Teilnehmenden | gültiges Datum, nicht in der Zukunft, auf Wunsch mit **Mindestalter** und **Höchstalter** |
+| Auswahl | Eine von mehreren vorgegebenen Antworten | nur Ihre Antworten sind möglich, mindestens zwei eintragen |
+| Ankreuzfeld | Ja oder nein. Als Pflichtfrage muss es angekreuzt werden | nichts |
+
+Beim **Geburtsdatum** zählt das Alter am ersten Tag des Termins. Die Altersgrenze steht am Feld. Wer nicht hineinpasst, kann das Formular nicht absenden, auch wenn der Geburtstag kurz nach dem Beginn liegt.
+
 Fragen Sie nur, was Sie wirklich brauchen. Fragen nach Gesundheit, etwa Allergien, kennzeichnen Sie als **Gesundheitsangabe**. Dafür wird dann eine eigene Einwilligung eingeholt. Nach der Löschfrist, voreingestellt sind vier Wochen, werden die Daten gelöscht.
 
 Unter **Anmeldungen** können Berechtigte Plätze vergeben, stornieren, „bezahlt“ vermerken, Listen drucken oder als CSV speichern und Nachrichten schreiben. Für eine Absage gibt es dort **Absage an alle vorbereiten**. Gedruckte und gespeicherte Listen löscht niemand automatisch, das müssen Sie selbst tun.
