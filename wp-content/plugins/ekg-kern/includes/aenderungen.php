@@ -11,7 +11,7 @@ defined( 'ABSPATH' ) || exit;
 
 /** Inhaltstypen mit Freigabe. */
 function ekg_freigabe_typen(): array {
-	return array_values( array_filter( array_merge( ekg_bereich_typen(), array( 'jahreslosung' ) ), 'post_type_exists' ) );
+	return array_values( array_filter( array_merge( ekg_bereich_typen(), array( 'jahreslosung', 'ekg_startbox' ) ), 'post_type_exists' ) );
 }
 
 /** Nummer des Originals, 0 bei allem, was keine Arbeitskopie ist. Ohne Original ist die Kopie ein gewöhnlicher Entwurf. */

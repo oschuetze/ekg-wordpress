@@ -2,6 +2,16 @@
 
 Neueste Fassung je Paket zuerst. Die Überschrift muss genau „## paket version“ lauten, die Punkte erscheinen in WordPress unter „Details der Version ansehen“ und in der Veröffentlichung auf GitHub.
 
+## ekg-kern 0.33.0
+- Neu ist der Menüpunkt „Startseiten-Boxen“: ein Kasten für besondere Anlässe, zum Beispiel alle Weihnachtsgottesdienste oder der Beginn einer Anmeldung. Er hat Titel, kurzen Text und auf Wunsch einen Knopf.
+- „Zeigen von“ und „Zeigen bis“ legen fest, wann die Box auf der Startseite steht. Danach verschwindet sie von selbst und bleibt als Vorlage in der Liste. Mit „Kopieren“ übernehmen Sie den Text im nächsten Jahr.
+- Für Weihnachten oder Ostern genügt ein Zeitraum: Die Box zeigt dann alle Gottesdienste dieser Tage aus dem Kalender, mit Uhrzeit und Link.
+- Unter „Gemeinde > Einrichtung“ wählen Sie, ob die Box ganz oben oder unter dem Kirchenfenster steht.
+- Bitte zusammen mit „EKG Kirchenfenster“ 0.18.0 aktualisieren.
+
+## ekg-kirchenfenster 0.18.0
+- Die Startseite zeigt die Startseiten-Boxen aus „EKG Kern“ 0.33.0, je nach Einstellung über oder unter dem Kirchenfenster.
+
 ## ekg-termine 0.14.2
 - Im Kasten „Nächste Termine“ auf dem Dashboard steht bei Gottesdiensten kein roter Hinweis mehr, wenn sie keinen eigenen Text haben. Der Text ist dort freiwillig. Fehlt bei einem Bild das Copyright, steht das weiterhin da.
 

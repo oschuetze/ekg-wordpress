@@ -156,6 +156,13 @@ header.wp-block-template-part:has(>.menueleiste){display:contents}
 .gleich .hl-text{min-height:5.7rem;padding:1rem 1.1rem 1.2rem;hyphens:auto;min-width:0} .fenster .gleich h2{font-size:1.5rem;line-height:1.12}
 @media (min-width:901px) and (max-width:1100px){.karten-3>:is(.gd,.gleich){grid-column:span 6;min-height:20rem}}
 .willkommen{grid-column:1/-1;flex-direction:row;justify-content:flex-start;align-items:baseline;flex-wrap:wrap;gap:.1rem 1.2rem;padding-block:.9rem;background:var(--rose-hell);color:var(--tafel)} .fenster .willkommen h2{font-size:1.25rem}
+/* Startseiten-Box für besondere Anlässe, über oder unter dem Fenster */
+.startbox{margin-bottom:var(--fuge);padding:clamp(1.1rem,1.9vw,1.6rem);background:var(--aubergine);color:var(--weiss)} .fenster+.startbox{margin-top:var(--fuge)} .startbox:last-child{margin-bottom:0}
+.startbox :is(h2,h3,h4){color:inherit;hyphens:auto} .startbox h2{margin:0;font-size:clamp(1.5rem,2.4vw,2rem);line-height:1.15} .startbox :is(h3,h4){margin:0 0 .3rem;font-size:1.15rem} .startbox a:not(.btn){color:inherit}
+.startbox-kopf{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:1rem 2rem} .startbox-text{flex:1 1 20rem;min-width:0;max-width:64rem} .startbox-text>*+*{margin:.5rem 0 0} .startbox-knopf{margin:0}
+.startbox .btn{background:var(--weiss);border-color:var(--weiss);color:var(--aubergine)} .startbox .btn:hover{background:var(--rose-hell);border-color:var(--rose-hell)} .startbox a:focus-visible{outline-color:var(--weiss)}
+.startbox-tage{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,19rem),1fr));gap:1.1rem 2rem;margin-top:1.1rem} .startbox-tage h3{color:var(--rose)} .startbox-tage ul{list-style:none;margin:0;padding:0}
+.startbox-tage li{display:grid;grid-template-columns:5.4rem minmax(0,1fr);gap:.6rem;margin:0;padding:.35rem 0;line-height:1.35} .startbox-tage .uhr{font-weight:700;white-space:nowrap}
 .hinweiszeile{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--fuge);margin-bottom:var(--fuge)} .hinweiszeile h2{margin:0;color:var(--tafel)}
 .hl2{flex-direction:row;justify-content:flex-start;align-items:baseline;flex-wrap:wrap;padding-block:.9rem}
 .hl2 p{max-width:none} .hl2 .hl-text{display:flex;flex-wrap:wrap;align-items:baseline;gap:.1rem 1.2rem} .hl2 h2{font-size:1.25rem} .hl2 p{margin:0}
