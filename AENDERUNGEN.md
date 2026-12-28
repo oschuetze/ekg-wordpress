@@ -5,6 +5,9 @@ Neueste Fassung je Paket zuerst. Die Überschrift muss genau „## paket version
 ## ekg-newsletter 1.0.3
 - Beim Planen des Versands wählen Sie die Uhrzeit jetzt immer im 24-Stunden-Format. Vorher zeigte ein englisch eingestellter Browser „AM“ und „PM“ an.
 
+## ekg-kern 0.33.2
+- Beim Auswählen eines Bildes steht „Bildbeschriftung“ jetzt in einer Zeile. Vorher rutschte das „g“ allein in die nächste.
+
 ## ekg-kern 0.33.1
 - Startseiten-Boxen mit Gottesdiensten zeigen im Editor jetzt einen Hinweis: Dort steht nur der Text, die Gottesdienste kommen auf der Startseite aus dem Kalender dazu. Ein Link führt direkt zur Vorschau.
 - Die Vorschau zeigt auch Gottesdienste, die schon vorbei sind. So lässt sich die Box vom Vorjahr als Vorlage vollständig ansehen. Auf der Startseite selbst fallen vergangene Tage weiter weg.

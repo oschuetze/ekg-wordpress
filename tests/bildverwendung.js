@@ -39,7 +39,9 @@ require('fs').mkdirSync(ziel, { recursive: true });
 
     await s.goto(`${basis}/wp-admin/post-new.php?post_type=page`); await s.waitForFunction(() => window.wp && wp.media && wp.data && wp.data.select('core/editor').getCurrentPostId());
     await s.evaluate((id) => { const m = wp.media({ multiple: false }); m.on('open', () => { const a = wp.media.attachment(id); a.fetch().then(() => m.state().get('selection').add(a)); }); m.open(); m.content.mode('browse'); }, bild);
-    await pruefen('Auswahlfenster'); await s.setViewportSize({ width: 390, height: 844 });
+    await pruefen('Auswahlfenster');
+    ok(await s.locator('.media-sidebar .setting[data-setting="caption"] .name').evaluate((e) => { const r = document.createRange(); r.selectNodeContents(e); return r.getClientRects().length === 1; }), '„Bildbeschriftung“ steht in einer Zeile');
+    await s.setViewportSize({ width: 390, height: 844 });
     await s.goto(`${basis}/wp-admin/upload.php?mode=grid`); await s.goto(`${basis}/wp-admin/upload.php?item=${bild}`); await pruefen('Handy'); await feld.scrollIntoViewIfNeeded(); await s.screenshot({ path: `${ziel}/verwendung-handy.png` });
   } catch (e) { f++; console.log('FEHLER', e.message.slice(0, 900)); await s.screenshot({ path: `${ziel}/verwendung-fehler.png` }); }
   ok(!js.length, 'keine JavaScript-Fehler', js); await b.close();
