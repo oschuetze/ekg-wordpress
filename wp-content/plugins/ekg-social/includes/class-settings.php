@@ -242,7 +242,7 @@ final class EKG_Social_Settings {
 				</table>
 
 				<h2>Canva</h2>
-				<p>Damit lassen sich die Bilder pro Kanal in Canva gestalten (Text aufs Bild, Vorlagen, KI-Bilder) und fertig zurückholen. Braucht eine eigene Canva-App. Anleitung: <code>KONZEPT.md</code> im Plugin-Ordner, Abschnitt 6.</p>
+				<p>Damit lassen sich Beitragsbilder, Bilder im Text und die Bilder pro Kanal in Canva gestalten (Text aufs Bild, Vorlagen, KI-Bilder) und fertig zurückholen. Braucht eine eigene Canva-App. Anleitung: <code>KONZEPT.md</code> im Plugin-Ordner, Abschnitt 6.</p>
 				<table class="form-table" role="presentation">
 					<tr>
 						<th scope="row"><label for="ekg-c-id">Client-ID</label></th>
@@ -331,7 +331,7 @@ final class EKG_Social_Settings {
 							echo 'Zuerst Client-ID und Client-Secret speichern.';
 						} elseif ( EKG_Social_Canva::connected() ) {
 							echo 'Verbunden. <a class="button" href="' . esc_url( wp_nonce_url( admin_url( 'admin-post.php?action=ekg_social_canva_disconnect' ), 'ekg_social_canva_disconnect' ) ) . '">Trennen</a>';
-							echo '<p class="description">Canva wird pro Person verbunden. Andere Redakteure verbinden ihr Konto in der Teilen-Seitenleiste.</p>';
+							echo '<p class="description">Canva wird pro Person verbunden. Andere verbinden ihr Konto im Editor, beim Beitragsbild oder in der Leiste „Auf Social Media teilen“.</p>';
 						} else {
 							echo '<a class="button button-primary" href="' . esc_url( EKG_Social_Canva::connect_url() ) . '">Mit Canva verbinden</a>';
 						}

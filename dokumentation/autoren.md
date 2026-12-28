@@ -101,7 +101,7 @@ Nicht möglich auf diesem Weg: die Adresse der Seite ändern oder eine Änderung
 
 **Passendes Bild finden:** In der Listenansicht der Mediathek filtern Sie nach Format (zum Beispiel „Instagram Hochformat“), **nur Bilder ohne Copyright** oder **nur nicht verwendete**.
 
-**Mit Canva gestalten:** Beitragsbilder und Bilder im Text laden Sie in Canva herunter und hier hoch. Bilder für Facebook, Instagram und Google holt die Website direkt aus Canva. Beides steht unter [Bild in Canva gestalten](social-media.md#bild-in-canva-gestalten).
+**Mit Canva gestalten:** Unter dem Beitragsbild und in der Leiste über einem Bild im Text gibt es Canva-Knöpfe, wenn die Administration Canva eingerichtet hat. Das fertige Bild kommt von selbst zurück. Die Schritte stehen unter [Bild in Canva gestalten](social-media.md#bild-in-canva-gestalten).
 
 ## Videos
 

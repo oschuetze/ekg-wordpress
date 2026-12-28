@@ -44,8 +44,14 @@ final class EKG_Social_Canva {
 		return '' !== (string) get_user_meta( $user_id ?: get_current_user_id(), self::USER_META, true );
 	}
 
+	/** Canva braucht nur, wer Inhalte bearbeitet und Bilder hochlädt. Teilen und Einplanen prüfen ihr eigenes Recht. */
+	public static function darf(): bool {
+		return current_user_can( 'edit_posts' ) && current_user_can( 'upload_files' );
+	}
+
 	public static function connect_url(): string {
-		return wp_nonce_url( admin_url( 'admin-post.php?action=ekg_social_canva_connect' ), 'ekg_social_canva_connect' );
+		// Nicht wp_nonce_url(): Das maskiert „&“ für HTML, der Editor bekommt die Adresse aber als JSON.
+		return add_query_arg( array( 'action' => 'ekg_social_canva_connect', '_wpnonce' => wp_create_nonce( 'ekg_social_canva_connect' ) ), admin_url( 'admin-post.php' ) );
 	}
 
 	/* ---------- Verbinden (OAuth mit PKCE) ---------- */
@@ -55,7 +61,7 @@ final class EKG_Social_Canva {
 	}
 
 	public static function connect(): void {
-		if ( ! current_user_can( 'publish_posts' ) ) {
+		if ( ! self::darf() ) {
 			wp_die( 'Keine Berechtigung.' );
 		}
 		check_admin_referer( 'ekg_social_canva_connect' );
@@ -114,7 +120,7 @@ final class EKG_Social_Canva {
 	}
 
 	/** Weiterleitung per HTML, weil die REST-Antwort sonst als JSON angezeigt würde. */
-	private static function html_redirect( string $url, string $meldung = '' ) {
+	public static function html_redirect( string $url, string $meldung = '' ) {
 		if ( $meldung ) {
 			$url = add_query_arg( 'ekg_canva_meldung', rawurlencode( $meldung ), $url );
 		}
@@ -179,7 +185,7 @@ final class EKG_Social_Canva {
 		return $new['access_token'];
 	}
 
-	private static function api( string $method, string $path, $body = null, array $extra_headers = array(), bool $raw = false ) {
+	public static function api( string $method, string $path, $body = null, array $extra_headers = array(), bool $raw = false ) {
 		$access = self::access_token();
 		if ( is_wp_error( $access ) ) {
 			return $access;
@@ -371,12 +377,12 @@ final class EKG_Social_Canva {
 	}
 
 	/** Hängt die Kennung für die Rückkehr an den Bearbeitungslink. */
-	private static function with_state( string $edit_url, string $state ): string {
+	public static function with_state( string $edit_url, string $state ): string {
 		return add_query_arg( 'correlation_state', rawurlencode( $state ), $edit_url );
 	}
 
 	/** @return string|WP_Error Asset-ID */
-	private static function upload_asset( string $path, string $name ) {
+	public static function upload_asset( string $path, string $name ) {
 		$res = self::api(
 			'POST',
 			'/asset-uploads',
@@ -394,21 +400,17 @@ final class EKG_Social_Canva {
 		return is_wp_error( $job ) ? $job : $job['asset']['id'];
 	}
 
-	public static function rest_import( WP_REST_Request $r ) {
-		$post_id = (int) $r['id'];
-		$kanal   = (string) $r['kanal'];
-		$designs = self::designs( $post_id );
-		$d       = $designs[ $kanal ] ?? null;
-		if ( ! $d ) {
-			return new WP_Error( 'ekg_social_canva', 'Für diesen Kanal gibt es noch kein Canva-Design.', array( 'status' => 404 ) );
-		}
-		[ $breite ] = EKG_Social_Images::formats()[ $d['format'] ];
-
+	/**
+	 * Exportiert die erste Seite eines Designs als JPEG und legt sie in die Mediathek.
+	 *
+	 * @return int|WP_Error Nummer des Bildes
+	 */
+	public static function in_mediathek( string $design_id, int $breite, int $post_id, string $datei, string $titel ) {
 		$job = self::api(
 			'POST',
 			'/exports',
 			array(
-				'design_id' => $d['design_id'],
+				'design_id' => $design_id,
 				'format'    => array(
 					'type'    => 'jpg',
 					'quality' => 90,
@@ -432,10 +434,9 @@ final class EKG_Social_Canva {
 		if ( is_wp_error( $tmp ) ) {
 			return $tmp;
 		}
-		$titel  = wp_strip_all_tags( get_the_title( $post_id ) ) . ' – ' . ucfirst( $kanal ) . ' (Canva)';
 		$att_id = media_handle_sideload(
 			array(
-				'name'     => sanitize_file_name( 'canva-' . $post_id . '-' . $kanal . '.jpg' ),
+				'name'     => sanitize_file_name( $datei ),
 				'tmp_name' => $tmp,
 			),
 			$post_id,
@@ -445,7 +446,24 @@ final class EKG_Social_Canva {
 			wp_delete_file( $tmp );
 			return $att_id;
 		}
-		update_post_meta( $att_id, 'ekg_canva_design', $d['design_id'] );
+		update_post_meta( $att_id, 'ekg_canva_design', $design_id );
+		return $att_id;
+	}
+
+	public static function rest_import( WP_REST_Request $r ) {
+		$post_id = (int) $r['id'];
+		$kanal   = (string) $r['kanal'];
+		$designs = self::designs( $post_id );
+		$d       = $designs[ $kanal ] ?? null;
+		if ( ! $d ) {
+			return new WP_Error( 'ekg_social_canva', 'Für diesen Kanal gibt es noch kein Canva-Design.', array( 'status' => 404 ) );
+		}
+		[ $breite ] = EKG_Social_Images::formats()[ $d['format'] ];
+		$titel      = wp_strip_all_tags( get_the_title( $post_id ) ) . ' – ' . ucfirst( $kanal ) . ' (Canva)';
+		$att_id     = self::in_mediathek( $d['design_id'], $breite, $post_id, 'canva-' . $post_id . '-' . $kanal . '.jpg', $titel );
+		if ( is_wp_error( $att_id ) ) {
+			return $att_id;
+		}
 
 		// Das vorherige Canva-Bild dieses Kanals aus der Mediathek entfernen, damit sie nicht vollläuft.
 		if ( ! empty( $d['bild_id'] ) && get_post_meta( (int) $d['bild_id'], 'ekg_canva_design', true ) ) {
@@ -473,6 +491,9 @@ final class EKG_Social_Canva {
 			return self::html_redirect( admin_url(), 'Rückkehr aus Canva nicht erkannt: ' . $claims->get_error_message() );
 		}
 		$state = (string) ( $claims['correlation_state'] ?? '' );
+		if ( str_starts_with( $state, 'w' ) ) {
+			return EKG_Social_Canva_Bild::rueckkehr( $state, (string) ( $claims['design_id'] ?? '' ) );
+		}
 		if ( ! preg_match( '/^([fig])(\d+)\./', $state, $m ) ) {
 			return self::html_redirect( admin_url(), 'Rückkehr aus Canva ohne Beitragsbezug.' );
 		}
