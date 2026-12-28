@@ -63,7 +63,7 @@ function ekg_claude_server_hinweis(): string {
 function ekg_claude_seite_verwaltung(): void {
 	echo '<div class="wrap" style="max-width:56rem"><h1>Mit Claude schreiben</h1>';
 	ekg_admin_hinweis();
-	echo '<p>Claude ist ein KI-Assistent. Verbunden mit der Website hilft er Ihnen im Gespräch, Nachrichten, Termine, Seiten und Startseiten-Boxen zu verfassen und zu überarbeiten. Er kennt dabei die ganze veröffentlichte Website. Was er einreicht, wartet unter <a href="' . esc_url( ekg_freigabe_url() ) . '">Zur Freigabe</a>, auch wenn Sie selbst veröffentlichen dürfen.</p>';
+	echo '<p>Claude ist ein KI-Assistent. Verbunden mit der Website hilft er Ihnen im Gespräch, Nachrichten, Termine, Seiten und Startseiten-Boxen zu verfassen und zu überarbeiten. Auch die Einleitung eines Gemeindebriefs kann er verbessern. Er kennt dabei die ganze veröffentlichte Website. Was er einreicht, wartet unter <a href="' . esc_url( ekg_freigabe_url() ) . '">Zur Freigabe</a>, auch wenn Sie selbst veröffentlichen dürfen.</p>';
 	echo ekg_claude_server_hinweis(); // phpcs:ignore WordPress.Security.EscapeOutput
 
 	echo '<h2>Einmal verbinden</h2><ol><li>In <a href="https://claude.ai/customize/connectors" target="_blank" rel="noopener">Claude unter „Anpassen“ &gt; „Konnektoren“</a> anmelden und einen eigenen Konnektor hinzufügen. Das geht auch mit einem kostenlosen Konto, dort ist ein eigener Konnektor möglich.</li>'

@@ -103,7 +103,7 @@ Löschen kann nur die Administration.
 
 ## Mit Claude schreiben
 
-Ist das Plugin eingeschaltet, können Sie unter **Gemeinde > Claude** den KI-Assistenten Claude mit der Website verbinden. Er liest Inhalte und macht Vorschläge für Nachrichten, Termine, Seiten und Startseiten-Boxen. Diese landen **immer** unter „Zur Freigabe“, veröffentlichen kann er nicht. Prüfen Sie Fakten besonders genau: KI kann überzeugend klingen und trotzdem falsch liegen.
+Ist das Plugin eingeschaltet, können Sie unter **Gemeinde > Claude** den KI-Assistenten Claude mit der Website verbinden. Er liest Inhalte und macht Vorschläge für Nachrichten, Termine, Seiten und Startseiten-Boxen, dazu Verbesserungen an der Einleitung von Gemeindebriefen. Diese landen **immer** unter „Zur Freigabe“, veröffentlichen kann er nicht. Prüfen Sie Fakten besonders genau: KI kann überzeugend klingen und trotzdem falsch liegen.
 
 **Einmal verbinden:**
 

@@ -7,7 +7,12 @@ defined( 'ABSPATH' ) || exit;
 
 /** Kürzel für Claude => Inhaltstyp. */
 function ekg_claude_typen(): array {
-	return array_filter( array( 'nachricht' => 'post', 'termin' => 'veranstaltung', 'seite' => 'page', 'startbox' => 'ekg_startbox' ), 'post_type_exists' );
+	return array_filter( array( 'nachricht' => 'post', 'termin' => 'veranstaltung', 'seite' => 'page', 'startbox' => 'ekg_startbox', 'gemeindebrief' => 'gemeindebrief' ), 'post_type_exists' );
+}
+
+/** Was Claude neu anlegen kann. Eine Ausgabe des Gemeindebriefs entsteht aus dem PDF und deshalb nur im Editor. */
+function ekg_claude_typen_neu(): array {
+	return array_diff_key( ekg_claude_typen(), array( 'gemeindebrief' => 1 ) );
 }
 
 /** Angaben einer Startseiten-Box für Claude => Feld in EKG Kern. */
@@ -117,7 +122,7 @@ function ekg_claude_werkzeuge_lesen(): array {
 		),
 		'inhalte_suchen'     => array(
 			'titel'   => 'Inhalte suchen',
-			'text'    => 'Sucht in Titel und Text von Seiten, Nachrichten, Terminen und Startseiten-Boxen. Auch vor dem Verfassen nutzen, um Doppeltes und Zusammenhänge zu finden. Ohne Suchwort die neuesten zuerst.',
+			'text'    => 'Sucht in Titel und Text von Seiten, Nachrichten, Terminen, Startseiten-Boxen und Gemeindebriefen (dort nur die Einleitung, nicht das PDF). Auch vor dem Verfassen nutzen, um Doppeltes und Zusammenhänge zu finden. Ohne Suchwort die neuesten zuerst.',
 			'angaben' => array(
 				'suche'   => array( 'type' => 'string', 'maxLength' => 200, 'description' => 'Ein oder mehrere Wörter, alle müssen vorkommen. Lieber ein kurzer Wortstamm.' ),
 				'art'     => array( 'type' => 'string', 'enum' => array_keys( ekg_claude_typen() ) ),
@@ -191,6 +196,13 @@ function ekg_claude_ueberblick(): string {
 	if ( $boxen ) {
 		$z[] = "\n## Startseiten-Boxen\nZeitweise Kästen auf der Startseite für besondere Anlässe. Abgelaufene dienen als Vorlage für das nächste Jahr.";
 		foreach ( $boxen as $p ) {
+			$z[] = '- ' . ekg_claude_zeile( $p );
+		}
+	}
+	$briefe = post_type_exists( 'gemeindebrief' ) ? array_filter( get_posts( array( 'post_type' => 'gemeindebrief', 'numberposts' => 4, 'meta_key' => 'ekg_ausgabe', 'orderby' => 'meta_value', 'order' => 'DESC' ) ), 'ekg_claude_lesbar' ) : array();
+	if ( $briefe ) {
+		$z[] = "\n## Neueste Gemeindebriefe\nAuf der Website steht je Ausgabe die Einleitung, das ganze Heft ist ein PDF. Ältere mit inhalte_suchen und art=gemeindebrief.";
+		foreach ( $briefe as $p ) {
 			$z[] = '- ' . ekg_claude_zeile( $p );
 		}
 	}
@@ -310,8 +322,15 @@ function ekg_claude_lesen( array $a ): string {
 			$z[] = "- $angabe: " . ( (string) get_post_meta( $fassung->ID, $feld, true ) ?: 'leer' );
 		}
 	}
+	if ( 'gemeindebrief' === $p->post_type ) {
+		$heft = (string) get_post_meta( $fassung->ID, 'ekg_heft', true );
+		$z[]  = 'Ausgabe: ' . get_post_meta( $fassung->ID, 'ekg_ausgabe', true ) . ( $heft ? ', Heft ' . $heft : '' ) . '. PDF: ' . ( wp_get_attachment_url( (int) get_post_meta( $fassung->ID, 'ekg_pdf', true ) ) ?: 'fehlt' );
+		$z[]  = 'Der Text ist die Einleitung und wurde aus dem PDF ausgelesen. Dabei können Wörter, Absätze und Bildunterschriften durcheinandergeraten, im Zweifel gilt das PDF. Ändern lassen sich hier Titel und Text.';
+	}
 	$z[] = 'stand: ' . ekg_claude_stand( $fassung );
-	$z[] = "\n## Auszug (Kurztext für Kacheln und Listen)\n" . ( $fassung->post_excerpt ?: 'keiner, es erscheint der Anfang des Textes' );
+	if ( 'gemeindebrief' !== $p->post_type ) {
+		$z[] = "\n## Auszug (Kurztext für Kacheln und Listen)\n" . ( $fassung->post_excerpt ?: 'keiner, es erscheint der Anfang des Textes' );
+	}
 	$z[] = "\n## Text" . ( '' !== ekg_claude_luecke( $fassung ) ? ' (' . ekg_claude_luecke( $fassung ) . ')' : '' ) . "\n" . $fassung->post_content;
 	foreach ( ekg_claude_zusammenhaenge( $p ) as $titel => $zeilen ) {
 		$z[] = "\n## $titel\n- " . implode( "\n- ", $zeilen );

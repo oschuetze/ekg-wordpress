@@ -56,7 +56,7 @@ Lesen Sie den Text links einmal ganz. Das Auslesen aus einem PDF ist nie fehlerf
 - [ ] **Steht der richtige Name darunter?** Eine Unterschrift von Hand ist im PDF ein **Bild und fehlt deshalb im Text**. Schreiben Sie den Namen selbst ans Ende, zum Beispiel als letzten Absatz „Ihre Vorname Nachname“. Steht schon ein Name da, vergleichen Sie ihn mit dem Heft: Ist es wirklich die Person, die diesen Text geschrieben hat, und nicht jemand aus dem Beitrag daneben? Ist er richtig geschrieben?
 - [ ] **Stimmt die Reihenfolge?** Bei mehreren Spalten können Absätze vertauscht sein.
 - [ ] **Sind Wörter richtig zusammengesetzt?** Trennstriche entfernt die Website, manchmal bleibt einer stehen oder es fehlt einer.
-- [ ] **Ist etwas zu viel?** Löschen Sie Seitenzahlen, Bildunterschriften und Verweise wie „weiter auf Seite 5“.
+- [ ] **Ist etwas zu viel?** Der Name unter einem Foto neben dem Text steht meist als letzter Absatz, auch wenn die Unterschrift schon da ist. Löschen Sie Seitenzahlen, Bildunterschriften und Verweise wie „weiter auf Seite 5“.
 - [ ] **Sind Überschriften als Überschrift erkannt?** Sonst den Absatz anklicken und in „Überschrift“ umwandeln.
 - [ ] **Passt der Anfang?** Auf der Startseite stehen nur etwa die ersten 40 Wörter. Sie sollten für sich verständlich sein.
 

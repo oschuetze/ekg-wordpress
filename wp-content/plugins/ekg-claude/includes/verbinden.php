@@ -132,7 +132,7 @@ function ekg_claude_seite_verbinden(): void {
 	ekg_claude_seite(
 		'Claude mit der Website verbinden?',
 		'<p>Sie sind angemeldet als <strong>' . $name . '</strong> bei „' . esc_html( get_bloginfo( 'name' ) ) . '“. Nach dem Verbinden geht es zurück zu <strong>' . esc_html( (string) wp_parse_url( $rueck, PHP_URL_HOST ) ) . '</strong>.</p>'
-		. '<h2>Claude darf dann in Ihrem Namen</h2><ul><li>veröffentlichte Seiten, Nachrichten und Termine lesen, dazu Ihre eigenen Entwürfe,</li><li>Änderungen und neue Inhalte vorschlagen. Sie warten unter „Zur Freigabe“.</li></ul>'
+		. '<h2>Claude darf dann in Ihrem Namen</h2><ul><li>veröffentlichte Seiten, Nachrichten, Termine und Gemeindebriefe lesen, dazu Ihre eigenen Entwürfe,</li><li>Änderungen und neue Inhalte vorschlagen. Sie warten unter „Zur Freigabe“.</li></ul>'
 		. '<h2>Claude darf nicht</h2><ul><li>etwas veröffentlichen, freigeben oder löschen,</li><li>Anmeldungen, Newsletter-Adressen, Kontakte, Benutzerkonten, Einstellungen oder passwortgeschützte Inhalte sehen.</li></ul>'
 		. '<p class="klein">Was Claude liest, wird an den Anbieter Anthropic übertragen. Trennen können Sie die Verbindung jederzeit unter Gemeinde &gt; Claude.</p>'
 		. '<form method="post" action="' . esc_url( $hier ) . '">' . wp_nonce_field( 'ekg_claude_verbinden', '_wpnonce', false, false ) . '<button class="ja" name="antwort" value="ja">Verbinden</button><button name="antwort" value="nein">Abbrechen</button></form>'

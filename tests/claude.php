@@ -223,6 +223,23 @@ wp_set_current_user( $frei );
 $ok( $k && ekg_aenderung_uebernehmen( $k->ID ) && '2030-01-10' === get_post_meta( $bid, 'ekg_box_bis', true ) && '' === (string) get_post_meta( $bid, 'ekg_box_gd_von', true ), 'Freigeben übernimmt die Angaben' );
 if ( $k ) { wp_delete_post( $k->ID, true ); }
 wp_delete_post( $bid, true );
+/* Gemeindebriefe */
+$pdf = wp_insert_attachment( array( 'post_title' => 'Zupf Heft', 'post_mime_type' => 'application/pdf' ), 'zupf-heft.pdf' );
+$gid = $p( array( 'post_type' => 'gemeindebrief', 'post_title' => 'Zupf Gemeindebrief', 'post_content' => "<!-- wp:paragraph -->\n<p>Zupfen wir viel-Name leicht mehr.</p>\n<!-- /wp:paragraph -->" ), array( 'ekg_ausgabe' => '2097-12', 'ekg_heft' => '1/2098', 'ekg_pdf' => $pdf ) );
+wp_set_object_terms( $gid, EKG_HAUPTBEREICH, 'bereich' );
+$ok( str_contains( $ruf( 'frei', 'website_ueberblick' )[1], "[$gid] Zupf Gemeindebrief" ) && str_contains( $ruf( 'frei', 'inhalte_suchen', array( 'suche' => 'Zupfen', 'art' => 'gemeindebrief' ) )[1], "[$gid]" ), 'Gemeindebrief im Überblick und in der Suche' );
+[ $t, $stand ] = $lesen( 'frei', $gid );
+$ok( $stand && str_contains( $t, 'Ausgabe: 2097-12, Heft 1/2098. PDF: ' . wp_get_attachment_url( $pdf ) ) && ! str_contains( $t, '## Auszug' ), 'Gemeindebrief lesen, mit PDF', $t );
+$besser = array( 'ersetzungen' => array( array( 'alt' => 'viel-Name leicht', 'neu' => 'vielleicht' ) ) );
+$ok( ! $vor( 'kita', array( 'id' => $gid, 'stand' => $stand ) + $besser )[0] && ! $vor( 'frei', array( 'id' => $gid, 'stand' => $stand, 'auszug' => 'x' ) )[0] && ! $anl( 'admin', array( 'art' => 'gemeindebrief', 'titel' => 'Zupf Neu', 'inhalt' => '<p>x</p>' ) )[0] && ! ekg_offene_aenderung( $gid ), 'nicht aus anderen Bereichen, kein Auszug, keine neue Ausgabe' );
+[ $g, $t ] = $vor( 'frei', array( 'id' => $gid, 'stand' => $stand ) + $besser );
+$k = ekg_offene_aenderung( $gid );
+$ok( $g && $k && 'pending' === $k->post_status && str_contains( $k->post_content, 'wir vielleicht mehr' ) && str_contains( get_post( $gid )->post_content, 'viel-Name' ) && array( 'post:post_content' ) === array_keys( ekg_aenderung_unterschiede( $k->ID ) ), 'Gemeindebrief ändern nur als Vorschlag', $t );
+wp_set_current_user( $frei );
+$ok( $k && ekg_aenderung_uebernehmen( $k->ID ) && str_contains( get_post( $gid )->post_content, 'wir vielleicht mehr' ) && '2097-12' === get_post_meta( $gid, 'ekg_ausgabe', true ) && $pdf === (int) get_post_meta( $gid, 'ekg_pdf', true ), 'Freigeben übernimmt den Text, Ausgabe und PDF bleiben' );
+if ( $k ) { wp_delete_post( $k->ID, true ); }
+wp_delete_post( $gid, true ); wp_delete_attachment( $pdf, true );
+
 $ok( ! array_filter( $weg, static fn( $i ) => get_post( $i ) && 'publish' === get_post_status( $i ) && get_post_meta( $i, '_ekg_claude', true ) && $i !== $id ), 'nichts davon ist von selbst online gegangen' );
 
 wp_set_current_user( $admin );
