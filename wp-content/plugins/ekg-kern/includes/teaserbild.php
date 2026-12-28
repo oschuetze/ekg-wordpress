@@ -108,6 +108,7 @@ add_filter( 'ekg_teaserbild', static function ( string $html, int $bild ): strin
 	$img->set_attribute( 'width', (string) $t['dateien'][0][1] );
 	$img->set_attribute( 'height', (string) $t['dateien'][0][2] );
 	$img->set_attribute( 'srcset', implode( ', ', array_map( static fn( array $d ): string => $url . $d[0] . ' ' . $d[1] . 'w', $t['dateien'] ) ) );
+	$img->add_class( 'ausschnitt' );   // das Theme stellt den Text daneben oder darunter, statt ihn auf das Bild zu legen
 	$img->remove_class( 'nicht-beschneiden' );
 	$img->remove_class( 'hochkant' );
 	$img->remove_attribute( 'style' );   // der Fokuspunkt gehört zum ganzen Bild
