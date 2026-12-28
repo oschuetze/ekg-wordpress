@@ -69,16 +69,80 @@ Kommentare sind auf der ganzen Website fest abgeschaltet, auch bei Bildern. Der 
 | Gemeinde > Blöcke im Editor | Welche Blöcke Redaktion und Freigabe angeboten werden |
 | Gemeinde > ChurchTools | Abgleich der Gottesdienste |
 | Gemeinde > Losungen, Spenden, YouTube | Tageslosung, Spendenformular und Bankverbindung, Videokanal |
-| Gemeinde > Push-Nachrichten | Übersicht der gesendeten Nachrichten |
+| Gemeinde > Push-Nachrichten | Angemeldete Geräte, gesendete Nachrichten, Name auf dem Startbildschirm |
+| Gemeinde > Rollen & Rechte | Abschnitte an andere Rollen geben, siehe [oben](#rollen--rechte) |
 | Personen > Bereiche | Bereiche anlegen und umbenennen |
 | Newsletter > Listen | Listen, Zuständige, Mails je Stunde |
 | Anmeldungen > Absender, Vorlagen | Absender der Mails, fertige Formulare |
 | Social Media > Einstellungen | Kanäle verbinden, Testmodus |
 | Design > Menüs | Hauptmenü |
 
+### Formulare & Mail
+
+- **Empfänger:** je Formular Name, Mailadresse und ein Hinweis, wer die Nachricht bekommt. Beim Gemeindebüro ist zusätzlich eine Kopie möglich.
+- **Versand:** Tragen Sie ein echtes Postfach der Gemeinde mit Mailserver, Port, Benutzername und Passwort ein. Ohne diese Angaben landen Mails leicht im Spam oder kommen gar nicht an, obwohl die Website keinen Fehler meldet. Das Passwort wird verschlüsselt gespeichert und nicht mehr angezeigt.
+
+Alle Mails der Website gehen über dieses Postfach: Formulare, Freigaben, Anmeldungen und Newsletter.
+
+### Bereiche
+
+Für eine weitere Kita oder Einrichtung:
+
+1. **Personen > Bereiche**, Name eintragen, **Neuer Bereich**.
+2. **Gemeinde > Öffnungszeiten & Kontakt:** Kontaktdaten, Startseite des Bereichs, Farben und Kachel.
+3. **Gemeinde > Einrichtung:** **Seitenstruktur anlegen** erzeugt Seiten und Menü des Bereichs. Was es schon gibt, bleibt unverändert.
+4. **Gemeinde > Formulare & Mail:** Empfänger des Kontaktformulars.
+5. Bei den Konten unter **Zuständig für** ankreuzen.
+
+Umbenennen geht jederzeit. Die **Titelform** nicht ändern und einen Bereich nicht löschen, solange ihm Inhalte zugeordnet sind.
+
+### Kategorien, Terminarten und Räume
+
+| Wo | Gut zu wissen |
+| --- | --- |
+| Beiträge > Kategorien | Nur **Stellenangebot** hat eine Wirkung, siehe [Stellenanzeigen](autoren.md#nachricht-schreiben). Bitte nicht löschen. |
+| Beiträge > Schlagwörter | Werden auf der Website nicht benutzt. |
+| Termine > Terminarten | Sechs feste Arten mit je einer Farbe. Umbenennen geht, die **Titelform** muss bleiben. Eine zusätzliche Art hätte keine eigene Farbe. |
+| Termine > Gottesdienstformen | Zum Beispiel „Ökumenisch“ oder „Jugendgottesdienst“. Neue Formen können Sie ergänzen. Beim Bearbeiten legen Sie unter **Erkennung im Titel** fest, bei welchem Wort ein Gottesdienst aus ChurchTools diese Form bekommt. |
+| Termine > Räume | Mit ChurchTools kommen Räume von selbst dazu. Andere legen Sie hier an, danach die Adresse unter **Räume & Adressen**. |
+
+### Räume & Adressen
+
+Wählen Sie je Raum die Adresse eines Bereichs oder geben Sie eine andere ein. Unten lässt sich allen Räumen ohne Adresse auf einmal dieselbe geben. Die Adresse steht dann bei jedem Termin in diesem Raum, im abonnierten Kalender und in den Angaben für Google. Zieht ein Bereich um, ändern Sie nur dessen Kontaktdaten, seine Räume folgen von selbst.
+
+### Gottesdienst-Texte
+
+Hinweise zu Ankommen, Kinderkirche, Kirchencafé, Abendmahl und Taufe, die bei kommenden Gottesdiensten von selbst erscheinen. Ob ein Hinweis erscheint, entscheidet der Schalter am Gottesdienst oder der Eintrag in ChurchTools. Eine Änderung gilt sofort überall. Eine leere Überschrift schaltet den Hinweis ab. **Auf Voreinstellung zurücksetzen** holt die ursprünglichen Texte zurück.
+
+### Blöcke im Editor
+
+Die Tabelle legt je Inhaltsart fest, welche Blöcke Redaktion und Freigabe einfügen können. Was schon in einem Inhalt steht, bleibt erhalten und lässt sich bearbeiten. Lassen Sie **Einbettung** ausgeschaltet: Sie lädt sofort Inhalte fremder Anbieter, ohne Einwilligung.
+
+### Spenden
+
+Tragen Sie die Adresse des Twingle-Formulars und die Bankverbindung ein. Die IBAN wird beim Speichern geprüft. Ohne Formularadresse zeigt die Seite nur die Bankverbindung. Für ein einzelnes Projekt fügen Sie dort den Block **Spendenknopf für ein Projekt** ein. Der Zweck muss genauso geschrieben sein wie bei Twingle.
+
+### Push-Nachrichten
+
+Die Seite zeigt, wie viele Geräte je Bereich angemeldet sind und was verschickt wurde. Gesendet wird im Editor, siehe [Push-Nachricht senden](freigabe.md#push-nachricht-senden). Unter **Name auf dem Startbildschirm** steht, wie die Website auf dem Handy heißt, höchstens 12 bis 15 Zeichen sind dort zu sehen.
+
+### Absender für Anmeldungen
+
+Unter **Anmeldungen > Absender** stehen Name und Mailadresse, die beim Einrichten einer Anmeldung zur Wahl stehen. Der Mailserver verschickt nur Adressen, die es dort als Postfach gibt. Ohne Auswahl gilt der Absender aus **Formulare & Mail**.
+
 ### ChurchTools
 
 Es wird **nur gelesen**, nie nach ChurchTools geschrieben. Legen Sie dort ein eigenes Konto mit möglichst wenig Rechten an. Der Abgleich läuft höchstens stündlich.
+
+**Verbinden:** Unter **Gemeinde > ChurchTools** Adresse und Login-Token eintragen und **Speichern und Verbindung prüfen** wählen. Danach stehen Kalender und Dienste mit Namen zur Auswahl:
+
+1. Kalender mit den Gottesdiensten wählen.
+2. Bei den Diensten ankreuzen, was wofür zählt: Predigt und Orgel, Musik, Kinderkirche, Kirchencafé. Namen erscheinen nur bei Predigt und Orgel und erst, wenn die Person zugesagt hat.
+3. Festlegen, was als Raum gilt. Geräte wie Beamer nicht ankreuzen.
+4. Raum für neue Gottesdienste und Monate im Voraus wählen.
+5. **automatisch abgleichen** einschalten. **Speichern und jetzt abgleichen** startet sofort.
+
+Was dabei gilt:
 
 - Titel, Beginn und Ende kommen immer aus ChurchTools. In den übrigen Feldern bleiben Änderungen von Hand erhalten.
 - Verschwindet ein Gottesdienst in ChurchTools, wird er zum Entwurf und die Freigabe bekommt eine Mail.
@@ -86,19 +150,38 @@ Es wird **nur gelesen**, nie nach ChurchTools geschrieben. Legen Sie dort ein ei
 
 ### Losungen
 
-Ab November holt sich die Website den neuen Jahrgang selbst. Klappt das nicht, bekommen Sie eine Mail. Dann laden Sie die Datei unter **Gemeinde > Losungen** von Hand hoch.
+Ab November holt sich die Website den neuen Jahrgang selbst. Klappt das nicht, bekommt die Adresse unter **Erinnerung** eine Mail. Öffnen Sie dann **Gemeinde > Losungen** und wählen Sie **Fehlende Jahrgänge jetzt holen**. Hilft das nicht, laden Sie bei losungen.de das Format „XML“ herunter und die ZIP-Datei hier unverändert hoch.
+
+Die **Jahreslosung** ist etwas anderes, sie wird [von Hand angelegt](autoren.md#jahreslosung).
 
 ### YouTube
 
-Ohne Schlüssel erscheinen die 15 neuesten Videos des Kanals. Steht das Datum im Titel, ordnet die Website das Video dem Gottesdienst zu. Gibt es mehrere passende, steht dort „bitte bestätigen“.
+Unter **Gemeinde > YouTube** die Kanal-ID eintragen, sie beginnt mit `UC`. Ohne Schlüssel kommen die 15 neuesten Videos und alle folgenden, mit einem kostenlosen API-Schlüssel auch die älteren. **Jetzt abrufen** holt neue Videos sofort.
+
+Steht das Datum im Titel, ordnet die Website das Video dem Gottesdienst zu. Gab es an dem Tag mehrere, steht es oben unter **Bitte bestätigen**: richtigen Gottesdienst wählen und **Bestätigen**. In der Liste aller Videos lässt sich jede Zuordnung ändern.
 
 ### Newsletter
 
-Legen Sie eine Liste an und tragen Sie die Zuständigen ein. Auch Administratoren dürfen nur schreiben und senden, wenn sie dort stehen. Mit der ersten eingeschalteten Liste entsteht die Seite „Newsletter“. Stellen Sie die Mails je Stunde passend zu den Grenzen Ihres Mailanbieters ein.
+Legen Sie unter **Newsletter > Listen** eine Liste an und tragen Sie die Zuständigen ein. Auch Administratoren dürfen nur schreiben und senden, wenn sie dort stehen. Alle Schritte, auch das Übernehmen bisheriger Abonnenten, stehen unter [Newsletter schreiben und verwalten](newsletter.md).
 
 ### Social Media
 
-Solange der **Testmodus** an ist, wird nichts gesendet. Wie Facebook, Instagram, Google und Canva verbunden werden, steht im [Konzept des Plugins](../wp-content/plugins/ekg-social/KONZEPT.md).
+Solange der **Testmodus** an ist, wird nichts gesendet. Wie Facebook, Instagram, Google und Canva verbunden werden, steht im [Konzept des Plugins](../wp-content/plugins/ekg-social/KONZEPT.md). Unter **Social Media > Einstellungen** stehen außerdem die Standard-Hashtags, der Standard-Hintergrund für Instagram, der Absender im Bild und der Hinweis statt eines Links.
+
+### Menüpunkte von WordPress
+
+| Wo | Gut zu wissen |
+| --- | --- |
+| Design > Menüs | Jeder Bereich hat ein eigenes Menü. Oben das Menü wählen, Punkte hinzufügen, durch Ziehen ordnen und **Menü speichern**. |
+| Design > Editor | Vorlagen, Kopf und Fuß. Änderungen dort überdecken spätere Updates des Themes, deshalb möglichst nicht benutzen. |
+| Design > Themes, Schriften | Das Theme bringt seine Schriften mit. Nichts ändern. |
+| Plugins | Neue Plugins nur nach Prüfung von Datenschutz und Pflege, siehe auch [Ausschalten ist nicht löschen](#ausschalten-ist-nicht-löschen). |
+| Werkzeuge > Website-Zustand | Hinweise von WordPress zu Technik und Sicherheit. |
+| Werkzeuge > Personenbezogene Daten exportieren oder löschen | Für Anfragen nach Auskunft oder Löschung. Enthalten sind Benutzerkonto und Newsletter. **Anmeldungen zu Terminen sind nicht enthalten**, sehen Sie dafür unter **Anmeldungen** nach. |
+| Werkzeuge > Theme- und Plugin-Dateieditor | Nicht benutzen. Ein Fehler legt die Website lahm, und das nächste Update überschreibt die Änderung. |
+| Einstellungen > Allgemein | Titel der Website und die Mailadresse der Administration, an die Warnungen gehen. |
+| Einstellungen > Lesen | Dort steht der Haken, der Suchmaschinen fernhält. Auf der echten Website muss er aus sein. |
+| Einstellungen > Konnektoren | Verbindungen von WordPress zu KI-Diensten. Die Website braucht sie nicht, Claude wird unter **Gemeinde > Claude** verbunden. |
 
 ## Updates
 
@@ -139,7 +222,7 @@ Kommt ein neuer externer Dienst hinzu, gehört er in die Datenschutzerklärung.
 | Geplantes geht nicht hinaus | Cronjob, Warnung in der Verwaltung |
 | Seiten melden „nicht gefunden“ | Einstellungen > Permalinks öffnen und speichern |
 | Neue Gottesdienste fehlen | Gemeinde > ChurchTools, letzter Abgleich und Meldung |
-| Seite „Newsletter“ fehlt | Es ist keine Liste eingeschaltet |
+| Seite „Newsletter“ oder das Formular darauf fehlt | Es ist keine Liste eingeschaltet, oder der Block fehlt, siehe [Newsletter](newsletter.md#das-formular-auf-der-website) |
 | Updates erscheinen nicht | Dashboard > Aktualisierungen, „Erneut prüfen“. Eine neue Fassung wird erst nach der Freigabe auf GitHub angeboten |
 | Jemand sieht einen Menüpunkt nicht | Rolle und „Zuständig für“ im Profil, dann Rollen & Rechte |
 

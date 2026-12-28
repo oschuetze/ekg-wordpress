@@ -87,12 +87,33 @@ Unter **Gemeinde > Öffnungszeiten & Kontakt** pflegen Sie für Ihren Bereich:
 - **Regelmäßige Zeiten.** Ein Knopf wie „Wie Montag“ übernimmt die Zeiten des Vortags.
 - **Ausnahmen** wie Ferien und Schließtage. Sie erscheinen ab zwei Wochen vorher, oder ab dem Tag unter „Ankündigen ab“. Die Jahresübersicht zeigt sie sofort.
 - **Kontaktdaten**, bei Kitas auch Farben und die Kachel in der Übersicht.
+- **Soziale Medien**, nur bei der Kirchengemeinde: die Links im Fuß der Website. Ein leeres Feld blendet den Kanal aus.
 
 Die Angaben ändern sich überall auf der Website, wo der passende Block steht.
+
+## Gruppen für Personen
+
+Unter **Personen > Funktionen** stehen die Gruppen, aus denen die Personenlisten der Website entstehen, zum Beispiel „Kirchengemeinderat“ oder eine Kita-Gruppe.
+
+- **Neue Funktion:** Name eintragen und den **Bereich** wählen. Die Gruppe steht dann nur bei Personen dieses Bereichs zur Auswahl.
+- **Reihenfolge:** Kleine Zahlen stehen auf der Seite weiter oben.
+- **Umbenennen** geht jederzeit. Die **Titelform** dabei nicht ändern, Personenlisten finden die Gruppe darüber.
+
+Löschen kann nur die Administration.
 
 ## Mit Claude schreiben
 
 Ist das Plugin eingeschaltet, können Sie unter **Gemeinde > Claude** den KI-Assistenten Claude mit der Website verbinden. Er liest Inhalte und macht Vorschläge für Nachrichten, Termine, Seiten und Startseiten-Boxen. Diese landen **immer** unter „Zur Freigabe“, veröffentlichen kann er nicht. Prüfen Sie Fakten besonders genau: KI kann überzeugend klingen und trotzdem falsch liegen.
+
+**Einmal verbinden:**
+
+1. In Claude unter **Anpassen > Konnektoren** einen eigenen Konnektor hinzufügen.
+2. Einen Namen wie „Website“ eintragen und die Adresse einfügen, die unter **Gemeinde > Claude** steht.
+3. **Verbinden** anklicken und auf der Website zustimmen.
+
+Danach schreiben Sie Claude im Gespräch, was Sie brauchen. Beispiele stehen auf derselben Seite, dort beenden Sie die Verbindung auch wieder.
+
+**Datenschutz:** Was Sie Claude schreiben und was er auf der Website liest, geht an den Anbieter Anthropic. Geben Sie keine vertraulichen Angaben über Personen ein.
 
 Anmeldungen und Newsletter-Adressen sind für Claude nicht zugänglich. Eine Verbindung endet nach 90 Tagen ohne Nutzung.
 
@@ -100,9 +121,7 @@ Anmeldungen und Newsletter-Adressen sind für Claude nicht zugänglich. Eine Ver
 
 Einen Newsletter schreiben und versenden nur Personen, die bei der Liste als zuständig eingetragen sind. Das gilt unabhängig von der Rolle.
 
-1. **Newsletter > Ausgaben**, neue Ausgabe anlegen. Der Titel ist der Betreff.
-2. Unter **Vorschau und Versand** zuerst eine Testmail schicken und lesen.
-3. Verschicken oder planen. Eine verschickte Mail lässt sich nicht zurückholen.
+Alle Schritte stehen unter [Newsletter schreiben und verwalten](newsletter.md).
 
 ## Häufige Fragen
 
