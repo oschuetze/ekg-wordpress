@@ -66,10 +66,12 @@ Weitere Kästen, je nach Bedarf:
 
 Für besondere Anlässe, zum Beispiel alle Weihnachtsgottesdienste oder den Beginn der Anmeldung zu den Kinderferienspielen. Die Box gehört zur Kirchengemeinde. Wer nur für eine Kita zuständig ist, sieht den Menüpunkt nicht.
 
+Pflicht sind nur Titel, Text und „Zeigen bis“. Knopf und Gottesdienste sind Zusätze. Die Kästen dafür stehen im Editor rechts in der Seitenleiste.
+
 1. **Startseiten-Boxen > Neue Box**. Titel und ein bis zwei Sätze Text eingeben.
 2. **Zeigen von** und **Zeigen bis** ausfüllen. Die Box erscheint und verschwindet dann von selbst. Sie können sie lange vorher vorbereiten.
 3. **Knopf** (freiwillig): Text eintragen, zum Beispiel „Zur Anmeldung“, und als Ziel den Termin suchen.
-4. **Gottesdienste aus dem Kalender** (freiwillig): ersten und letzten Tag angeben, etwa 24. bis 26. Dezember. Uhrzeiten, Titel und Links kommen aus dem Kalender und bleiben von selbst aktuell. Vergangene Tage fallen weg. Ein Gottesdienst um Mitternacht steht als „24.00 Uhr“ beim Abend davor.
+4. **Gottesdienste aus dem Kalender** (freiwillig): ersten und letzten Tag angeben, etwa 24. bis 26. Dezember. Die Box listet dann alle Gottesdienste dieser Tage auf. Bleiben beide Felder leer, gibt es keine Liste, zum Beispiel bei den Kinderferienspielen. Uhrzeiten, Titel und Links kommen aus dem Kalender und bleiben von selbst aktuell. Vergangene Tage fallen weg. Ein Gottesdienst um Mitternacht steht als „24.00 Uhr“ beim Abend davor.
 5. Speichern und **Auf der Startseite ansehen**. Im Editor steht nur der Text, die Gottesdienste erscheinen erst in dieser Ansicht. So sehen nur Sie die Box vorab, auch mit schon vergangenen Gottesdiensten.
 6. **Zur Überprüfung einreichen**.
 
