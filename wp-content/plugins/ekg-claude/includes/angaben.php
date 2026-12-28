@@ -2,7 +2,7 @@
 /**
  * Alles neben Titel, Text und Auszug: Kategorien, Bereich, Zuordnungen, Fristen und die Felder eines Termins.
  * Nur was es auf der Website schon gibt. Neue Kategorien, Räume oder Bereiche legt ein Mensch in der Verwaltung an.
- * Bilder, Anmeldeformular, Social Media und Push-Nachrichten gehören nicht dazu.
+ * Bilder, Anmeldeformular, Social Media und Push-Nachrichten hängen am Original und laufen über vorschlaege.php.
  */
 defined( 'ABSPATH' ) || exit;
 

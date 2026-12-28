@@ -1,7 +1,7 @@
 <?php
 /**
  * Was Claude lesen kann: die veröffentlichte Website und die eigenen Entwürfe der verbundenen Person, mit ihren Zusammenhängen.
- * Nie dabei: Passwortgeschütztes, Verborgenes, Entwürfe anderer, Ansprechpartner, Anmeldungen, Newsletter-Adressen, Konten.
+ * Nie dabei: Passwortgeschütztes, Verborgenes, Entwürfe anderer, Ansprechpartner, Newsletter-Adressen, Konten. Von Anmeldungen nur Zahlen.
  */
 defined( 'ABSPATH' ) || exit;
 
@@ -211,10 +211,14 @@ function ekg_claude_ueberblick(): string {
 	foreach ( $eigene as $p ) {
 		$z[] = '- ' . ekg_claude_zeile( $p );
 	}
-	if ( ! $eigene ) {
+	$vorschlaege = array_filter( ekg_claude_vorschlaege(), static fn( array $v ): bool => get_current_user_id() === $v['autor'] );
+	foreach ( $vorschlaege as $v ) {
+		$z[] = '- ' . ekg_claude_arten()[ $v['art'] ]['name'] . ': ' . ekg_claude_vorschlag_titel( $v ) . ' (wartet auf Freigabe)';
+	}
+	if ( ! $eigene && ! $vorschlaege ) {
 		$z[] = 'Keine.';
 	}
-	$z[] = "\nNicht enthalten: Ansprechpartner mit ihren Kontaktdaten, Anmeldungen, Newsletter und Inhalte mit Passwort.";
+	$z[] = "\nNicht enthalten: Ansprechpartner mit ihren Kontaktdaten, Newsletter, Inhalte mit Passwort und wer sich zu etwas angemeldet hat.";
 	return implode( "\n", $z );
 }
 
@@ -336,6 +340,13 @@ function ekg_claude_lesen( array $a ): string {
 		$z[] = "\n## Angaben\n" . implode( "\n", $angaben );
 	}
 	$z[] = "\n## Text" . ( '' !== ekg_claude_luecke( $fassung ) ? ' (' . ekg_claude_luecke( $fassung ) . ')' : '' ) . "\n" . $fassung->post_content;
+	if ( ekg_claude_mit_anmeldung() && 'veranstaltung' === $p->post_type && current_user_can( 'edit_post', $p->ID ) && ekg_anm_konfig( $p->ID ) ) {
+		$z[] = "\n## Anmeldung\n" . ucfirst( ekg_claude_anmeldung_zahlen( $p->ID ) );
+	}
+	$dazu = ekg_claude_dazu_zeilen( $p );
+	if ( $dazu ) {
+		$z[] = "\n## Dazu vorbereitet\n- " . implode( "\n- ", $dazu );
+	}
 	foreach ( ekg_claude_zusammenhaenge( $p ) as $titel => $zeilen ) {
 		$z[] = "\n## $titel\n- " . implode( "\n- ", $zeilen );
 	}

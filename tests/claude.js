@@ -62,6 +62,24 @@ const weg = `require_once ABSPATH . 'wp-admin/includes/user.php'; foreach ( arra
   await p.getByRole('button', { name: 'Freigeben und veröffentlichen' }).click(); await p.waitForLoadState();
   ok((await (await fetch(basis + '/klangprobe/')).text()).includes('Neuer Text am <strong>Dienstag'), 'nach der Freigabe online');
 
+  // Angaben am Bild, Anmeldung, Push: eigene Prüfseite, eingeschaltet wird nichts
+  const bild = +wp(`require_once ABSPATH . 'wp-admin/includes/image.php'; $d = wp_upload_bits( 'klangprobe.png', null, base64_decode( 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==' ) ); $i = wp_insert_attachment( array( 'post_title' => 'Klangprobe Plakat', 'post_mime_type' => 'image/png' ), $d['file'] ); update_post_meta( $i, 'ekg_copyright', 'Bild: canva' ); echo $i;`);
+  const c = await ruf('bilder_aendern', { bilder: [{ id: bild, copyright: 'Canva' }], notiz: 'Einheitliche Angabe.' }); ok(c.gut, 'Bildangabe eingereicht', c.text);
+  const u = await ruf('push_vorbereiten', { id: seite, titel: 'Klangprobe am Dienstag', text: 'Kommt vorbei!', notiz: 'Kurz gehalten.' }); ok(u.gut, 'Push vorbereitet', u.text);
+  await p.goto(basis + '/wp-admin/admin.php?page=ekg-freigabe');
+  ok(await p.getByText('Mit Claude verfasst: Einheitliche Angabe.').count() === 1, 'steht unter „Zur Freigabe“');
+  if (bilder) await p.screenshot({ path: bilder + '/zur-freigabe-2.png', fullPage: true });
+  await p.getByRole('link', { name: 'Klangprobe Plakat' }).click(); await p.waitForLoadState();
+  ok(await p.getByRole('cell', { name: 'Bild: canva' }).count() === 1 && (await p.title()).startsWith('Vorschlag prüfen'), 'Prüfseite zeigt die bisherige Angabe', await p.title());
+  if (bilder) await p.screenshot({ path: bilder + '/bildangaben.png', fullPage: true });
+  await p.setViewportSize({ width: 390, height: 844 }); ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'Prüfseite am Handy nicht zu breit'); await p.setViewportSize({ width: 1280, height: 900 });
+  await p.getByRole('button', { name: 'Freigeben und übernehmen' }).click(); await p.waitForLoadState();
+  ok(await p.getByText('Die Angaben sind übernommen.').count() === 1 && wp(`echo get_post_meta( ${bild}, 'ekg_copyright', true );`) === 'Canva', 'Freigeben ändert das Copyright');
+  await p.goto(u.text.match(/freigeben: (\S+)/)[1]); if (bilder) await p.screenshot({ path: bilder + '/push.png', fullPage: true });
+  await p.getByRole('button', { name: 'Verwerfen' }).click(); await p.waitForLoadState();
+  ok(await p.getByText('Es bleibt alles, wie es war.').count() === 1 && wp(`echo ekg_push_angaben( get_post_meta( ${seite}, 'ekg_push', true ) )['titel'];`) === '', 'Verwerfen ändert nichts');
+  wp(`wp_delete_attachment( ${bild}, true );`);
+
   // Verwaltung
   await p.goto(basis + '/wp-admin/admin.php?page=ekg-claude');
   ok(await p.getByText('Die Website ist bereit für Claude.').count() === 1, 'Prüfung des Servers', await p.locator('.notice').allInnerTexts());
