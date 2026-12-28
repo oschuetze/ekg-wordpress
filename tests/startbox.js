@@ -43,8 +43,8 @@ const tag = (t) => new Date(Date.now() + t * 864e5).toLocaleDateString('sv-SE', 
     await platz(name);
     for (const [w, h] of [[1280, 1000], [800, 1000], [390, 844], [320, 600]]) {
       await gast.setViewportSize({ width: w, height: h }); await gast.goto(basis + '/');
-      const l = await gast.evaluate(() => { const x = document.querySelector('.startbox').getBoundingClientRect(), y = document.querySelector('.fenster').getBoundingClientRect(); return { oben: x.bottom <= y.top, unten: x.top >= y.bottom, breite: document.documentElement.scrollWidth <= innerWidth, buendig: Math.abs(x.left - y.left) < 1 && Math.abs(x.right - y.right) < 1, tage: document.querySelectorAll('.startbox-tage li').length }; });
-      ok(l[kurz] && l.breite && l.buendig && l.tage > 0, `${kurz}, ${w} Pixel`, l);
+      const l = await gast.evaluate(() => { const x = document.querySelector('.startbox').getBoundingClientRect(), y = document.querySelector('.fenster').getBoundingClientRect(); return { oben: x.bottom <= y.top, unten: x.top >= y.bottom, breite: document.documentElement.scrollWidth <= innerWidth, buendig: Math.abs(x.left - y.left) < 1 && Math.abs(x.right - y.right) < 1, tage: document.querySelectorAll('.startbox-tage li').length, text: [...document.querySelectorAll('.startbox-text p')].every((e) => Math.abs(e.getBoundingClientRect().width - e.parentElement.getBoundingClientRect().width) < 1) }; });
+      ok(l[kurz] && l.breite && l.buendig && l.text && l.tage > 0, `${kurz}, ${w} Pixel`, l);
       if (bilder) await gast.screenshot({ path: `${bilder}/${kurz}-${w}.png` });
     }
   }
