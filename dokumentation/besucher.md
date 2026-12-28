@@ -48,7 +48,7 @@ Die aktuelle Ausgabe und das Archiv gibt es als PDF auf der Seite **Gemeindebrie
 
 ## Predigten, Karten und Spenden
 
-- **Videos** werden erst nach einem Klick von YouTube geladen. Vorher wird nichts an YouTube übertragen.
+- **Videos** werden erst nach einem Klick von YouTube geladen. Vorher wird nichts an YouTube übertragen. Bei manchen Predigten steht eine kurze Zusammenfassung dabei. Sie ist mit KI entstanden und von Menschen geprüft.
 - **Karten** laden ebenfalls erst nach Ihrem Klick.
 - **Spenden** können Sie über das Formular auf der Spendenseite oder per Überweisung mit den dort genannten Angaben.
 

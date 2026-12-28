@@ -76,6 +76,8 @@ Alle Schritte stehen unter [Auf Social Media teilen und planen](social-media.md)
 
 Geteilte Beiträge ändern sich nicht mit, wenn Sie den Inhalt auf der Website korrigieren. Das müssen Sie im jeweiligen Kanal tun.
 
+Hat jemand eine [Predigt-Zusammenfassung](predigt-zusammenfassungen.md) freigegeben, liegt dazu ein vorbereiteter Beitrag unter „Zur Freigabe“. Prüfen Sie Text und Bild wie bei jedem anderen Beitrag.
+
 ## Gemeindebrief
 
 Vergleichen Sie vor dem Veröffentlichen Titelbild, PDF und Einleitung mit dem Heft, besonders den **Namen unter der Einleitung**. Er wird nicht immer mit ausgelesen. Die ganze Prüfliste steht unter [Gemeindebrief veröffentlichen](gemeindebrief.md#5-text-und-unterschrift-prüfen).

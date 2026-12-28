@@ -25,7 +25,21 @@ function ekg_video_eintrag( WP_Post $v, string $ebene = 'h3', bool $mit_termin =
 	if ( $mit_termin && $termin && 'publish' === get_post_status( $termin ) && 'vorschlag' !== get_post_meta( $v->ID, 'ekg_zuordnung', true ) ) {
 		$zusatz = '<p><a href="' . esc_url( ekg_termin_url( array( 'id' => $termin, 'beginn' => (string) get_post_meta( $v->ID, 'ekg_termin_datum', true ) ) ) ) . '">Zum Gottesdienst</a></p>';
 	}
+	if ( ! $knopf_unten && function_exists( 'ekg_predigt_html' ) ) {
+		$zusatz .= ekg_predigt_html( $v, ! $mit_termin );   // auf der Seite des Gottesdienstes gleich lesbar, in Listen zum Aufklappen
+	}
 	return ekg_video_html( (string) get_post_meta( $v->ID, 'ekg_yt_id', true ), html_entity_decode( get_the_title( $v ), ENT_QUOTES | ENT_HTML5, 'UTF-8' ), ekg_datum_text( $datum ?: get_the_date( 'Y-m-d', $v ) ), $ebene, $zusatz, $knopf_unten );
+}
+
+/** Adresse eines Videos auf der eigenen Website: beim Gottesdienst, sonst einzeln unter „Predigten & Videos“. Nur ohne diese Seite YouTube. */
+function ekg_video_adresse( int $video ): string {
+	$termin = (int) get_post_meta( $video, 'ekg_termin', true );
+	if ( $termin && 'publish' === get_post_status( $termin ) && 'vorschlag' !== get_post_meta( $video, 'ekg_zuordnung', true ) ) {
+		return ekg_termin_url( array( 'id' => $termin, 'beginn' => (string) get_post_meta( $video, 'ekg_termin_datum', true ) ) );
+	}
+	$yt    = (string) get_post_meta( $video, 'ekg_yt_id', true );
+	$seite = get_page_by_path( 'predigten' );
+	return $seite && 'publish' === $seite->post_status ? add_query_arg( 'video', $yt, get_permalink( $seite ) ) : 'https://www.youtube.com/watch?v=' . $yt;
 }
 
 add_action( 'init', static function (): void {
@@ -37,15 +51,18 @@ add_action( 'init', static function (): void {
 		static function ( array $a ): string {
 			$seite = max( 1, absint( $_GET['videoseite'] ?? 1 ) );
 			$suche = is_string( $_GET['video'] ?? null ) ? mb_substr( sanitize_text_field( wp_unslash( $_GET['video'] ) ), 0, 80 ) : '';
+			$eins  = ekg_youtube_id( $suche ) ? ekg_video_finden( $suche ) : 0;   // Link auf ein einzelnes Video
 			$je    = max( 1, min( 48, $a['anzahl'] ) );
 			// Das Auswahlfeld „Videos pro Seite“ bringt das Theme „EKG Kirchenfenster“ ab 0.12.0 mit.
 			$stufen = function_exists( 'ekg_anzahl_feld' ) ? ekg_anzahl_stufen( $je, array( 12, 24, 48 ) ) : array();
-			$q     = new WP_Query( array( 'post_type' => 'ekg_video', 'post_status' => 'publish', 'posts_per_page' => $stufen ? ekg_anzahl_gewaehlt( $stufen ) : $je, 'paged' => $seite, 's' => $suche ) );
+			$q     = new WP_Query( array( 'post_type' => 'ekg_video', 'post_status' => 'publish', 'posts_per_page' => $stufen ? ekg_anzahl_gewaehlt( $stufen ) : $je, 'paged' => $seite ) + ( $eins ? array( 'p' => $eins ) : array( 's' => $suche ) ) );
 			if ( ! $q->posts && ! $suche ) {
 				return ekg_leerhinweis( 'Noch keine Videos abgerufen: Gemeinde > YouTube.' ) ?: '<p>Zurzeit gibt es keine Videos.</p>';
 			}
-			$html = '<form class="suchform" method="get" action=""><label for="videosuche">Video suchen, zum Beispiel nach Bibelstelle oder Thema</label><div><input type="search" id="videosuche" name="video" value="' . esc_attr( $suche ) . '"><button class="btn" type="submit">Suchen</button></div></form>';
-			if ( $suche ) {
+			$html = '<form class="suchform" method="get" action=""><label for="videosuche">Video suchen, zum Beispiel nach Bibelstelle oder Thema</label><div><input type="search" id="videosuche" name="video" value="' . esc_attr( $eins ? '' : $suche ) . '"><button class="btn" type="submit">Suchen</button></div></form>';
+			if ( $eins ) {
+				$html .= '<p><a href="' . esc_url( remove_query_arg( array( 'video', 'videoseite' ) ) ) . '">Alle Videos zeigen</a></p>';
+			} elseif ( $suche ) {
 				$html .= '<p role="status">' . ( $q->found_posts ? (int) $q->found_posts . ' Videos' : 'Kein Video' ) . ' zu „' . esc_html( $suche ) . '“. <a href="' . esc_url( remove_query_arg( array( 'video', 'videoseite' ) ) ) . '">Alle Videos zeigen</a></p>';
 			}
 			$html  .= '<div class="ekg-videos">' . implode( '', array_map( static fn( $v ) => ekg_video_eintrag( $v, 'h2' ), $q->posts ) ) . '</div>' . ( $q->posts ? EKG_VIDEO_HINWEIS : '' );
@@ -78,7 +95,7 @@ add_action( 'init', static function (): void {
 			if ( ! $da && ekg_ist_vorschau() ) {
 				ekg_video_bild_holen( $yt );   // fremdes Video: Bild beim Bearbeiten holen, nicht beim Besuch
 			}
-			return '<div ' . get_block_wrapper_attributes() . '>' . ekg_video_html( $yt, $a['titel'] ?: ( $da ? html_entity_decode( get_the_title( $da ), ENT_QUOTES | ENT_HTML5, 'UTF-8' ) : 'Video' ) ) . EKG_VIDEO_HINWEIS . '</div>';
+			return '<div ' . get_block_wrapper_attributes() . '>' . ekg_video_html( $yt, $a['titel'] ?: ( $da ? html_entity_decode( get_the_title( $da ), ENT_QUOTES | ENT_HTML5, 'UTF-8' ) : 'Video' ), '', 'h3', $da && function_exists( 'ekg_predigt_html' ) ? ekg_predigt_html( get_post( $da ), false ) : '' ) . EKG_VIDEO_HINWEIS . '</div>';
 		},
 		'ueberall'
 	);

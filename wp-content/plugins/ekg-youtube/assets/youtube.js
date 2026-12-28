@@ -17,3 +17,23 @@ document.addEventListener( 'click', ( e ) => {
 	rahmen.focus();
 	video.querySelector( '.knopf' )?.remove();   // Das Video läuft schon.
 } );
+
+/** Das Transkript lädt erst beim Aufklappen und nur für Angemeldete. Ohne JavaScript führt der Link dorthin. */
+document.addEventListener( 'toggle', async ( e ) => {
+	const feld = e.target;
+	if ( ! feld.matches?.( '.ekg-transkript[data-url]' ) || ! feld.open ) {
+		return;
+	}
+	const url = feld.dataset.url;
+	delete feld.dataset.url;
+	try {
+		const antwort = await fetch( url, { credentials: 'same-origin' } );
+		if ( ! antwort.ok ) {
+			throw new Error();
+		}
+		feld.querySelector( 'div' ).innerHTML = await antwort.text();
+	} catch {
+		feld.dataset.url = url;
+		feld.querySelector( 'div' ).textContent = 'Das hat nicht geklappt. Sind Sie noch angemeldet?';
+	}
+}, true );

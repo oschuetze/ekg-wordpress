@@ -15,6 +15,7 @@ Schritt für Schritt, für Redaktion und Freigabe:
 - [Gemeindebrief veröffentlichen](gemeindebrief.md)
 - [Auf Social Media teilen und planen](social-media.md)
 - [Newsletter schreiben und verwalten](newsletter.md)
+- [Zusammenfassungen zu Predigten](predigt-zusammenfassungen.md), auch für alle, die predigen
 
 ## Wer darf was?
 

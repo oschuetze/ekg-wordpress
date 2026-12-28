@@ -52,7 +52,7 @@ Unter **Gemeinde > Rollen & Rechte** geben Sie einzelne Abschnitte an Redaktion 
 
 Abschnitte, die nicht nach Bereichen getrennt sind, sehen nur Personen, die für die Kirchengemeinde zuständig sind.
 
-Fest bei der Administration bleiben Formulare & Mail, ChurchTools, Social-Media-Zugänge, Einrichtung, Bereiche, Hauptmenü, Design, Benutzer, Plugins, Updates und diese Seite selbst.
+Fest bei der Administration bleiben Formulare & Mail, KI-Zugang, ChurchTools, Social-Media-Zugänge, Einrichtung, Bereiche, Hauptmenü, Design, Benutzer, Plugins, Updates und diese Seite selbst.
 
 ### Kommentare
 
@@ -68,7 +68,8 @@ Kommentare sind auf der ganzen Website fest abgeschaltet, auch bei Bildern. Der 
 | Gemeinde > Gottesdienst-Texte | Textbausteine, Platzhalter `{ankommen}`, `{telefon}`, `{mail}` |
 | Gemeinde > Blöcke im Editor | Welche Blöcke Redaktion und Freigabe angeboten werden |
 | Gemeinde > ChurchTools | Abgleich der Gottesdienste |
-| Gemeinde > Losungen, Spenden, YouTube | Tageslosung, Spendenformular und Bankverbindung, Videokanal |
+| Gemeinde > Losungen, Spenden, YouTube | Tageslosung, Spendenformular und Bankverbindung, Videokanal und [Zusammenfassungen zu Predigten](predigt-zusammenfassungen.md) |
+| Gemeinde > KI-Zugang | Konto-ID und Token von Cloudflare, siehe [Zusammenfassungen zu Predigten](predigt-zusammenfassungen.md#einmalig-einrichten) |
 | Gemeinde > Push-Nachrichten | Angemeldete Geräte, gesendete Nachrichten, Name auf dem Startbildschirm |
 | Gemeinde > Rollen & Rechte | Abschnitte an andere Rollen geben, siehe [oben](#rollen--rechte) |
 | Personen > Bereiche | Bereiche anlegen und umbenennen |
@@ -163,6 +164,8 @@ Die **Jahreslosung** ist etwas anderes, sie wird [von Hand angelegt](autoren.md#
 Unter **Gemeinde > YouTube** die Kanal-ID eintragen, sie beginnt mit `UC`. Ohne Schlüssel kommen die 15 neuesten Videos und alle folgenden, mit einem kostenlosen API-Schlüssel auch die älteren. **Jetzt abrufen** holt neue Videos sofort.
 
 Steht das Datum im Titel, ordnet die Website das Video dem Gottesdienst zu. Gab es an dem Tag mehrere, steht es oben unter **Bitte bestätigen**: richtigen Gottesdienst wählen und **Bestätigen**. In der Liste aller Videos lässt sich jede Zuordnung ändern.
+
+Wie aus einer Predigt eine Zusammenfassung mit Bild für Social Media wird, steht unter [Zusammenfassungen zu Predigten](predigt-zusammenfassungen.md).
 
 ### Newsletter
 

@@ -12,3 +12,11 @@
 .ekg-video-hinweis{margin-top:.8rem;font-size:.95rem;color:var(--text-leise,#4d4350)} .ekg-videos+.ekg-video-hinweis{margin-top:1.8rem}
 .video-zum-termin{margin-top:2.4rem}
 .ekg-video .abspielen-bild{position:absolute;inset:0} .ekg-video .knopf{margin-top:1.1rem}
+.ekg-predigt,.ekg-transkript{margin-top:.8rem;font-size:1.05rem} .ekg-video-text>div.ekg-predigt{max-width:44rem} .ekg-predigt p+p,.ekg-transkript p+p{margin-top:.6rem}
+.ekg-predigt summary,.ekg-transkript summary{padding:.35rem 0;font-weight:600;color:var(--magenta,#8d197c);cursor:pointer} :is(.ekg-predigt,.ekg-transkript) .klein{font-size:.95rem;color:var(--text-leise,#4d4350)}
+.ekg-transkript>div{max-height:26rem;overflow:auto;padding:.6rem .9rem;border:1px solid #b9aeb8} .ekg-transkript .zeit{color:var(--text-leise,#4d4350);font-variant-numeric:tabular-nums}
+.ekg-predigt-formular label,.ekg-predigt-formular legend,.ekg-predigt-formular summary{font-weight:600} .ekg-predigt-formular .klein{display:block;margin:.2rem 0 .5rem;font-size:.95rem;font-weight:400}
+.ekg-predigt-formular textarea,.ekg-predigt-formular input[type=text]{width:100%;box-sizing:border-box} .ekg-predigt-formular fieldset{margin:1.6rem 0 0;padding:0;border:0} .ekg-predigt-formular legend{padding:0;font-size:1.15rem}
+.ekg-predigt-formular .punkt label{flex:none;min-width:1.4rem} .ekg-predigt-formular .feld{margin:1.4rem 0 0} .ekg-predigt-formular .wahl+p{margin-top:1rem} .ekg-predigt-formular .punkt{display:flex;align-items:center;gap:.6rem;margin:.5rem 0} .ekg-predigt-formular .fehler{padding:.7rem 1rem;border-left:6px solid #a4201e;background:#fff}
+.ekg-predigt-formular .wahl{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,11rem),1fr));gap:1rem} .ekg-predigt-formular .wahl img{display:block;width:100%;height:auto;margin-top:.5rem} .ekg-predigt-formular .wahl label:has(:checked) img{outline:5px solid var(--magenta,#8d197c)}
+.ekg-predigt-formular input[type=radio]{width:auto;min-height:0;margin:0 .35rem 0 0;accent-color:var(--magenta,#8d197c);transform:scale(1.25);vertical-align:middle} .ekg-predigt-formular details{margin-top:1.4rem} .ekg-predigt-formular .knoepfe{display:flex;flex-wrap:wrap;gap:.8rem;margin-top:1.8rem}

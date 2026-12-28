@@ -16,6 +16,12 @@ add_action( 'admin_menu', static function (): void {
 add_filter( 'ekg_hinweistexte', static fn( array $t ): array => $t + array(
 	'yt_ok'           => 'Abgerufen. Neue Videos stehen unten in der Liste.',
 	'yt_fehler'       => 'Der Abruf hat nicht geklappt. Der Grund steht unten bei „Letzter Abruf“.',
+	'yt_google_ok'     => 'Google ist verbunden. Die Untertitel neuer Videos kommen jetzt von selbst.',
+	'yt_google_fehler' => 'Google ist nicht verbunden. Der Grund steht unten bei „Untertitel von YouTube“.',
+	'yt_laeuft'        => 'Gestartet. Das dauert meist ein bis zwei Minuten, die Seite aktualisiert sich von selbst.',
+	'yt_datei_fehler'  => 'In der Datei stehen keine Untertitel. Bitte eine Datei im Format SRT oder VTT wählen.',
+	'yt_frei'          => 'Freigegeben. Die Zusammenfassung ist online.',
+	'yt_text_fehler'   => 'Nicht freigegeben: Die Zusammenfassung fehlt oder es ist kein Bild gewählt.',
 	'yt_kanal_fehler' => 'Die Kanal-ID ist ungültig. Sie beginnt mit UC und hat 24 Zeichen. Der alte Wert gilt weiter.',
 ) );
 
@@ -39,7 +45,8 @@ function ekg_youtube_auswahl( WP_Post $v ): array {
 
 function ekg_youtube_tabelle( array $videos ): void {
 	$arten = array( 'auto' => 'automatisch', 'hand' => 'von Hand', 'vorschlag' => 'bitte bestätigen' );
-	echo '<table class="widefat striped"><thead><tr><th>Video</th><th>Gottesdienst</th><th>Zuordnung</th></tr></thead><tbody>';
+	$mit   = function_exists( 'ekg_predigt_stand_text' );
+	echo '<table class="widefat striped"><thead><tr><th>Video</th><th>Gottesdienst</th><th>Zuordnung</th>' . ( $mit ? '<th>Zusammenfassung</th>' : '' ) . '</tr></thead><tbody>';
 	foreach ( $videos as $v ) {
 		[ $wahl, $jetzt ] = ekg_youtube_auswahl( $v );
 		$art = (string) get_post_meta( $v->ID, 'ekg_zuordnung', true );
@@ -49,7 +56,7 @@ function ekg_youtube_tabelle( array $videos ): void {
 		foreach ( $wahl as $wert => $name ) {
 			printf( '<option value="%s" %s>%s</option>', esc_attr( $wert ), selected( $jetzt, $wert, false ), esc_html( $name ) );
 		}
-		echo '</select><button class="button' . ( 'vorschlag' === $art ? ' button-primary' : '' ) . '">' . ( 'vorschlag' === $art ? 'Bestätigen' : 'Speichern' ) . '</button></form></td><td>' . esc_html( $arten[ $art ] ?? 'keine' ) . '</td></tr>';
+		echo '</select><button class="button' . ( 'vorschlag' === $art ? ' button-primary' : '' ) . '">' . ( 'vorschlag' === $art ? 'Bestätigen' : 'Speichern' ) . '</button></form></td><td>' . esc_html( $arten[ $art ] ?? 'keine' ) . '</td>' . ( $mit ? '<td>' . ekg_predigt_tabelle_zelle( $v->ID ) . '</td>' : '' ) . '</tr>';
 	}
 	echo '</tbody></table>';
 }
@@ -59,6 +66,11 @@ function ekg_youtube_seite(): void {
 	ekg_admin_hinweis();
 	if ( ! ekg_youtube_darf() ) {
 		echo '<p>Die Videos pflegt die Kirchengemeinde.</p></div>';
+		return;
+	}
+	if ( isset( $_GET['video'] ) && function_exists( 'ekg_predigt_verwaltung' ) ) {
+		ekg_predigt_verwaltung( absint( $_GET['video'] ) );
+		echo '</div>';
 		return;
 	}
 	$o      = ekg_youtube_optionen();
@@ -82,6 +94,11 @@ function ekg_youtube_seite(): void {
 		echo '</table>';
 		submit_button( 'Speichern und abrufen' );
 		echo '</form>';
+		if ( function_exists( 'ekg_predigt_einstellungen' ) ) {
+			ekg_predigt_einstellungen();
+		} else {
+			echo '<h2>Predigt-Zusammenfassungen</h2><p>Dafür bitte zuerst EKG Kern auf Version 0.36.0 oder neuer aktualisieren.</p>';
+		}
 	}
 	$seite = max( 1, absint( $_GET['paged'] ?? 1 ) );
 	$q     = new WP_Query( array( 'post_type' => 'ekg_video', 'posts_per_page' => 30, 'paged' => $seite ) );
