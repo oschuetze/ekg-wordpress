@@ -2,6 +2,9 @@
 
 Neueste Fassung je Paket zuerst. Die Überschrift muss genau „## paket version“ lauten, die Punkte erscheinen in WordPress unter „Details der Version ansehen“ und in der Veröffentlichung auf GitHub.
 
+## ekg-kirchenfenster 0.19.9
+- Im Streifen „Wir suchen Verstärkung“ auf der Startseite steht jetzt jede Stelle in einer eigenen Zeile, mit weniger Abstand dazwischen.
+
 ## ekg-claude 1.4.0
 - Claude kann jetzt Bilder in der Mediathek finden und neue Angaben dafür vorschlagen: Copyright, Copyright-Link, Alternativtext, Titel, Beschriftung und „Nicht beschneiden“, auch für viele Bilder auf einmal.
 - Claude kann Vorlagen für Anmeldungen entwerfen und Termine mit einer Vorlage verknüpfen. Freischalten müssen Sie das Formular selbst.
