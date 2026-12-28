@@ -70,7 +70,7 @@ Für besondere Anlässe, zum Beispiel alle Weihnachtsgottesdienste oder den Begi
 2. **Zeigen von** und **Zeigen bis** ausfüllen. Die Box erscheint und verschwindet dann von selbst. Sie können sie lange vorher vorbereiten.
 3. **Knopf** (freiwillig): Text eintragen, zum Beispiel „Zur Anmeldung“, und als Ziel den Termin suchen.
 4. **Gottesdienste aus dem Kalender** (freiwillig): ersten und letzten Tag angeben, etwa 24. bis 26. Dezember. Uhrzeiten, Titel und Links kommen aus dem Kalender und bleiben von selbst aktuell. Vergangene Tage fallen weg. Ein Gottesdienst um Mitternacht steht als „24.00 Uhr“ beim Abend davor.
-5. Speichern und **Auf der Startseite ansehen**. So sehen nur Sie die Box vorab.
+5. Speichern und **Auf der Startseite ansehen**. Im Editor steht nur der Text, die Gottesdienste erscheinen erst in dieser Ansicht. So sehen nur Sie die Box vorab, auch mit schon vergangenen Gottesdiensten.
 6. **Zur Überprüfung einreichen**.
 
 **Nächstes Jahr:** In der Liste bei der alten Box **Kopieren** wählen. Titel, Text und Beschriftung des Knopfs kommen mit. Die Tage und das Ziel des Knopfs sind leer, damit nichts Altes stehen bleibt.

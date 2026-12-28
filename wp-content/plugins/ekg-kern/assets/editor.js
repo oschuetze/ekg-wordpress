@@ -161,6 +161,15 @@
 	function Startbox() {
 		const [ meta, set ] = useMeta();
 		const status = useSelect( ( s ) => s( 'core/editor' ).getCurrentPostAttribute( 'status' ), [] );
+		// Auf dem Handy ist die Seitenleiste zu. Ohne Hinweis sieht die Box im Editor aus, als fehlten die Gottesdienste.
+		const kalender = !! ( meta.ekg_box_gd_von && meta.ekg_box_gd_bis ), gespeichert = !! status && 'auto-draft' !== status;
+		wp.element.useEffect( () => {
+			if ( ! kalender ) {
+				dispatch( 'core/notices' ).removeNotice( 'ekg-startbox' );
+				return;
+			}
+			dispatch( 'core/notices' ).createInfoNotice( 'Hier steht nur der Text. Die Gottesdienste kommen auf der Startseite aus dem Kalender dazu.', { id: 'ekg-startbox', actions: gespeichert ? [ { label: 'Auf der Startseite ansehen', url: K.startboxProbe } ] : [] } );
+		}, [ kalender, gespeichert ] );
 		const tag = ( feld, label, help ) => el( Text, { label, type: 'date', value: meta[ feld ] || '', onChange: set( feld ), help } );
 		return el( wp.element.Fragment, {},
 			el( Panel, { name: 'ekg-startbox', title: 'Zeigen auf der Startseite' },
@@ -168,7 +177,7 @@
 				tag( 'ekg_box_von', 'Zeigen von', 'Leer = sofort nach dem Veröffentlichen.' ),
 				tag( 'ekg_box_bis', 'Zeigen bis', 'Der letzte Tag. Danach verschwindet die Box von selbst und bleibt hier als Vorlage.' ),
 				status && 'auto-draft' !== status && el( Button, { variant: 'secondary', href: K.startboxProbe, target: '_blank', __next40pxDefaultSize: true }, 'Auf der Startseite ansehen' ),
-				status && 'auto-draft' !== status && el( 'p', { style: { fontSize: 12, color: '#50575e', marginTop: 8 } }, 'Zeigt den gespeicherten Stand, auch vor dem ersten Tag. So sehen ihn nur Sie.' )
+				status && 'auto-draft' !== status && el( 'p', { style: { fontSize: 12, color: '#50575e', marginTop: 8 } }, 'Zeigt den gespeicherten Stand, auch vor dem ersten und nach dem letzten Tag. So sehen ihn nur Sie.' )
 			),
 			el( Panel, { name: 'ekg-startbox-knopf', title: 'Knopf' },
 				el( Text, { label: 'Text des Knopfs', value: meta.ekg_box_knopf || '', onChange: set( 'ekg_box_knopf' ), placeholder: 'Zur Anmeldung' } ),
