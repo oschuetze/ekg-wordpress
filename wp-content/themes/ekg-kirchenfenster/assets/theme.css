@@ -184,6 +184,9 @@ h2.titel{font-size:clamp(1.7rem,3vw,2.4rem);font-weight:700;color:var(--tafel)}
 .glas h3 a::after,.karten h3 a::after,.glas-nachricht h3 a::after{content:"";position:absolute;inset:0;z-index:1}
 .glas li:hover h3 a,.karten li:hover h3 a,.glas-nachricht:hover h3 a{text-decoration:underline}
 .glas>li:has(a:focus-visible),.karten>li:has(h3 a:focus-visible),.glas-nachricht:has(h3 a:focus-visible){outline:3px solid var(--tafel);outline-offset:3px;z-index:3}
+/* Schmaler Rahmen um jede Kachel, über Foto und Text. Sonst gehen weiße Bilder ineinander über. */
+:is(.glas>li,.glas-nachricht,.karten .bild,.fenster>.scheibe)::after{content:"";position:absolute;inset:0;z-index:2;border:1px solid var(--grau);pointer-events:none}
+:is(.nachricht,.terminliste) .foto img{outline:1px solid var(--grau);outline-offset:-1px}
 .glasrahmen .foto,.karten .bild{overflow:hidden} .glasrahmen .foto img,.karten .bild img{width:100%;height:100%;object-fit:cover}
 .glasrahmen .bildnachweis{position:absolute;z-index:2;right:0;bottom:0;max-width:100%;margin:0;font-size:.75rem;line-height:1.3;color:var(--weiss);background:rgba(25,6,22,.8);padding:.1rem .4rem} .glas-nachricht .bildnachweis{top:0;bottom:auto}
 .glasrahmen .etikett{display:flex;align-items:center;gap:.45rem;font-size:.95rem;line-height:1.2;font-weight:600;margin:0 0 .4rem} .glasrahmen .etikett::before{flex:none;background:currentColor}
@@ -225,7 +228,7 @@ h2.titel{font-size:clamp(1.7rem,3vw,2.4rem);font-weight:700;color:var(--tafel)}
 .karten{display:grid;grid-template-columns:minmax(0,1fr);gap:1.8rem clamp(1.2rem,2.5vw,2rem);margin-top:1.1rem}
 .karten .bild{position:relative;aspect-ratio:16/9;background:var(--art,var(--ruhig));color:var(--art-text,var(--tafel))}
 .karten .tag{position:absolute;left:0;bottom:0;margin:0;display:flex;align-items:baseline;gap:.5rem;padding:.55rem 1.1rem .1rem 0;font-weight:600;line-height:1} .karten .tag b{font-size:3.2rem;line-height:.85;letter-spacing:-.03em}
-.karten .mit-foto .tag{background:var(--weiss);color:var(--tafel)} .karten .mit-foto .bildnachweis{max-width:55%}
+.karten .mit-foto .tag{background:var(--weiss);color:var(--tafel);padding:.55rem 1.1rem .45rem .7rem} .karten .mit-foto .bildnachweis{max-width:55%}
 .karten li:not(.mit-foto) .bild{display:flex;flex-direction:column-reverse;justify-content:space-between;gap:1rem;padding:1.1rem} .karten li:not(.mit-foto) .tag{position:static;padding:0} .karten li:not(.mit-foto) .bild h3{font-size:clamp(1.6rem,3cqi,2.1rem)}
 .karten .was .artname::before{content:"";width:.8rem;height:.8rem;background:var(--art,var(--grau))} .karten p.artname{font-size:.95rem;margin:0 0 .25rem}
 .karten .was{padding-top:.7rem;color:var(--tafel)} .karten h3,.text .karten h3{font-size:1.45rem} .karten p{font-size:1.05rem;line-height:1.45;margin-top:.3rem} .karten .wann{font-weight:600}
@@ -236,8 +239,6 @@ h2.titel{font-size:clamp(1.7rem,3vw,2.4rem);font-weight:700;color:var(--tafel)}
 .nachrichten{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--fuge)} .entry-content .nachrichten{margin-top:1.1rem}
 .glas-nachricht{display:flex;flex-direction:column;justify-content:flex-end;min-height:9rem;color:var(--tafel)}
 .glas-nachricht{background:var(--ruhig)} .glas-nachricht:nth-child(even):not(.mit-foto){background:var(--grau-hell)} .glas-nachricht.gross{background:var(--rose-hell)}
-/* Schmaler Rahmen um jede Nachricht, über Foto und Textfeld. Sonst gehen weiße Bilder ineinander über. */
-.glas-nachricht::after{content:"";position:absolute;inset:0;z-index:2;border:1px solid var(--grau);pointer-events:none}
 .glas-nachricht .foto{position:absolute;inset:0} .glas-nachricht.mit-foto{min-height:17rem} .glas-nachricht.gross.mit-foto{min-height:27rem}
 .glas-nachricht .feld{position:relative;padding:1.1rem 1.2rem 1.2rem} .glas-nachricht.mit-foto .feld{align-self:flex-start;margin-right:10%;background:var(--weiss);color:var(--tafel)} .glas-nachricht.gross.mit-foto .feld{background:var(--rose-hell)}
 .glas-nachricht time{display:block;font-size:.95rem;font-weight:600} .glas-nachricht h3,.text .glas-nachricht h3{font-size:1.35rem;margin:.2rem 0 .3rem} .glas-nachricht p{font-size:1.05rem;line-height:1.45}
@@ -259,17 +260,16 @@ h2.titel{font-size:clamp(1.7rem,3vw,2.4rem);font-weight:700;color:var(--tafel)}
 /* Breite und quadratische Bilder mit dem Haken „Nicht beschneiden“: ganz zu sehen auf weißer Fläche. Text, Datum und Bildnachweis liegen daneben statt darauf. */
 .glasrahmen .foto img.nicht-beschneiden:not(.hochkant),.karten .bild img.nicht-beschneiden:not(.hochkant),.hl1 .bild img.nicht-beschneiden:not(.hochkant),.gleich .bild img.nicht-beschneiden:not(.hochkant),.losung img.nicht-beschneiden,.person-foto img.nicht-beschneiden{object-fit:contain}
 :is(.hl1,.gleich,.karten) .bild:has(>.nicht-beschneiden:not(.hochkant)),.glasrahmen .foto:has(>.nicht-beschneiden:not(.hochkant)),.losung figure:has(>.nicht-beschneiden){background:var(--weiss)}
-.hl1 .bild:has(>.nicht-beschneiden:not(.hochkant)),.gleich .bild:has(>.nicht-beschneiden:not(.hochkant)){border:1px solid var(--grau);border-bottom:0}
 .hl1 .bild img.nicht-beschneiden:not(.hochkant){height:calc(100% - 6.4rem)}
 .gleich .bild:has(>.nicht-beschneiden:not(.hochkant))+.zahl{background:none} .gleich .bild img.nicht-beschneiden:not(.hochkant){inset:1.6rem 0 auto;height:calc(100% - 6.6rem)}
-.karten .bild:has(>.nicht-beschneiden:not(.hochkant)){display:flex;box-shadow:inset 0 0 0 1px var(--grau)} .karten .bild img.nicht-beschneiden:not(.hochkant){height:calc(100% - 3.8rem);padding:1px 1px 0} .karten .bild:has(>.nicht-beschneiden:not(.hochkant)) .tag{left:1px;bottom:1px;padding-left:.7rem}
-.glas .mit-foto .foto:has(>.nicht-beschneiden:not(.hochkant)){border:1px solid var(--grau);border-left:0;display:flex;flex-direction:column} .glas .mit-foto .foto img.nicht-beschneiden:not(.hochkant){position:static;flex:1;min-height:0;height:0}
+.karten .bild:has(>.nicht-beschneiden:not(.hochkant)){display:flex} .karten .bild img.nicht-beschneiden:not(.hochkant){height:calc(100% - 3.8rem)}
+.glas .mit-foto .foto:has(>.nicht-beschneiden:not(.hochkant)){display:flex;flex-direction:column} .glas .mit-foto .foto img.nicht-beschneiden:not(.hochkant){position:static;flex:1;min-height:0;height:0}
 .glas-nachricht .foto:has(>.nicht-beschneiden:not(.hochkant)){position:relative;inset:auto;flex:1 1 10rem;min-height:10rem;display:flex;flex-direction:column} .glas-nachricht.gross .foto:has(>.nicht-beschneiden:not(.hochkant)){flex-basis:17rem}
 .glas-nachricht .foto img.nicht-beschneiden:not(.hochkant){order:1;flex:1;min-height:0;height:0} .glasrahmen .foto:has(>.nicht-beschneiden:not(.hochkant)) .bildnachweis{position:relative;align-self:flex-end}
 .glas-nachricht.mit-foto:has(.nicht-beschneiden:not(.hochkant)) .feld,.glas-nachricht.gross.mit-foto:has(.nicht-beschneiden:not(.hochkant)) .feld{align-self:stretch;margin-right:0;background:var(--rose-hell)}
 /* Über dem Text nimmt ein ganzes Bild nur die Höhe ein, die es braucht. Das Datum steht darunter. */
-@container (max-width:519px){.glas>li.foto-quer:has(.nicht-beschneiden) .foto{flex:none;aspect-ratio:auto;border-left:1px solid var(--grau);border-bottom:0} .glas>li.foto-quer:has(.nicht-beschneiden) .foto img{flex:1 0 auto;height:auto;max-height:24rem} .glas>li.foto-quer:has(.nicht-beschneiden) .tag{height:auto;margin:0 0 auto}}
-@container (min-width:760px){.glas>li.foto-quer:is(.turm,.b4):has(.nicht-beschneiden)>.foto{flex:none;aspect-ratio:auto;border-left:1px solid var(--grau);border-bottom:0} .glas>li.foto-quer:is(.turm,.b4):has(.nicht-beschneiden) .foto img{flex:1 0 auto;height:auto;max-height:24rem} .glas>li.foto-quer:is(.turm,.b4):has(.nicht-beschneiden) .tag{height:auto;margin:0 0 auto}}
+@container (max-width:519px){.glas>li.foto-quer:has(.nicht-beschneiden) .foto{flex:none;aspect-ratio:auto} .glas>li.foto-quer:has(.nicht-beschneiden) .foto img{flex:1 0 auto;height:auto;max-height:24rem} .glas>li.foto-quer:has(.nicht-beschneiden) .tag{height:auto;margin:0 0 auto}}
+@container (min-width:760px){.glas>li.foto-quer:is(.turm,.b4):has(.nicht-beschneiden)>.foto{flex:none;aspect-ratio:auto} .glas>li.foto-quer:is(.turm,.b4):has(.nicht-beschneiden) .foto img{flex:1 0 auto;height:auto;max-height:24rem} .glas>li.foto-quer:is(.turm,.b4):has(.nicht-beschneiden) .tag{height:auto;margin:0 0 auto}}
 /* Hochkante Bilder mit Haken (Plakate): ebenfalls ganz, aber neben dem Text oder Datum. So nutzen sie die Höhe der Kachel, der Rest hat ihre Farbe. */
 :is(.hl1,.gleich,.karten) .bild img.hochkant{position:absolute;inset:0 0 auto auto;width:62%;height:calc(100% - 1.6rem);object-fit:contain;object-position:right top} :is(.hl1,.gleich,.karten) .bild:has(>.hochkant){background:var(--ruhig);color:var(--tafel)}
 .hl1 .bild:has(>.hochkant) .zahl,.gleich .bild:has(>.hochkant)+.zahl,.karten .bild:has(>.hochkant) .tag{background:none} .karten .bild:has(>.hochkant) .tag{padding:0 0 .7rem 1rem}
@@ -342,7 +342,7 @@ main.seite{padding-block:clamp(2rem,4vw,3.5rem) clamp(3rem,6vw,5rem)}
 .entry-content ul:not([class]),.entry-content ol:not([class]),.wp-block-list{padding-left:1.4rem;max-width:66ch}
 /* Fließtext so breit wie Bilder in der Größe „Groß“ (1024 px), neben einer Seitenleiste so breit wie die Spalte. :where, damit eigene Breiten von Blöcken weiter gelten. */
 p:where(.entry-content>*,.entry-content .wp-block-paragraph),.entry-content>ul:not([class]),.entry-content>ol:not([class]),.entry-content .wp-block-list{max-width:1024px}
-.entry-content li+li{margin-top:.3rem}
+.entry-content li+li{margin-top:.3rem} .entry-content :is(.glas,.karten)>li{margin-top:0}
 .has-einleitung-font-size{font-weight:300;line-height:1.5}
 .wp-block-post-featured-image{margin:0 0 1.4rem}
 .wp-block-post-featured-image img{width:100%;max-height:32rem;object-fit:cover}
@@ -513,7 +513,7 @@ input:not([type=checkbox],[type=hidden]),select,textarea{font:inherit;font-weigh
   .gd{min-height:0;gap:.9rem} .gd .kopf{margin-bottom:.7rem} .gd .tag b{font-size:4rem} .gd .uhr{margin-top:.6rem} .hl1{flex-direction:column} .hl1 .bild{flex:0 0 9rem} .hl1 .hl-text{padding-block:.9rem 1rem} .hl1:not(.ohne-bild) .hl-text p:not(.wann){display:none}
   .fenster>:is(.gd,.gleich){grid-column:1} .gleich{grid-template:auto 1fr/38% minmax(0,1fr);min-height:8.5rem} .gleich .bild{grid-area:1/1/3/2} .gleich .zahl{grid-area:1/2;place-self:start;padding:.9rem 1rem 0;background:none} .gleich .zahl b{font-size:2.6rem}
   .gleich .hl-text{grid-area:2/2;align-self:end;min-height:0;padding:.7rem 1rem .9rem} .fenster .gleich h2{font-size:1.3rem} .gleich.ohne-bild{grid-template-columns:minmax(0,1fr);min-height:0} .gleich.ohne-bild .bild{display:none} .gleich.ohne-bild .zahl{grid-area:1/1} .gleich.ohne-bild .hl-text{grid-area:2/1}
-  .hl1 .bild:has(>.nicht-beschneiden:not(.hochkant)){flex-basis:15rem} .gleich .bild:has(>.nicht-beschneiden:not(.hochkant)){border-right:0;border-bottom:1px solid var(--grau)} .gleich .bild img.nicht-beschneiden:not(.hochkant){height:calc(100% - 1.6rem)} .hl1 .bild:has(>.hochkant){flex-basis:16rem} .gleich:has(.hochkant) .bild img{width:100%;object-position:center} :is(.hl1,.gleich):has(.hochkant) .zahl{grid-template-columns:auto 1fr} :is(.hl1,.gleich):has(.hochkant) .zahl b{grid-row:1/3} .gleich .bild:has(>.hochkant) .bildnachweis{max-width:100%}
+  .hl1 .bild:has(>.nicht-beschneiden:not(.hochkant)){flex-basis:15rem} .gleich .bild img.nicht-beschneiden:not(.hochkant){height:calc(100% - 1.6rem)} .hl1 .bild:has(>.hochkant){flex-basis:16rem} .gleich:has(.hochkant) .bild img{width:100%;object-position:center} :is(.hl1,.gleich):has(.hochkant) .zahl{grid-template-columns:auto 1fr} :is(.hl1,.gleich):has(.hochkant) .zahl b{grid-row:1/3} .gleich .bild:has(>.hochkant) .bildnachweis{max-width:100%}
   .willkommen{padding-block:.7rem} .willkommen .lang{display:none} .naechstes{padding-top:1.6rem} .naechstes .leiste-kopf{margin-bottom:.5rem}
   .hl1.ohne-bild .zahl{order:-1;align-self:flex-start;padding-bottom:0}
   .nachrichtenliste .nachricht:has(.foto){grid-template-columns:minmax(0,1fr) 7rem;gap:1rem} .nachrichtenliste h2{font-size:1.25rem}
