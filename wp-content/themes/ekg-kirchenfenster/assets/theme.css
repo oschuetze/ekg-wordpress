@@ -293,8 +293,8 @@ h2.titel{font-size:clamp(1.7rem,3vw,2.4rem);font-weight:700;color:var(--tafel)}
 .terminliste h3 a:hover,.nachricht h3 a:hover,.nachricht h2 a:hover{color:var(--magenta);text-decoration:underline}
 .aushang{padding-block:clamp(2.2rem,4.5vw,4rem)} .aushang>p{margin-top:1.1rem}
 .stellen{display:flex;flex-wrap:wrap;align-items:center;gap:.2rem 1.6rem;margin-top:1.4rem;padding:.7rem var(--kasten);background:var(--art-fest);color:var(--tafel)}
-.stellen h3{margin:0;font-size:1.2rem;color:var(--tafel)} .stellen ul{display:flex;flex-wrap:wrap;gap:0 1.6rem;flex:1 1 20rem;min-width:0;margin:0;padding:0;list-style:none} .stellen li,.stellen p{margin:0}
-.stellen a{display:inline-flex;align-items:center;min-height:2.75rem;padding-block:.35rem;line-height:1.3;color:var(--aubergine-deep)} .stellen p a{font-weight:600}
+.stellen h3{margin:0;font-size:1.2rem;color:var(--tafel)} .stellen ul{flex:1 1 20rem;min-width:0;margin:0;padding:0;list-style:none} .stellen li,.stellen p{margin:0}
+.stellen a{display:inline-flex;align-items:center;min-height:2.75rem;padding-block:.35rem;line-height:1.3;color:var(--aubergine-deep)} .stellen p a{font-weight:600} .stellen li a{min-height:1.9rem;padding-block:.15rem}
 .nachricht time{display:block;font-size:.95rem;font-weight:600;color:var(--text-leise)}
 .nachricht h2,.nachricht h3,.text .nachricht h3{font-size:1.25rem;font-weight:700;line-height:1.25;margin:.15rem 0 .3rem;color:var(--tafel)}
 .nachricht p{font-size:1.05rem;line-height:1.5;color:var(--text-leise)}
