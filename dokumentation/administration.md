@@ -170,7 +170,7 @@ Legen Sie unter **Newsletter > Listen** eine Liste an und tragen Sie die Zustän
 
 ### Social Media
 
-Solange der **Testmodus** an ist, wird nichts gesendet. Wie Facebook, Instagram, Google und Canva verbunden werden, steht im [Konzept des Plugins](../wp-content/plugins/ekg-social/KONZEPT.md). Unter **Social Media > Einstellungen** stehen außerdem die Standard-Hashtags, der Standard-Hintergrund für Instagram, der Absender im Bild und der Hinweis statt eines Links.
+Solange der **Testmodus** an ist, wird nichts gesendet. Wie Facebook, Instagram, Google und Canva verbunden werden, steht im [Konzept des Plugins](../wp-content/plugins/ekg-social/KONZEPT.md), Canva dort in Abschnitt 6. Danach verbindet jede Person ihr eigenes Canva-Konto, so wie unter [Bild in Canva gestalten](social-media.md#bild-in-canva-gestalten) beschrieben. Unter **Social Media > Einstellungen** stehen außerdem die Standard-Hashtags, der Standard-Hintergrund für Instagram, der Absender im Bild und der Hinweis statt eines Links.
 
 ### Menüpunkte von WordPress
 
