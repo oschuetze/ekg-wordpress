@@ -2,6 +2,12 @@
 
 Neueste Fassung je Paket zuerst. Die Überschrift muss genau „## paket version“ lauten, die Punkte erscheinen in WordPress unter „Details der Version ansehen“ und in der Veröffentlichung auf GitHub.
 
+## ekg-social 0.7.0
+- Beitragsbilder und Bilder im Text lassen sich jetzt direkt in Canva gestalten. Die Knöpfe stehen unter dem Beitragsbild und in der Leiste über dem Bild. Das fertige Bild kommt von selbst zurück in den Editor, Herunterladen und Hochladen entfallen.
+- Copyright „Canva“ mit Link und „Nicht beschneiden“ trägt die Website dabei selbst ein. Beginnen Sie mit einem Foto, bleibt dessen Copyright erhalten.
+- Auch die Redaktion kann ihr Canva-Konto verbinden und benutzen. Teilen und Einplanen auf Social Media bleiben bei der Freigabe.
+- „Canva verbinden“ im Editor führte zu der Meldung, der Link sei abgelaufen. Das ist behoben.
+
 ## ekg-kirchenfenster 0.19.12
 - Alle Kacheln auf der Startseite und den Kita-Seiten haben jetzt denselben schmalen grauen Rahmen: Nachrichten, Termine und besondere Veranstaltungen. So bleiben sie auch dann getrennt, wenn zwei weiße Bilder aneinanderstoßen. Die kleinen Bilder in den Listen haben ihn ebenfalls.
 - Stehen unter „Aktuelles“ nur zwei Nachrichten nebeneinander, beide mit dem Text unter dem Bild, sind ihre farbigen Textflächen jetzt gleich hoch.

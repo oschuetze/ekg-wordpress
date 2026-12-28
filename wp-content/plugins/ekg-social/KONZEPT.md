@@ -43,7 +43,7 @@ Regeln:
 | Einstellungen | Option `ekg_social_settings` | Meta-App-ID und -Geheimnis, Graph-API-Version, Google-Client-ID und -Geheimnis, Hashtags, Instagram-Hinweis, Testmodus |
 | Verbindung Meta | Option `ekg_social_meta` | Facebook-Seite (ID, Name, Seiten-Token), verknüpftes Instagram-Konto (ID, Name) |
 | Verbindung Google | Option `ekg_social_google` | Refresh-Token, gewählter Standort `accounts/…/locations/…` |
-| Canva | Option `ekg_social_settings` (Client-ID, Secret), Benutzer-Meta `ekg_social_canva_token` (pro Person, verschlüsselt), Post-Meta `ekg_social_canva` | Je Kanal: Design-ID, Bearbeitungslink, Format, Person, übernommenes Bild |
+| Canva | Option `ekg_social_settings` (Client-ID, Secret), Benutzer-Meta `ekg_social_canva_token` (pro Person, verschlüsselt), Post-Meta `ekg_social_canva`, für Beitragsbilder und Bilder im Text Benutzer-Meta `ekg_social_canva_bilder` | Je Kanal: Design-ID, Bearbeitungslink, Format, Person, übernommenes Bild |
 | Texte pro Beitrag | Post-Meta `ekg_social` (JSON) | Bild-ID, eigenes Bild je Kanal (`bilder`, z. B. aus Canva), je Kanal: an/aus, Text, Instagram-Format, Google-Typ, Event-Titel, Beginn, Ende, Schaltfläche. Leere Texte bedeuten „Vorschlag verwenden“. |
 | Vorrat | Inhaltstyp `ekg_social_beitrag`, Post-Meta `ekg_social_link` | Nicht öffentlich, auch nicht über REST |
 | Planung | Tabelle `ekg_social_sendungen`, Cron-Haken `ekg_social_faellig` und stündlich `ekg_social_nachsehen` | Beitrag, Zeitpunkt (UTC), Kanäle, Stand (geplant, laeuft, fertig, fehler, gestoppt), Ergebnis, Person |
@@ -123,6 +123,10 @@ So funktioniert es technisch:
 2. Nach „Zurück zur Website“ leitet Canva auf die Rückkehr-URL mit einem signierten Token (`correlation_jwt`). Das Plugin prüft die Signatur mit den öffentlichen Schlüsseln von Canva und öffnet den Beitrag wieder.
 3. Die Seitenleiste exportiert das Design als JPEG (`POST /v1/exports`), lädt es in die Mediathek und setzt es als Bild für den Kanal. Ein älteres Canva-Bild desselben Kanals wird dabei gelöscht.
 
+**Beitragsbilder und Bilder im Text** (`class-canva-bild.php`, `assets/canva-bild.js`): Hier geht das Startbild in voller Größe an Canva. Der Editor bleibt offen. Die Rückkehr-Seite meldet sich per `BroadcastChannel` bei seinem Tab, der das Bild holt und einsetzt. Antwortet er nicht, öffnet sie den gespeicherten Inhalt mit `?ekg_canva_bild=…`. Voriges wird nie gelöscht, weil es noch online stehen kann. Copyright, Alternativtext und Fokuspunkt kommen vom Startbild oder vom vorigen Stand.
+
+Verbinden und gestalten darf, wer Inhalte bearbeitet und Bilder hochlädt, also auch die Redaktion.
+
 Canva wird **pro Person** verbunden. Canva-Bearbeitungslinks gelten nämlich nur für das Konto, das das Design angelegt hat. Die Designs landen in den „Projekten“ dieser Person in Canva. Die Links gelten 30 Tage. Danach legt „In Canva gestalten“ ein neues Design an.
 
 Einrichtung, einmalig, etwa 20 Minuten (Stand Dezember 2026, nach der [Anleitung von Canva](https://www.canva.dev/docs/connect/creating-integrations/); einzelne deutsche Bezeichnungen können abweichen):
@@ -139,13 +143,13 @@ Einrichtung, einmalig, etwa 20 Minuten (Stand Dezember 2026, nach der [Anleitung
    - `profile`: Lesen
 8. **Redirect URLs:** Bei „URL 1“ die Weiterleitungs-URL aus WordPress eintragen: `https://ihre-gemeinde.de/wp-json/ekg-social/v1/canva/oauth`.
 9. **Return navigation** einschalten und die Rückkehr-URL aus WordPress eintragen: `https://ihre-gemeinde.de/wp-json/ekg-social/v1/canva/rueckkehr`.
-10. In WordPress **„Mit Canva verbinden“** klicken, entweder in den Einstellungen oder in der Teilen-Seitenleiste.
+10. In WordPress **„Mit Canva verbinden“** klicken, entweder in den Einstellungen oder im Editor beim Beitragsbild.
 
 Zieht die Website auf eine andere Adresse um, müssen die beiden URLs aus Schritt 8 und 9 bei Canva angepasst werden.
 
 **Offene Frage zur Freigabe:** Zum Verbinden des eigenen Kontos muss die App nicht bei Canva zur Prüfung eingereicht werden. Ob auch andere aus dem Team sie ohne diese Prüfung nutzen können, geht aus der Canva-Dokumentation nicht hervor. Wenn andere beim Verbinden abgewiesen werden, gibt es zwei Wege: die App bei Canva zur Prüfung einreichen (vorher die lokale Test-URL entfernen) oder in WordPress mit dem gemeinsamen Canva-Zugang der Gemeinde verbinden.
 
-Grenzen: Ein Design je Kanal und Beitrag. Exportiert wird nur die erste Seite. Premium-Elemente, für die die Lizenz fehlt, lassen den Export scheitern. Mit dem Nonprofit-Konto ist das selten. Canva erlaubt pro Person 20 Design-Anlagen pro Minute und 500 Exporte pro Tag, für 1–2 Posts pro Woche mehr als genug.
+Grenzen: Ein Design je Kanal und Beitrag, bei Beitragsbildern und Bildern im Text beliebig viele. Exportiert wird nur die erste Seite. Premium-Elemente, für die die Lizenz fehlt, lassen den Export scheitern. Mit dem Nonprofit-Konto ist das selten. Canva erlaubt pro Person 20 Design-Anlagen pro Minute und 500 Exporte pro Tag, für 1–2 Posts pro Woche mehr als genug.
 
 ## 7. Termine in der Google-Suche (schema.org)
 

@@ -25,6 +25,7 @@ Schritt für Schritt, für Redaktion und Freigabe:
 | Veröffentlichen | nein | im eigenen Bereich | überall |
 | Löschen | nur eigene Entwürfe, keine Seiten | im eigenen Bereich | überall |
 | Auf Social Media teilen und planen | nur vorbereiten | ja | ja |
+| Bilder in Canva gestalten | ja | ja | ja |
 | Push-Nachricht senden | nein | ja | ja |
 | Newsletter schreiben und senden | nur Zuständige der Liste | nur Zuständige der Liste | nur Zuständige der Liste |
 | Öffnungszeiten & Kontakt | nein | im eigenen Bereich | überall |

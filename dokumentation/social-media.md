@@ -51,17 +51,41 @@ Gut zu wissen:
 
 ## Bild in Canva gestalten
 
-Aus der Leiste **Auf Social Media teilen** heraus öffnen Sie Canva, gestalten das Bild und holen es fertig zurück. Herunterladen und Hochladen entfallen. Das geht nur für die Bilder der drei Kanäle. Für Beitragsbilder und Bilder im Text gibt es einen [eigenen Weg](#canva-bild-für-die-website).
+Aus dem Editor heraus öffnen Sie Canva, gestalten das Bild und holen es fertig zurück. Herunterladen und Hochladen entfallen. Das geht an drei Stellen:
 
-**Voraussetzungen:** Die Administration hat Canva eingerichtet, sonst fehlen die Canva-Knöpfe. Außerdem verbinden Sie einmal Ihr eigenes Canva-Konto. Das kann nur, wer veröffentlichen darf, also die Freigabe. Die Redaktion bekommt sonst „Keine Berechtigung“ und nimmt den Weg über die Mediathek.
+| Bild | Wo steht der Knopf? |
+| --- | --- |
+| Beitragsbild | Rechte Spalte, unter dem Beitragsbild |
+| Bild im Text | Bild anklicken, dann **Canva** in der Leiste über dem Bild. Bei einem neuen Bild zuerst den Block **Bild** einfügen. |
+| Bild für Facebook, Instagram oder Google | Leiste **Auf Social Media teilen**, im jeweiligen Kanal |
+
+**Voraussetzungen:** Die Administration hat Canva eingerichtet, sonst fehlen die Canva-Knöpfe. Außerdem verbinden Sie einmal Ihr eigenes Canva-Konto. Das können Redaktion, Freigabe und Administration. Teilen und Einplanen bleiben bei der Freigabe.
 
 ### Einmalig: Canva verbinden
 
 1. Inhalt **speichern**, denn die Seite wird gleich verlassen.
-2. In der Leiste einen Kanal aufklappen, zum Beispiel **Facebook**, und **Canva verbinden** anklicken.
+2. Unter dem Beitragsbild **Canva verbinden** anklicken. Der Knopf steht auch an den beiden anderen Stellen.
 3. Bei Canva anmelden und den Zugriff erlauben. Danach sind Sie wieder im Editor.
 
-### Gestalten und zurückholen
+### Canva-Bild für die Website
+
+So geht es beim Beitragsbild und bei Bildern im Text:
+
+1. Gibt es noch kein Bild, das **Format für Canva** wählen: Querformat, Hochformat wie ein Plakat oder Quadrat. Dann **In Canva gestalten**.
+   Steht dort schon ein Bild, heißt der Knopf **In Canva bearbeiten**. Das Bild liegt dann im Design und behält sein Format.
+2. Canva öffnet sich in einem neuen Tab. **Den Tab mit dem Editor offen lassen.**
+3. In Canva gestalten, nur auf **einer Seite**. Dann oben auf den Knopf zurück zur Website klicken.
+4. Zurück in den Tab mit dem Editor. Das Bild erscheint dort von selbst, das kann bis zu einer Minute dauern. Was Sie noch nicht gespeichert hatten, bleibt stehen.
+5. **Alternativtext** ergänzen: bei einem Bild im Text rechts, beim Beitragsbild in der Mediathek. Dann **speichern**.
+
+Gut zu wissen:
+
+- **Copyright:** Die Website trägt „Canva“ mit Link ein. Haben Sie mit einem Foto begonnen, bleibt dessen Angabe stehen, zum Beispiel „Foto: Kirchengemeinde, gestaltet mit Canva“. Fehlt sie beim Foto, müssen Sie sie nachtragen. Stammen Fotos in Canva von woanders, ergänzen Sie deren Quelle in der Mediathek.
+- **Nicht beschneiden** ist angekreuzt, damit Schrift ganz zu sehen ist. In der Mediathek lässt es sich ändern.
+- **Datum und Ort** gehören zusätzlich in den Text oder den Termin, nicht nur ins Bild.
+- Bei Veröffentlichtem gilt wie immer: Was die Redaktion ändert, geht erst nach der Freigabe online.
+
+### Bild für Facebook, Instagram oder Google
 
 1. Oben in der Leiste das **Bild** wählen und den wichtigsten Bildbereich setzen. Dieser Zuschnitt ist in Canva Ihr Startbild.
 2. Inhalt **speichern**.
@@ -72,29 +96,20 @@ Aus der Leiste **Auf Social Media teilen** heraus öffnen Sie Canva, gestalten d
 7. Steht oben „Bild aus Canva übernommen“, noch einmal **speichern**. Den alten Tab mit dem Editor schließen, damit Sie dort nicht aus Versehen einen älteren Stand speichern.
 8. Bei Instagram: Steht der Text schon im Canva-Bild, **Titel, Datum und Ort ins Bild setzen** ausschalten. Sonst steht er doppelt da.
 
-Fehlt der Knopf in Canva, wechseln Sie zurück in den Tab mit dem Editor und klicken dort **Aus Canva übernehmen**.
+Fehlt der Knopf in Canva, wechseln Sie an allen drei Stellen zurück in den Tab mit dem Editor und klicken dort **Aus Canva übernehmen**.
 
 ### Später ändern
 
 | Knopf | Was passiert |
 | --- | --- |
-| **In Canva weiterbearbeiten** | Öffnet dasselbe Design noch einmal. Nach 30 Tagen beginnt dort ein neues. |
-| **Aus Canva übernehmen** | Holt den aktuellen Stand. Das vorige Canva-Bild dieses Kanals wird dabei aus der Mediathek **gelöscht**. |
+| **In Canva weiterbearbeiten** | Öffnet dasselbe Design noch einmal. Nach 30 Tagen geht das nicht mehr, dann beginnt ein neues. |
+| **Aus Canva übernehmen** | Holt den aktuellen Stand. |
 | **Neues Canva-Design** | Fängt mit dem Startbild von vorn an. |
-| **Wieder das gemeinsame Bild nehmen**, bei Instagram **Eigenen Hintergrund entfernen** | Der Kanal nimmt wieder das Bild des Beitrags. |
+| **Wieder das gemeinsame Bild nehmen**, bei Instagram **Eigenen Hintergrund entfernen** | Nur in der Leiste: Der Kanal nimmt wieder das Bild des Beitrags. |
 
-Jedes Design gehört der Person, die es angelegt hat. Andere können es nicht weiterbearbeiten.
+Jedes Design gehört der Person, die es angelegt hat. Andere können nur mit dem fertigen Bild ein neues beginnen.
 
-### Canva-Bild für die Website
-
-Für das Beitragsbild oder ein Bild im Text gibt es keinen Canva-Knopf. So geht es:
-
-1. In Canva gestalten und das Bild als **JPG** oder **PNG** herunterladen.
-2. Im Editor beim Beitragsbild oder im Bild-Block hochladen.
-3. **Copyright** eintragen, zum Beispiel „Canva“, dazu den Alternativtext.
-4. Bei Plakaten **Nicht beschneiden** ankreuzen. Datum und Ort gehören zusätzlich in den Text oder den Termin.
-
-Nehmen Sie dafür nicht das Bild, das die Leiste für einen Kanal geholt hat. Es verschwindet auch von der Website, sobald jemand den Kanal neu aus Canva übernimmt.
+**Was wird aus dem vorigen Bild?** Bei Beitragsbildern und Bildern im Text bleibt es in der Mediathek. Nicht mehr gebrauchte finden Sie dort mit dem Filter **nur nicht verwendete**. Bei den Kanälen wird das vorige Canva-Bild **gelöscht**. Nehmen Sie ein Kanalbild deshalb nicht für die Website, es verschwände auch dort.
 
 ### Wenn etwas nicht klappt
 
@@ -103,6 +118,7 @@ Nehmen Sie dafür nicht das Bild, das die Leiste für einen Kanal geholt hat. Es
 | Es gibt keine Canva-Knöpfe | Canva ist noch nicht eingerichtet, bitte die Administration fragen. |
 | „Canva-Verbindung abgelaufen“ | Seite neu laden und **Canva verbinden** anklicken. |
 | „Canva antwortet nicht rechtzeitig“ | Kurz warten, dann noch einmal auf den Knopf klicken. |
+| Das neue Fenster wurde blockiert | Im Browser Pop-ups für die Website erlauben. |
 | Das Bild lässt sich nicht übernehmen | Vielleicht enthält das Design kostenpflichtige Elemente. Ersetzen Sie sie in Canva. |
 
 ## Die unterschiedlichen Texte
