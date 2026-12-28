@@ -2,6 +2,10 @@
 
 Neueste Fassung je Paket zuerst. Die Überschrift muss genau „## paket version“ lauten, die Punkte erscheinen in WordPress unter „Details der Version ansehen“ und in der Veröffentlichung auf GitHub.
 
+## ekg-claude 1.1.0
+- Claude kann jetzt auch Startseiten-Boxen lesen, anlegen und überarbeiten, mit Zeitraum, Knopf und den Gottesdiensten aus dem Kalender. Dafür ist „EKG Kern“ ab 0.33.0 nötig.
+- Wie bei allem anderen wartet jeder Vorschlag unter „Zur Freigabe“. Boxen gehören zur Kirchengemeinde, nur wer dafür zuständig ist, kann sie über Claude bearbeiten.
+
 ## ekg-kern 0.33.0
 - Neu ist der Menüpunkt „Startseiten-Boxen“: ein Kasten für besondere Anlässe, zum Beispiel alle Weihnachtsgottesdienste oder der Beginn einer Anmeldung. Er hat Titel, kurzen Text und auf Wunsch einen Knopf.
 - „Zeigen von“ und „Zeigen bis“ legen fest, wann die Box auf der Startseite steht. Danach verschwindet sie von selbst und bleibt als Vorlage in der Liste. Mit „Kopieren“ übernehmen Sie den Text im nächsten Jahr.

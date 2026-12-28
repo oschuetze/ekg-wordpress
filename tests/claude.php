@@ -201,6 +201,28 @@ wp_set_current_user( $admin ); wp_publish_post( $id );
 $ok( str_contains( $anl( 'frei', array( 'art' => 'termin', 'titel' => 'Zupf Doppelt', 'inhalt' => '<p>x</p>', 'termin' => $zeit ) )[1], 'belegt' ), 'belegter Raum wird gemeldet' );
 [ $g, $t ] = $vor( 'frei', array( 'id' => $id, 'stand' => $lesen( 'frei', $id )[1], 'termin' => array( 'ort' => 'Rathausplatz', 'ende' => '2027-02-20T12:00' ) ) );
 $ok( $g && '2027-02-20T11:00' === get_post_meta( $id, 'ekg_ende', true ) && '2027-02-20T12:00' === get_post_meta( ekg_offene_aenderung( $id )->ID, 'ekg_ende', true ) && ! has_term( '', 'raum', ekg_offene_aenderung( $id )->ID ) && has_term( $raum, 'raum', $id ), 'Zeit ändern nur als Vorschlag', $t );
+
+/* Startseiten-Boxen */
+$ba  = array( 'art' => 'startbox', 'titel' => 'Zupf Box', 'inhalt' => '<p>Herzlich willkommen.</p>' );
+$bs  = array( 'zeigen_bis' => '2030-01-06', 'gottesdienste_von' => '2030-01-01', 'gottesdienste_bis' => '2030-01-06' );
+foreach ( array( 'ohne „zeigen_bis“' => array(), 'Tag gibt es nicht' => array( 'zeigen_bis' => '2030-02-30' ), 'Knopf ohne Ziel' => $bs + array( 'knopf_text' => 'Los' ), 'unerlaubtes Ziel' => $bs + array( 'knopf_text' => 'Los', 'knopf_ziel' => 'javascript:alert(1)' ), 'Ende vor Anfang' => $bs + array( 'zeigen_von' => '2030-02-01' ) ) as $was => $x ) { $ok( ! $anl( 'admin', $ba + array( 'startbox' => $x ) )[0], "Box abgelehnt: $was" ); }
+$ok( ! $anl( 'kita', $ba + array( 'startbox' => $bs ) )[0] && ! $anl( 'admin', $ba + array( 'startbox' => $bs, 'auszug' => 'x' ) )[0] && ! $anl( 'admin', array( 'art' => 'nachricht', 'startbox' => $bs, 'titel' => 'Zupf Falsch' ) + $ba )[0], 'Box nicht für andere Bereiche, „startbox“ nur bei Boxen' );
+[ $g, $t, $bid ] = $anl( 'frei', $ba + array( 'startbox' => $bs ) );
+$ok( $g && 'pending' === get_post_status( $bid ) && 'ekg_startbox' === get_post_type( $bid ) && '2030-01-06' === get_post_meta( $bid, 'ekg_box_bis', true ) && '2030-01-01' === get_post_meta( $bid, 'ekg_box_gd_von', true ) && str_contains( $t, 'startbox=' . $bid ), 'neue Box wartet auf Freigabe', $t );
+wp_set_current_user( $frei );
+$ok( ! in_array( $bid, wp_list_pluck( ekg_startboxen(), 'ID' ), true ), 'eingereichte Box steht nicht auf der Startseite' );
+wp_set_current_user( $admin ); wp_publish_post( $bid );
+$ok( in_array( $bid, wp_list_pluck( ekg_startboxen(), 'ID' ), true ) && str_contains( $ruf( 'frei', 'website_ueberblick' )[1], "[$bid] Zupf Box" ) && ! str_contains( $ruf( 'kita', 'website_ueberblick' )[1], "[$bid]" ) && ! $ruf( 'kita', 'inhalt_lesen', array( 'id' => $bid ) )[0], 'freigegebene Box steht da, andere Bereiche lesen sie nicht' );
+[ $t, $stand ] = $lesen( 'frei', $bid );
+$ok( str_contains( $t, 'zeigen_bis: 2030-01-06' ), 'Lesen zeigt die Angaben', $t );
+$ok( ! $vor( 'frei', array( 'id' => $bid, 'stand' => $stand, 'startbox' => array( 'zeigen_bis' => '' ) ) )[0] && ! ekg_offene_aenderung( $bid ), '„zeigen_bis“ lässt sich nicht leeren' );
+[ $g, $t ] = $vor( 'frei', array( 'id' => $bid, 'stand' => $stand, 'startbox' => array( 'zeigen_bis' => '2030-01-10', 'gottesdienste_von' => '', 'gottesdienste_bis' => '' ) ) );
+$k = ekg_offene_aenderung( $bid );
+$ok( $g && $k && '2030-01-06' === get_post_meta( $bid, 'ekg_box_bis', true ) && '2030-01-10' === get_post_meta( $k->ID, 'ekg_box_bis', true ), 'Box ändern nur als Vorschlag', $t );
+wp_set_current_user( $frei );
+$ok( $k && ekg_aenderung_uebernehmen( $k->ID ) && '2030-01-10' === get_post_meta( $bid, 'ekg_box_bis', true ) && '' === (string) get_post_meta( $bid, 'ekg_box_gd_von', true ), 'Freigeben übernimmt die Angaben' );
+if ( $k ) { wp_delete_post( $k->ID, true ); }
+wp_delete_post( $bid, true );
 $ok( ! array_filter( $weg, static fn( $i ) => get_post( $i ) && 'publish' === get_post_status( $i ) && get_post_meta( $i, '_ekg_claude', true ) && $i !== $id ), 'nichts davon ist von selbst online gegangen' );
 
 wp_set_current_user( $admin );

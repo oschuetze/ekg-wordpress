@@ -80,7 +80,7 @@ Die Angaben ändern sich überall auf der Website, wo der passende Block steht.
 
 ## Mit Claude schreiben
 
-Ist das Plugin eingeschaltet, können Sie unter **Gemeinde > Claude** den KI-Assistenten Claude mit der Website verbinden. Er liest Inhalte und macht Vorschläge. Diese landen **immer** unter „Zur Freigabe“, veröffentlichen kann er nicht. Prüfen Sie Fakten besonders genau: KI kann überzeugend klingen und trotzdem falsch liegen.
+Ist das Plugin eingeschaltet, können Sie unter **Gemeinde > Claude** den KI-Assistenten Claude mit der Website verbinden. Er liest Inhalte und macht Vorschläge für Nachrichten, Termine, Seiten und Startseiten-Boxen. Diese landen **immer** unter „Zur Freigabe“, veröffentlichen kann er nicht. Prüfen Sie Fakten besonders genau: KI kann überzeugend klingen und trotzdem falsch liegen.
 
 Anmeldungen und Newsletter-Adressen sind für Claude nicht zugänglich. Eine Verbindung endet nach 90 Tagen ohne Nutzung.
 
