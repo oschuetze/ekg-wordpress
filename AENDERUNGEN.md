@@ -4,12 +4,27 @@ Neueste Fassung je Paket zuerst. Die Überschrift muss genau „## paket version
 
 ## ekg-termine 0.15.0
 - Unter „Was als Nächstes kommt“ richtet sich die Aufteilung nach dem Format der Fotos. Ein einzelnes Querformat-Foto steht am Rechner groß neben zwei Terminen, wie unter „Aktuelles“.
+- Bitte zusammen mit „EKG Kirchenfenster“ 0.19.0 aktualisieren.
+
+## ekg-kirchenfenster 0.19.0
+- Fotos im Querformat stehen unter „Was als Nächstes kommt“ in schmalen Kacheln und am Handy in voller Breite über dem Text. Vorher war nur ein schmaler, hoher Streifen davon zu sehen.
+- Fotos im Hochformat bleiben neben dem Text. „Nicht beschneiden“ und der wichtigste Bildbereich gelten weiter.
+- „Donnerstag“ bricht in halb breiten Kacheln am Handy nicht mehr mitten im Wort um.
+- Bitte zusammen mit „EKG Termine“ 0.15.0 aktualisieren.
+
+## ekg-claude 1.1.0
+- Claude kann jetzt auch Startseiten-Boxen lesen, anlegen und überarbeiten, mit Zeitraum, Knopf und den Gottesdiensten aus dem Kalender. Dafür ist „EKG Kern“ ab 0.33.0 nötig.
+- Wie bei allem anderen wartet jeder Vorschlag unter „Zur Freigabe“. Boxen gehören zur Kirchengemeinde, nur wer dafür zuständig ist, kann sie über Claude bearbeiten.
+
+## ekg-kern 0.33.0
+- Neu ist der Menüpunkt „Startseiten-Boxen“: ein Kasten für besondere Anlässe, zum Beispiel alle Weihnachtsgottesdienste oder der Beginn einer Anmeldung. Er hat Titel, kurzen Text und auf Wunsch einen Knopf.
+- „Zeigen von“ und „Zeigen bis“ legen fest, wann die Box auf der Startseite steht. Danach verschwindet sie von selbst und bleibt als Vorlage in der Liste. Mit „Kopieren“ übernehmen Sie den Text im nächsten Jahr.
+- Für Weihnachten oder Ostern genügt ein Zeitraum: Die Box zeigt dann alle Gottesdienste dieser Tage aus dem Kalender, mit Uhrzeit und Link.
+- Unter „Gemeinde > Einrichtung“ wählen Sie, ob die Box ganz oben oder unter dem Kirchenfenster steht.
 - Bitte zusammen mit „EKG Kirchenfenster“ 0.18.0 aktualisieren.
 
 ## ekg-kirchenfenster 0.18.0
-- Fotos im Querformat stehen unter „Was als Nächstes kommt“ in schmalen Kacheln und am Handy in voller Breite über dem Text. Vorher war nur ein schmaler, hoher Streifen davon zu sehen.
-- Fotos im Hochformat bleiben neben dem Text. „Nicht beschneiden“ und der wichtigste Bildbereich gelten weiter.
-- Bitte zusammen mit „EKG Termine“ 0.15.0 aktualisieren.
+- Die Startseite zeigt die Startseiten-Boxen aus „EKG Kern“ 0.33.0, je nach Einstellung über oder unter dem Kirchenfenster.
 
 ## ekg-termine 0.14.2
 - Im Kasten „Nächste Termine“ auf dem Dashboard steht bei Gottesdiensten kein roter Hinweis mehr, wenn sie keinen eigenen Text haben. Der Text ist dort freiwillig. Fehlt bei einem Bild das Copyright, steht das weiterhin da.

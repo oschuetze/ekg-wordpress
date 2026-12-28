@@ -7,7 +7,21 @@ defined( 'ABSPATH' ) || exit;
 
 /** Kürzel für Claude => Inhaltstyp. */
 function ekg_claude_typen(): array {
-	return array_filter( array( 'nachricht' => 'post', 'termin' => 'veranstaltung', 'seite' => 'page' ), 'post_type_exists' );
+	return array_filter( array( 'nachricht' => 'post', 'termin' => 'veranstaltung', 'seite' => 'page', 'startbox' => 'ekg_startbox' ), 'post_type_exists' );
+}
+
+/** Angaben einer Startseiten-Box für Claude => Feld in EKG Kern. */
+const EKG_CLAUDE_STARTBOX = array(
+	'zeigen_von'        => 'ekg_box_von',
+	'zeigen_bis'        => 'ekg_box_bis',
+	'knopf_text'        => 'ekg_box_knopf',
+	'knopf_ziel'        => 'ekg_box_ziel',
+	'gottesdienste_von' => 'ekg_box_gd_von',
+	'gottesdienste_bis' => 'ekg_box_gd_bis',
+);
+
+function ekg_claude_ist_startbox( WP_Post $p ): bool {
+	return 'ekg_startbox' === $p->post_type;
 }
 
 function ekg_claude_ist_eigener( WP_Post $p ): bool {
@@ -15,7 +29,9 @@ function ekg_claude_ist_eigener( WP_Post $p ): bool {
 }
 
 function ekg_claude_lesbar( WP_Post $p ): bool {
+	// Boxen stehen auch vor ihrem ersten und nach ihrem letzten Tag auf „veröffentlicht“, deshalb nur für Zuständige.
 	return in_array( $p->post_type, ekg_claude_typen(), true ) && '' === $p->post_password
+		&& ( ! ekg_claude_ist_startbox( $p ) || ekg_darf_startbox( get_current_user_id() ) )
 		&& ( ekg_claude_ist_eigener( $p ) || ( 'publish' === $p->post_status && ! get_post_meta( $p->ID, 'ekg_ausgeblendet', true ) ) );
 }
 
@@ -52,7 +68,7 @@ function ekg_claude_status( WP_Post $p ): string {
 
 /** Eine Zeile: Nummer, Titel, Adresse und was sonst zum Einordnen nötig ist. */
 function ekg_claude_zeile( WP_Post $p, string $zusatz = '' ): string {
-	$pfad = 'publish' === $p->post_status ? (string) wp_parse_url( get_permalink( $p ), PHP_URL_PATH ) : ekg_claude_status( $p );
+	$pfad = 'publish' === $p->post_status ? ( ekg_claude_ist_startbox( $p ) ? 'Startseiten-Box, ' . ekg_startbox_stand( $p->ID ) : (string) wp_parse_url( get_permalink( $p ), PHP_URL_PATH ) ) : ekg_claude_status( $p );
 	return '[' . $p->ID . '] ' . ekg_claude_titel( $p ) . ' (' . $pfad . ')' . ( '' === $zusatz ? '' : ', ' . $zusatz );
 }
 
@@ -101,7 +117,7 @@ function ekg_claude_werkzeuge_lesen(): array {
 		),
 		'inhalte_suchen'     => array(
 			'titel'   => 'Inhalte suchen',
-			'text'    => 'Sucht in Titel und Text von Seiten, Nachrichten und Terminen. Auch vor dem Verfassen nutzen, um Doppeltes und Zusammenhänge zu finden. Ohne Suchwort die neuesten zuerst.',
+			'text'    => 'Sucht in Titel und Text von Seiten, Nachrichten, Terminen und Startseiten-Boxen. Auch vor dem Verfassen nutzen, um Doppeltes und Zusammenhänge zu finden. Ohne Suchwort die neuesten zuerst.',
 			'angaben' => array(
 				'suche'   => array( 'type' => 'string', 'maxLength' => 200, 'description' => 'Ein oder mehrere Wörter, alle müssen vorkommen. Lieber ein kurzer Wortstamm.' ),
 				'art'     => array( 'type' => 'string', 'enum' => array_keys( ekg_claude_typen() ) ),
@@ -171,6 +187,13 @@ function ekg_claude_ueberblick(): string {
 			$z[] = '- ' . ekg_claude_termin_zeile( $t );
 		}
 	}
+	$boxen = post_type_exists( 'ekg_startbox' ) ? array_filter( get_posts( array( 'post_type' => 'ekg_startbox', 'numberposts' => 15 ) ), 'ekg_claude_lesbar' ) : array();
+	if ( $boxen ) {
+		$z[] = "\n## Startseiten-Boxen\nZeitweise Kästen auf der Startseite für besondere Anlässe. Abgelaufene dienen als Vorlage für das nächste Jahr.";
+		foreach ( $boxen as $p ) {
+			$z[] = '- ' . ekg_claude_zeile( $p );
+		}
+	}
 	$eigene = ekg_claude_eigene();
 	$z[]    = "\n## Eigene Entwürfe und offene Vorschläge";
 	foreach ( $eigene as $p ) {
@@ -223,7 +246,7 @@ function ekg_claude_termine( array $a ): string {
 /** @return WP_Post[] veröffentlichte Inhalte, deren Text auf diesen verweist */
 function ekg_claude_links_hierher( WP_Post $p ): array {
 	global $wpdb;
-	if ( 'publish' !== $p->post_status || (int) get_option( 'page_on_front' ) === $p->ID ) {
+	if ( 'publish' !== $p->post_status || ekg_claude_ist_startbox( $p ) || (int) get_option( 'page_on_front' ) === $p->ID ) {
 		return array();
 	}
 	$pfad = $wpdb->esc_like( (string) wp_parse_url( get_permalink( $p ), PHP_URL_PATH ) );
@@ -279,6 +302,12 @@ function ekg_claude_lesen( array $a ): string {
 		$z[] = 'Ort: ' . ( ekg_termin_ort( $fassung->ID ) ?: 'fehlt' ) . ( $m( 'ekg_eintritt' ) ? '. Eintritt: ' . $m( 'ekg_eintritt' ) : '' );
 		if ( get_post_meta( $p->ID, 'ekg_ct_id', true ) ) {
 			$z[] = 'Titel, Zeit und Ort kommen aus ChurchTools und werden dort geändert. Hier lassen sich nur Text und Auszug ändern.';
+		}
+	}
+	if ( ekg_claude_ist_startbox( $p ) ) {
+		$z[] = 'Startseiten-Box, Angaben „startbox“:';
+		foreach ( EKG_CLAUDE_STARTBOX as $angabe => $feld ) {
+			$z[] = "- $angabe: " . ( (string) get_post_meta( $fassung->ID, $feld, true ) ?: 'leer' );
 		}
 	}
 	$z[] = 'stand: ' . ekg_claude_stand( $fassung );

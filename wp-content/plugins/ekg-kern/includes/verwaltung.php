@@ -325,6 +325,7 @@ add_action( 'enqueue_block_editor_assets', static function (): void {
 		'hervorhebbar'  => in_array( $typ, ekg_hervorhebbare_typen(), true ),
 		'kopierUrl'     => $id && in_array( $typ, ekg_kopierbar(), true ) && ! ekg_aenderung_original( $id ) ? html_entity_decode( ekg_kopier_url( $id ) ) : '',
 		'nachrichtUrl'  => $id && 'veranstaltung' === $typ ? html_entity_decode( ekg_kopier_url( $id, 'post' ) ) : '',
+		'startboxProbe' => $id && EKG_STARTBOX === $typ ? ekg_startbox_probe_url( $id ) : '',
 		'aenderung'     => ekg_aenderung_editor( (int) $id ),
 		'vorschau'      => $id && is_post_type_viewable( $typ ) ? array( 'id' => $id, 'tage' => EKG_VORSCHAU_TAGE ) + ( ekg_vorschau_link( $id ) ?? array( 'url' => '', 'bis' => '' ) ) : null,
 		'empfaenger'    => array_map( static fn( $s, $e ) => array( 'value' => $s, 'label' => $e['name'] ), array_keys( ekg_kontakt_empfaenger() ), ekg_kontakt_empfaenger() ),

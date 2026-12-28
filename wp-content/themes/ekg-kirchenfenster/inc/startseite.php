@@ -68,7 +68,8 @@ add_action( 'init', static function (): void {
 			$html .= count( $hl ) > 1 ? implode( '', array_map( 'ekg_fenster_karte', array_column( $hl, 'termin' ) ) ) : ekg_fenster_highlight( $hl[0], true );
 			$html .= '<div class="scheibe willkommen"><h2><a href="' . esc_url( home_url( '/neu-hier/' ) ) . '">' . esc_html( ekg_profil( 'ortsname' ) ? 'Neu in ' . ekg_profil( 'ortsname' ) . '?' : 'Neu hier?' ) . '</a></h2><p><span class="lang">Herzlich willkommen! </span>Das Wichtigste für Ihren ersten Besuch.</p></div>';
 		}
-		return '<div class="fensterbereich"><div class="wrap"><h1 class="sr-only">' . esc_html( get_bloginfo( 'name' ) ) . '</h1><div class="fenster' . ( count( $hl ) > 1 ? ' karten-' . count( $hl ) : '' ) . '">' . $html . '</div></div></div>';
+		$box = static fn( string $platz ): string => function_exists( 'ekg_startboxen_html' ) ? ekg_startboxen_html( $platz ) : '';   // ab ekg-kern 0.33.0
+		return '<div class="fensterbereich"><div class="wrap"><h1 class="sr-only">' . esc_html( get_bloginfo( 'name' ) ) . '</h1>' . $box( 'oben' ) . '<div class="fenster' . ( count( $hl ) > 1 ? ' karten-' . count( $hl ) : '' ) . '">' . $html . '</div>' . $box( 'unten' ) . '</div></div>';
 	}, 'vorlage' );
 	ekg_block( 'hervorgehoben', 'Hervorgehobene Nachrichten', 'Alle hervorgehobenen Nachrichten und Seiten untereinander, je eine schmale Zeile. Was schon im Fenster steht, fehlt hier.', 'megaphone', array(), static function (): string {
 		$zeilen = '';

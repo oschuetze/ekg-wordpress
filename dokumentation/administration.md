@@ -62,6 +62,7 @@ Kommentare sind auf der ganzen Website fest abgeschaltet, auch bei Bildern. Der 
 
 | Wo | Wofür |
 | --- | --- |
+| Gemeinde > Einrichtung | Angaben zur Gemeinde, Logo, Platz der Startseiten-Box (ganz oben oder unter dem Kirchenfenster) |
 | Gemeinde > Formulare & Mail | Empfänger des Kontaktformulars, Mailversand |
 | Gemeinde > Räume & Adressen | Räume, Adressen, Karten |
 | Gemeinde > Gottesdienst-Texte | Textbausteine, Platzhalter `{ankommen}`, `{telefon}`, `{mail}` |
