@@ -43,9 +43,9 @@ const faltblatt = '<style>@page{size:210mm 910mm;margin:0}body{margin:0;font:10p
     const zu = p.locator('.components-modal__header button'); if (await zu.count()) await zu.first().click();
     if (!await p.locator('input[type=month]').count()) await p.getByRole('button', { name: 'Gemeindebrief', exact: true }).click();
     ok(await p.locator('.editor-sidebar .components-panel__body-toggle').count() > 0 && !await p.locator('.editor-sidebar .components-panel__body-toggle', { hasText: /^Bereiche$/ }).count(), 'Feld „Bereiche“ fehlt');
-    await p.fill('input[type=month]', '2026-12');
+    await p.getByLabel('1. Ausgabe (Jahr und Monat): Monat').selectOption('12'); await p.getByLabel('1. Ausgabe (Jahr und Monat): Jahr').fill('2026');
     ok(await p.evaluate(() => wp.data.select('core/editor').getEditedPostAttribute('title')) === 'Gemeindebrief Dezember 2026', 'Titel vorgeschlagen');
-    await p.fill('input[type=month]', '0002-11'); await p.fill('input[type=month]', '2026-12');
+    await p.getByLabel('1. Ausgabe (Jahr und Monat): Monat').selectOption('11'); await p.getByLabel('1. Ausgabe (Jahr und Monat): Jahr').fill('0002'); await p.getByLabel('1. Ausgabe (Jahr und Monat): Monat').selectOption('12'); await p.getByLabel('1. Ausgabe (Jahr und Monat): Jahr').fill('2026');
     ok(await p.evaluate(() => wp.data.select('core/editor').getEditedPostAttribute('title')) === 'Gemeindebrief Dezember 2026', 'Titel stimmt nach getippter Jahreszahl');
     await p.getByLabel('Heftnummer (freiwillig)').fill('Heft eins'); ok(await p.getByText('Sonst wird die Heftnummer nicht gespeichert.').count() === 1, 'falsche Heftnummer: Hinweis');
     await p.getByLabel('Heftnummer (freiwillig)').fill('1/27'); await p.getByLabel('Monate (freiwillig)').fill('Dezember bis Februar');
