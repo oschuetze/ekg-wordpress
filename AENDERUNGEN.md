@@ -2,6 +2,9 @@
 
 Neueste Fassung je Paket zuerst. Die Überschrift muss genau „## paket version“ lauten, die Punkte erscheinen in WordPress unter „Details der Version ansehen“ und in der Veröffentlichung auf GitHub.
 
+## ekg-kirchenfenster 0.19.11
+- Hat eine Seite rechts oben kein Untermenü, nutzt die Überschrift jetzt die ganze Breite. „Kindertagesstätte Hirtenweg“ steht dadurch am Rechner in einer Zeile.
+
 ## ekg-anmeldung 1.3.0
 - „Werkzeuge > Personenbezogene Daten exportieren“ und „… löschen“ erfassen jetzt auch die Anmeldungen zu Terminen. Gesucht wird nach der E-Mail-Adresse, mit der sich jemand angemeldet hat.
 - Beim Löschen verschwinden alle Anmeldungen dieser Adresse, auch zu Terminen, die noch bevorstehen. Frei gewordene Plätze gehen an die Warteliste, und das Team des Termins bekommt eine E-Mail, falls eine Adresse dafür eingetragen ist.
