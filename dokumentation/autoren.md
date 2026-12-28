@@ -113,6 +113,8 @@ Videos des YouTube-Kanals holt die Website selbst und ordnet sie dem Gottesdiens
 
 Zu einer Predigt kann die Website eine Zusammenfassung vorbereiten, siehe [Zusammenfassungen zu Predigten](predigt-zusammenfassungen.md). Sind Sie angemeldet, finden Sie beim Video außerdem das **Transkript** zum Aufklappen. Es ist automatisch entstanden, nicht geprüft und nicht öffentlich.
 
+Steht beim Gottesdienst eine **Bibelstelle**, können Besucher den Bibeltext aufklappen. Von selbst erscheint die Lutherbibel von 1912. Soll der heutige Text dort stehen, kopieren Sie ihn aus der Lutherbibel 2017, zum Beispiel über den Link an der Bibelstelle, und fügen Sie ihn im Kasten **Gottesdienst** bei **Bibeltext (Lutherbibel 2017)** ein. Die Copyright-Angabe setzt die Website. Ändert sich die Bibelstelle später, ändern Sie auch den Text. Erscheint kein Text, ist die Stelle ungewöhnlich geschrieben. Gut lesbar sind zum Beispiel „1. Könige 8,22-28“, „Johannes 3,16.18-20“ und „Psalm 23“.
+
 ## Newsletter
 
 Schreiben und verschicken können nur Personen, die für eine Liste eingetragen sind, auch mit der Rolle Redaktion. Alle Schritte stehen unter [Newsletter schreiben und verwalten](newsletter.md).

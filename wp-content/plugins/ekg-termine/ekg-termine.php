@@ -2,7 +2,7 @@
 /**
  * Plugin Name:       EKG Termine
  * Description:       Termine mit Serien, Räumen, Kalender, Kalender-Abo und Gottesdienstangaben. Gibt schema.org-Event-Daten aus, damit Termine in der Google-Suche als Veranstaltung erscheinen können.
- * Version:           0.15.1
+ * Version:           0.16.0
  * Requires at least: 7.0
  * Requires Plugins:  ekg-kern
  * Requires PHP:      8.1
@@ -22,6 +22,7 @@ if ( ! defined( 'EKG_KERN_VERSION' ) && ! is_readable( WP_PLUGIN_DIR . '/ekg-ker
 require_once __DIR__ . '/includes/serien.php';
 require_once __DIR__ . '/includes/daten.php';
 require_once __DIR__ . '/includes/taxonomien.php';
+require_once __DIR__ . '/includes/bibeltext.php';
 require_once __DIR__ . '/includes/anzeige.php';
 require_once __DIR__ . '/includes/raumadressen.php';
 require_once __DIR__ . '/includes/gottesdiensttexte.php';
@@ -29,7 +30,7 @@ require_once __DIR__ . '/includes/ical.php';
 require_once __DIR__ . '/includes/raumpruefung.php';
 require_once __DIR__ . '/includes/dashboard.php';
 
-const EKG_TERMINE_VERSION = '0.15.1';
+const EKG_TERMINE_VERSION = '0.16.0';
 
 /** Felder: Name => [Typ, Standard] */
 function ekg_termine_felder(): array {
@@ -49,6 +50,7 @@ function ekg_termine_felder(): array {
 		'ekg_serie_ausfall'   => array( 'string', '' ),    // ausfallende Tage, mit Komma getrennt: 2027-01-06,2027-02-17
 		'ekg_serie_zusatz'    => array( 'string', '' ),    // zusätzliche Tage, gleiches Format
 		'ekg_bibelstelle'     => array( 'string', '' ),
+		'ekg_bibeltext'       => array( 'string', '' ),       // eingefügt aus der Lutherbibel 2017, leer = Lutherbibel 1912
 		'ekg_prediger'        => array( 'string', '' ),
 		'ekg_prediger_zeigen' => array( 'boolean', true ),   // gilt für Predigt und Orgel
 		'ekg_orgel'           => array( 'boolean', false ),
@@ -100,6 +102,7 @@ function ekg_termine_register(): void {
 				'sanitize_callback' => match ( true ) {
 					'boolean' === $type  => 'rest_sanitize_boolean',
 					'ekg_serie' === $key => 'ekg_serie_saeubern',
+					'ekg_bibeltext' === $key => 'sanitize_textarea_field',
 					default              => 'sanitize_text_field',
 				},
 				'auth_callback'     => static fn( $allowed, $meta_key, $post_id ) => current_user_can( 'edit_post', $post_id ),
@@ -129,6 +132,7 @@ add_filter( 'ekg_feldnamen', static function ( array $f, callable $ja ): array {
 		'ekg_serie_ausfall'   => array( 'Fällt aus am', $tage ),
 		'ekg_serie_zusatz'    => array( 'Zusätzlich am', $tage ),
 		'ekg_bibelstelle'     => array( 'Bibelstelle', null ),
+		'ekg_bibeltext'       => array( 'Bibeltext', null ),
 		'ekg_prediger'        => array( 'Predigt', null ),
 		'ekg_prediger_zeigen' => array( 'Namen auf der Website zeigen', $ja ),
 		'ekg_orgel'           => array( 'Mit Orgel', $ja ),

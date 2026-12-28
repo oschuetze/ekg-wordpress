@@ -518,7 +518,7 @@ add_action( 'init', static function (): void {
 			foreach ( $zeilen as $name => $wert ) {
 				$html .= '<div><dt>' . $name . '</dt><dd>' . $wert . '</dd></div>';
 			}
-			$html .= '</dl><p><a class="btn" href="' . esc_url( add_query_arg( array( 'ekg_ical' => $id, 'datum' => substr( $t['beginn'], 0, 10 ) ), home_url( '/' ) ) ) . '">In meinen Kalender übernehmen</a></p>';
+			$html .= '</dl>' . ekg_bibeltext_html( $id ) . '<p><a class="btn" href="' . esc_url( add_query_arg( array( 'ekg_ical' => $id, 'datum' => substr( $t['beginn'], 0, 10 ) ), home_url( '/' ) ) ) . '">In meinen Kalender übernehmen</a></p>';
 			$weitere = $m( 'ekg_serie' ) || $m( 'ekg_serie_zusatz' ) ? array_filter( ekg_termine_liste( array( 'id' => $id, 'anzahl' => 7, 'mit_ausgeblendeten' => true ) ), static fn( $x ) => $x['beginn'] !== $t['beginn'] ) : array();
 			if ( $weitere ) {
 				$html .= '<h2>Weitere Termine</h2><ul>';
