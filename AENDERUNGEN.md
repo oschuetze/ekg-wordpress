@@ -2,6 +2,10 @@
 
 Neueste Fassung je Paket zuerst. Die Überschrift muss genau „## paket version“ lauten, die Punkte erscheinen in WordPress unter „Details der Version ansehen“ und in der Veröffentlichung auf GitHub.
 
+## ekg-kirchenfenster 0.19.10
+- Unter „Aktuelles“ haben jetzt alle Nachrichten denselben schmalen grauen Rahmen. So bleiben sie auch dann getrennt, wenn zwei weiße Bilder aneinanderstoßen.
+- Stehen dort nur zwei Nachrichten nebeneinander, beide mit dem Text unter dem Bild, sind ihre farbigen Textflächen jetzt gleich hoch.
+
 ## ekg-anmeldung 1.3.0
 - „Werkzeuge > Personenbezogene Daten exportieren“ und „… löschen“ erfassen jetzt auch die Anmeldungen zu Terminen. Gesucht wird nach der E-Mail-Adresse, mit der sich jemand angemeldet hat.
 - Beim Löschen verschwinden alle Anmeldungen dieser Adresse, auch zu Terminen, die noch bevorstehen. Frei gewordene Plätze gehen an die Warteliste, und das Team des Termins bekommt eine E-Mail, falls eine Adresse dafür eingetragen ist.

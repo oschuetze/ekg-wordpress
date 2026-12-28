@@ -236,6 +236,8 @@ h2.titel{font-size:clamp(1.7rem,3vw,2.4rem);font-weight:700;color:var(--tafel)}
 .nachrichten{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--fuge)} .entry-content .nachrichten{margin-top:1.1rem}
 .glas-nachricht{display:flex;flex-direction:column;justify-content:flex-end;min-height:9rem;color:var(--tafel)}
 .glas-nachricht{background:var(--ruhig)} .glas-nachricht:nth-child(even):not(.mit-foto){background:var(--grau-hell)} .glas-nachricht.gross{background:var(--rose-hell)}
+/* Schmaler Rahmen um jede Nachricht, über Foto und Textfeld. Sonst gehen weiße Bilder ineinander über. */
+.glas-nachricht::after{content:"";position:absolute;inset:0;z-index:2;border:1px solid var(--grau);pointer-events:none}
 .glas-nachricht .foto{position:absolute;inset:0} .glas-nachricht.mit-foto{min-height:17rem} .glas-nachricht.gross.mit-foto{min-height:27rem}
 .glas-nachricht .feld{position:relative;padding:1.1rem 1.2rem 1.2rem} .glas-nachricht.mit-foto .feld{align-self:flex-start;margin-right:10%;background:var(--weiss);color:var(--tafel)} .glas-nachricht.gross.mit-foto .feld{background:var(--rose-hell)}
 .glas-nachricht time{display:block;font-size:.95rem;font-weight:600} .glas-nachricht h3,.text .glas-nachricht h3{font-size:1.35rem;margin:.2rem 0 .3rem} .glas-nachricht p{font-size:1.05rem;line-height:1.45}
@@ -262,7 +264,7 @@ h2.titel{font-size:clamp(1.7rem,3vw,2.4rem);font-weight:700;color:var(--tafel)}
 .gleich .bild:has(>.nicht-beschneiden:not(.hochkant))+.zahl{background:none} .gleich .bild img.nicht-beschneiden:not(.hochkant){inset:1.6rem 0 auto;height:calc(100% - 6.6rem)}
 .karten .bild:has(>.nicht-beschneiden:not(.hochkant)){display:flex;box-shadow:inset 0 0 0 1px var(--grau)} .karten .bild img.nicht-beschneiden:not(.hochkant){height:calc(100% - 3.8rem);padding:1px 1px 0} .karten .bild:has(>.nicht-beschneiden:not(.hochkant)) .tag{left:1px;bottom:1px;padding-left:.7rem}
 .glas .mit-foto .foto:has(>.nicht-beschneiden:not(.hochkant)){border:1px solid var(--grau);border-left:0;display:flex;flex-direction:column} .glas .mit-foto .foto img.nicht-beschneiden:not(.hochkant){position:static;flex:1;min-height:0;height:0}
-.glas-nachricht:has(.nicht-beschneiden:not(.hochkant)){box-shadow:inset 0 0 0 1px var(--grau)} .glas-nachricht .foto:has(>.nicht-beschneiden:not(.hochkant)){position:relative;inset:auto;flex:1 1 10rem;min-height:10rem;margin:1px 1px 0;display:flex;flex-direction:column} .glas-nachricht.gross .foto:has(>.nicht-beschneiden:not(.hochkant)){flex-basis:17rem}
+.glas-nachricht .foto:has(>.nicht-beschneiden:not(.hochkant)){position:relative;inset:auto;flex:1 1 10rem;min-height:10rem;display:flex;flex-direction:column} .glas-nachricht.gross .foto:has(>.nicht-beschneiden:not(.hochkant)){flex-basis:17rem}
 .glas-nachricht .foto img.nicht-beschneiden:not(.hochkant){order:1;flex:1;min-height:0;height:0} .glasrahmen .foto:has(>.nicht-beschneiden:not(.hochkant)) .bildnachweis{position:relative;align-self:flex-end}
 .glas-nachricht.mit-foto:has(.nicht-beschneiden:not(.hochkant)) .feld,.glas-nachricht.gross.mit-foto:has(.nicht-beschneiden:not(.hochkant)) .feld{align-self:stretch;margin-right:0;background:var(--rose-hell)}
 /* Über dem Text nimmt ein ganzes Bild nur die Höhe ein, die es braucht. Das Datum steht darunter. */
@@ -285,6 +287,11 @@ h2.titel{font-size:clamp(1.7rem,3vw,2.4rem);font-weight:700;color:var(--tafel)}
 .glas-nachricht.mit-foto:has(.ausschnitt) .feld,.glas-nachricht.gross.mit-foto:has(.ausschnitt) .feld{flex:1;align-self:stretch;margin-right:0;background:none}
 @container (min-width:760px){.glas-nachricht.gross .foto:has(>.ausschnitt){flex:1 1 auto} .glas-nachricht.gross.mit-foto:has(.ausschnitt) .feld{flex:none} :is(.n4,.n5)>:not(.gross) .foto:has(>.ausschnitt){aspect-ratio:4/3}
   :is(.n3>:not(.gross),.n4>:nth-child(2)):has(.ausschnitt){flex-direction:row} :is(.n3>:not(.gross),.n4>:nth-child(2)) .foto:has(>.ausschnitt){flex:0 0 52%;aspect-ratio:auto} :is(.n3>:not(.gross),.n4>:nth-child(2)).mit-foto:has(.ausschnitt) .feld{min-width:0;align-self:flex-end} .n4>.mit-foto:nth-child(2):has(.ausschnitt) p{-webkit-line-clamp:4}}
+/* Zwei Nachrichten nebeneinander, beide mit Text unter dem Bild: Die Textfelder beginnen auf gleicher Höhe, das längere gibt sie vor. */
+@container (min-width:760px){.n2:has(>:first-child img:is(.ausschnitt,.nicht-beschneiden:not(.hochkant))):has(>:nth-child(2) img:is(.ausschnitt,.nicht-beschneiden:not(.hochkant))){grid-template-rows:minmax(auto,1fr) auto;min-height:calc(30rem + var(--fuge));
+  &>.glas-nachricht{display:grid;grid-template-rows:subgrid;row-gap:0} &>* .feld{padding-top:1.4rem} &>* .foto{place-self:stretch}
+  /* Die Höhe der Bilder gibt der Ausschnitt in der kleinen Kachel vor, sonst die Mindesthöhe. */
+  &>.gross .foto,&>* .foto:has(>.nicht-beschneiden){contain:size;min-height:17rem;aspect-ratio:auto}}}
 
 /* Datum und Nachrichten in einfachen Listen */
 .datum{display:grid;justify-items:center;align-content:start;line-height:1;color:var(--aubergine);font-size:.95rem;font-weight:600}
