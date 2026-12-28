@@ -103,12 +103,19 @@ function ekg_termin_eintrag( array $t ): string {
 		. '<span class="uhr">' . esc_html( ekg_termin_uhr( $t ) ) . '</span>' . ( $bild ? '<div class="foto">' . wp_get_attachment_image( $bild, 'medium', false, array( 'alt' => '' ) ) . ekg_bildnachweis_html( $bild ) . '</div>' : '' ) . '</li>';
 }
 
+/** Breites oder quadratisches Foto? Hochkant gilt ab demselben Maß wie in EKG Kern (bildausschnitt.php). */
+function ekg_termin_foto_quer( int $id ): bool {
+	$bild = get_post_thumbnail_id( $id );
+	$mass = $bild ? wp_get_attachment_metadata( $bild ) : array();
+	return $bild && (int) ( $mass['height'] ?? 0 ) <= 1.1 * (int) ( $mass['width'] ?? 0 );
+}
+
 /** Eine Terminscheibe: großes Datum, Titel, Uhrzeit und Ort, mit Foto, wenn es eines gibt. */
 function ekg_termin_scheibe( array $t, string $klasse ): string {
 	$bild  = get_post_thumbnail_id( $t['id'] );
 	$ort   = ekg_termin_ort( $t['id'] );
 	$serie = ekg_termin_wiederholung( $t['id'] );
-	return '<li class="' . esc_attr( ekg_termin_klasse( $t['id'], $klasse ) ) . '">'
+	return '<li class="' . esc_attr( ekg_termin_klasse( $t['id'], $klasse ) . ( ekg_termin_foto_quer( $t['id'] ) ? ' foto-quer' : '' ) ) . '">'
 		. '<div class="tag" aria-hidden="true"><b>' . esc_html( ekg_datum_text( $t['beginn'], 'j' ) ) . '</b><span>' . esc_html( ekg_datum_text( $t['beginn'], 'l' ) ) . '</span><span>' . esc_html( ekg_datum_text( $t['beginn'], 'F' ) ) . '</span></div>'
 		. '<div class="was">' . ekg_termin_art_html( $t['id'] ) . ekg_termin_titel( $t ) . '<p><span class="sr-only">' . esc_html( ekg_datum_text( $t['beginn'], 'l, j. F Y' ) ) . ', </span>' . esc_html( ekg_termin_uhr( $t ) . ( $ort ? ', ' . $ort : '' ) ) . '</p>' . ( $serie ? '<p class="serie">' . esc_html( $serie ) . '</p>' : '' ) . '</div>'
 		. ( $bild ? '<div class="foto">' . wp_get_attachment_image( $bild, 'large', false, array( 'alt' => '', 'sizes' => '(max-width:900px) 50vw, 320px' ) ) . ekg_bildnachweis_html( $bild ) . '</div>' : '' ) . '</li>';
@@ -116,6 +123,7 @@ function ekg_termin_scheibe( array $t, string $klasse ): string {
 
 /**
  * Verteilt Termine auf Reihen zu je drei Scheiben (b3 bis b12 = Breite in Zwölfteln). Termine mit Foto und besondere bekommen den meisten Platz.
+ * Das einzige Foto einer Reihe steht wie unter „Aktuelles“ groß über zwei Zeilen („turm“), die beiden anderen Termine untereinander daneben, wenn es breit ist. Zwei breite Fotos teilen sich eine Zeile zur Hälfte („halb“).
  * Auf dem Handy stehen zwei Scheiben nebeneinander; „ganz“ füllt dort die Zeile.
  */
 function ekg_termin_scheiben( array $termine ): string {
@@ -124,13 +132,22 @@ function ekg_termin_scheiben( array $termine ): string {
 	$klassen  = array();
 	foreach ( array_chunk( $termine, 3, true ) as $nr => $reihe ) {
 		$breiten = array( 1 => array( 12 ), 2 => array( 7, 5 ), 3 => count( array_filter( $reihe, $mit_foto ) ) > 1 ? array( 4, 4, 4 ) : array( 5, 4, 3 ) )[ count( $reihe ) ];
-		$folge   = array_keys( $reihe );
+		$quer    = array_keys( array_filter( $reihe, static fn( array $t ): bool => ekg_termin_foto_quer( $t['id'] ) ) );
+		if ( 3 === count( $reihe ) && 1 === count( $quer ) && 1 === count( array_filter( $reihe, $mit_foto ) ) ) {
+			$seite = array_key_first( $reihe ) === $quer[0] ? ' links' : ' rechts';   // so bleibt die Reihenfolge nach Datum lesbar
+			foreach ( $reihe as $i => $t ) {
+				$klassen[ $i ] = $i === $quer[0] ? 'b7 turm' . $seite : 'b5 neben' . $seite;
+			}
+			continue;
+		}
+		$halb  = 2 === count( $reihe ) && 2 === count( $quer ) ? ' halb' : '';
+		$folge = array_keys( $reihe );
 		if ( $nr % 2 ) {
 			$folge = array_reverse( $folge );   // jede zweite Reihe spiegelt die Breiten, damit die Fugen versetzt sind
 		}
 		usort( $folge, static fn( $a, $b ) => $gewicht( $reihe[ $b ] ) <=> $gewicht( $reihe[ $a ] ) );
 		foreach ( $folge as $platz => $i ) {
-			$klassen[ $i ] = 'b' . $breiten[ $platz ];
+			$klassen[ $i ] = 'b' . $breiten[ $platz ] . $halb;
 		}
 	}
 	$letzter = count( $termine ) - 1;
