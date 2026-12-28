@@ -6,25 +6,10 @@
 defined( 'ABSPATH' ) || exit;
 
 function ekg_claude_werkzeuge_schreiben(): array {
-	$begriffe = static function ( string $tax ): array {
-		$t = taxonomy_exists( $tax ) ? get_terms( array( 'taxonomy' => $tax, 'hide_empty' => false ) ) : array();
-		return is_array( $t ) ? array_map( static fn( $n ) => html_entity_decode( $n, ENT_QUOTES, 'UTF-8' ), wp_list_pluck( $t, 'name', 'slug' ) ) : array();
-	};
-	$wahl   = static fn( array $namen, string $text ): array => array( 'type' => 'string', 'enum' => array_map( 'strval', array_keys( $namen ) ), 'description' => $text . ' ' . implode( ', ', array_map( static fn( $k, $n ) => "$k = $n", array_keys( $namen ), $namen ) ) );
 	$titel  = array( 'type' => 'string', 'minLength' => 2, 'maxLength' => 200, 'description' => 'Titel ohne HTML' );
 	$auszug = array( 'type' => 'string', 'maxLength' => 400, 'description' => 'Ein bis zwei Sätze für Kacheln, Listen und Suchmaschinen, ohne HTML' );
 	$notiz  = array( 'type' => 'string', 'minLength' => 3, 'maxLength' => 500, 'description' => 'Kurz für die Person, die freigibt: was und warum, dazu offene Fragen und weitere betroffene Seiten.' );
 	$inhalt = 'Einfaches HTML mit p, h2 bis h4, ul, ol, blockquote, table, hr und a, strong, em, br im Text. Der Titel gehört nicht hinein.';
-	$zeit   = array( 'type' => 'string', 'pattern' => '^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$' );
-	$raeume = $begriffe( 'raum' );
-	$termin = array(
-		'beginn'   => $zeit + array( 'description' => 'Ortszeit, JJJJ-MM-TTThh:mm' ),
-		'ende'     => $zeit,
-		'ganztags' => array( 'type' => 'boolean' ),
-	) + ( $raeume ? array( 'raum' => $wahl( $raeume, 'Eigener Raum:' ) ) : array() ) + array(
-		'ort'      => array( 'type' => 'string', 'maxLength' => 150, 'description' => 'Nur wenn es kein eigener Raum ist, zum Beispiel „Rathausplatz“' ),
-		'eintritt' => array( 'type' => 'string', 'maxLength' => 50, 'description' => 'Leer = keine Angabe, „frei“ oder der Betrag in Euro' ),
-	);
 	$tag    = array( 'type' => 'string', 'pattern' => '^(\d{4}-\d{2}-\d{2})?$' );
 	$box    = array(
 		'zeigen_von'        => $tag + array( 'description' => 'JJJJ-MM-TT, leer = sofort nach der Freigabe' ),
@@ -37,11 +22,13 @@ function ekg_claude_werkzeuge_schreiben(): array {
 	$mit_boxen    = isset( ekg_claude_typen()['startbox'] );
 	$boxangaben   = static fn( string $text ): array => $mit_boxen ? array( 'startbox' => array( 'type' => 'object', 'properties' => $box, 'additionalProperties' => false, 'description' => $text ) ) : array();
 	$mit_terminen = isset( ekg_claude_typen()['termin'] );
-	$zusatz       = static fn( string $text ): array => array( 'termin' => array( 'type' => 'object', 'properties' => $termin, 'additionalProperties' => false, 'description' => $text ) );
+	$zusatz       = static fn( string $text ): array => array( 'termin' => array( 'type' => 'object', 'properties' => ekg_claude_termin_schema(), 'additionalProperties' => false, 'description' => $text ) );
+	$angaben      = array_map( static fn( array $f ): array => $f['schema'], ekg_claude_angaben() );
+	$neue         = array_map( static fn( array $f ): array => $f['schema'], array_filter( ekg_claude_angaben(), static fn( array $f ): bool => (bool) array_intersect( $f['typen'], ekg_claude_typen_neu() ) ) );
 	$w            = array(
 		'aenderung_vorschlagen' => array(
 			'titel'   => 'Änderung zur Freigabe einreichen',
-			'text'    => 'Schlägt eine Änderung an einem vorhandenen Inhalt vor. Online bleibt die bisherige Fassung, bis jemand freigibt. Vorher inhalt_lesen aufrufen. Für einzelne Stellen „ersetzungen“ nutzen, nur für einen ganz neuen Text „inhalt“. Ein eigener offener Vorschlag wird dabei ergänzt.',
+			'text'    => 'Schlägt eine Änderung an einem vorhandenen Inhalt vor: Titel, Text, Auszug und Angaben wie Kategorien, Bereich oder „Sichtbar bis“. Nur mitschicken, was sich ändert. Online bleibt die bisherige Fassung, bis jemand freigibt. Vorher inhalt_lesen aufrufen. Für einzelne Stellen „ersetzungen“ nutzen, nur für einen ganz neuen Text „inhalt“. Ein eigener offener Vorschlag wird dabei ergänzt.',
 			'angaben' => array(
 				'id'          => array( 'type' => 'integer' ),
 				'stand'       => array( 'type' => 'string', 'description' => 'Der Wert „stand“ aus inhalt_lesen' ),
@@ -53,23 +40,20 @@ function ekg_claude_werkzeuge_schreiben(): array {
 					'neu' => array( 'type' => 'string' ),
 				) ) ),
 				'notiz'       => $notiz,
-			) + ( $mit_terminen ? $zusatz( 'Nur bei Terminen ohne Wiederholung, nur was sich ändert' ) : array() ) + $boxangaben( 'Nur bei Startseiten-Boxen, nur was sich ändert. Leer = Angabe entfernen' ),
+			) + $angaben + ( $mit_terminen ? $zusatz( 'Nur bei Terminen, nur was sich ändert' ) : array() ) + $boxangaben( 'Nur bei Startseiten-Boxen, nur was sich ändert. Leer = Angabe entfernen' ),
 			'pflicht' => array( 'id', 'stand', 'notiz' ),
 			'tun'     => 'ekg_claude_aendern',
 		),
 		'inhalt_anlegen'        => array(
 			'titel'   => 'Neuen Inhalt zur Freigabe einreichen',
-			'text'    => 'Legt eine neue Nachricht, einen Termin oder eine Seite an' . ( $mit_boxen ? ', dazu Startseiten-Boxen: kurze Kästen auf der Startseite für besondere Anlässe, die nach einem festen Tag von selbst verschwinden' : '' ) . '. Online geht alles erst nach der Freigabe. Vorher mit inhalte_suchen prüfen, ob es das schon gibt. Bilder und Wiederholungen ergänzt die Person im Editor. Eine neue Ausgabe des Gemeindebriefs entsteht nur dort, aus dem PDF.',
+			'text'    => 'Legt eine neue Nachricht, einen Termin oder eine Seite an' . ( $mit_boxen ? ', dazu Startseiten-Boxen: kurze Kästen auf der Startseite für besondere Anlässe, die nach einem festen Tag von selbst verschwinden' : '' ) . '. Online geht alles erst nach der Freigabe. Vorher mit inhalte_suchen prüfen, ob es das schon gibt. Bilder ergänzt die Person im Editor. Eine neue Ausgabe des Gemeindebriefs entsteht nur dort, aus dem PDF.',
 			'angaben' => array(
 				'art'                => array( 'type' => 'string', 'enum' => array_keys( ekg_claude_typen_neu() ) ),
 				'titel'              => $titel,
 				'inhalt'             => array( 'type' => 'string', 'minLength' => 1, 'maxLength' => 200000, 'description' => $inhalt ),
 				'auszug'             => $auszug,
-				'bereich'            => $wahl( ekg_bereich_namen(), 'Ohne Angabe der Bereich der Person oder der übergeordneten Seite.' ),
-				'gehoert_zu_seiten'  => array( 'type' => 'array', 'maxItems' => 5, 'items' => array( 'type' => 'integer' ), 'description' => 'Nur Nachrichten und Termine: Nummern der Seiten, auf denen sie zusätzlich erscheinen sollen' ),
-				'uebergeordnete_seite' => array( 'type' => 'integer', 'description' => 'Nur Seiten' ),
 				'notiz'              => $notiz,
-			) + ( $mit_terminen ? $zusatz( 'Nur bei Terminen, dort ist „beginn“ Pflicht' ) + array( 'terminart' => $wahl( $begriffe( 'terminart' ), 'Nur bei Terminen:' ) ) : array() ) + $boxangaben( 'Nur bei Startseiten-Boxen, dort ist „zeigen_bis“ Pflicht' ),
+			) + $neue + ( $mit_terminen ? $zusatz( 'Nur bei Terminen, dort ist „beginn“ Pflicht' ) : array() ) + $boxangaben( 'Nur bei Startseiten-Boxen, dort ist „zeigen_bis“ Pflicht' ),
 			'pflicht' => array( 'art', 'titel', 'inhalt', 'notiz' ),
 			'tun'     => 'ekg_claude_anlegen',
 		),
@@ -83,33 +67,6 @@ function ekg_claude_copyright_pruefen( string $text, int $beitragsbild ): void {
 	if ( $fehlt ) {
 		throw new EKG_Claude_Fehler( ekg_copyright_fehler( $fehlt, $text, $beitragsbild ) . ' Danach lässt sich der Vorschlag einreichen.' );
 	}
-}
-
-/** Prüft Angaben zum Termin und liefert die Felder zum Speichern. @return array{meta:array<string,mixed>, raum:string|null} */
-function ekg_claude_termin_pruefen( array $t, string $beginn, string $ende ): array {
-	foreach ( array( 'beginn', 'ende' ) as $k ) {
-		if ( isset( $t[ $k ] ) && ( '' === ekg_datum( substr( $t[ $k ], 0, 10 ) ) || substr( $t[ $k ], 11 ) > '23:59' || substr( $t[ $k ], 14 ) > '59' ) ) {
-			throw new EKG_Claude_Fehler( "Das Datum oder die Uhrzeit bei „{$k}“ gibt es nicht." );
-		}
-	}
-	$beginn = $t['beginn'] ?? $beginn;
-	$ende   = $t['ende'] ?? $ende;
-	if ( '' === $beginn ) {
-		throw new EKG_Claude_Fehler( 'Ein Termin braucht „termin“ mit „beginn“.' );
-	}
-	if ( '' !== $ende && $ende <= $beginn ) {
-		throw new EKG_Claude_Fehler( 'Das Ende liegt nicht nach dem Beginn. Wird der Beginn verschoben, bitte auch das Ende angeben.' );
-	}
-	$meta = array();
-	foreach ( array( 'beginn', 'ende', 'ganztags', 'ort', 'eintritt' ) as $k ) {
-		if ( isset( $t[ $k ] ) ) {
-			$meta[ 'ekg_' . $k ] = is_string( $t[ $k ] ) ? sanitize_text_field( $t[ $k ] ) : $t[ $k ];
-		}
-	}
-	if ( ! empty( $meta['ekg_ort'] ) && isset( $t['raum'] ) ) {
-		throw new EKG_Claude_Fehler( 'Bitte entweder „raum“ oder „ort“ angeben.' );
-	}
-	return array( 'meta' => $meta, 'raum' => $t['raum'] ?? null );
 }
 
 /** Prüft Angaben zur Startseiten-Box mit denselben Regeln wie der Editor. @return array<string,string> Felder zum Speichern */
@@ -134,33 +91,6 @@ function ekg_claude_startbox_schreiben( int $id, array $meta ): void {
 	foreach ( $meta as $feld => $wert ) {
 		update_post_meta( $id, $feld, wp_slash( $wert ) );
 	}
-}
-
-function ekg_claude_termin_schreiben( int $id, array $felder ): void {
-	foreach ( $felder['meta'] as $feld => $wert ) {
-		update_post_meta( $id, $feld, wp_slash( $wert ) );
-	}
-	if ( null !== $felder['raum'] ) {
-		wp_set_object_terms( $id, $felder['raum'], 'raum' );
-		// Eigener Raum und freier Ort schließen sich aus, sonst hätte der alte Ort Vorrang.
-		foreach ( array( 'ekg_ort', 'ekg_strasse', 'ekg_plz', 'ekg_stadt' ) as $feld ) {
-			update_post_meta( $id, $feld, '' );
-		}
-	} elseif ( ! empty( $felder['meta']['ekg_ort'] ) ) {
-		wp_set_object_terms( $id, array(), 'raum' );
-	}
-}
-
-/** Meldet Überschneidungen im Raum, auch aus ChurchTools. */
-function ekg_claude_raum_hinweis( int $id ): string {
-	$raeume = 'veranstaltung' === get_post_type( $id ) ? wp_get_object_terms( $id, 'raum', array( 'fields' => 'ids' ) ) : array();
-	if ( ! $raeume || is_wp_error( $raeume ) ) {
-		return '';
-	}
-	$r = new WP_REST_Request( 'POST', '/ekg/v1/raumpruefung' );
-	$r->set_body_params( array( 'post' => $id, 'raeume' => $raeume, 'beginn' => (string) get_post_meta( $id, 'ekg_beginn', true ), 'ende' => (string) get_post_meta( $id, 'ekg_ende', true ) ) );
-	$konflikte = rest_do_request( $r )->get_data()['konflikte'] ?? array();
-	return $konflikte ? "\nAchtung, der Raum ist zu dieser Zeit schon belegt: " . implode( '; ', array_column( $konflikte, 'text' ) ) . '. Bitte der Person sagen.' : '';
 }
 
 /** Speichert und reicht ein. Unveränderte Teile des Textes bleiben auch dann erhalten, wenn die Person sie selbst nicht schreiben dürfte. */
@@ -209,8 +139,8 @@ function ekg_claude_aendern( array $a ): string {
 		throw new EKG_Claude_Fehler( 'Bitte entweder „inhalt“ oder „ersetzungen“ angeben.' );
 	}
 	$aus_ct = (bool) get_post_meta( $p->ID, 'ekg_ct_id', true );
-	if ( $aus_ct && ( isset( $a['titel'] ) || isset( $a['termin'] ) ) ) {
-		throw new EKG_Claude_Fehler( 'Titel, Zeit und Ort dieses Termins kommen aus ChurchTools und werden dort geändert.' );
+	if ( $aus_ct && ( isset( $a['titel'] ) || array_intersect_key( $a['termin'] ?? array(), array_flip( array( 'beginn', 'ende', 'wiederholung', 'faellt_aus', 'zusaetzlich_am' ) ) ) ) ) {
+		throw new EKG_Claude_Fehler( 'Titel, Beginn und Ende dieses Termins kommen aus ChurchTools und werden dort geändert.' );
 	}
 
 	if ( isset( $a['auszug'] ) && 'gemeindebrief' === $p->post_type ) {
@@ -227,13 +157,16 @@ function ekg_claude_aendern( array $a ): string {
 	if ( isset( $a['inhalt'] ) || isset( $a['ersetzungen'] ) ) {
 		$spalten['post_content'] = ekg_claude_bloecke( $a['inhalt'] ?? ekg_claude_ersetzen( $fassung->post_content, $a['ersetzungen'] ), $fassung->post_content, $p->post_type );
 	}
-	$spalten = array_filter( $spalten, static fn( string $wert, string $spalte ): bool => $wert !== $fassung->$spalte, ARRAY_FILTER_USE_BOTH );
-	$felder  = null;
+	$spalten  = array_filter( $spalten, static fn( string $wert, string $spalte ): bool => $wert !== $fassung->$spalte, ARRAY_FILTER_USE_BOTH );
+	$angaben  = ekg_claude_angaben_pruefen( $a, $p->post_type, $fassung->ID, $p->ID );
+	$spalten += ekg_claude_angaben_spalten( $angaben );
+	$felder   = null;
 	if ( ! empty( $a['termin'] ) ) {
-		if ( 'veranstaltung' !== $p->post_type || get_post_meta( $fassung->ID, 'ekg_serie', true ) ) {
-			throw new EKG_Claude_Fehler( 'Zeit und Ort lassen sich nur bei Terminen ohne Wiederholung ändern. Wiederholungen bitte im Editor.' );
+		if ( 'veranstaltung' !== $p->post_type ) {
+			throw new EKG_Claude_Fehler( '„termin“ gibt es nur bei Terminen.' );
 		}
-		$felder = ekg_claude_termin_pruefen( $a['termin'], (string) get_post_meta( $fassung->ID, 'ekg_beginn', true ), (string) get_post_meta( $fassung->ID, 'ekg_ende', true ) );
+		$felder = ekg_claude_termin_pruefen( $a['termin'], $fassung->ID );
+		$felder = $felder['meta'] || null !== $felder['raum'] ? $felder : null;
 	}
 	$box = array();
 	if ( ekg_claude_ist_startbox( $p ) ) {
@@ -244,8 +177,8 @@ function ekg_claude_aendern( array $a ): string {
 	} elseif ( ! empty( $a['startbox'] ) ) {
 		throw new EKG_Claude_Fehler( '„startbox“ gibt es nur bei Startseiten-Boxen.' );
 	}
-	if ( ! $spalten && ! $felder && ! $box ) {
-		throw new EKG_Claude_Fehler( 'Das ist schon der vorhandene Text, es gibt nichts zu ändern.' );
+	if ( ! $spalten && ! $angaben && ! $felder && ! $box ) {
+		throw new EKG_Claude_Fehler( 'So steht es schon da, es gibt nichts zu ändern.' );
 	}
 	if ( isset( $spalten['post_content'] ) && '' === trim( $spalten['post_content'] ) ) {
 		throw new EKG_Claude_Fehler( 'Der Text wäre danach leer.' );
@@ -259,13 +192,14 @@ function ekg_claude_aendern( array $a ): string {
 			throw new EKG_Claude_Fehler( 'Die Änderung ließ sich nicht anlegen. Bitte später noch einmal versuchen.' );
 		}
 	}
+	ekg_claude_angaben_schreiben( $ziel, $angaben );
 	if ( $felder ) {
 		ekg_claude_termin_schreiben( $ziel, $felder );
 	}
 	ekg_claude_startbox_schreiben( $ziel, $box );
 	ekg_claude_einreichen( $ziel, $spalten, $a['notiz'] );
 	return 'Eingereicht: „' . ekg_claude_titel( get_post( $ziel ) ) . '“ steht jetzt unter „Zur Freigabe“.' . ( $online ? ' Online ist weiter die bisherige Fassung.' : ' Der Inhalt ist noch nicht online.' )
-		. ekg_claude_links( $ziel ) . ekg_claude_raum_hinweis( $ziel );
+		. ekg_claude_links( $ziel ) . ekg_claude_termin_hinweis( $ziel );
 }
 
 function ekg_claude_links( int $id ): string {
@@ -280,29 +214,22 @@ function ekg_claude_anlegen( array $a ): string {
 	if ( ! current_user_can( get_post_type_object( $typ )->cap->edit_posts ) ) {
 		throw new EKG_Claude_Fehler( 'Die verbundene Person darf das nicht anlegen.' );
 	}
-	foreach ( array( 'uebergeordnete_seite' => 'page' === $typ, 'gehoert_zu_seiten' => in_array( $typ, array( 'post', 'veranstaltung' ), true ), 'auszug' => ! $ist_box, 'startbox' => $ist_box, 'termin' => 'veranstaltung' === $typ, 'terminart' => 'veranstaltung' === $typ ) as $feld => $passt ) {
+	foreach ( array( 'auszug' => ! $ist_box, 'startbox' => $ist_box, 'termin' => 'veranstaltung' === $typ ) as $feld => $passt ) {
 		if ( ! empty( $a[ $feld ] ) && ! $passt ) {
 			throw new EKG_Claude_Fehler( "„{$feld}“ gibt es bei dieser Art von Inhalt nicht." );
 		}
 	}
 	$eltern = $a['uebergeordnete_seite'] ?? 0;
-	foreach ( array_merge( $eltern ? array( $eltern ) : array(), $a['gehoert_zu_seiten'] ?? array() ) as $seite ) {
-		$s = ekg_claude_inhalt( $seite );
-		if ( 'page' !== $s->post_type || 'publish' !== $s->post_status ) {
-			throw new EKG_Claude_Fehler( "[$seite] ist keine veröffentlichte Seite." );
-		}
-	}
 	if ( $ist_box && EKG_HAUPTBEREICH !== ( $a['bereich'] ?? EKG_HAUPTBEREICH ) ) {
 		throw new EKG_Claude_Fehler( 'Startseiten-Boxen gehören immer zum Bereich ' . ekg_claude_bereichname( EKG_HAUPTBEREICH ) . '.' );
 	}
-	$bereich = $ist_box ? EKG_HAUPTBEREICH : $a['bereich'] ?? ( $eltern ? ekg_bereich_von( $eltern ) : ekg_standardbereich( $ich ) );
-	if ( $eltern && $bereich !== ekg_bereich_von( $eltern ) ) {
-		throw new EKG_Claude_Fehler( 'Eine Unterseite gehört zum Bereich der übergeordneten Seite: ' . ekg_claude_bereichname( ekg_bereich_von( $eltern ) ) . '.' );
+	if ( $ist_box ) {
+		unset( $a['bereich'] );
+	} else {
+		$a['bereich'] = $a['bereich'] ?? ( $eltern ? ekg_bereich_von( $eltern ) : ekg_standardbereich( $ich ) );
 	}
-	if ( ! ekg_darf_bereich( $ich, array( $bereich ) ) ) {
-		throw new EKG_Claude_Fehler( 'Für den Bereich ' . ekg_claude_bereichname( $bereich ) . ' ist die verbundene Person nicht zuständig.' );
-	}
-	$titel = sanitize_text_field( $a['titel'] );
+	$angaben = ekg_claude_angaben_pruefen( $a, $typ, 0, 0 );
+	$titel   = sanitize_text_field( $a['titel'] );
 	foreach ( ekg_claude_eigene() as $p ) {
 		if ( $typ === $p->post_type && ! ekg_aenderung_original( $p->ID ) && ekg_claude_titel( $p ) === $titel ) {
 			throw new EKG_Claude_Fehler( 'Einen eigenen Entwurf mit diesem Titel gibt es schon: ' . ekg_claude_zeile( $p ) . '. Zum Überarbeiten inhalt_lesen und aenderung_vorschlagen nutzen.' );
@@ -312,32 +239,24 @@ function ekg_claude_anlegen( array $a ): string {
 	if ( '' === trim( $inhalt ) ) {
 		throw new EKG_Claude_Fehler( 'Der Text ist leer.' );
 	}
-	$felder = 'veranstaltung' === $typ ? ekg_claude_termin_pruefen( $a['termin'] ?? array(), '', '' ) : null;
+	$felder = 'veranstaltung' === $typ ? ekg_claude_termin_pruefen( $a['termin'] ?? array(), 0 ) : null;
 	$box    = $ist_box ? ekg_claude_startbox_pruefen( $a['startbox'] ?? array(), 0 ) : array();
 
 	// Erst als Entwurf mit Bereich und Feldern, dann einreichen: Die Mail geht an die Zuständigen des Bereichs.
 	$id = ekg_ohne_kses( static fn() => wp_insert_post( wp_slash( array(
 		'post_type' => $typ, 'post_status' => 'draft', 'post_author' => $ich, 'post_title' => $titel, 'post_content' => $inhalt,
-		'post_excerpt' => sanitize_textarea_field( $a['auszug'] ?? '' ), 'post_parent' => $eltern,
-	) ), true ) );
+		'post_excerpt' => sanitize_textarea_field( $a['auszug'] ?? '' ),
+	) + ekg_claude_angaben_spalten( $angaben ) ), true ) );
 	if ( is_wp_error( $id ) ) {
 		throw new EKG_Claude_Fehler( 'Anlegen ging nicht: ' . $id->get_error_message() );
 	}
-	if ( ! $ist_box ) {
-		wp_set_object_terms( $id, $bereich, 'bereich' );
-	}
+	ekg_claude_angaben_schreiben( $id, $angaben );
 	ekg_claude_startbox_schreiben( $id, $box );
-	foreach ( array_unique( $a['gehoert_zu_seiten'] ?? array() ) as $seite ) {
-		add_post_meta( $id, 'ekg_seite', $seite );
-	}
 	if ( $felder ) {
 		ekg_claude_termin_schreiben( $id, $felder );
-		if ( ! empty( $a['terminart'] ) ) {
-			wp_set_object_terms( $id, $a['terminart'], 'terminart' );
-		}
 	}
 	ekg_claude_einreichen( $id, array(), $a['notiz'] );
-	return 'Eingereicht: „' . $titel . '“ steht jetzt als [' . $id . '] unter „Zur Freigabe“ und ist noch nicht online.' . ekg_claude_links( $id ) . ekg_claude_raum_hinweis( $id );
+	return 'Eingereicht: „' . $titel . '“ steht jetzt als [' . $id . '] unter „Zur Freigabe“ und ist noch nicht online.' . ekg_claude_links( $id ) . ekg_claude_termin_hinweis( $id );
 }
 
 /** Wer freigibt, sieht in der Liste, dass Claude beteiligt war, und die Notiz dazu. */

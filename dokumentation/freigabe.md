@@ -103,7 +103,7 @@ Löschen kann nur die Administration.
 
 ## Mit Claude schreiben
 
-Ist das Plugin eingeschaltet, können Sie unter **Gemeinde > Claude** den KI-Assistenten Claude mit der Website verbinden. Er liest Inhalte und macht Vorschläge für Nachrichten, Termine, Seiten und Startseiten-Boxen, dazu Verbesserungen an der Einleitung von Gemeindebriefen. Diese landen **immer** unter „Zur Freigabe“, veröffentlichen kann er nicht. Prüfen Sie Fakten besonders genau: KI kann überzeugend klingen und trotzdem falsch liegen.
+Ist das Plugin eingeschaltet, können Sie unter **Gemeinde > Claude** den KI-Assistenten Claude mit der Website verbinden. Er liest Inhalte und macht Vorschläge für Nachrichten, Termine, Seiten und Startseiten-Boxen, dazu Verbesserungen an der Einleitung von Gemeindebriefen. Dabei setzt er auch die Angaben: Kategorien, Bereich, „Gehört zu Seite“, „Sichtbar bis“ und bei Terminen zum Beispiel Raum, Wiederholung und Gottesdienst-Angaben. Diese landen **immer** unter „Zur Freigabe“, veröffentlichen kann er nicht. Prüfen Sie Fakten besonders genau: KI kann überzeugend klingen und trotzdem falsch liegen.
 
 **Einmal verbinden:**
 
@@ -111,7 +111,9 @@ Ist das Plugin eingeschaltet, können Sie unter **Gemeinde > Claude** den KI-Ass
 2. Einen Namen wie „Website“ eintragen und die Adresse einfügen, die unter **Gemeinde > Claude** steht.
 3. **Verbinden** anklicken und auf der Website zustimmen.
 
-Danach schreiben Sie Claude im Gespräch, was Sie brauchen. Beispiele stehen auf derselben Seite, dort beenden Sie die Verbindung auch wieder.
+Danach schreiben Sie Claude im Gespräch, was Sie brauchen. Zum Beispiel: „Setze die Kategorie Stellenangebot und lass die Anzeige bis 31. März stehen.“ Beispiele stehen auf derselben Seite, dort beenden Sie die Verbindung auch wieder.
+
+Bilder, Anmeldeformulare, Social Media und Push-Nachrichten richten Sie weiter selbst im Editor ein. Neue Kategorien und Räume legt Claude nicht an.
 
 **Datenschutz:** Was Sie Claude schreiben und was er auf der Website liest, geht an den Anbieter Anthropic. Geben Sie keine vertraulichen Angaben über Personen ein.
 
