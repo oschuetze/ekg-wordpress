@@ -59,9 +59,9 @@ function ekg_claude_werkzeuge_schreiben(): array {
 		),
 		'inhalt_anlegen'        => array(
 			'titel'   => 'Neuen Inhalt zur Freigabe einreichen',
-			'text'    => 'Legt eine neue Nachricht, einen Termin oder eine Seite an' . ( $mit_boxen ? ', dazu Startseiten-Boxen: kurze Kästen auf der Startseite für besondere Anlässe, die nach einem festen Tag von selbst verschwinden' : '' ) . '. Online geht alles erst nach der Freigabe. Vorher mit inhalte_suchen prüfen, ob es das schon gibt. Bilder und Wiederholungen ergänzt die Person im Editor.',
+			'text'    => 'Legt eine neue Nachricht, einen Termin oder eine Seite an' . ( $mit_boxen ? ', dazu Startseiten-Boxen: kurze Kästen auf der Startseite für besondere Anlässe, die nach einem festen Tag von selbst verschwinden' : '' ) . '. Online geht alles erst nach der Freigabe. Vorher mit inhalte_suchen prüfen, ob es das schon gibt. Bilder und Wiederholungen ergänzt die Person im Editor. Eine neue Ausgabe des Gemeindebriefs entsteht nur dort, aus dem PDF.',
 			'angaben' => array(
-				'art'                => array( 'type' => 'string', 'enum' => array_keys( ekg_claude_typen() ) ),
+				'art'                => array( 'type' => 'string', 'enum' => array_keys( ekg_claude_typen_neu() ) ),
 				'titel'              => $titel,
 				'inhalt'             => array( 'type' => 'string', 'minLength' => 1, 'maxLength' => 200000, 'description' => $inhalt ),
 				'auszug'             => $auszug,
@@ -211,6 +211,10 @@ function ekg_claude_aendern( array $a ): string {
 	$aus_ct = (bool) get_post_meta( $p->ID, 'ekg_ct_id', true );
 	if ( $aus_ct && ( isset( $a['titel'] ) || isset( $a['termin'] ) ) ) {
 		throw new EKG_Claude_Fehler( 'Titel, Zeit und Ort dieses Termins kommen aus ChurchTools und werden dort geändert.' );
+	}
+
+	if ( isset( $a['auszug'] ) && 'gemeindebrief' === $p->post_type ) {
+		throw new EKG_Claude_Fehler( 'Ein Gemeindebrief hat keinen Auszug, es erscheint der Anfang des Textes.' );
 	}
 
 	$spalten = array();

@@ -2,6 +2,12 @@
 
 Neueste Fassung je Paket zuerst. Die Überschrift muss genau „## paket version“ lauten, die Punkte erscheinen in WordPress unter „Details der Version ansehen“ und in der Veröffentlichung auf GitHub.
 
+## ekg-claude 1.2.0
+- Claude kann jetzt auch Gemeindebriefe finden und lesen und Verbesserungen an Titel und Einleitung vorschlagen. Wie alles andere warten sie unter „Zur Freigabe“. Eine neue Ausgabe legen Sie weiter selbst mit dem PDF an.
+
+## ekg-gemeindebrief 1.2.2
+- Steht im Heft ein Foto mit Namen neben dem Text, rutscht der Name beim Auslesen nicht mehr mitten in einen Satz. Er steht jetzt als eigener Absatz am Ende, und die Absätze bleiben erhalten. Schon veröffentlichte Ausgaben ändern sich dadurch nicht.
+
 ## ekg-kern 0.34.1
 - Beim Anlegen eines neuen Benutzers lässt sich jetzt gleich ankreuzen, für welche Bereiche die Person zuständig ist. Vorher ging das erst danach im Profil.
 

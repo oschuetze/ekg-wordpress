@@ -20,6 +20,14 @@ const spalten = t.absaetze(st([
 ]), { seite: 1, x: 0, y: 0, b: 400, h: 370 });
 ok(JSON.stringify(spalten.map((p) => p.text)) === JSON.stringify(['Ein Titel', 'Hier beginnt der erste Absatz über den Gemeindesaal. Wir sind auf dem Weg zum Ziel gut und voller Freude.', 'Neuer Absatz hier unten mit einer zweiten Zeile.']) && spalten[0].titel && !spalten[1].titel, 'Spalten in Lesereihenfolge, ohne Seitenzahl', spalten);
 
+// Name unter einem Foto links neben der ersten Spalte: gehört nicht in den Satz daneben.
+const foto = t.absaetze(st([
+  ['Pfarrerin', 15, 88, 40, 'kursiv'], ['Erika Beispiel', 5, 100, 50, 'kursiv'],
+  ['Ein erster Absatz mit zwei', 82, 28, 118], ['kurzen Zeilen.', 70, 40, 60], ['Hier beginnt der zweite Ab-', 82, 52, 118], ['satz mit einer Frage viel-', 70, 64, 130], ['leicht als Antwort erwar-', 70, 76, 130], ['ten. Und noch eine Zeile', 70, 88, 130], ['bis zum Rand der Spalte', 70, 100, 130],
+  ['und weiter nebenan bis', 220, 40, 130], ['zum Ende.', 220, 52, 50], ['Dritter Absatz mit mehr', 232, 64, 118], ['Text in dieser Spalte.', 220, 76, 110],
+]), { seite: 1, x: 0, y: 0, b: 400, h: 370 }).map((p) => p.text);
+ok(JSON.stringify(foto) === JSON.stringify(['Ein erster Absatz mit zwei kurzen Zeilen.', 'Hier beginnt der zweite Absatz mit einer Frage vielleicht als Antwort erwarten. Und noch eine Zeile bis zum Rand der Spalte und weiter nebenan bis zum Ende.', 'Dritter Absatz mit mehr Text in dieser Spalte.', 'Pfarrerin Erika Beispiel']), 'Bildunterschrift neben dem Text steht am Ende', foto);
+
 const satz = 'Liebe Gemeindemitglieder, in diesen Wochen freuen wir uns auf viele Begegnungen im Gemeindehaus und in der Kirche. ';
 const heft = '<style>@page{size:148mm 210mm;margin:0}body{margin:0}section{height:209mm;padding:15mm;box-sizing:border-box;break-after:page;font:12pt sans-serif}</style><section><h1>Titel</h1></section><section>Seite zwei</section><section><h2>H O F F N U N G</h2><p>' + satz.repeat(2) + '</p><p>' + satz + '</p></section><section>Ende</section>';
 const faltblatt = '<style>@page{size:210mm 910mm;margin:0}body{margin:0;font:10pt/13pt sans-serif}section{height:130mm;overflow:hidden;padding:4mm 10mm;box-sizing:border-box}article{columns:3;column-gap:6mm;margin-top:8mm;text-align:justify}p{margin:0;text-indent:4mm}h2{font-size:10pt;margin:0}</style>'

@@ -1,8 +1,8 @@
 <?php
 /**
  * Plugin Name:       EKG Claude
- * Description:       Im Gespräch mit dem KI-Assistenten Claude Nachrichten, Termine, Seiten und Startseiten-Boxen verfassen und überarbeiten. Claude kennt dabei Aufbau und Inhalte der Website. Jeder Vorschlag wartet unter „Zur Freigabe“, nichts geht von selbst online.
- * Version:           1.1.0
+ * Description:       Im Gespräch mit dem KI-Assistenten Claude Nachrichten, Termine, Seiten und Startseiten-Boxen verfassen und überarbeiten, dazu die Einleitung von Gemeindebriefen verbessern. Claude kennt dabei Aufbau und Inhalte der Website. Jeder Vorschlag wartet unter „Zur Freigabe“, nichts geht von selbst online.
+ * Version:           1.2.0
  * Requires at least: 7.0
  * Requires Plugins:  ekg-kern
  * Requires PHP:      8.1
@@ -13,7 +13,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-const EKG_CLAUDE_VERSION = '1.1.0';
+const EKG_CLAUDE_VERSION = '1.2.0';
 
 /** Lädt das Plugin erst, wenn alles Nötige da ist. Mit einem zu alten EKG Kern bliebe sonst die ganze Website stehen. */
 $ekg_laden = static function (): void {
