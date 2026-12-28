@@ -132,7 +132,7 @@ function ekg_vergleichstext( string $inhalt ): string {
 function ekg_feldnamen(): array {
 	$ja     = static fn( string $w ): string => $w ? 'ja' : 'nein';
 	$seite  = static fn( string $w ): string => $w ? get_the_title( (int) $w ) : '';
-	$tag    = static fn( string $w ): string => ekg_datum_text( $w );
+	$tag    = static fn( string $w ): string => $w ? ekg_datum_text( $w ) : '';   // leer wäre sonst heute
 	$anhang = static fn( string $w ): string => $w ? wp_basename( (string) get_attached_file( (int) $w ) ) : '';
 	return (array) apply_filters( 'ekg_feldnamen', array(
 		'_thumbnail_id'          => array( 'Beitragsbild', $anhang ),

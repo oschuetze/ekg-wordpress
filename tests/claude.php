@@ -202,6 +202,61 @@ $ok( str_contains( $anl( 'frei', array( 'art' => 'termin', 'titel' => 'Zupf Dopp
 [ $g, $t ] = $vor( 'frei', array( 'id' => $id, 'stand' => $lesen( 'frei', $id )[1], 'termin' => array( 'ort' => 'Rathausplatz', 'ende' => '2027-02-20T12:00' ) ) );
 $ok( $g && '2027-02-20T11:00' === get_post_meta( $id, 'ekg_ende', true ) && '2027-02-20T12:00' === get_post_meta( ekg_offene_aenderung( $id )->ID, 'ekg_ende', true ) && ! has_term( '', 'raum', ekg_offene_aenderung( $id )->ID ) && has_term( $raum, 'raum', $id ), 'Zeit ändern nur als Vorschlag', $t );
 
+/* Angaben */
+$kita_b = array_key_first( ekg_weitere_bereiche() );
+$aend   = static function ( string $wer, int $id, array $a ) use ( $vor, $lesen ): array { return $vor( $wer, array( 'id' => $id, 'stand' => $lesen( $wer, $id )[1] ) + $a ); };
+$frei_g = static function ( int $id ) use ( $frei ): void { wp_set_current_user( $frei ); $k = ekg_offene_aenderung( $id ); if ( $k ) { ekg_aenderung_uebernehmen( $k->ID ); wp_delete_post( $k->ID, true ); } };
+$kat    = (int) get_term_by( 'slug', 'stellenangebot', 'category' )->term_id;
+$zweite = $p( array( 'post_title' => 'Zupfkreis zweite Seite' ) );
+[ $g, $t ] = $aend( 'frei', $nachr, array( 'kategorien' => array( 'stellenangebot' ), 'sichtbar_bis' => '2030-03-31', 'hervorheben_bis' => '2030-02-01', 'gehoert_zu_seiten' => array( $seite, $zweite ), 'auch_in' => array( $kita_b ) ) );
+$k = ekg_offene_aenderung( $nachr );
+$ok( $g && $k && ! has_category( $kat, $nachr ) && has_category( $kat, $k->ID ) && '' === get_post_meta( $nachr, 'ekg_sichtbar_bis', true ), 'Angaben ohne Textänderung nur als Vorschlag', $t );
+$ok( $k && array( 'meta:ekg_auch_in', 'meta:ekg_hervorheben_bis', 'meta:ekg_seite', 'meta:ekg_sichtbar_bis', 'tax:category' ) === ( static function ( $u ) { sort( $u ); return $u; } )( array_keys( ekg_aenderung_unterschiede( $k->ID ) ) ), 'nur die genannten Angaben gelten als geändert', $k ? array_keys( ekg_aenderung_unterschiede( $k->ID ) ) : '' );
+$t = $lesen( 'frei', $nachr )[0];
+$ok( str_contains( $t, '- kategorien: stellenangebot' ) && str_contains( $t, '- sichtbar_bis: 2030-03-31' ) && str_contains( $t, "$zweite (Zupfkreis zweite Seite)" ) && str_contains( $t, "- auch_in: $kita_b" ), 'Lesen zeigt die Angaben des Vorschlags', $t );
+$ok( '' === ekg_angabe_lesbar( 'meta:ekg_sichtbar_bis', array() )[1] && str_contains( ekg_angabe_lesbar( 'meta:ekg_sichtbar_bis', array( '2030-03-31' ) )[1], '2030' ), 'leeres Datum bleibt im Vergleich leer', ekg_angabe_lesbar( 'meta:ekg_sichtbar_bis', array() ) );
+$frei_g( $nachr );
+$ok( array( $kat ) === wp_get_post_categories( $nachr ) && '2030-03-31' === get_post_meta( $nachr, 'ekg_sichtbar_bis', true ) && 2 === count( get_post_meta( $nachr, 'ekg_seite' ) ) && in_array( $nachr, wp_list_pluck( ekg_offene_stellen(), 'ID' ), true ), 'Freigeben übernimmt die Angaben, die Stelle erscheint im Streifen' );
+$ok( ! $aend( 'frei', $nachr, array( 'kategorien' => array( 'stellenangebot' ), 'sichtbar_bis' => '2030-03-31' ) )[0] && ! ekg_offene_aenderung( $nachr ), 'gleiche Angaben sind keine Änderung' );
+foreach ( array( 'unbekannte Kategorie' => array( 'kategorien' => array( 'gibt-es-nicht' ) ), 'Tag gibt es nicht' => array( 'sichtbar_bis' => '2030-02-30' ), 'geschützte Seite' => array( 'gehoert_zu_seiten' => array( $zu ) ), 'Nachricht statt Seite' => array( 'gehoert_zu_seiten' => array( $nachr ) ), 'falsche Art' => array( 'uebergeordnete_seite' => $seite ), 'Termin bei Nachricht' => array( 'termin' => array( 'ort' => 'x' ) ), 'ohne Bereich' => array( 'bereich' => '' ) ) as $was => $a ) { $ok( ! $aend( 'admin', $nachr, $a )[0] && ! ekg_offene_aenderung( $nachr ), "Angabe abgelehnt: $was" ); }
+$ok( ! $aend( 'frei', $nachr, array( 'bereich' => $kita_b ) )[0], 'nicht in fremde Bereiche verschieben' );
+$alt_stand = $lesen( 'frei', $nachr )[1]; update_post_meta( $nachr, 'ekg_sichtbar_bis', '2030-04-30' );
+$ok( ! $vor( 'frei', array( 'id' => $nachr, 'stand' => $alt_stand, 'sichtbar_bis' => '' ) )[0], 'inzwischen geänderte Angaben werden nicht überschrieben' );
+$ok( $aend( 'admin', $nachr, array( 'bereich' => $kita_b, 'kategorien' => array(), 'sichtbar_bis' => '', 'gehoert_zu_seiten' => array(), 'auch_in' => array() ) )[0], 'Angaben leeren und Bereich wechseln' );
+$frei_g( $nachr );
+$ok( array( $kita_b ) === ekg_bereiche_des_inhalts( $nachr ) && ! has_category( $kat, $nachr ) && '' === get_post_meta( $nachr, 'ekg_sichtbar_bis', true ) && ! array_filter( get_post_meta( $nachr, 'ekg_seite' ) ) && ! array_filter( get_post_meta( $nachr, 'ekg_auch_in' ) ), 'geleert und verschoben' );
+$ok( ! $aend( 'admin', $seite, array( 'uebergeordnete_seite' => $unter ) )[0] && ! $aend( 'admin', $seite, array( 'uebergeordnete_seite' => $seite ) )[0] && ! $aend( 'admin', $unter, array( 'bereich' => $kita_b ) )[0], 'Seitenbaum bleibt stimmig' );
+[ $g, $t ] = $aend( 'frei', $unter, array( 'uebergeordnete_seite' => $zweite, 'reihenfolge' => 7 ) );
+$ok( $g && $seite === get_post( $unter )->post_parent, 'Seite verschieben nur als Vorschlag', $t );
+$frei_g( $unter );
+$ok( $zweite === get_post( $unter )->post_parent && 7 === get_post( $unter )->menu_order, 'nach der Freigabe verschoben' );
+[ $g, $t ] = $aend( 'frei', $unter, array( 'uebergeordnete_seite' => 0 ) ); $frei_g( $unter );
+$ok( $g && 0 === get_post( $unter )->post_parent, 'auf die oberste Ebene', $t );
+
+/* Angaben zum Termin */
+$tid = $p( array( 'post_type' => 'veranstaltung', 'post_title' => 'Zupf Treff' ), array( 'ekg_beginn' => '2030-01-08T19:00', 'ekg_ende' => '2030-01-08T20:00', 'ekg_ort' => 'Rathausplatz', 'ekg_strasse' => 'Marktweg 1', 'ekg_prediger' => 'Geheimname', 'ekg_prediger_zeigen' => false ) );
+$t = $lesen( 'frei', $tid )[0];
+$ok( ! str_contains( $t, 'Geheimname' ) && str_contains( $t, '- predigt: eingetragen' ) && str_contains( $t, '- namen_zeigen: nein' ), 'verborgene Namen liest Claude nicht', $t );
+[ $g, $t ] = $aend( 'frei', $tid, array( 'terminart' => array( 'gruppe' ), 'termin' => array( 'wiederholung' => 'FREQ=WEEKLY;BYDAY=TU;UNTIL=20300212', 'faellt_aus' => array( '2030-01-22', '2030-01-15' ), 'ort' => 'Seewiese', 'stadt' => 'Musterstadt', 'besonders' => true, 'weitere_musik' => 'Violine', 'abendmahl' => true ) ) );
+$ok( $g && str_contains( $t, 'jeden Dienstag' ) && '' === (string) get_post_meta( $tid, 'ekg_serie', true ), 'Wiederholung vorschlagen, Claude nennt die nächsten Tage', $t );
+$frei_g( $tid ); $m = static fn( string $f ): string => (string) get_post_meta( $tid, $f, true );
+$ok( 'FREQ=WEEKLY;BYDAY=TU;UNTIL=20300212' === $m( 'ekg_serie' ) && '2030-01-15,2030-01-22' === $m( 'ekg_serie_ausfall' ) && 'Seewiese' === $m( 'ekg_ort' ) && '' === $m( 'ekg_strasse' ) && 'Musterstadt' === $m( 'ekg_stadt' ) && '1' === $m( 'ekg_besonders' ) && '1' === $m( 'ekg_abendmahl' ) && 'Violine' === $m( 'ekg_musik' ) && 'Geheimname' === $m( 'ekg_prediger' ) && '' === $m( 'ekg_prediger_zeigen' ) && has_term( 'gruppe', 'terminart', $tid ), 'Freigeben übernimmt alle Angaben zum Termin', get_post_meta( $tid ) );
+foreach ( array( 'FREQ=WEEKLY;BYSETPOS=1', 'jeden Dienstag', 'FREQ=WEEKLY;BYDAY=XX', 'FREQ=DAILY;UNTIL=20290101', 'FREQ=DAILY;COUNT=3;UNTIL=20300201' ) as $regel ) { $ok( ! $aend( 'frei', $tid, array( 'termin' => array( 'wiederholung' => $regel ) ) )[0], "Wiederholung abgelehnt: $regel" ); }
+$ok( ! $aend( 'frei', $tid, array( 'termin' => array( 'faellt_aus' => array( '2030-02-30' ) ) ) )[0] && ! $aend( 'frei', $tid, array( 'termin' => array( 'raum' => array( $raum ), 'ort' => 'x' ) ) )[0], 'falscher Tag, Raum und Ort zugleich' );
+[ $g, $t ] = $aend( 'frei', $tid, array( 'termin' => array( 'raum' => array( $raum ), 'wiederholung' => '', 'besonders' => false, 'ende' => '', 'abgesagt' => true ) ) ); $frei_g( $tid );
+$ok( $g && has_term( $raum, 'raum', $tid ) && '' === $m( 'ekg_ort' ) . $m( 'ekg_stadt' ) . $m( 'ekg_serie' ) . $m( 'ekg_serie_ausfall' ) . $m( 'ekg_besonders' ) . $m( 'ekg_ende' ) && '1' === $m( 'ekg_abgesagt' ), 'Raum ersetzt Ort und Adresse, Leeren geht', $t );
+$ct = (int) ( get_posts( array( 'post_type' => 'veranstaltung', 'numberposts' => 1, 'fields' => 'ids', 'meta_query' => array( array( 'key' => 'ekg_ct_id', 'value' => '', 'compare' => '!=' ) ) ) )[0] ?? 0 );
+if ( $ct ) {
+	$ok( ! $aend( 'frei', $ct, array( 'termin' => array( 'beginn' => '2030-01-01T10:00' ) ) )[0] && ! $aend( 'frei', $ct, array( 'termin' => array( 'wiederholung' => 'FREQ=DAILY' ) ) )[0] && ! ekg_offene_aenderung( $ct ), 'Zeiten aus ChurchTools bleiben gesperrt' );
+	[ $g, $t ] = $aend( 'frei', $ct, array( 'termin' => array( 'weitere_musik' => 'Zupfkreis' ) ) );
+	$k = ekg_offene_aenderung( $ct ); $ok( $g && $k && array( 'meta:ekg_musik' ) === array_keys( ekg_aenderung_unterschiede( $k->ID ) ), 'andere Angaben eines Gottesdienstes gehen', $t );
+	if ( $k ) { wp_delete_post( $k->ID, true ); }
+}
+[ $g, $t, $aid ] = $anl( 'frei', array( 'art' => 'nachricht', 'titel' => 'Zupf Stelle', 'inhalt' => '<p>x</p>', 'kategorien' => array( 'stellenangebot' ), 'sichtbar_bis' => '2030-05-01' ) );
+$ok( $g && has_category( $kat, $aid ) && '2030-05-01' === get_post_meta( $aid, 'ekg_sichtbar_bis', true ) && 'pending' === get_post_status( $aid ), 'neue Nachricht gleich mit Kategorie und Frist', $t );
+[ $g, $t, $aid ] = $anl( 'frei', array( 'art' => 'termin', 'titel' => 'Zupf Reihe', 'inhalt' => '<p>x</p>', 'gottesdienstform' => array( 'taufe' ), 'termin' => array( 'beginn' => '2030-01-06T10:00', 'wiederholung' => 'FREQ=MONTHLY;BYDAY=1SU', 'namen_zeigen' => false, 'predigt' => 'Test' ) ) );
+$ok( $g && 'FREQ=MONTHLY;BYDAY=1SU' === get_post_meta( $aid, 'ekg_serie', true ) && has_term( 'taufe', 'gottesdiensttyp', $aid ) && ! get_post_meta( $aid, 'ekg_prediger_zeigen', true ), 'neuer Termin mit Wiederholung', $t );
+
 /* Startseiten-Boxen */
 $ba  = array( 'art' => 'startbox', 'titel' => 'Zupf Box', 'inhalt' => '<p>Herzlich willkommen.</p>' );
 $bs  = array( 'zeigen_bis' => '2030-01-06', 'gottesdienste_von' => '2030-01-01', 'gottesdienste_bis' => '2030-01-06' );
@@ -238,6 +293,8 @@ $ok( $g && $k && 'pending' === $k->post_status && str_contains( $k->post_content
 wp_set_current_user( $frei );
 $ok( $k && ekg_aenderung_uebernehmen( $k->ID ) && str_contains( get_post( $gid )->post_content, 'wir vielleicht mehr' ) && '2097-12' === get_post_meta( $gid, 'ekg_ausgabe', true ) && $pdf === (int) get_post_meta( $gid, 'ekg_pdf', true ), 'Freigeben übernimmt den Text, Ausgabe und PDF bleiben' );
 if ( $k ) { wp_delete_post( $k->ID, true ); }
+$ok( ! $aend( 'frei', $gid, array( 'heft' => 'drei' ) )[0] && ! $aend( 'frei', $gid, array( 'ausgabe' => '' ) )[0] && $aend( 'frei', $gid, array( 'heft' => '2/2098', 'zeitraum' => 'Januar bis März' ) )[0], 'Heftnummer und Monate ändern' ); $frei_g( $gid );
+$ok( '2/2098' === get_post_meta( $gid, 'ekg_heft', true ) && 'Januar bis März' === get_post_meta( $gid, 'ekg_zeitraum', true ), 'Freigeben übernimmt Heftnummer und Monate' );
 wp_delete_post( $gid, true ); wp_delete_attachment( $pdf, true );
 
 $ok( ! array_filter( $weg, static fn( $i ) => get_post( $i ) && 'publish' === get_post_status( $i ) && get_post_meta( $i, '_ekg_claude', true ) && $i !== $id ), 'nichts davon ist von selbst online gegangen' );

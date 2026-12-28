@@ -27,6 +27,7 @@ function ekg_claude_anweisung(): string {
 		. "- Beginne mit website_ueberblick. Lies vor jeder Änderung den Inhalt mit inhalt_lesen und bei neuen Texten ein bis zwei ähnliche Inhalte, damit Ton, Anrede und Aufbau passen.\n"
 		. "- Achte auf Zusammenhänge: Steht dasselbe schon auf einer anderen Seite? Dann verlinken statt wiederholen. Betrifft eine Änderung weitere Seiten, Nachrichten oder Termine, nenne sie und biete an, sie mitzuändern.\n"
 		. "- Erfinde nichts. Fehlende Angaben wie Zeiten, Orte, Namen oder Preise erfragen. Bleiben sie offen, im Text als [offen: …] kennzeichnen.\n"
+		. "- Setze auch die passenden Angaben, zum Beispiel Kategorien, „Gehört zu Seite“ oder „Sichtbar bis“, und nenne sie der Person zusammen mit dem Text.\n"
 		. "- Zeige den Text im Gespräch und reiche ihn erst ein, wenn die Person zugestimmt hat.\n"
 		. "- Alles, was du einreichst, wartet unter „Zur Freigabe“ und ist noch nicht online. Sag das so und gib den Link zum Prüfen weiter. Veröffentlichen, löschen, Bilder hochladen und Einstellungen ändern kannst du nicht.\n"
 		. "- Personenbezogene Angaben nur, wenn sie für den Text nötig und zur Veröffentlichung bestimmt sind.\n"

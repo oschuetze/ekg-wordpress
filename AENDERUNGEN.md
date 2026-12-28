@@ -2,6 +2,15 @@
 
 Neueste Fassung je Paket zuerst. Die Überschrift muss genau „## paket version“ lauten, die Punkte erscheinen in WordPress unter „Details der Version ansehen“ und in der Veröffentlichung auf GitHub.
 
+## ekg-kern 0.35.2
+- „Zur Freigabe“: War „Sichtbar bis“ oder „Hervorheben bis“ leer, stand im Vergleich das heutige Datum. Jetzt bleibt das Feld dort leer.
+
+## ekg-claude 1.3.0
+- Claude kann jetzt neben dem Text auch die Angaben an Inhalten lesen und vorschlagen: Kategorien wie „Stellenangebot“, Bereich, „Zusätzlich anzeigen in“, „Gehört zu Seite“, „Sichtbar bis“ und „Hervorheben bis“, bei Seiten die übergeordnete Seite und die Reihenfolge.
+- Bei Terminen gehen jetzt auch Wiederholungen mit ausfallenden Tagen, Adresse, „Abgesagt“, „Besondere Veranstaltung“, Terminart und alle Angaben zum Gottesdienst. Titel, Beginn und Ende aus ChurchTools bleiben gesperrt.
+- Bei Gemeindebriefen lassen sich Ausgabe, Heftnummer und Monate ändern.
+- Alles wartet wie bisher unter „Zur Freigabe“, dort steht jede geänderte Angabe mit altem und neuem Wert. Namen zu Predigt und Orgel, die nicht auf der Website stehen, bekommt Claude nicht zu sehen.
+
 ## ekg-kirchenfenster 0.19.8
 - Nachrichten mit eigenem „Ausschnitt für Teaser“ zeigen unter „Aktuelles“ jetzt auch in den kleinen Kacheln den Kurztext. Auf schmalen Bildschirmen entfällt er dort, wo kein Platz ist.
 

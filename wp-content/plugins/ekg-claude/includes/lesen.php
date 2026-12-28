@@ -92,9 +92,9 @@ function ekg_claude_eigene(): array {
 	return array_filter( get_posts( array( 'post_type' => array_values( ekg_claude_typen() ), 'post_status' => array( 'draft', 'pending', 'future' ), 'author' => get_current_user_id(), 'numberposts' => 30, 'orderby' => 'modified' ) ), 'ekg_claude_lesbar' );
 }
 
-/** Prüfsumme des Textstands. Ohne sie nimmt aenderung_vorschlagen nichts an, so geht keine Änderung verloren, die inzwischen dazukam. */
+/** Prüfsumme von Text und Angaben. Ohne sie nimmt aenderung_vorschlagen nichts an, so geht keine Änderung verloren, die inzwischen dazukam. */
 function ekg_claude_stand( WP_Post $p ): string {
-	return substr( md5( wp_json_encode( array( $p->ID, $p->post_title, $p->post_content, $p->post_excerpt ) ) ), 0, 10 );
+	return substr( md5( wp_json_encode( array( $p->ID, $p->post_title, $p->post_content, $p->post_excerpt, ekg_claude_angaben_zeilen( $p ) ) ) ), 0, 10 );
 }
 
 /** Die Fassung, an der weitergearbeitet wird: die eigene offene Änderung, sonst der Inhalt selbst. @return array{0:WP_Post, 1:WP_Post} Original und Arbeitsfassung */
@@ -133,7 +133,7 @@ function ekg_claude_werkzeuge_lesen(): array {
 		),
 		'inhalt_lesen'       => array(
 			'titel'   => 'Inhalt lesen',
-			'text'    => 'Vollständiger Text mit Zusammenhängen: übergeordnete Seite, Unterseiten, zugeordnete Nachrichten und Termine, Links hinein und hinaus. Liefert auch „stand“, den aenderung_vorschlagen braucht.',
+			'text'    => 'Vollständiger Text mit allen Angaben (Kategorien, Bereich, Fristen, bei Terminen auch Ort, Wiederholung und Gottesdienst) und Zusammenhängen: übergeordnete Seite, Unterseiten, zugeordnete Nachrichten und Termine, Links hinein und hinaus. Liefert auch „stand“, den aenderung_vorschlagen braucht.',
 			'angaben' => array( 'id' => array( 'type' => 'integer', 'description' => 'Nummer in eckigen Klammern' ) ),
 			'pflicht' => array( 'id' ),
 			'tun'     => 'ekg_claude_lesen',
@@ -313,7 +313,7 @@ function ekg_claude_lesen( array $a ): string {
 		$z[] = 'Zeit: ' . $m( 'ekg_beginn' ) . ( $m( 'ekg_ende' ) ? ' bis ' . $m( 'ekg_ende' ) : '' ) . ( $m( 'ekg_serie' ) ? ', ' . ekg_serie_text( $m( 'ekg_serie' ), ekg_heute() ) : '' ) . ( $m( 'ekg_ganztags' ) ? ', ganztägig' : '' ) . ( $m( 'ekg_abgesagt' ) ? ', ABGESAGT' : '' );
 		$z[] = 'Ort: ' . ( ekg_termin_ort( $fassung->ID ) ?: 'fehlt' ) . ( $m( 'ekg_eintritt' ) ? '. Eintritt: ' . $m( 'ekg_eintritt' ) : '' );
 		if ( get_post_meta( $p->ID, 'ekg_ct_id', true ) ) {
-			$z[] = 'Titel, Zeit und Ort kommen aus ChurchTools und werden dort geändert. Hier lassen sich nur Text und Auszug ändern.';
+			$z[] = 'Titel, Beginn und Ende kommen aus ChurchTools und werden dort geändert. Alles andere lässt sich hier ändern und bleibt beim Abgleich erhalten.';
 		}
 	}
 	if ( ekg_claude_ist_startbox( $p ) ) {
@@ -325,11 +325,15 @@ function ekg_claude_lesen( array $a ): string {
 	if ( 'gemeindebrief' === $p->post_type ) {
 		$heft = (string) get_post_meta( $fassung->ID, 'ekg_heft', true );
 		$z[]  = 'Ausgabe: ' . get_post_meta( $fassung->ID, 'ekg_ausgabe', true ) . ( $heft ? ', Heft ' . $heft : '' ) . '. PDF: ' . ( wp_get_attachment_url( (int) get_post_meta( $fassung->ID, 'ekg_pdf', true ) ) ?: 'fehlt' );
-		$z[]  = 'Der Text ist die Einleitung und wurde aus dem PDF ausgelesen. Dabei können Wörter, Absätze und Bildunterschriften durcheinandergeraten, im Zweifel gilt das PDF. Ändern lassen sich hier Titel und Text.';
+		$z[]  = 'Der Text ist die Einleitung und wurde aus dem PDF ausgelesen. Dabei können Wörter, Absätze und Bildunterschriften durcheinandergeraten, im Zweifel gilt das PDF. Das PDF und das Titelbild lassen sich hier nicht ändern.';
 	}
 	$z[] = 'stand: ' . ekg_claude_stand( $fassung );
 	if ( 'gemeindebrief' !== $p->post_type ) {
 		$z[] = "\n## Auszug (Kurztext für Kacheln und Listen)\n" . ( $fassung->post_excerpt ?: 'keiner, es erscheint der Anfang des Textes' );
+	}
+	$angaben = ekg_claude_angaben_zeilen( $fassung );
+	if ( $angaben ) {
+		$z[] = "\n## Angaben\n" . implode( "\n", $angaben );
 	}
 	$z[] = "\n## Text" . ( '' !== ekg_claude_luecke( $fassung ) ? ' (' . ekg_claude_luecke( $fassung ) . ')' : '' ) . "\n" . $fassung->post_content;
 	foreach ( ekg_claude_zusammenhaenge( $p ) as $titel => $zeilen ) {

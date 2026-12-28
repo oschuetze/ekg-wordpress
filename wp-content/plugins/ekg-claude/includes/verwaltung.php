@@ -71,7 +71,7 @@ function ekg_claude_seite_verwaltung(): void {
 		. '<li>Alles andere so lassen, hinzufügen und auf „Verbinden“ klicken. Die Website fragt dann, ob Claude in Ihrem Namen lesen und vorschlagen darf.</li></ol>';
 
 	echo '<h2>Danach</h2><p>In einem neuen Gespräch einfach schreiben, was Sie brauchen, zum Beispiel:</p><ul style="list-style:disc;padding-left:1.5em"><li>„Schreibe eine Nachricht über unser Gemeindefest. Schau vorher, was dazu schon auf der Website steht.“</li><li>„Überarbeite die Seite Taufe, kürzer und freundlicher. Welche anderen Seiten passen danach nicht mehr dazu?“</li><li>„Welche Seiten sind noch leer? Mach mir für eine davon einen Vorschlag.“</li></ul>'
-		. '<p>Claude zeigt den Text und reicht ihn auf Ihren Wunsch ein. Bilder ergänzen Sie danach im Editor. Bitte jeden Text vor der Freigabe lesen, Claude kann sich irren.</p>';
+		. '<p>Claude zeigt den Text und reicht ihn auf Ihren Wunsch ein, auf Wunsch samt Angaben wie Kategorie, Bereich, „Sichtbar bis“ oder Wiederholung eines Termins. Bilder ergänzen Sie danach im Editor. Bitte jeden Text vor der Freigabe lesen, Claude kann sich irren.</p>';
 
 	echo '<h2>Datenschutz</h2><p>Was Sie Claude schreiben und was Claude auf der Website liest, wird an den Anbieter Anthropic übertragen. Lesen kann Claude Veröffentlichtes und Ihre eigenen Entwürfe, aber keine Anmeldungen, Newsletter-Adressen, Kontakte, Konten oder Inhalte mit Passwort. Bitte im Gespräch keine vertraulichen Angaben über Personen machen und in Claude unter Einstellungen &gt; Datenschutz abschalten, dass Gespräche zum Training verwendet werden.</p>';
 
