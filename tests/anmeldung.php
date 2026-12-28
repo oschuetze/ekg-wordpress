@@ -67,6 +67,22 @@ $ok( ! str_contains( $html5(), 'value="gesundheit"' ) && ! ekg_anm_gesundheit_lo
 $fe = array(); $gel = ekg_anm_konfig_lesen( array( 'felder' => array( array( 'name' => 'Allergien', 'art' => 'text', 'je' => 'person', 'gesundheit' => '1', 'pflicht' => '1' ) ) ), array(), false, $fe ); $ok( $gel['felder'][0]['gesundheit'] && ! $gel['felder'][0]['pflicht'] && ekg_anm_vorgabe()['einwilligung_gesundheit'] === $gel['einwilligung_gesundheit'], 'Gesundheitsfrage ist nie Pflicht, leerer Text wird zur Vorgabe', $gel );
 $ok( ! ekg_anm_gesundheit_felder( $kk ) && ! str_contains( ekg_anm_formular_html( $t4, $kk, 'offen' ), 'anm-gesundheit' ) && str_contains( ekg_anm_formular_html( $t5, $k5, 'offen' ), 'id="anm-gesundheit"' ), 'alte Einstellungen ohne das neue Merkmal: Formular wie bisher' );
 
+/* Auskunft und Löschung über Werkzeuge > Personenbezogene Daten */
+$aus = apply_filters( 'wp_privacy_personal_data_exporters', array() )['ekg-anmeldung']['callback']; $weg = apply_filters( 'wp_privacy_personal_data_erasers', array() )['ekg-anmeldung']['callback'];
+$d1 = $termin( 'Auskunft', '2026-12-20T15:00', array( 'plaetze' => 1, 'preis' => 1250, 'team_mail' => 'team@example.org', 'wer' => 'andere', 'felder' => array( $gf( 'allergie', 'Allergien', 'person' ) ) ) ); $kd = ekg_anm_konfig( $d1 );
+[ , $x1 ] = ekg_anm_eintragen( $d1, $kd, array( 'name' => 'Ina <b>Test', 'mail' => 'Ina@example.org', 'felder' => array(), 'personen' => array( array( 'name' => 'Kind Test', 'felder' => array( 'allergie' => 'Nüsse' ) ) ) ) ); [ , $x2 ] = $an( $d1, 'Jan' );
+ekg_anm_aendern( $x1, array( 'bezahlt' => 1 ), array( 'notiz' => 'ruft an' ), 'als bezahlt markiert von Petra Team' );
+$d2 = $termin( 'Vorbei', '2026-11-20T15:00', array( 'team_mail' => 'team@example.org' ) ); $wpdb->insert( $tab, array( 'status' => 'angemeldet', 'termin' => $d2, 'schluessel' => str_repeat( 'a', 64 ) ) + array_diff_key( (array) $wpdb->get_row( "SELECT * FROM $tab WHERE id = $x1" ), array( 'id' => 1 ) ) ); $x3 = (int) $wpdb->insert_id;
+$a = $aus( 'ina@EXAMPLE.org', 1 ); $txt = wp_json_encode( $a, JSON_UNESCAPED_UNICODE );
+$ok( $a['done'] && 2 === count( $a['data'] ) && ! array_diff( array( 'group_id', 'group_label', 'item_id', 'data' ), array_keys( $a['data'][0] ) ), 'Auskunft findet beide Anmeldungen, Großschreibung egal', $a );
+$ok( str_contains( $txt, 'Kind Test' ) && str_contains( $txt, 'Nüsse' ) && str_contains( $txt, '12,50' ) && str_contains( $txt, 'ruft an' ) && str_contains( $txt, 'ANM-Test Auskunft' ) && ! str_contains( $txt, 'Jan' ), 'Auskunft vollständig, nichts von anderen', $a );
+$ok( str_contains( $txt, 'als bezahlt markiert' ) && ! str_contains( $txt, 'Petra' ) && str_contains( $txt, 'Ina &lt;b&gt;Test' ) && ! str_contains( $txt, ekg_anm_lesen( $x1 )->d['token'] ), 'ohne Namen aus dem Team, ohne Abmeldeschlüssel, HTML entschärft', $a );
+$ok( ! $aus( 'niemand@example.org', 1 )['data'] && ! $weg( 'niemand@example.org', 1 )['items_removed'] && 'angemeldet' === $st( $x1 ), 'fremde Adresse: nichts gefunden, nichts gelöscht' );
+$mails = array(); $r = $weg( 'ina@example.org', 1 );
+$ok( $r['done'] && $r['items_removed'] && ! $r['items_retained'] && 'weg' === $st( $x1 ) && 'weg' === $st( $x3 ), 'Löschung entfernt alle Anmeldungen der Adresse', $r );
+$ok( 'angemeldet' === $st( $x2 ) && array( 'jan@example.org', 'team@example.org' ) === array_column( $mails, 'to' ) && 1 === count( $r['messages'] ), 'Warteliste rückt nach, Team erfährt es, beim vergangenen Termin keine Mail', array( $mails, $r ) );
+$ok( ! str_contains( wp_json_encode( $mails ), 'Ina' ), 'keine Mail nennt die gelöschte Person' );
+
 /* Absender, Mailfehler, Kopie, Vorlage */
 update_option( EKG_ANM_ABSENDER, array( 'jugend' => array( 'name' => 'Jugend', 'mail' => 'jugend@example.org' ) ) );
 update_post_meta( $t4, EKG_ANM_META, array( 'absender' => 'jugend', 'antwort' => 'team@example.org', 'team_mail' => 'team@example.org' ) + $kk ); [ , $m ] = $an( $t4, 'Mia' );

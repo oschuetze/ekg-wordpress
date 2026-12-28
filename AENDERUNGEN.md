@@ -2,6 +2,10 @@
 
 Neueste Fassung je Paket zuerst. Die Überschrift muss genau „## paket version“ lauten, die Punkte erscheinen in WordPress unter „Details der Version ansehen“ und in der Veröffentlichung auf GitHub.
 
+## ekg-anmeldung 1.3.0
+- „Werkzeuge > Personenbezogene Daten exportieren“ und „… löschen“ erfassen jetzt auch die Anmeldungen zu Terminen. Gesucht wird nach der E-Mail-Adresse, mit der sich jemand angemeldet hat.
+- Beim Löschen verschwinden alle Anmeldungen dieser Adresse, auch zu Terminen, die noch bevorstehen. Frei gewordene Plätze gehen an die Warteliste, und das Team des Termins bekommt eine E-Mail, falls eine Adresse dafür eingetragen ist.
+
 ## ekg-newsletter 1.0.3
 - Beim Planen des Versands wählen Sie die Uhrzeit jetzt immer im 24-Stunden-Format. Vorher zeigte ein englisch eingestellter Browser „AM“ und „PM“ an.
 

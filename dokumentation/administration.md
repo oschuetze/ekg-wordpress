@@ -177,7 +177,7 @@ Solange der **Testmodus** an ist, wird nichts gesendet. Wie Facebook, Instagram,
 | Design > Themes, Schriften | Das Theme bringt seine Schriften mit. Nichts ändern. |
 | Plugins | Neue Plugins nur nach Prüfung von Datenschutz und Pflege, siehe auch [Ausschalten ist nicht löschen](#ausschalten-ist-nicht-löschen). |
 | Werkzeuge > Website-Zustand | Hinweise von WordPress zu Technik und Sicherheit. |
-| Werkzeuge > Personenbezogene Daten exportieren oder löschen | Für Anfragen nach Auskunft oder Löschung. Enthalten sind Benutzerkonto und Newsletter. **Anmeldungen zu Terminen sind nicht enthalten**, sehen Sie dafür unter **Anmeldungen** nach. |
+| Werkzeuge > Personenbezogene Daten exportieren oder löschen | Für Anfragen nach Auskunft oder Löschung. Enthalten sind Benutzerkonto, Newsletter und Anmeldungen zu Terminen, gesucht wird nach der E-Mail-Adresse. Das Löschen entfernt auch Anmeldungen zu Terminen, die noch bevorstehen: Der Platz geht an die Warteliste, das Team bekommt eine E-Mail, falls eingetragen. Wurde jemand von einer anderen Person mit angemeldet, sehen Sie unter **Anmeldungen** nach. |
 | Werkzeuge > Theme- und Plugin-Dateieditor | Nicht benutzen. Ein Fehler legt die Website lahm, und das nächste Update überschreibt die Änderung. |
 | Einstellungen > Allgemein | Titel der Website und die Mailadresse der Administration, an die Warnungen gehen. |
 | Einstellungen > Lesen | Dort steht der Haken, der Suchmaschinen fernhält. Auf der echten Website muss er aus sein. |

@@ -105,6 +105,10 @@ function ekg_anm_felder( array $k, string $je = '', bool $auch_alte = false ): a
 	return array_values( array_filter( $k['felder'], static fn( array $f ): bool => ( '' === $je || $f['je'] === $je ) && ( $auch_alte || empty( $f['weg'] ) ) ) );
 }
 
+function ekg_anm_wert_text( array $f, string $wert ): string {
+	return in_array( $f['art'], array( 'datum', 'geburtsdatum' ), true ) && ekg_datum( $wert ) ? ekg_datum_text( $wert, 'd.m.Y' ) : $wert;
+}
+
 /** Fragen nach der Gesundheit. Sie sind immer freiwillig und brauchen eine eigene ausdrückliche Einwilligung. */
 function ekg_anm_gesundheit_felder( array $k, bool $auch_alte = false ): array {
 	return array_values( array_filter( ekg_anm_felder( $k, '', $auch_alte ), static fn( array $f ): bool => ! empty( $f['gesundheit'] ) ) );
