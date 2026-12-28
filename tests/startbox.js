@@ -26,8 +26,13 @@ const tag = (t) => new Date(Date.now() + t * 864e5).toLocaleDateString('sv-SE', 
   if (bilder) await p.screenshot({ path: `${bilder}/editor.png` });
   r = await sichern(); ok(r.gut && 'draft' === r.status && r.meta.ekg_box_bis === tag(9) && /^http/.test(r.meta.ekg_box_ziel), 'Entwurf gespeichert, Ziel aus der Suche', r); if (!weg.includes(r.id)) weg.push(r.id);
 
+  const sichtbar = (text) => p.getByText(text).filter({ visible: true }).first();
+  await p.setViewportSize({ width: 390, height: 844 }); await p.goto(`${basis}/wp-admin/post.php?action=edit&post=${r.id}`); await bereit(); await sichtbar('Die Gottesdienste kommen auf der Startseite').waitFor({ timeout: 15000 }).catch(() => {});
+  ok(await sichtbar('Die Gottesdienste kommen auf der Startseite').isVisible() && await sichtbar('Auf der Startseite ansehen').isVisible(), 'Hinweis auf die Gottesdienste auch auf dem Handy'); if (bilder) await p.screenshot({ path: `${bilder}/hinweis-handy.png` });
+  await p.setViewportSize({ width: 1440, height: 1100 }); await p.goto(`${basis}/wp-admin/post.php?action=edit&post=${r.id}`); await bereit(); await p.evaluate(() => wp.data.dispatch('core/interface').enableComplementaryArea('core', 'edit-post/document')); await auf('Zeigen auf der Startseite');
+
   /* Vorab ansehen */
-  const link = await p.getByRole('link', { name: /^Auf der Startseite ansehen/ }).getAttribute('href');
+  const link = await p.getByRole('link', { name: /^Auf der Startseite ansehen/ }).first().getAttribute('href');
   const probe = await p.context().newPage(); await probe.goto(link); ok(await probe.locator('.startbox h2').innerText() === 'Kinderferienspiele 2031', 'Entwurf vorab auf der Startseite'); await probe.close();
   await gast.goto(link); ok(!await gast.locator('.startbox').count(), 'Gäste sehen den Entwurf nicht');
 

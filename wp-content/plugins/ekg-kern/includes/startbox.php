@@ -132,10 +132,16 @@ function ekg_startbox_probe_url( int $id ): string {
 	return add_query_arg( 'startbox', $id, home_url( '/' ) );
 }
 
+/** Nummer der Box, die gerade jemand Berechtigtes vorab ansieht, sonst 0. */
+function ekg_startbox_probe(): int {
+	$probe = absint( is_scalar( $_GET['startbox'] ?? null ) ? $_GET['startbox'] : 0 );
+	return $probe && EKG_STARTBOX === get_post_type( $probe ) && current_user_can( 'edit_post', $probe ) ? $probe : 0;
+}
+
 /** Boxen, die heute zu sehen sind. Was zuerst abläuft, steht vorn. @return WP_Post[] */
 function ekg_startboxen(): array {
-	$probe = absint( is_scalar( $_GET['startbox'] ?? null ) ? $_GET['startbox'] : 0 );
-	if ( $probe && EKG_STARTBOX === get_post_type( $probe ) && current_user_can( 'edit_post', $probe ) ) {
+	$probe = ekg_startbox_probe();
+	if ( $probe ) {
 		return array( get_post( $probe ) );
 	}
 	$heute = ekg_heute();
@@ -150,12 +156,12 @@ function ekg_startboxen(): array {
 }
 
 /**
- * Gottesdienste eines Zeitraums aus dem Kalender, nach Tagen. Vergangene Tage fallen weg.
+ * Gottesdienste eines Zeitraums aus dem Kalender, nach Tagen. Vergangene Tage fallen weg, außer mit $alle.
  * Ein Gottesdienst um Mitternacht steht beim Abend davor, an Heiligabend also nicht unter dem 25. Dezember.
  *
  * @return array<string, array<int, array{termin:array, uhr:string}>> Tag => Einträge
  */
-function ekg_startbox_gottesdienste( string $von, string $bis ): array {
+function ekg_startbox_gottesdienste( string $von, string $bis, bool $alle = false ): array {
 	if ( ! $von || ! $bis || ! function_exists( 'ekg_termine_liste' ) ) {
 		return array();
 	}
@@ -168,7 +174,7 @@ function ekg_startbox_gottesdienste( string $von, string $bis ): array {
 			$tag = date_create_immutable( $tag )->modify( '-1 day' )->format( 'Y-m-d' );
 			$uhr = "0.00\u{a0}Uhr" === $uhr ? "24.00\u{a0}Uhr" : $uhr;
 		}
-		if ( $tag >= max( $von, ekg_heute() ) && $tag <= $bis ) {
+		if ( $tag >= ( $alle ? $von : max( $von, ekg_heute() ) ) && $tag <= $bis ) {
 			$tage[ $tag ][] = array( 'termin' => $t, 'uhr' => $uhr );
 		}
 	}
@@ -182,7 +188,7 @@ function ekg_startbox_html( WP_Post $p ): string {
 	$m     = static fn( string $feld ): string => (string) get_post_meta( $p->ID, $feld, true );
 	$knopf = $m( 'ekg_box_knopf' ) && $m( 'ekg_box_ziel' ) ? '<p class="startbox-knopf"><a class="btn" href="' . esc_url( $m( 'ekg_box_ziel' ) ) . '">' . esc_html( $m( 'ekg_box_knopf' ) ) . '</a></p>' : '';
 	$tage  = '';
-	foreach ( ekg_startbox_gottesdienste( $m( 'ekg_box_gd_von' ), $m( 'ekg_box_gd_bis' ) ) as $tag => $eintraege ) {
+	foreach ( ekg_startbox_gottesdienste( $m( 'ekg_box_gd_von' ), $m( 'ekg_box_gd_bis' ), $p->ID === ekg_startbox_probe() ) as $tag => $eintraege ) {
 		$tage .= '<div><h3>' . esc_html( ekg_datum_text( $tag, 'l, j. F' ) ) . '</h3><ul>';
 		foreach ( $eintraege as $e ) {
 			$tage .= '<li><span class="uhr">' . esc_html( $e['uhr'] ) . '</span> <a href="' . esc_url( ekg_termin_url( $e['termin'] ) ) . '">' . ekg_titel_html( $e['termin']['id'] ) . '</a></li>';

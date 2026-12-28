@@ -57,6 +57,10 @@ $soll = array( '2031-12-24' => array( '15.30 Uhr GD Familie', '24.00 Uhr GD Mitt
 $ok( $soll === $kurz(), 'Gottesdienste nach Tagen, Mitternacht beim Abend davor', $kurz() );
 update_post_meta( $aus, 'ekg_abgesagt', '1' ); $ok( array( 'fällt aus GD Fest' ) === $kurz()['2031-12-25'], 'Absage', $kurz() ); delete_post_meta( $aus, 'ekg_abgesagt' );
 $spaeter = static fn(): string => '2031-12-25'; add_filter( 'ekg_heute', $spaeter ); $ok( array( '2031-12-25', '2031-12-26' ) === array_keys( $kurz() ), 'vergangene Tage fallen weg', $kurz() ); remove_filter( 'ekg_heute', $spaeter );
+add_filter( 'ekg_heute', $spaeter ); $x = get_post( $ids['KOMMT'] ); $alt = array( get_post_meta( $x->ID, 'ekg_box_gd_von', true ), get_post_meta( $x->ID, 'ekg_box_gd_bis', true ) );
+update_post_meta( $x->ID, 'ekg_box_gd_von', '2031-12-24' ); update_post_meta( $x->ID, 'ekg_box_gd_bis', '2031-12-26' );
+$tage = static fn(): int => substr_count( ekg_startbox_html( $x ), '<h3>' ); $normal = $tage(); $_GET['startbox'] = (string) $x->ID; $ok( 2 === $normal && 3 === $tage(), 'nur die Vorschau zeigt auch vergangene Tage', array( $normal, $tage() ) );
+unset( $_GET['startbox'] ); update_post_meta( $x->ID, 'ekg_box_gd_von', $alt[0] ); update_post_meta( $x->ID, 'ekg_box_gd_bis', $alt[1] ); remove_filter( 'ekg_heute', $spaeter );
 $rest( array( 'meta' => array( 'ekg_box_gd_von' => '2031-12-24', 'ekg_box_gd_bis' => '2031-12-26' ) ), $ids['HEUTE'] );
 $h = ekg_startbox_html( get_post( $ids['HEUTE'] ) ); $ok( str_contains( $h, '<h3>Mittwoch, 24. Dezember</h3>' ) && str_contains( $h, get_permalink( $aus ) ), 'Box mit Gottesdiensten', $h );
 
