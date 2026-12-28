@@ -2,8 +2,18 @@
 
 Neueste Fassung je Paket zuerst. Die Überschrift muss genau „## paket version“ lauten, die Punkte erscheinen in WordPress unter „Details der Version ansehen“ und in der Veröffentlichung auf GitHub.
 
-## ekg-kirchenfenster 0.18.1
+## ekg-kirchenfenster 0.19.1
 - Die Passwortabfrage geschützter Seiten passt jetzt zur Website: ein ruhiger Kasten mit Eingabefeld und farbigem Knopf „Inhalt anzeigen“. Bei einem falschen Passwort steht ein klarer Hinweis direkt am Feld.
+
+## ekg-termine 0.15.0
+- Unter „Was als Nächstes kommt“ richtet sich die Aufteilung nach dem Format der Fotos. Ein einzelnes Querformat-Foto steht am Rechner groß neben zwei Terminen, wie unter „Aktuelles“.
+- Bitte zusammen mit „EKG Kirchenfenster“ 0.19.0 aktualisieren.
+
+## ekg-kirchenfenster 0.19.0
+- Fotos im Querformat stehen unter „Was als Nächstes kommt“ in schmalen Kacheln und am Handy in voller Breite über dem Text. Vorher war nur ein schmaler, hoher Streifen davon zu sehen.
+- Fotos im Hochformat bleiben neben dem Text. „Nicht beschneiden“ und der wichtigste Bildbereich gelten weiter.
+- „Donnerstag“ bricht in halb breiten Kacheln am Handy nicht mehr mitten im Wort um.
+- Bitte zusammen mit „EKG Termine“ 0.15.0 aktualisieren.
 
 ## ekg-claude 1.1.0
 - Claude kann jetzt auch Startseiten-Boxen lesen, anlegen und überarbeiten, mit Zeitraum, Knopf und den Gottesdiensten aus dem Kalender. Dafür ist „EKG Kern“ ab 0.33.0 nötig.

@@ -205,6 +205,21 @@ h2.titel{font-size:clamp(1.7rem,3vw,2.4rem);font-weight:700;color:var(--tafel)}
   .glas>li.mit-foto{padding:0} .glas .mit-foto .tag{padding:1.3rem 1.4rem 0} .glas .mit-foto .was{padding:1.2rem 1.2rem 1.35rem 1.4rem}
 }
 @container (max-width:340px){.glas>li{grid-column:1/-1}}
+/* Breite Fotos folgen den Regeln von „Aktuelles“: In schmalen Scheiben stehen sie in voller Breite oben, das Datum ragt als Reiter hinein. In breiten bleiben sie neben dem Text. */
+.glas{--reiter:4.3rem}
+@container (max-width:519px){
+  .glas>li:not(.ganz) .tag{margin-right:-.8rem;column-gap:.45rem;font-size:.92rem}   /* „Donnerstag“ passt sonst nicht in eine halbe Zeile */
+  .glas>li.foto-quer{display:flex;gap:0;justify-content:flex-start} .glas>li.foto-quer .foto{order:-1;flex:1 0 auto;aspect-ratio:16/9} .glas>li.foto-quer .bildnachweis{top:0;bottom:auto}
+  .glas>li.foto-quer .tag{position:relative;z-index:1;align-self:flex-start;height:var(--reiter);margin-top:calc(-1 * var(--reiter));background:inherit} .glas>li.foto-quer .was{align-self:stretch;margin-top:0}
+}
+@container (min-width:760px){
+  .glas{--reiter:calc(clamp(4rem,9cqi,5.6rem)*.8 + 1.7rem);grid-auto-flow:dense} .glas>li.halb{grid-column:span 6} .glas>li.foto-quer:not(.turm,.b4,.b12){grid-template-columns:repeat(2,minmax(0,1fr))}
+  .glas>li.turm{grid-row:span 2} .glas>li.turm.links{grid-column:1/8} .glas>li.neben.links{grid-column:8/13} .glas>li.turm.rechts{grid-column:6/13} .glas>li.neben.rechts{grid-column:1/6}
+  .glas>li.foto-quer:is(.turm,.b4){display:flex;gap:0;justify-content:flex-start} .glas>li.foto-quer:is(.turm,.b4) .foto{order:-1;flex:1 0 auto;aspect-ratio:16/9} .glas>li.foto-quer:is(.turm,.b4) .bildnachweis{top:0;bottom:auto} .glas>li.foto-quer.b4 .foto{aspect-ratio:3/2}
+  .glas>li.foto-quer:is(.turm,.b4) .tag{position:relative;z-index:1;align-self:flex-start;height:var(--reiter);margin-top:calc(-1 * var(--reiter));background:inherit} .glas>li.foto-quer:is(.turm,.b4) .was{align-self:stretch;margin-top:0}
+}
+/* Neben einem hochkanten Foto ist im Drittel wenig Platz: Wochentag und Monat unter die Zahl. */
+@container (min-width:760px) and (max-width:1100px){.glas>li.b4.mit-foto:not(.foto-quer) .tag{grid-template-columns:minmax(0,1fr)} .glas>li.b4.mit-foto:not(.foto-quer) .tag b{grid-row:auto;margin-bottom:.3rem}}
 
 /* Darauf freuen wir uns: ruhige Karten neben den farbigen Scheiben */
 .karten{display:grid;grid-template-columns:minmax(0,1fr);gap:1.8rem clamp(1.2rem,2.5vw,2rem);margin-top:1.1rem}
@@ -250,6 +265,9 @@ h2.titel{font-size:clamp(1.7rem,3vw,2.4rem);font-weight:700;color:var(--tafel)}
 .glas-nachricht:has(.nicht-beschneiden:not(.hochkant)){box-shadow:inset 0 0 0 1px var(--grau)} .glas-nachricht .foto:has(>.nicht-beschneiden:not(.hochkant)){position:relative;inset:auto;flex:1 1 10rem;min-height:10rem;margin:1px 1px 0;display:flex;flex-direction:column} .glas-nachricht.gross .foto:has(>.nicht-beschneiden:not(.hochkant)){flex-basis:17rem}
 .glas-nachricht .foto img.nicht-beschneiden:not(.hochkant){order:1;flex:1;min-height:0;height:0} .glasrahmen .foto:has(>.nicht-beschneiden:not(.hochkant)) .bildnachweis{position:relative;align-self:flex-end}
 .glas-nachricht.mit-foto:has(.nicht-beschneiden:not(.hochkant)) .feld,.glas-nachricht.gross.mit-foto:has(.nicht-beschneiden:not(.hochkant)) .feld{align-self:stretch;margin-right:0;background:var(--rose-hell)}
+/* Über dem Text nimmt ein ganzes Bild nur die Höhe ein, die es braucht. Das Datum steht darunter. */
+@container (max-width:519px){.glas>li.foto-quer:has(.nicht-beschneiden) .foto{flex:none;aspect-ratio:auto;border-left:1px solid var(--grau);border-bottom:0} .glas>li.foto-quer:has(.nicht-beschneiden) .foto img{flex:1 0 auto;height:auto;max-height:24rem} .glas>li.foto-quer:has(.nicht-beschneiden) .tag{height:auto;margin:0 0 auto}}
+@container (min-width:760px){.glas>li.foto-quer:is(.turm,.b4):has(.nicht-beschneiden)>.foto{flex:none;aspect-ratio:auto;border-left:1px solid var(--grau);border-bottom:0} .glas>li.foto-quer:is(.turm,.b4):has(.nicht-beschneiden) .foto img{flex:1 0 auto;height:auto;max-height:24rem} .glas>li.foto-quer:is(.turm,.b4):has(.nicht-beschneiden) .tag{height:auto;margin:0 0 auto}}
 /* Hochkante Bilder mit Haken (Plakate): ebenfalls ganz, aber neben dem Text oder Datum. So nutzen sie die Höhe der Kachel, der Rest hat ihre Farbe. */
 :is(.hl1,.gleich,.karten) .bild img.hochkant{position:absolute;inset:0 0 auto auto;width:62%;height:calc(100% - 1.6rem);object-fit:contain;object-position:right top} :is(.hl1,.gleich,.karten) .bild:has(>.hochkant){background:var(--ruhig);color:var(--tafel)}
 .hl1 .bild:has(>.hochkant) .zahl,.gleich .bild:has(>.hochkant)+.zahl,.karten .bild:has(>.hochkant) .tag{background:none} .karten .bild:has(>.hochkant) .tag{padding:0 0 .7rem 1rem}
