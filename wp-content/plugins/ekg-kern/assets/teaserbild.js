@@ -52,13 +52,14 @@
 			+ '<p>Ziehen Sie auf dem Bild einen Rahmen auf. Sie können ihn verschieben und an den Ecken ändern.</p>'
 			+ '<div class="ekg-teaser-spalten"><div class="ekg-teaser-flaeche"><img alt="" draggable="false"><div class="ekg-teaser-rahmen">'
 			+ [ 'lo', 'ro', 'lu', 'ru' ].map( ( e ) => '<i data-ecke="' + e + '"></i>' ).join( '' ) + '</div></div>'
-			+ '<div class="ekg-teaser-seite"><p class="ekg-teaser-ueber">So wirkt es ungefähr</p><div class="ekg-teaser-proben" aria-hidden="true">'
-			+ '<span><b data-v="1.5"></b>Kachel, breit</span><span><b data-v="1"></b>Kachel, schmal</span></div>'
-			+ '<p class="ekg-teaser-hinweis">Die Kacheln sind verschieden breit und schneiden am Rand noch etwas ab. Lassen Sie um das Wichtige etwas Platz, aber keinen Text.</p>'
+			+ '<div class="ekg-teaser-seite"><p class="ekg-teaser-ueber">So sieht es unter „Aktuelles“ aus</p><div class="ekg-teaser-proben" aria-hidden="true">'
+			+ '<span><b data-v="1.5"></b>Große Kachel</span><span><b data-v="1.3333"></b>Kleine Kachel</span><span><b data-v="1"></b>Neben Text</span></div>'
+			+ '<p class="ekg-teaser-hinweis">Je nach Bildschirm und Stelle auf der Website wird am Rand etwas mehr oder weniger abgeschnitten. Das Wichtigste gehört in die Mitte des Rahmens.</p>'
 			+ '<p class="ekg-teaser-klein" role="status"></p>'
 			+ '<div class="ekg-teaser-zahlen">' + [ [ 'x', 'Von links' ], [ 'y', 'Von oben' ], [ 'b', 'Breite' ], [ 'h', 'Höhe' ] ].map( ( z ) => '<label>' + z[ 1 ] + ' <span><input type="number" min="' + ( 'xy'.includes( z[ 0 ] ) ? 0 : MIN ) + '" max="100" step="1" data-teil="' + z[ 0 ] + '"> %</span></label>' ).join( '' ) + '</div></div></div>'
 			+ '<div class="ekg-teaser-knoepfe"><button type="button" class="button button-primary" data-tun="ja">Ausschnitt übernehmen</button> <button type="button" class="button" data-tun="nein">Abbrechen</button></div>';
 		const flaeche = d.querySelector( '.ekg-teaser-flaeche' ), rahmen = d.querySelector( '.ekg-teaser-rahmen' );
+		flaeche.style.setProperty( '--v', +feld.dataset.breite / +feld.dataset.hoehe );
 		d.querySelector( 'img' ).src = feld.dataset.bild;
 		let r = lesen( feld ) || { x: 10, y: 10, b: 80, h: 80 }, zug = null;
 
