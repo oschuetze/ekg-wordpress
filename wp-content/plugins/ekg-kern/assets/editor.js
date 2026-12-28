@@ -157,6 +157,34 @@
 		);
 	}
 
+	/* Startseiten-Box: Zeitraum, Knopf und Gottesdienste aus dem Kalender. */
+	function Startbox() {
+		const [ meta, set ] = useMeta();
+		const status = useSelect( ( s ) => s( 'core/editor' ).getCurrentPostAttribute( 'status' ), [] );
+		const tag = ( feld, label, help ) => el( Text, { label, type: 'date', value: meta[ feld ] || '', onChange: set( feld ), help } );
+		return el( wp.element.Fragment, {},
+			el( Panel, { name: 'ekg-startbox', title: 'Zeigen auf der Startseite' },
+				! meta.ekg_box_bis && el( 'p', {}, el( 'strong', {}, 'Zum Veröffentlichen fehlt noch „Zeigen bis“.' ) ),
+				tag( 'ekg_box_von', 'Zeigen von', 'Leer = sofort nach dem Veröffentlichen.' ),
+				tag( 'ekg_box_bis', 'Zeigen bis', 'Der letzte Tag. Danach verschwindet die Box von selbst und bleibt hier als Vorlage.' ),
+				status && 'auto-draft' !== status && el( Button, { variant: 'secondary', href: K.startboxProbe, target: '_blank', __next40pxDefaultSize: true }, 'Auf der Startseite ansehen' ),
+				status && 'auto-draft' !== status && el( 'p', { style: { fontSize: 12, color: '#50575e', marginTop: 8 } }, 'Zeigt den gespeicherten Stand, auch vor dem ersten Tag. So sehen ihn nur Sie.' )
+			),
+			el( Panel, { name: 'ekg-startbox-knopf', title: 'Knopf' },
+				el( Text, { label: 'Text des Knopfs', value: meta.ekg_box_knopf || '', onChange: set( 'ekg_box_knopf' ), placeholder: 'Zur Anmeldung' } ),
+				// Das Feld von WordPress ist fest 300 Pixel breit und ragt sonst aus der Seitenleiste.
+				el( 'style', {}, '.ekg-box-ziel,.ekg-box-ziel .components-input-control{width:100%!important;min-width:0!important;max-width:100%}' ),
+				el( wp.blockEditor.URLInput, { __nextHasNoMarginBottom: true, className: 'ekg-box-ziel', label: 'Ziel des Knopfs', value: meta.ekg_box_ziel || '', onChange: ( url ) => set( 'ekg_box_ziel' )( url ), placeholder: 'Titel suchen oder Adresse einfügen', isFullWidth: true, disableSuggestions: false } ),
+				el( 'p', { style: { fontSize: 12, color: '#50575e' } }, 'Titel des Termins oder der Seite eintippen und auswählen. Ohne Knopf beide Felder leer lassen.' )
+			),
+			el( Panel, { name: 'ekg-startbox-gd', title: 'Gottesdienste aus dem Kalender' },
+				el( 'p', {}, 'Für Weihnachten oder Ostern: Die Box zeigt alle Gottesdienste dieser Tage mit Uhrzeit und Link. Änderungen im Kalender übernimmt sie von selbst.' ),
+				tag( 'ekg_box_gd_von', 'Erster Tag' ),
+				tag( 'ekg_box_gd_bis', 'Letzter Tag', 'Ohne Gottesdienste beide Felder leer lassen.' )
+			)
+		);
+	}
+
 	function Kopieren() {
 		const status = useSelect( ( s ) => s( 'core/editor' ).getCurrentPostAttribute( 'status' ), [] );
 		if ( ! K.kopierUrl || ! status || 'auto-draft' === status ) {
@@ -227,6 +255,7 @@
 		dispatch( 'core/editor' ).removeEditorPanel( 'taxonomy-panel-funktion' );
 	}
 	if ( 'jahreslosung' === K.typ ) { kaesten.push( Losung ); }
+	if ( 'ekg_startbox' === K.typ ) { kaesten.push( Startbox ); }
 	if ( K.vorschau ) { kaesten.push( VorschauLink ); }
 	kaesten.push( Kopieren );
 	wp.plugins.registerPlugin( 'ekg-kern', { render: () => el( wp.element.Fragment, {}, kaesten.map( ( T, i ) => el( T, { key: i } ) ) ) } );

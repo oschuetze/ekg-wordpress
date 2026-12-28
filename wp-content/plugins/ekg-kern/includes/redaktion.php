@@ -141,7 +141,7 @@ add_action( 'edit_user_profile_update', 'ekg_profilfeld_speichern' );
 /* ---------- Kopieren ---------- */
 
 function ekg_kopierbar(): array {
-	return apply_filters( 'ekg_kopierbar', array( 'post', 'page', 'person' ) );
+	return apply_filters( 'ekg_kopierbar', array( 'post', 'page', 'person', 'ekg_startbox' ) );
 }
 
 function ekg_kopier_url( int $id, string $als = '' ): string {
