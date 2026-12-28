@@ -2,6 +2,17 @@
 
 Neueste Fassung je Paket zuerst. Die Überschrift muss genau „## paket version“ lauten, die Punkte erscheinen in WordPress unter „Details der Version ansehen“ und in der Veröffentlichung auf GitHub.
 
+## ekg-kern 0.35.0
+- Neu beim Bild in der Mediathek: „Ausschnitt für Teaser“. Ziehen Sie einen Rahmen auf, und Kacheln und Listen zeigen nur diesen Teil, zum Beispiel das Foto aus einem Plakat ohne die Schrift. Auf der Seite der Nachricht oder des Termins bleibt das ganze Bild stehen.
+- Der Ausschnitt lässt sich jederzeit ändern oder entfernen, das hochgeladene Bild bleibt unverändert. Er gilt auch, wenn „Nicht beschneiden“ angehakt ist.
+- Bitte EKG Termine und das Theme mit aktualisieren, damit der Ausschnitt überall erscheint.
+
+## ekg-termine 0.15.1
+- Termine auf der Startseite und im Kalender zeigen den „Ausschnitt für Teaser“, wenn beim Bild einer gewählt ist.
+
+## ekg-kirchenfenster 0.19.6
+- Das Fenster oben auf der Startseite und die Liste „Aktuelles“ zeigen den „Ausschnitt für Teaser“, wenn beim Bild einer gewählt ist.
+
 ## ekg-kirchenfenster 0.19.5
 - Die Kästen auf der Seite „Jahreslosung“ haben jetzt dasselbe Magenta wie die Jahreslosung auf der Startseite. Vorher waren sie fast schwarz.
 
