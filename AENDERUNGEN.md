@@ -2,6 +2,9 @@
 
 Neueste Fassung je Paket zuerst. Die Überschrift muss genau „## paket version“ lauten, die Punkte erscheinen in WordPress unter „Details der Version ansehen“ und in der Veröffentlichung auf GitHub.
 
+## ekg-kirchenfenster 0.19.5
+- Die Kästen auf der Seite „Jahreslosung“ haben jetzt dasselbe Magenta wie die Jahreslosung auf der Startseite. Vorher waren sie fast schwarz.
+
 ## ekg-claude 1.2.0
 - Claude kann jetzt auch Gemeindebriefe finden und lesen und Verbesserungen an Titel und Einleitung vorschlagen. Wie alles andere warten sie unter „Zur Freigabe“. Eine neue Ausgabe legen Sie weiter selbst mit dem PDF an.
 
