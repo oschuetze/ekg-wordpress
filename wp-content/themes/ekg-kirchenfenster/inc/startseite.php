@@ -28,7 +28,7 @@ function ekg_fenster_zahl( array $t ): string {
 /** Eine von zwei oder drei gleich großen Karten: Foto mit Datum, darunter der Titel. Vorleseprogramme bekommen das volle Datum. */
 function ekg_fenster_karte( array $t ): string {
 	$bild = get_post_thumbnail_id( $t['id'] );
-	return '<div class="scheibe hl gleich' . ( $bild ? '' : ' ohne-bild' ) . '"><div class="bild">' . ( $bild ? wp_get_attachment_image( $bild, 'large', false, array( 'alt' => '', 'loading' => 'eager', 'sizes' => '(max-width:900px) 40vw, 410px' ) ) . ekg_bildnachweis_html( $bild ) : '' ) . '</div>' . ekg_fenster_zahl( $t )
+	return '<div class="scheibe hl gleich' . ( $bild ? '' : ' ohne-bild' ) . '"><div class="bild">' . ( $bild ? (string) apply_filters( 'ekg_teaserbild', wp_get_attachment_image( $bild, 'large', false, array( 'alt' => '', 'loading' => 'eager', 'sizes' => '(max-width:900px) 40vw, 410px' ) ), (int) $bild ) . ekg_bildnachweis_html( $bild ) : '' ) . '</div>' . ekg_fenster_zahl( $t )
 		. '<div class="hl-text"><h2><a href="' . esc_url( ekg_termin_url( $t ) ) . '">' . ekg_titel_html( $t['id'] ) . '</a></h2><p class="sr-only">' . esc_html( ekg_termin_zeit_lang( $t ) ) . '</p></div></div>';
 }
 
@@ -39,7 +39,7 @@ function ekg_fenster_highlight( array $h, bool $gross ): string {
 	$text = has_excerpt( $h['id'] ) ? get_the_excerpt( $h['id'] ) : wp_trim_words( wp_strip_all_tags( excerpt_remove_blocks( get_post_field( 'post_content', $h['id'] ) ) ), $gross ? 26 : 14, ' …' );
 	$html = '<div class="scheibe hl ' . ( $gross ? 'hl1' : 'hl2' ) . ( $bild ? '' : ' ohne-bild' ) . '">';
 	if ( $bild ) {
-		$html .= '<div class="bild">' . wp_get_attachment_image( $bild, 'large', false, array( 'alt' => '', 'loading' => 'eager', 'sizes' => '(max-width:900px) 100vw, 380px' ) ) . $zahl . ekg_bildnachweis_html( $bild ) . '</div>';
+		$html .= '<div class="bild">' . (string) apply_filters( 'ekg_teaserbild', wp_get_attachment_image( $bild, 'large', false, array( 'alt' => '', 'loading' => 'eager', 'sizes' => '(max-width:900px) 100vw, 380px' ) ), (int) $bild ) . $zahl . ekg_bildnachweis_html( $bild ) . '</div>';
 	}
 	$html .= '<div class="hl-text"><h2><a href="' . esc_url( $t ? ekg_termin_url( $t ) : get_permalink( $h['id'] ) ) . '">' . ekg_titel_html( $h['id'] ) . '</a></h2>'
 		. ( $t ? '<p class="wann">' . esc_html( ekg_termin_zeit_lang( $t ) ) . '</p>' : '' ) . ( $text ? '<p>' . esc_html( $text ) . '</p>' : '' ) . '</div>';

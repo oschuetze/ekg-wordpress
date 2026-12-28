@@ -115,28 +115,37 @@ add_action( 'wp_after_insert_post', static function ( int $id, WP_Post $post, bo
 	}
 }, 20, 4 );
 
-/** Bereiche am Benutzerkonto, nur für Administratoren. */
-function ekg_profilfeld( WP_User $u ): void {
+/** Bereiche am Benutzerkonto, nur für Administratoren. Ohne Konto (0) ist es das Formular für ein neues. */
+function ekg_bereichsfeld( int $id, array $eigene ): void {
 	if ( ! current_user_can( 'edit_users' ) ) {
 		return;
 	}
-	$eigene = array_filter( (array) get_user_meta( $u->ID, 'ekg_bereiche', true ) );
 	echo '<h2>Bereiche</h2><table class="form-table"><tr><th>Zuständig für</th><td>';
-	wp_nonce_field( 'ekg_bereiche_' . $u->ID, 'ekg_bereiche_nonce' );
+	wp_nonce_field( 'ekg_bereiche_' . $id, 'ekg_bereiche_nonce' );
 	foreach ( get_terms( array( 'taxonomy' => 'bereich', 'hide_empty' => false ) ) as $t ) {
 		printf( '<label><input type="checkbox" name="ekg_bereiche[]" value="%s" %s> %s</label><br>', esc_attr( $t->slug ), checked( in_array( $t->slug, $eigene, true ), true, false ), esc_html( $t->name ) );
 	}
 	echo '<p class="description">Gilt für die Rollen „Redaktion“ und „Freigabe“. Ohne Auswahl gilt die Kirchengemeinde.</p></td></tr></table>';
 }
+function ekg_bereiche_aus_formular(): array {
+	return array_map( 'sanitize_title', (array) wp_unslash( $_POST['ekg_bereiche'] ?? array() ) );
+}
+function ekg_profilfeld( WP_User $u ): void {
+	ekg_bereichsfeld( $u->ID, array_filter( (array) get_user_meta( $u->ID, 'ekg_bereiche', true ) ) );
+}
 add_action( 'show_user_profile', 'ekg_profilfeld' );
 add_action( 'edit_user_profile', 'ekg_profilfeld' );
-function ekg_profilfeld_speichern( int $id ): void {
-	if ( current_user_can( 'edit_users' ) && wp_verify_nonce( $_POST['ekg_bereiche_nonce'] ?? '', 'ekg_bereiche_' . $id ) ) {
-		update_user_meta( $id, 'ekg_bereiche', array_map( 'sanitize_title', (array) ( $_POST['ekg_bereiche'] ?? array() ) ) );
+// Lehnt WordPress das neue Konto ab (etwa wegen einer doppelten Mailadresse), bleibt die Auswahl stehen.
+add_action( 'user_new_form', static fn() => ekg_bereichsfeld( 0, ekg_bereiche_aus_formular() ) );
+
+function ekg_profilfeld_speichern( int $id, int $formular ): void {
+	if ( current_user_can( 'edit_users' ) && wp_verify_nonce( $_POST['ekg_bereiche_nonce'] ?? '', 'ekg_bereiche_' . $formular ) ) {
+		update_user_meta( $id, 'ekg_bereiche', ekg_bereiche_aus_formular() );
 	}
 }
-add_action( 'personal_options_update', 'ekg_profilfeld_speichern' );
-add_action( 'edit_user_profile_update', 'ekg_profilfeld_speichern' );
+add_action( 'personal_options_update', static fn( $id ) => ekg_profilfeld_speichern( (int) $id, (int) $id ) );
+add_action( 'edit_user_profile_update', static fn( $id ) => ekg_profilfeld_speichern( (int) $id, (int) $id ) );
+add_action( 'user_register', static fn( $id ) => ekg_profilfeld_speichern( (int) $id, 0 ) );
 
 /* ---------- Kopieren ---------- */
 

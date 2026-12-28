@@ -22,7 +22,7 @@ add_filter( 'attachment_fields_to_edit', static function ( array $felder, WP_Pos
 			'input' => 'html',
 			// Das versteckte Feld meldet auch einen entfernten Haken.
 			'html'  => sprintf( '<input type="hidden" name="attachments[%1$d][ekg_nicht_beschneiden]" value="0"><input type="checkbox" id="attachments-%1$d-ekg_nicht_beschneiden" name="attachments[%1$d][ekg_nicht_beschneiden]" value="1" %2$s>', $bild->ID, checked( (bool) get_post_meta( $bild->ID, 'ekg_nicht_beschneiden', true ), true, false ) ),
-			'helps' => 'Für Bilder mit Schrift, Logos und Plakate: Die Website zeigt immer das ganze Bild. Ohne Haken bestimmt der wichtigste Bildbereich den Ausschnitt.',
+			'helps' => 'Für Bilder mit Schrift, Logos und Plakate: Die Website zeigt immer das ganze Bild, außer Sie wählen darunter einen Ausschnitt für Teaser. Ohne Haken bestimmt der wichtigste Bildbereich den Ausschnitt.',
 		);
 	}
 	return $felder;

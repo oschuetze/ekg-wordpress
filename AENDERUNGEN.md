@@ -6,6 +6,69 @@ Neueste Fassung je Paket zuerst. Die Überschrift muss genau „## paket version
 - „Werkzeuge > Personenbezogene Daten exportieren“ und „… löschen“ erfassen jetzt auch die Anmeldungen zu Terminen. Gesucht wird nach der E-Mail-Adresse, mit der sich jemand angemeldet hat.
 - Beim Löschen verschwinden alle Anmeldungen dieser Adresse, auch zu Terminen, die noch bevorstehen. Frei gewordene Plätze gehen an die Warteliste, und das Team des Termins bekommt eine E-Mail, falls eine Adresse dafür eingetragen ist.
 
+## ekg-kirchenfenster 0.19.9
+- Im Streifen „Wir suchen Verstärkung“ auf der Startseite steht jetzt jede Stelle in einer eigenen Zeile, mit weniger Abstand dazwischen.
+
+## ekg-claude 1.4.0
+- Claude kann jetzt Bilder in der Mediathek finden und neue Angaben dafür vorschlagen: Copyright, Copyright-Link, Alternativtext, Titel, Beschriftung und „Nicht beschneiden“, auch für viele Bilder auf einmal.
+- Claude kann Vorlagen für Anmeldungen entwerfen und Termine mit einer Vorlage verknüpfen. Freischalten müssen Sie das Formular selbst.
+- Claude kann Push-Nachrichten und die Texte für Facebook, Instagram und Google vorbereiten. Senden, Teilen und Planen bleiben bei Ihnen.
+- Diese Vorschläge stehen unter „Zur Freigabe“ mit einer Prüfseite „Bisher“ und „Neu“. Dort geben Sie frei oder verwerfen.
+- Bei Anmeldungen sieht Claude nur die Anzahl, nie Namen oder Angaben. Freigeben kann Claude weiterhin nichts.
+
+## ekg-kern 0.35.2
+- „Zur Freigabe“: War „Sichtbar bis“ oder „Hervorheben bis“ leer, stand im Vergleich das heutige Datum. Jetzt bleibt das Feld dort leer.
+
+## ekg-claude 1.3.0
+- Claude kann jetzt neben dem Text auch die Angaben an Inhalten lesen und vorschlagen: Kategorien wie „Stellenangebot“, Bereich, „Zusätzlich anzeigen in“, „Gehört zu Seite“, „Sichtbar bis“ und „Hervorheben bis“, bei Seiten die übergeordnete Seite und die Reihenfolge.
+- Bei Terminen gehen jetzt auch Wiederholungen mit ausfallenden Tagen, Adresse, „Abgesagt“, „Besondere Veranstaltung“, Terminart und alle Angaben zum Gottesdienst. Titel, Beginn und Ende aus ChurchTools bleiben gesperrt.
+- Bei Gemeindebriefen lassen sich Ausgabe, Heftnummer und Monate ändern.
+- Alles wartet wie bisher unter „Zur Freigabe“, dort steht jede geänderte Angabe mit altem und neuem Wert. Namen zu Predigt und Orgel, die nicht auf der Website stehen, bekommt Claude nicht zu sehen.
+
+## ekg-kirchenfenster 0.19.8
+- Nachrichten mit eigenem „Ausschnitt für Teaser“ zeigen unter „Aktuelles“ jetzt auch in den kleinen Kacheln den Kurztext. Auf schmalen Bildschirmen entfällt er dort, wo kein Platz ist.
+
+## ekg-kern 0.35.1
+- „Ausschnitt für Teaser“: Der Rahmen stimmt jetzt genau mit dem gespeicherten Ausschnitt überein. Auf manchen Bildschirmen fehlte bisher ein Teil am rechten Rand. Bitte schon gewählte Ausschnitte einmal öffnen und den Rahmen neu setzen.
+- Die Vorschau zeigt jetzt die Formate, die unter „Aktuelles“ wirklich vorkommen.
+
+## ekg-kirchenfenster 0.19.7
+- Bei Nachrichten mit eigenem „Ausschnitt für Teaser“ steht der Text unter „Aktuelles“ jetzt neben oder unter dem Bild und verdeckt es nicht mehr.
+
+## ekg-kern 0.35.0
+- Neu beim Bild in der Mediathek: „Ausschnitt für Teaser“. Ziehen Sie einen Rahmen auf, und Kacheln und Listen zeigen nur diesen Teil, zum Beispiel das Foto aus einem Plakat ohne die Schrift. Auf der Seite der Nachricht oder des Termins bleibt das ganze Bild stehen.
+- Der Ausschnitt lässt sich jederzeit ändern oder entfernen, das hochgeladene Bild bleibt unverändert. Er gilt auch, wenn „Nicht beschneiden“ angehakt ist.
+- Bitte EKG Termine und das Theme mit aktualisieren, damit der Ausschnitt überall erscheint.
+
+## ekg-termine 0.15.1
+- Termine auf der Startseite und im Kalender zeigen den „Ausschnitt für Teaser“, wenn beim Bild einer gewählt ist.
+
+## ekg-kirchenfenster 0.19.6
+- Das Fenster oben auf der Startseite und die Liste „Aktuelles“ zeigen den „Ausschnitt für Teaser“, wenn beim Bild einer gewählt ist.
+
+## ekg-kirchenfenster 0.19.5
+- Die Kästen auf der Seite „Jahreslosung“ haben jetzt dasselbe Magenta wie die Jahreslosung auf der Startseite. Vorher waren sie fast schwarz.
+
+## ekg-claude 1.2.0
+- Claude kann jetzt auch Gemeindebriefe finden und lesen und Verbesserungen an Titel und Einleitung vorschlagen. Wie alles andere warten sie unter „Zur Freigabe“. Eine neue Ausgabe legen Sie weiter selbst mit dem PDF an.
+
+## ekg-gemeindebrief 1.2.2
+- Steht im Heft ein Foto mit Namen neben dem Text, rutscht der Name beim Auslesen nicht mehr mitten in einen Satz. Er steht jetzt als eigener Absatz am Ende, und die Absätze bleiben erhalten. Schon veröffentlichte Ausgaben ändern sich dadurch nicht.
+
+## ekg-kern 0.34.1
+- Beim Anlegen eines neuen Benutzers lässt sich jetzt gleich ankreuzen, für welche Bereiche die Person zuständig ist. Vorher ging das erst danach im Profil.
+
+## ekg-kern 0.34.0
+- Datum und Uhrzeit stehen in der Verwaltung und im Editor jetzt überall in deutscher Schreibweise: 24.12.2026 und 18:30. Bisher zeigte ein englisch eingestellter Browser 12/24/2026 und 06:30 PM.
+- Das gilt für alle Felder, zum Beispiel bei Terminen, Nachrichten, Startseiten-Boxen, Anmeldungen, Öffnungszeiten, Newsletter, Gemeindebrief und Social Media. Der Kalender zum Aufklappen ist ebenfalls deutsch, Sie können das Datum auch eintippen.
+- Schon eingetragene Daten bleiben unverändert.
+
+## ekg-kirchenfenster 0.19.4
+- Der Streifen „Wir suchen Verstärkung“ auf der Startseite hat jetzt das kräftigere Orange der Termine und hebt sich besser von den Nachrichten ab.
+
+## ekg-kirchenfenster 0.19.3
+- Beim Gemeindebrief stehen rechts im Kopf jetzt auch die anderen Seiten aus „Termine & Aktuelles“, in der Übersicht und bei jeder Ausgabe. Der Menüpunkt „Termine & Aktuelles“ ist dort jetzt ebenfalls hervorgehoben.
+
 ## ekg-newsletter 1.0.3
 - Beim Planen des Versands wählen Sie die Uhrzeit jetzt immer im 24-Stunden-Format. Vorher zeigte ein englisch eingestellter Browser „AM“ und „PM“ an.
 

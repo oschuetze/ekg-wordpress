@@ -1,0 +1,42 @@
+.ekg-teaser { max-width: 420px; }
+.ekg-teaser-vorschau { display: block; width: 100%; max-width: 240px; margin-bottom: 8px; background-repeat: no-repeat; outline: 1px solid #dcdcde; }
+.ekg-teaser [hidden] { display: none; }
+.ekg-teaser .ekg-teaser-hilfe { margin: 0 0 8px; padding: 0; font-size: 12px; line-height: 1.4; color: #50575e; }
+.ekg-teaser .ekg-teaser-weg { margin-left: 8px; line-height: 2.15; }
+/* „Medien bearbeiten“: Beschriftung daneben, aber oben statt in der Mitte. */
+.compat-attachment-fields .compat-field-ekg_teaser > th { vertical-align: top; text-align: left; }
+/* Mediathek und Auswahlfenster: Beschriftung über dem Feld, wie beim wichtigsten Bildbereich. */
+.compat-item .compat-field-ekg_teaser, .compat-item .compat-field-ekg_teaser > th, .compat-item .compat-field-ekg_teaser > td { display: block; float: none; width: auto; max-width: none; margin: 0; padding: 0; }
+.compat-item .compat-field-ekg_teaser > th { padding: 12px 0 4px; }
+.compat-item .compat-field-ekg_teaser { padding-bottom: 12px; }
+.compat-item .compat-field-ekg_teaser > th label, .compat-item .compat-field-ekg_teaser > th label span { display: block; float: none; width: auto; min-width: 0; max-width: none; margin: 0; padding: 0; text-align: left; font-weight: 600; }
+
+.ekg-teaser-fenster { box-sizing: border-box; width: min( 900px, calc( 100vw - 24px ) ); max-width: none; max-height: calc( 100dvh - 24px ); padding: 20px 24px; border: 0; border-radius: 4px; overflow: auto; color: #1d2327; background: #fff; font-size: 13px; line-height: 1.5; }
+.ekg-teaser-fenster::backdrop { background: rgba( 0, 0, 0, .7 ); }
+.ekg-teaser-fenster h2 { outline: 0; margin: 0 0 4px; font-size: 18px; line-height: 1.4; }
+.ekg-teaser-fenster p { margin: 0 0 12px; }
+.ekg-teaser-spalten { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 16px 24px; }
+/* touch-action: Auf dem Bild zieht der Finger den Rahmen, daneben blättert er. */
+/* So breit wie das Bild (--v = Breite / Höhe): Der Rahmen rechnet in Prozent dieser Fläche. */
+.ekg-teaser-flaeche { position: relative; flex: none; width: min( 100%, 540px, max( 280px, 100dvh - 220px ) * var( --v ) ); overflow: hidden; line-height: 0; cursor: crosshair; user-select: none; touch-action: none; }
+.ekg-teaser-flaeche img { display: block; width: 100%; height: auto; }
+.ekg-teaser-rahmen { position: absolute; box-sizing: border-box; border: 2px solid #fff; box-shadow: 0 0 0 1px #1d2327, 0 0 0 200vmax rgba( 0, 0, 0, .55 ); cursor: move; }
+.ekg-teaser-rahmen i { position: absolute; width: 28px; height: 28px; }
+.ekg-teaser-rahmen i::after { content: ""; position: absolute; inset: 8px; border: 1px solid #1d2327; background: #fff; }
+.ekg-teaser-rahmen [data-ecke^="l"] { left: -14px; } .ekg-teaser-rahmen [data-ecke^="r"] { right: -14px; }
+.ekg-teaser-rahmen [data-ecke$="o"] { top: -14px; } .ekg-teaser-rahmen [data-ecke$="u"] { bottom: -14px; }
+.ekg-teaser-rahmen [data-ecke="lo"], .ekg-teaser-rahmen [data-ecke="ru"] { cursor: nwse-resize; }
+.ekg-teaser-rahmen [data-ecke="ro"], .ekg-teaser-rahmen [data-ecke="lu"] { cursor: nesw-resize; }
+.ekg-teaser-seite { flex: 1 1 240px; min-width: 0; }
+.ekg-teaser-fenster .ekg-teaser-ueber { margin-bottom: 6px; font-weight: 600; }
+/* Die Breiten verhalten sich wie die Formate, damit alle gleich hoch sind. */
+.ekg-teaser-proben { display: grid; grid-template-columns: 1.5fr 1.3333fr 1fr; max-width: 360px; gap: 12px; margin-bottom: 12px; }
+.ekg-teaser-proben span { font-size: 12px; color: #50575e; }
+.ekg-teaser-proben b { display: block; margin-bottom: 4px; background-repeat: no-repeat; outline: 1px solid #dcdcde; }
+.ekg-teaser-fenster .ekg-teaser-hinweis { color: #50575e; }
+.ekg-teaser-fenster .ekg-teaser-klein { color: #8a2424; font-weight: 600; }
+.ekg-teaser-fenster .ekg-teaser-klein:empty { display: none; }
+.ekg-teaser-zahlen { display: grid; grid-template-columns: repeat( 2, max-content ); gap: 8px 20px; }
+.ekg-teaser-zahlen label { display: flex; flex-direction: column; }
+.ekg-teaser-zahlen input { width: 72px; }
+.ekg-teaser-knoepfe { margin-top: 16px; }

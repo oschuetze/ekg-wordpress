@@ -8,7 +8,7 @@ Ein Block-Theme und mehrere Plugins, ohne Build-Schritt: PHP, JavaScript und CSS
 
 | Paket | Aufgabe |
 | --- | --- |
-| `ekg-kern` | Grundlage: Bereiche, Rollen, Freigabe, Personen, Öffnungszeiten, Formulare, Dashboard, Updates, Blöcke |
+| `ekg-kern` | Grundlage: Bereiche, Rollen, Freigabe, Personen, Öffnungszeiten, Startseiten-Boxen, Formulare, Dashboard, Updates, Blöcke |
 | `ekg-termine` | Termine, Serien, Räume, Kalender, ICS |
 | `ekg-churchtools` | Liest Gottesdienste aus ChurchTools |
 | `ekg-anmeldung` | Anmeldungen zu Terminen |
@@ -29,9 +29,9 @@ Plugins und Theme sind neutral. Namen, Adressen, Texte, Seitenstruktur und Farbe
 
 ## Datenmodell
 
-- **Inhaltstypen:** `post` (Nachricht), `page`, `veranstaltung`, `person`, `jahreslosung`, `gemeindebrief`, `ekg_ausgabe`, `ekg_video`, `ekg_social_beitrag`
+- **Inhaltstypen:** `post` (Nachricht), `page`, `veranstaltung`, `person`, `jahreslosung`, `gemeindebrief`, `ekg_ausgabe`, `ekg_video`, `ekg_social_beitrag`, `ekg_startbox` (Startseiten-Box), `ekg_vorschlag` (Vorschläge von Claude, die nicht am Inhalt selbst stehen)
 - **Taxonomien:** `bereich`, `funktion`, `terminart`, `gottesdiensttyp`, `raum`
-- **Eigene Tabellen** (mit Präfix): `ekg_anmeldungen`, `ekg_newsletter_abos`, `ekg_newsletter_post`, `ekg_push_abos`, `ekg_push_nachrichten`, `ekg_social_sendungen`
+- **Eigene Tabellen** (mit Präfix): `ekg_anmeldungen`, `ekg_newsletter_abos`, `ekg_newsletter_post`, `ekg_push_abos`, `ekg_push_nachrichten`, `ekg_social_sendungen`, `ekg_termine_daten`
 
 ### Bereiche und Rechte
 
@@ -62,6 +62,7 @@ Abschnitte der Verwaltung meldet ein Plugin über `ekg_abschnitte` an und prüft
 | `ekg_bloecke` | Angebot im Editor |
 | `ekg_gemeinde`, `ekg_gemeinde_abschnitte`, `ekg_hinweistexte`, `ekg_abkuerzungen` | Angaben der Gemeinde |
 | `ekg_bild_felder`, `ekg_bild_einstellungen` | „Verwendet in“ in der Mediathek: Felder und Einstellungen, die Bilder oder Dateien enthalten |
+| `ekg_teaserbild`, `ekg_teaser_masse` | „Ausschnitt für Teaser“: das fertige `<img>` einer Kachel und die Maße, nach denen sie sich richtet |
 | `ekg_mail_logo` | Logo in Mails |
 | `ekg_beschreibung`, `ekg_teilen`, `ekg_schema`, `ekg_termine_schema`, `ekg_suchangaben` | Suchmaschinen und Teilen |
 | `ekg_raumpruefung` | Weitere Belegungen |

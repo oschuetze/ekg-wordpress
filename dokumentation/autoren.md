@@ -66,10 +66,12 @@ Weitere Kästen, je nach Bedarf:
 
 Für besondere Anlässe, zum Beispiel alle Weihnachtsgottesdienste oder den Beginn der Anmeldung zu den Kinderferienspielen. Die Box gehört zur Kirchengemeinde. Wer nur für eine Kita zuständig ist, sieht den Menüpunkt nicht.
 
+Pflicht sind nur Titel, Text und „Zeigen bis“. Knopf und Gottesdienste sind Zusätze. Die Kästen dafür stehen im Editor rechts in der Seitenleiste.
+
 1. **Startseiten-Boxen > Neue Box**. Titel und ein bis zwei Sätze Text eingeben.
 2. **Zeigen von** und **Zeigen bis** ausfüllen. Die Box erscheint und verschwindet dann von selbst. Sie können sie lange vorher vorbereiten.
 3. **Knopf** (freiwillig): Text eintragen, zum Beispiel „Zur Anmeldung“, und als Ziel den Termin suchen.
-4. **Gottesdienste aus dem Kalender** (freiwillig): ersten und letzten Tag angeben, etwa 24. bis 26. Dezember. Uhrzeiten, Titel und Links kommen aus dem Kalender und bleiben von selbst aktuell. Vergangene Tage fallen weg. Ein Gottesdienst um Mitternacht steht als „24.00 Uhr“ beim Abend davor.
+4. **Gottesdienste aus dem Kalender** (freiwillig): ersten und letzten Tag angeben, etwa 24. bis 26. Dezember. Die Box listet dann alle Gottesdienste dieser Tage auf. Bleiben beide Felder leer, gibt es keine Liste, zum Beispiel bei den Kinderferienspielen. Uhrzeiten, Titel und Links kommen aus dem Kalender und bleiben von selbst aktuell. Vergangene Tage fallen weg. Ein Gottesdienst um Mitternacht steht als „24.00 Uhr“ beim Abend davor.
 5. Speichern und **Auf der Startseite ansehen**. Im Editor steht nur der Text, die Gottesdienste erscheinen erst in dieser Ansicht. So sehen nur Sie die Box vorab, auch mit schon vergangenen Gottesdiensten.
 6. **Zur Überprüfung einreichen**.
 
@@ -93,6 +95,7 @@ Nicht möglich auf diesem Weg: die Adresse der Seite ändern oder eine Änderung
 - **Alternativtext:** Beschreiben Sie in einem Satz, was zu sehen ist. Das hilft Menschen, die das Bild nicht sehen.
 - **Wichtigster Bildbereich:** Klicken Sie auf die Stelle, die beim Zuschneiden sichtbar bleiben soll.
 - **Nicht beschneiden:** Für Plakate und Logos, die ganz zu sehen sein müssen.
+- **Ausschnitt für Teaser:** Zeigt in Kacheln und Listen nur einen Teil des Bildes, zum Beispiel das Foto aus einem Plakat ohne die Schrift. **Ausschnitt wählen** anklicken, auf dem Bild einen Rahmen aufziehen und **Ausschnitt übernehmen**. Auf der Seite der Nachricht oder des Termins bleibt das ganze Bild. Der Ausschnitt gilt überall, wo das Bild als Teaser steht, auch mit dem Haken „Nicht beschneiden“, und wirkt sofort. Beim Teilen auf Social Media zählt weiter der wichtigste Bildbereich.
 - **Hochformat oder Querformat:** Beides geht. Bei Terminen auf der Startseite stehen Fotos im Hochformat neben dem Text, im Querformat je nach Platz darüber oder daneben.
 - **Verwendet in:** Zeigt, wo das Bild oder die Datei auf der Website vorkommt. Schauen Sie hier nach, bevor Sie etwas löschen oder austauschen.
 

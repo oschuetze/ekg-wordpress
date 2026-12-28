@@ -24,7 +24,7 @@ WordPress erledigt Aufgaben wie geplante Beiträge, Abgleich und Löschfristen s
 
 ## Konten und Rechte
 
-Unter **Benutzer** anlegen, Rolle wählen und im Profil unter **Zuständig für** den Bereich ankreuzen. Ohne Auswahl gilt die Kirchengemeinde.
+Unter **Benutzer** anlegen, Rolle wählen und unter **Zuständig für** den Bereich ankreuzen. Ohne Auswahl gilt die Kirchengemeinde. Später ändern Sie beides im Profil der Person.
 
 - **Redaktion** schreibt und reicht ein.
 - **Freigabe** prüft und veröffentlicht. Jeder Bereich sollte mindestens zwei Personen haben, damit bei Urlaub nichts liegen bleibt. Gibt es keine, geht die Mail an die Administrationsadresse.
@@ -137,7 +137,11 @@ Es wird **nur gelesen**, nie nach ChurchTools geschrieben. Legen Sie dort ein ei
 **Verbinden:** Unter **Gemeinde > ChurchTools** Adresse und Login-Token eintragen und **Speichern und Verbindung prüfen** wählen. Danach stehen Kalender und Dienste mit Namen zur Auswahl:
 
 1. Kalender mit den Gottesdiensten wählen.
-2. Bei den Diensten ankreuzen, was wofür zählt: Predigt und Orgel, Musik, Kinderkirche, Kirchencafé. Namen erscheinen nur bei Predigt und Orgel und erst, wenn die Person zugesagt hat.
+2. Bei den Diensten ankreuzen, was wofür zählt:
+   - **Predigt** und **Orgel:** Der Name steht am Gottesdienst, sobald die Person zugesagt hat.
+   - **Musikteam:** Ist jemand eingetragen, steht dort „mit Musikteam“, ohne Namen.
+   - **Chor und weitere Musik:** Ist jemand eingetragen, steht dort der Name des Dienstes, zum Beispiel „mit Kirchenchor“ oder „mit Violine“. Namen von Personen erscheinen nicht.
+   - **Kinderkirche**, **Kirchencafé und Ankommen:** Ist der Dienst eingeplant, erscheint der passende Hinweis, auch wenn noch niemand eingetragen ist. Steht statt einer Person „KEINE“ darin, erscheint nichts.
 3. Festlegen, was als Raum gilt. Geräte wie Beamer nicht ankreuzen.
 4. Raum für neue Gottesdienste und Monate im Voraus wählen.
 5. **automatisch abgleichen** einschalten. **Speichern und jetzt abgleichen** startet sofort.

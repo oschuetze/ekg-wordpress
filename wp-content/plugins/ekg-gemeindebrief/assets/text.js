@@ -101,6 +101,12 @@
 		return zeilen;
 	}
 
+	/** Eine Bildunterschrift neben dem Text: ein, zwei Zeilen in eigener Schrift neben einer langen Spalte. */
+	function istBeischrift( stuecke, daneben ) {
+		const schriften = new Set( daneben.map( ( t ) => t.schrift ) );
+		return zeilenAus( stuecke ).length < 3 && zeilenAus( daneben ).length > 4 && stuecke.every( ( t ) => ! schriften.has( t.schrift ) ) && stuecke.some( ( t ) => /\p{L}{3}/u.test( t.str ) );
+	}
+
 	/** Sucht die breiteste senkrechte Lücke, in die keine Zeile hineinragt. Rückgabe: x-Wert oder null. */
 	function spaltenluecke( stuecke ) {
 		const nachX = [ ...stuecke ].sort( ( p, q ) => p.x - q.x ), h = mitte( stuecke.map( ( t ) => t.h ) );
@@ -115,18 +121,26 @@
 		if ( null === x ) {
 			return null;
 		}
-		const links = zeilenAus( stuecke.filter( ( t ) => t.x < x ) ).length, rechts = zeilenAus( stuecke.filter( ( t ) => t.x > x ) ).length;
-		return breite > h * ( Math.min( links, rechts ) >= 3 ? 1 : 2.5 ) ? x : null;   // wenige Zeilen: Die Lücke kann auch nur ein weiter Wortabstand sein.
+		const links = stuecke.filter( ( t ) => t.x < x ), rechts = stuecke.filter( ( t ) => t.x > x );
+		const schmal = Math.min( zeilenAus( links ).length, zeilenAus( rechts ).length ) >= 3 || istBeischrift( links, rechts ) || istBeischrift( rechts, links );
+		return breite > h * ( schmal ? 1 : 2.5 ) ? x : null;   // wenige Zeilen: Die Lücke kann auch nur ein weiter Wortabstand sein.
 	}
 
-	/** Zerlegt in Spalten und Blöcke und liefert die Blöcke in Lesereihenfolge. */
-	function bloecke( stuecke ) {
+	/** Zerlegt in Spalten und Blöcke und liefert die Blöcke in Lesereihenfolge. Bildunterschriften neben dem Text kommen nach „beischriften“, sonst rissen sie ihn auseinander. */
+	function bloecke( stuecke, beischriften ) {
 		if ( ! stuecke.length ) {
 			return [];
 		}
 		const x = spaltenluecke( stuecke );
 		if ( null !== x ) {
-			return [ ...bloecke( stuecke.filter( ( t ) => t.x < x ) ), ...bloecke( stuecke.filter( ( t ) => t.x > x ) ) ];
+			const links = stuecke.filter( ( t ) => t.x < x ), rechts = stuecke.filter( ( t ) => t.x > x );
+			for ( const [ seite, daneben ] of [ [ links, rechts ], [ rechts, links ] ] ) {
+				if ( istBeischrift( seite, daneben ) ) {
+					beischriften.push( zeilenAus( seite ) );
+					return bloecke( daneben, beischriften );
+				}
+			}
+			return [ ...bloecke( links, beischriften ), ...bloecke( rechts, beischriften ) ];
 		}
 		// Eine Überschrift über mehreren Spalten verdeckt die Lücke. Dann waagerecht dort teilen, wo die meisten Zeilen in Spalten zerfallen.
 		const zeilen = zeilenAus( stuecke );
@@ -138,7 +152,7 @@
 				schnitt = i;
 			}
 		}
-		return schnitt ? [ zeilen.slice( 0, schnitt ), zeilen.slice( schnitt ) ].flatMap( ( z ) => bloecke( z.flatMap( ( q ) => q.teile ) ) ) : [ zeilen ];
+		return schnitt ? [ zeilen.slice( 0, schnitt ), zeilen.slice( schnitt ) ].flatMap( ( z ) => bloecke( z.flatMap( ( q ) => q.teile ), beischriften ) ) : [ zeilen ];
 	}
 
 	/** Entfernt Kopf- oder Fußzeile, wenn dort eine Seitenzahl allein steht. */
@@ -158,14 +172,14 @@
 			const { x, y, b, h } = abschnitt;
 			stuecke = ohneSeitenzahl( stuecke.filter( ( t ) => t.x + t.b / 2 >= x && t.x + t.b / 2 < x + b && t.y - t.h * 0.4 >= y && t.y - t.h * 0.4 < y + h ), abschnitt );
 		}
-		const liste = [];
-		for ( const zeilen of bloecke( stuecke ) ) {
+		const liste = [], beischriften = [], text = bloecke( stuecke, beischriften );
+		for ( const zeilen of [ ...text, ...beischriften ] ) {
 			const links = Math.min( ...zeilen.map( ( z ) => z.x ) ), rechts = Math.max( ...zeilen.map( ( z ) => z.ende ) );
 			const eingerueckt = ( z ) => z.x - links > z.h * 0.8;
 			const einzuege = zeilen.filter( eingerueckt ).length <= zeilen.length / 2;   // sonst zentrierter Text
 			const abstand = zeilen.length > 1 ? mitte( zeilen.slice( 1 ).map( ( z, i ) => z.y - zeilen[ i ].y ) ) : 0;
 			zeilen.forEach( ( z, i ) => {
-				const v = i ? zeilen[ i - 1 ] : liste.at( -1 )?.letzte;
+				const v = i ? zeilen[ i - 1 ] : ( beischriften.includes( zeilen ) ? null : liste.at( -1 )?.letzte );
 				const gleich = v && Math.abs( v.h - z.h ) <= 1.5 && [ ...z.schriften ].some( ( s ) => v.schriften.has( s ) );
 				const weiter = i
 					? gleich && z.y - v.y <= Math.max( abstand * 1.35, z.h * 1.1 ) && ! ( einzuege && eingerueckt( z ) && ! eingerueckt( v ) )

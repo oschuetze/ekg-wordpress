@@ -53,7 +53,7 @@ function ekg_seitenzahlen(): string {
 function ekg_nachricht_eintrag( WP_Post $p ): string {
 	$bild = get_post_thumbnail_id( $p );
 	$text = has_excerpt( $p ) ? get_the_excerpt( $p ) : wp_trim_words( wp_strip_all_tags( strip_shortcodes( excerpt_remove_blocks( $p->post_content ) ) ), 34, ' …' );
-	return '<li><article class="nachricht"><div><time datetime="' . esc_attr( get_the_date( 'Y-m-d', $p ) ) . '">' . esc_html( get_the_date( 'j. F Y', $p ) ) . '</time><h2><a href="' . esc_url( get_permalink( $p ) ) . '">' . esc_html( html_entity_decode( get_the_title( $p ), ENT_QUOTES | ENT_HTML5, 'UTF-8' ) ) . '</a></h2><p>' . esc_html( $text ) . '</p></div>' . ( $bild ? '<div class="foto">' . wp_get_attachment_image( $bild, 'medium', false, array( 'alt' => '' ) ) . ekg_bildnachweis_html( $bild ) . '</div>' : '' ) . '</article></li>';
+	return '<li><article class="nachricht"><div><time datetime="' . esc_attr( get_the_date( 'Y-m-d', $p ) ) . '">' . esc_html( get_the_date( 'j. F Y', $p ) ) . '</time><h2><a href="' . esc_url( get_permalink( $p ) ) . '">' . esc_html( html_entity_decode( get_the_title( $p ), ENT_QUOTES | ENT_HTML5, 'UTF-8' ) ) . '</a></h2><p>' . esc_html( $text ) . '</p></div>' . ( $bild ? '<div class="foto">' . (string) apply_filters( 'ekg_teaserbild', wp_get_attachment_image( $bild, 'medium', false, array( 'alt' => '' ) ), (int) $bild ) . ekg_bildnachweis_html( $bild ) . '</div>' : '' ) . '</article></li>';
 }
 
 /** Die Suche findet auch Termine und Personen. Alle Treffer stehen auf einer Seite, nach Art geordnet. */

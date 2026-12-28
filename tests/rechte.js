@@ -6,7 +6,7 @@ const wp = (code) => execFileSync(process.env.WP || 'wp', ['eval', code], { enco
 let f = 0; const ok = (g, w, i) => { if (!g) f++; console.log(g ? 'ok' : 'FEHLER', w, g ? '' : i ?? ''); };
 const ekgRollen = ['administrator', 'ekg_freigabe', 'ekg_redaktion'];
 const konten = { 'rb-frei': 'ekg_freigabe', 'rb-red': 'ekg_redaktion', 'rb-alt': 'editor' };
-const weg = `require_once ABSPATH . 'wp-admin/includes/user.php'; foreach ( array( 'rb-frei', 'rb-red', 'rb-alt' ) as $n ) { $i = username_exists( $n ); if ( $i ) { wp_delete_user( $i ); } } delete_option( 'ekg_rechte' );`;
+const weg = `require_once ABSPATH . 'wp-admin/includes/user.php'; foreach ( array( 'rb-frei', 'rb-red', 'rb-alt', 'rb-neu' ) as $n ) { $i = username_exists( $n ); if ( $i ) { wp_delete_user( $i ); } } delete_option( 'ekg_rechte' );`;
 (async () => {
   wp(weg + `if ( ! get_role( 'editor' ) ) { add_role( 'editor', 'Editor', array( 'read' => true, 'edit_posts' => true, 'publish_posts' => true ) ); }` + Object.entries(konten).map(([n, r]) => `wp_insert_user( array( 'user_login' => '${n}', 'user_pass' => 'test-${n}', 'user_email' => '${n}@example.org', 'display_name' => 'Rita Altrolle', 'role' => '${r}' ) );`).join(''));
   const b = await chromium.launch();
@@ -47,6 +47,22 @@ const weg = `require_once ABSPATH . 'wp-admin/includes/user.php'; foreach ( arra
   const rollen = await admin.locator('#role option').evaluateAll((o) => o.map((x) => x.value));
   const andere = wp("echo implode( ',', array_unique( array_merge( ...array_values( array_map( fn( $u ) => $u->roles, get_users() ) ) ) ) );").split(',').filter((r) => ekgRollen.indexOf(r) < 0); // etwa aus abkuerzungen-konten.php
   ok(rollen.filter((r) => !andere.includes(r)).sort().join() === ekgRollen.join() && (andere.includes('subscriber') || await admin.locator('#role').inputValue() === 'ekg_redaktion'), 'unbenutzte WordPress-Rollen stehen nicht mehr zur Auswahl, Redaktion ist vorgewählt', rollen);
+
+  // Neues Konto: Bereiche gleich beim Anlegen, auch nach einer Ablehnung durch WordPress.
+  const feld = admin.locator('input[name="ekg_bereiche[]"]'), gewaehlt = () => feld.evaluateAll((e) => e.filter((x) => x.checked).map((x) => x.value).join());
+  ok(await feld.count() > 1 && await gewaehlt() === '', '„Zuständig für“ steht beim Anlegen, nichts ist vorgewählt');
+  const bereich = await feld.nth(1).inputValue(), gespeichert = () => wp(`$u = get_user_by( 'login', 'rb-neu' ); echo $u ? implode( ',', (array) get_user_meta( $u->ID, 'ekg_bereiche', true ) ) : 'kein Konto';`);
+  await admin.fill('#user_login', 'rb-neu'); await admin.fill('#email', 'rb-red@example.org'); await admin.selectOption('#role', 'ekg_redaktion'); await admin.uncheck('#send_user_notification'); await feld.nth(1).check();
+  if (bilder) await admin.screenshot({ path: bilder + '/benutzer-neu.png', fullPage: true });
+  await admin.click('#createusersub'); await admin.waitForLoadState();
+  ok(gespeichert() === 'kein Konto' && await gewaehlt() === bereich, 'doppelte Mailadresse: die Auswahl bleibt stehen', await gewaehlt());
+  await admin.fill('#email', 'rb-neu@example.org'); await admin.click('#createusersub'); await admin.waitForURL(/users\.php/);
+  ok(gespeichert() === bereich, 'Bereich ist am neuen Konto gespeichert', gespeichert());
+  await admin.goto(basis + '/wp-admin/user-edit.php?user_id=' + wp(`echo get_user_by( 'login', 'rb-neu' )->ID;`));
+  ok(await gewaehlt() === bereich, 'das Profil zeigt denselben Bereich');
+  await feld.nth(1).uncheck(); await feld.nth(0).check(); const anderer = await feld.nth(0).inputValue(); await admin.click('#submit'); await admin.waitForLoadState();
+  ok(gespeichert() === anderer, 'im Profil lässt er sich weiter ändern', gespeichert());
+
   await status(admin, 'ekg-rechte'); ok(await admin.locator('.notice-warning.inline a', { hasText: 'Rita Altrolle' }).count() === 0, 'Hinweis ist weg');
   await admin.click('#zuruecksetzen'); await admin.waitForLoadState();
   ok(await kreuz('zeiten', 'ekg_freigabe').isChecked() && !await kreuz('youtube', 'ekg_freigabe').isChecked(), 'Voreinstellung wiederhergestellt');

@@ -218,7 +218,7 @@ add_action( 'template_redirect', static function (): void {
 function ekg_nachricht_kurz( WP_Post $p ): string {
 	$bild = get_post_thumbnail_id( $p );
 	$text = has_excerpt( $p ) ? get_the_excerpt( $p ) : wp_strip_all_tags( strip_shortcodes( excerpt_remove_blocks( $p->post_content ) ) );
-	$foto = $bild ? '<div class="foto">' . wp_get_attachment_image( $bild, 'medium', false, array( 'alt' => '', 'sizes' => '210px' ) ) . ekg_bildnachweis_html( $bild ) . '</div>' : '';
+	$foto = $bild ? '<div class="foto">' . (string) apply_filters( 'ekg_teaserbild', wp_get_attachment_image( $bild, 'medium', false, array( 'alt' => '', 'sizes' => '210px' ) ), (int) $bild ) . ekg_bildnachweis_html( $bild ) . '</div>' : '';
 	return '<article class="nachricht"><div><time datetime="' . esc_attr( get_the_date( 'Y-m-d', $p ) ) . '">' . esc_html( get_the_date( 'j. F Y', $p ) ) . '</time><h3><a href="' . esc_url( get_permalink( $p ) ) . '">' . esc_html( get_the_title( $p ) ) . '</a></h3><p>' . esc_html( wp_trim_words( $text, 18, ' …' ) ) . '</p></div>' . $foto . '</article>';
 }
 
@@ -226,7 +226,7 @@ function ekg_nachricht_kurz( WP_Post $p ): string {
 function ekg_nachricht_scheibe( WP_Post $p, bool $gross ): string {
 	$bild = get_post_thumbnail_id( $p );
 	$text = has_excerpt( $p ) ? get_the_excerpt( $p ) : wp_strip_all_tags( strip_shortcodes( excerpt_remove_blocks( $p->post_content ) ) );
-	$foto = $bild ? '<div class="foto">' . wp_get_attachment_image( $bild, 'large', false, array( 'alt' => '', 'sizes' => $gross ? '(max-width:900px) 100vw, 720px' : '(max-width:900px) 100vw, 500px' ) ) . ekg_bildnachweis_html( $bild ) . '</div>' : '';
+	$foto = $bild ? '<div class="foto">' . (string) apply_filters( 'ekg_teaserbild', wp_get_attachment_image( $bild, 'large', false, array( 'alt' => '', 'sizes' => $gross ? '(max-width:900px) 100vw, 720px' : '(max-width:900px) 100vw, 500px' ) ), (int) $bild ) . ekg_bildnachweis_html( $bild ) . '</div>' : '';
 	return '<article class="glas-nachricht' . ( $gross ? ' gross' : '' ) . ( $bild ? ' mit-foto' : '' ) . '">' . $foto . '<div class="feld"><time datetime="' . esc_attr( get_the_date( 'Y-m-d', $p ) ) . '">' . esc_html( get_the_date( 'j. F Y', $p ) ) . '</time><h3><a href="' . esc_url( get_permalink( $p ) ) . '">' . esc_html( get_the_title( $p ) ) . '</a></h3><p>' . esc_html( wp_trim_words( $text, $gross ? 30 : 16, ' …' ) ) . '</p></div></article>';
 }
 
