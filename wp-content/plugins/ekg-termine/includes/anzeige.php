@@ -100,13 +100,13 @@ function ekg_termin_eintrag( array $t ): string {
 	$bild     = get_post_thumbnail_id( $t['id'] );
 	$besonder = get_post_meta( $t['id'], 'ekg_besonders', true );
 	return '<li class="' . esc_attr( ekg_termin_klasse( $t['id'] ) ) . '">' . ekg_termin_datum( $t ) . '<div>' . ekg_termin_art_html( $t['id'] ) . ( $besonder ? '<p class="sr-only">Besondere Veranstaltung</p>' : '' ) . ekg_termin_titel( $t ) . '<p>' . esc_html( ekg_termin_kurztext( $t ) ) . '</p></div>'
-		. '<span class="uhr">' . esc_html( ekg_termin_uhr( $t ) ) . '</span>' . ( $bild ? '<div class="foto">' . wp_get_attachment_image( $bild, 'medium', false, array( 'alt' => '' ) ) . ekg_bildnachweis_html( $bild ) . '</div>' : '' ) . '</li>';
+		. '<span class="uhr">' . esc_html( ekg_termin_uhr( $t ) ) . '</span>' . ( $bild ? '<div class="foto">' . (string) apply_filters( 'ekg_teaserbild', wp_get_attachment_image( $bild, 'medium', false, array( 'alt' => '' ) ), (int) $bild ) . ekg_bildnachweis_html( $bild ) . '</div>' : '' ) . '</li>';
 }
 
 /** Breites oder quadratisches Foto? Hochkant gilt ab demselben Maß wie in EKG Kern (bildausschnitt.php). */
 function ekg_termin_foto_quer( int $id ): bool {
 	$bild = get_post_thumbnail_id( $id );
-	$mass = $bild ? wp_get_attachment_metadata( $bild ) : array();
+	$mass = $bild ? (array) apply_filters( 'ekg_teaser_masse', wp_get_attachment_metadata( $bild ), $bild ) : array();
 	return $bild && (int) ( $mass['height'] ?? 0 ) <= 1.1 * (int) ( $mass['width'] ?? 0 );
 }
 
@@ -118,7 +118,7 @@ function ekg_termin_scheibe( array $t, string $klasse ): string {
 	return '<li class="' . esc_attr( ekg_termin_klasse( $t['id'], $klasse ) . ( ekg_termin_foto_quer( $t['id'] ) ? ' foto-quer' : '' ) ) . '">'
 		. '<div class="tag" aria-hidden="true"><b>' . esc_html( ekg_datum_text( $t['beginn'], 'j' ) ) . '</b><span>' . esc_html( ekg_datum_text( $t['beginn'], 'l' ) ) . '</span><span>' . esc_html( ekg_datum_text( $t['beginn'], 'F' ) ) . '</span></div>'
 		. '<div class="was">' . ekg_termin_art_html( $t['id'] ) . ekg_termin_titel( $t ) . '<p><span class="sr-only">' . esc_html( ekg_datum_text( $t['beginn'], 'l, j. F Y' ) ) . ', </span>' . esc_html( ekg_termin_uhr( $t ) . ( $ort ? ', ' . $ort : '' ) ) . '</p>' . ( $serie ? '<p class="serie">' . esc_html( $serie ) . '</p>' : '' ) . '</div>'
-		. ( $bild ? '<div class="foto">' . wp_get_attachment_image( $bild, 'large', false, array( 'alt' => '', 'sizes' => '(max-width:900px) 50vw, 320px' ) ) . ekg_bildnachweis_html( $bild ) . '</div>' : '' ) . '</li>';
+		. ( $bild ? '<div class="foto">' . (string) apply_filters( 'ekg_teaserbild', wp_get_attachment_image( $bild, 'large', false, array( 'alt' => '', 'sizes' => '(max-width:900px) 50vw, 320px' ) ), (int) $bild ) . ekg_bildnachweis_html( $bild ) . '</div>' : '' ) . '</li>';
 }
 
 /**
@@ -181,7 +181,7 @@ function ekg_besondere_termine( string $bereich, int $anzahl, array $ausser = ar
 function ekg_termin_karte( array $t ): string {
 	$bild = get_post_thumbnail_id( $t['id'] );
 	$ort  = ekg_termin_ort( $t['id'] );
-	return '<li class="' . esc_attr( ekg_termin_klasse( $t['id'] ) ) . '"><div class="bild">' . ( $bild ? wp_get_attachment_image( $bild, 'large', false, array( 'alt' => '', 'sizes' => '(max-width:900px) 100vw, 400px' ) ) . ekg_bildnachweis_html( $bild ) : '' )
+	return '<li class="' . esc_attr( ekg_termin_klasse( $t['id'] ) ) . '"><div class="bild">' . ( $bild ? (string) apply_filters( 'ekg_teaserbild', wp_get_attachment_image( $bild, 'large', false, array( 'alt' => '', 'sizes' => '(max-width:900px) 100vw, 400px' ) ), (int) $bild ) . ekg_bildnachweis_html( $bild ) : '' )
 		. '<p class="tag" aria-hidden="true"><b>' . esc_html( ekg_datum_text( $t['beginn'], 'j' ) ) . '</b><span>' . esc_html( ekg_datum_text( $t['beginn'], 'F' ) ) . '</span></p>' . ( $bild ? '' : ekg_termin_titel( $t ) ) . '</div>'
 		. '<div class="was">' . ekg_termin_art_html( $t['id'] ) . ( $bild ? ekg_termin_titel( $t ) : '' ) . '<p class="wann">' . esc_html( ekg_termin_zeit_lang( $t ) . ( $ort ? ', ' . $ort : '' ) ) . '</p>' . ( has_excerpt( $t['id'] ) ? '<p>' . esc_html( wp_trim_words( get_the_excerpt( $t['id'] ), 20, ' …' ) ) . '</p>' : '' ) . '</div></li>';
 }

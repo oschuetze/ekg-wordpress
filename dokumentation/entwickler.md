@@ -62,6 +62,7 @@ Abschnitte der Verwaltung meldet ein Plugin über `ekg_abschnitte` an und prüft
 | `ekg_bloecke` | Angebot im Editor |
 | `ekg_gemeinde`, `ekg_gemeinde_abschnitte`, `ekg_hinweistexte`, `ekg_abkuerzungen` | Angaben der Gemeinde |
 | `ekg_bild_felder`, `ekg_bild_einstellungen` | „Verwendet in“ in der Mediathek: Felder und Einstellungen, die Bilder oder Dateien enthalten |
+| `ekg_teaserbild`, `ekg_teaser_masse` | „Ausschnitt für Teaser“: das fertige `<img>` einer Kachel und die Maße, nach denen sie sich richtet |
 | `ekg_mail_logo` | Logo in Mails |
 | `ekg_beschreibung`, `ekg_teilen`, `ekg_schema`, `ekg_termine_schema`, `ekg_suchangaben` | Suchmaschinen und Teilen |
 | `ekg_raumpruefung` | Weitere Belegungen |
