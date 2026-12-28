@@ -18,13 +18,13 @@ function ekg_menue( string $bereich ): array {
 	return array_values( $baum );
 }
 
-/** Adresse, die im Menü als aktuell gilt. Termine und Nachrichten zählen zu ihrer Übersicht. */
+/** Adresse, die im Menü als aktuell gilt. Inhalte mit eigener Übersicht (Termine, Gemeindebrief, Jahreslosung) und Nachrichten zählen zu ihrer Übersicht. */
 function ekg_aktuelle_url(): string {
-	if ( is_singular( 'veranstaltung' ) || is_post_type_archive( 'veranstaltung' ) ) {
-		return (string) get_post_type_archive_link( 'veranstaltung' );
-	}
-	if ( is_singular( 'jahreslosung' ) || is_post_type_archive( 'jahreslosung' ) ) {
-		return (string) get_post_type_archive_link( 'jahreslosung' );
+	foreach ( get_post_types( array( 'public' => true, '_builtin' => false ) ) as $typ ) {
+		$uebersicht = is_singular( $typ ) || is_post_type_archive( $typ ) ? get_post_type_archive_link( $typ ) : '';
+		if ( $uebersicht ) {
+			return $uebersicht;
+		}
 	}
 	if ( is_singular( 'post' ) || is_home() || is_date() || is_category() || is_tag() ) {
 		return (string) get_permalink( (int) get_option( 'page_for_posts' ) );
