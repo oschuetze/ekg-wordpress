@@ -2,6 +2,15 @@
 
 Neueste Fassung je Paket zuerst. Die Überschrift muss genau „## paket version“ lauten, die Punkte erscheinen in WordPress unter „Details der Version ansehen“ und in der Veröffentlichung auf GitHub.
 
+## ekg-termine 0.15.0
+- Unter „Was als Nächstes kommt“ richtet sich die Aufteilung nach dem Format der Fotos. Ein einzelnes Querformat-Foto steht am Rechner groß neben zwei Terminen, wie unter „Aktuelles“.
+- Bitte zusammen mit „EKG Kirchenfenster“ 0.18.0 aktualisieren.
+
+## ekg-kirchenfenster 0.18.0
+- Fotos im Querformat stehen unter „Was als Nächstes kommt“ in schmalen Kacheln und am Handy in voller Breite über dem Text. Vorher war nur ein schmaler, hoher Streifen davon zu sehen.
+- Fotos im Hochformat bleiben neben dem Text. „Nicht beschneiden“ und der wichtigste Bildbereich gelten weiter.
+- Bitte zusammen mit „EKG Termine“ 0.15.0 aktualisieren.
+
 ## ekg-termine 0.14.2
 - Im Kasten „Nächste Termine“ auf dem Dashboard steht bei Gottesdiensten kein roter Hinweis mehr, wenn sie keinen eigenen Text haben. Der Text ist dort freiwillig. Fehlt bei einem Bild das Copyright, steht das weiterhin da.
 
