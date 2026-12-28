@@ -1,9 +1,11 @@
 // Prüft: Das Untermenü rechts im Kopf der Unterseiten beginnt links auf derselben Linie wie der Text im Kasten der Seitenleiste darunter, und kein Menüpunkt ragt heraus.
+// Seiten ohne Untermenü: Die Überschrift nutzt die ganze Breite des Kopfes.
 // Aufruf: NODE_PATH=$(npm root -g) node untermenue.js   (braucht die Beispieldaten aus demo.php)
 const { chromium } = require('playwright');
 const basis = process.env.EKG_URL || 'http://localhost:8080';
 const mitLeiste = ['/aktuelles/2026/krippenspiel-wer-spielt-mit/'];   // dazu kommt der erste Termin aus dem Kalender
 const ohneLeiste = ['/gottesdienste/', '/gemeindeleben/musik/', '/lebensfeste/', '/ueber-uns/kirchengemeinderat/', '/jahreslosung/', '/gemeindebrief/'];   // dazu kommt die erste Ausgabe des Gemeindebriefs
+const ohneMenue = ['/kita-hirtenweg/', '/impressum/'];
 (async () => {
   const b = await chromium.launch(), p = await b.newPage(); let fehler = 0;
   const melde = (gut, text) => { if (!gut) fehler++; console.log(gut ? 'ok  ' : 'FEHLER', text); };
@@ -25,6 +27,14 @@ const ohneLeiste = ['/gottesdienste/', '/gemeindeleben/musik/', '/lebensfeste/',
       if (m.nav === null) { melde(false, `${breite} ${s} hat kein Untermenü`); continue; }
       if (mitLeiste.includes(s)) melde(m.leiste > breite / 2 && Math.abs(m.nav - m.leiste) < 1, `${breite} ${s} Untermenü ${m.nav}, Text im Kasten ${m.leiste}`);
       melde(!m.zuBreit.length, `${breite} ${s} Menüpunkte passen ${m.zuBreit}`);
+    }
+    for (const s of ohneMenue) {
+      await p.goto(basis + s, { waitUntil: 'load' });
+      const m = await p.evaluate(() => {
+        const kopf = document.querySelector('.titelscheibe'), stil = getComputedStyle(kopf);
+        return { nav: !!kopf.querySelector('.bereich'), h1: kopf.querySelector('h1').clientWidth, platz: kopf.clientWidth - parseFloat(stil.paddingLeft) - parseFloat(stil.paddingRight) };
+      });
+      melde(!m.nav && Math.abs(m.h1 - m.platz) < 2, `${breite} ${s} Überschrift ${m.h1} von ${m.platz}`);
     }
   }
   await b.close(); console.log(fehler ? fehler + ' Fehler' : 'alles in Ordnung'); process.exit(fehler ? 1 : 0);

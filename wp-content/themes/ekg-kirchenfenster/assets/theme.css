@@ -102,6 +102,8 @@ header.wp-block-template-part:has(>.menueleiste){display:contents}
 .unter a:focus-visible{outline-offset:-3px}
 /* Das Untermenü rechts beginnt auf der Linie des Textes im Kasten darunter. Es rechnet wie .zweispaltig, dazu kommen der eigene Innenabstand --rand und der des Kastens (tests/untermenue.js). */
 .titelscheibe{--rand:clamp(1.4rem,3vw,2.6rem);display:grid;grid-template-columns:minmax(0,1fr) calc((100% - var(--rand) - var(--spalt))/3 - var(--kasten));gap:1.5rem var(--spalt);align-items:end;margin-top:clamp(1rem,2vw,1.6rem);padding:var(--rand);background:var(--ruhig);color:var(--tafel)}
+/* Ohne Untermenü gehört die ganze Breite der Überschrift, sonst bricht sie um, obwohl rechts Platz ist. */
+.titelscheibe:not(:has(>.bereich)){grid-template-columns:minmax(0,1fr)}
 .titelscheibe a{color:inherit} .titelscheibe h1{color:var(--aubergine)}
 .krumen{grid-column:1/-1;font-size:.95rem}
 .krumen ol{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:.2rem .5rem}
