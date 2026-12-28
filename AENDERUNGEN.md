@@ -2,6 +2,9 @@
 
 Neueste Fassung je Paket zuerst. Die Überschrift muss genau „## paket version“ lauten, die Punkte erscheinen in WordPress unter „Details der Version ansehen“ und in der Veröffentlichung auf GitHub.
 
+## ekg-kern 0.34.1
+- Beim Anlegen eines neuen Benutzers lässt sich jetzt gleich ankreuzen, für welche Bereiche die Person zuständig ist. Vorher ging das erst danach im Profil.
+
 ## ekg-kern 0.34.0
 - Datum und Uhrzeit stehen in der Verwaltung und im Editor jetzt überall in deutscher Schreibweise: 24.12.2026 und 18:30. Bisher zeigte ein englisch eingestellter Browser 12/24/2026 und 06:30 PM.
 - Das gilt für alle Felder, zum Beispiel bei Terminen, Nachrichten, Startseiten-Boxen, Anmeldungen, Öffnungszeiten, Newsletter, Gemeindebrief und Social Media. Der Kalender zum Aufklappen ist ebenfalls deutsch, Sie können das Datum auch eintippen.
