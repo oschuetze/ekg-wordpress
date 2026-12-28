@@ -107,7 +107,7 @@ Die Funktion steht in `ekg-kern/includes/hilfen.php`. Blöcke werden auf dem Ser
 | Stündlich | `ekg_herzschlag`, `ekg_ct_abgleich`, `ekg_youtube_abruf`, `ekg_social_nachsehen` |
 | Zweimal täglich | `ekg_anmeldung_taeglich`, `ekg_newsletter_taeglich` |
 | Täglich | `ekg_serien_verlaengern`, `ekg_losungen_taeglich` |
-| Bei Bedarf | `ekg_push_weiter`, `ekg_newsletter_weiter`, `ekg_anmeldung_post`, `ekg_anmeldung_erinnern`, `ekg_social_faellig` |
+| Bei Bedarf | `ekg_predigt_weiter`, `ekg_push_weiter`, `ekg_newsletter_weiter`, `ekg_anmeldung_post`, `ekg_anmeldung_erinnern`, `ekg_social_faellig` |
 
 Lange Arbeiten in kleine Pakete teilen und neu einplanen, weil viele Hoster lange Aufrufe abbrechen.
 

@@ -25,6 +25,9 @@ function ekg_video_eintrag( WP_Post $v, string $ebene = 'h3', bool $mit_termin =
 	if ( $mit_termin && $termin && 'publish' === get_post_status( $termin ) && 'vorschlag' !== get_post_meta( $v->ID, 'ekg_zuordnung', true ) ) {
 		$zusatz = '<p><a href="' . esc_url( ekg_termin_url( array( 'id' => $termin, 'beginn' => (string) get_post_meta( $v->ID, 'ekg_termin_datum', true ) ) ) ) . '">Zum Gottesdienst</a></p>';
 	}
+	if ( ! $knopf_unten && function_exists( 'ekg_predigt_html' ) ) {
+		$zusatz .= ekg_predigt_html( $v, ! $mit_termin );   // auf der Seite des Gottesdienstes gleich lesbar, in Listen zum Aufklappen
+	}
 	return ekg_video_html( (string) get_post_meta( $v->ID, 'ekg_yt_id', true ), html_entity_decode( get_the_title( $v ), ENT_QUOTES | ENT_HTML5, 'UTF-8' ), ekg_datum_text( $datum ?: get_the_date( 'Y-m-d', $v ) ), $ebene, $zusatz, $knopf_unten );
 }
 
@@ -78,7 +81,7 @@ add_action( 'init', static function (): void {
 			if ( ! $da && ekg_ist_vorschau() ) {
 				ekg_video_bild_holen( $yt );   // fremdes Video: Bild beim Bearbeiten holen, nicht beim Besuch
 			}
-			return '<div ' . get_block_wrapper_attributes() . '>' . ekg_video_html( $yt, $a['titel'] ?: ( $da ? html_entity_decode( get_the_title( $da ), ENT_QUOTES | ENT_HTML5, 'UTF-8' ) : 'Video' ) ) . EKG_VIDEO_HINWEIS . '</div>';
+			return '<div ' . get_block_wrapper_attributes() . '>' . ekg_video_html( $yt, $a['titel'] ?: ( $da ? html_entity_decode( get_the_title( $da ), ENT_QUOTES | ENT_HTML5, 'UTF-8' ) : 'Video' ), '', 'h3', $da && function_exists( 'ekg_predigt_html' ) ? ekg_predigt_html( get_post( $da ), false ) : '' ) . EKG_VIDEO_HINWEIS . '</div>';
 		},
 		'ueberall'
 	);

@@ -1,0 +1,145 @@
+<?php
+/**
+ * Prüfen und Freigeben. Dasselbe Formular gibt es zweimal: über den Link in der Mail ohne Anmeldung und in der Verwaltung.
+ * Der Link allein ändert nie etwas, erst das Absenden. Mailprogramme rufen Links nämlich zur Prüfung selbst auf.
+ */
+defined( 'ABSPATH' ) || exit;
+
+/** Video zum Schlüssel aus dem Link, 0 bei falschem oder abgelaufenem Schlüssel. */
+function ekg_predigt_video_zum_link( string $wert ): int {
+	if ( ! preg_match( '/^(\d+)-([a-f0-9]{40})$/', $wert, $t ) || 'ekg_video' !== get_post_type( (int) $t[1] ) ) {
+		return 0;
+	}
+	$p = ekg_predigt( (int) $t[1] );
+	return $p['schluessel'] && $p['bis'] > time() && hash_equals( $p['schluessel'], hash( 'sha256', $t[2] ) ) ? (int) $t[1] : 0;
+}
+
+/** Eingaben säubern. @return array{0:array, 1:string} Angaben und Fehlermeldung */
+function ekg_predigt_eingaben( array $e, array $p ): array {
+	$erlaubt = array_merge( array_map( 'strval', array_keys( $p['bilder'] ) ), array( 'standard', 'ohne' ) );
+	$wahl    = is_string( $e['wahl'] ?? null ) ? $e['wahl'] : '';
+	$neu     = array(
+		'zusammenfassung' => mb_substr( ekg_predigt_absatz( $e['zusammenfassung'] ?? '' ), 0, 3000 ),
+		'punkte'          => ekg_predigt_punkte( (array) ( $e['punkte'] ?? array() ) ),
+		'instagram'       => array_key_exists( 'instagram', $e ) ? mb_substr( ekg_predigt_absatz( $e['instagram'] ), 0, 1500 ) : $p['instagram'],
+		'wahl'            => in_array( $wahl, $erlaubt, true ) ? $wahl : ( $p['karten'] && ! $p['social'] ? '' : 'ohne' ),
+	);
+	$fehler = '';
+	if ( mb_strlen( $neu['zusammenfassung'] ) < 20 ) {
+		$fehler = 'Bitte schreiben Sie eine Zusammenfassung.';
+	} elseif ( ! $neu['wahl'] ) {
+		$fehler = 'Bitte wählen Sie ein Bild oder „Keinen Beitrag für Social Media vorbereiten“.';
+	}
+	return array( $neu, $fehler );
+}
+
+/** Gibt frei: Die Zusammenfassung erscheint sofort, der Beitrag für Social Media wartet im Vorrat. */
+function ekg_predigt_freigeben( int $video, array $neu, string $wer ): void {
+	$p = ekg_predigt_setzen( $video, $neu + array( 'stand' => 'frei', 'frei_am' => time(), 'frei_von' => $wer, 'fehler' => '', 'halt' => false ) );
+	wp_update_post( wp_slash( array( 'ID' => $video, 'post_excerpt' => $p['zusammenfassung'] ) ) );
+	if ( ! $p['social'] ) {
+		$social = ekg_predigt_social( $video, $p );
+		// Die Bilder liegen jetzt in der Mediathek. Entwürfe werden nicht länger gebraucht.
+		ekg_predigt_dateien_loeschen( $video );
+		ekg_predigt_setzen( $video, array( 'social' => $social, 'bilder' => array(), 'karten' => array() ) );
+	}
+}
+
+function ekg_predigt_ablehnen( int $video, string $wer ): void {
+	ekg_predigt_setzen( $video, array( 'stand' => 'abgelehnt', 'frei_am' => time(), 'frei_von' => $wer ) );
+	wp_update_post( array( 'ID' => $video, 'post_excerpt' => '' ) );
+}
+
+/** Felder des Formulars, ohne <form>. */
+function ekg_predigt_felder( int $video, array $p, string $fehler = '' ): string {
+	wp_enqueue_style( 'ekg-youtube' );
+	$html = $fehler ? '<p class="fehler" role="alert"><strong>' . esc_html( $fehler ) . '</strong></p>' : '';
+	$html .= '<p class="feld"><label for="p-text">Zusammenfassung</label><span class="klein" id="p-text-h">Erscheint nach der Freigabe beim Gottesdienst und beim Video. Automatische Untertitel enthalten Hörfehler, bitte achten Sie auf Namen und Bibelstellen.</span><textarea id="p-text" name="zusammenfassung" rows="9" maxlength="3000" required aria-describedby="p-text-h">' . esc_textarea( $p['zusammenfassung'] ) . '</textarea></p>';
+	if ( $p['karten'] ) {
+		$html .= '<fieldset><legend>Hauptpunkte</legend><p class="klein">Stehen im Bild für Social Media. Leere Zeilen fallen weg.</p>';
+		for ( $i = 0; $i < max( 3, count( $p['punkte'] ) ); $i++ ) {
+			$html .= '<p class="punkt"><label for="p-' . $i . '">' . ( $i + 1 ) . '.<span class="sr-only screen-reader-text"> Hauptpunkt</span></label><input type="text" id="p-' . $i . '" name="punkte[]" maxlength="80" value="' . esc_attr( $p['punkte'][ $i ] ?? '' ) . '"></p>';
+		}
+		$html .= '</fieldset><fieldset><legend>Bild für Social Media</legend><p class="klein">Ändern Sie oben die Punkte, setzt die Website die Schrift im Bild nach der Freigabe neu.</p><div class="wahl">';
+		foreach ( $p['karten'] as $wahl => $datei ) {
+			$name  = 'standard' === $wahl ? 'Standard-Hintergrund' : 'Bild ' . $wahl;
+			$html .= '<label><input type="radio" name="wahl" value="' . esc_attr( (string) $wahl ) . '" required' . checked( (string) $wahl, $p['wahl'], false ) . '> ' . esc_html( $name ) . '<img src="' . esc_url( ekg_predigt_datei_url( $datei ) ) . '" alt="" width="1080" height="1350"></label>';
+		}
+		$html .= '</div><p><label><input type="radio" name="wahl" value="ohne"' . checked( 'ohne', $p['wahl'], false ) . '> Keinen Beitrag für Social Media vorbereiten</label></p></fieldset>';
+		$html .= '<details><summary>Text für Social Media ansehen und ändern</summary><p class="feld"><label for="p-ig">Text zum Bild</label><textarea id="p-ig" name="instagram" rows="5" maxlength="1500">' . esc_textarea( $p['instagram'] ) . '</textarea></p></details><p class="klein">Der Beitrag wird nur vorbereitet. Das Team für Social Media prüft ihn und entscheidet, wann er erscheint.</p>';
+	} else {
+		foreach ( $p['punkte'] as $x ) {
+			$html .= '<input type="hidden" name="punkte[]" value="' . esc_attr( $x ) . '">';
+		}
+	}
+	return $html;
+}
+
+/** Seite zum Link. @return array{0:string, 1:string} Titel und HTML */
+function ekg_predigt_pruefseite( string $wert, bool $senden ): array {
+	$video = ekg_predigt_video_zum_link( $wert );
+	if ( ! $video ) {
+		return array( 'Dieser Link gilt nicht mehr', '<p>Der Link ist abgelaufen oder es gibt inzwischen eine neuere Mail. Bitte wenden Sie sich an das Gemeindebüro.</p>' );
+	}
+	$p     = ekg_predigt( $video );
+	$titel = ekg_video_titel( $video );
+	$kopf  = '<p><strong>' . esc_html( $titel ) . '</strong><br><a href="' . esc_url( 'https://www.youtube.com/watch?v=' . get_post_meta( $video, 'ekg_yt_id', true ) ) . '" target="_blank" rel="noopener noreferrer">Video bei YouTube ansehen</a></p>';
+	$fehler = '';
+	if ( $senden && 'wartet' === $p['stand'] ) {
+		$e = wp_unslash( $_POST );   // phpcs:ignore WordPress.Security.NonceVerification -- der geheime Schlüssel im Link ist der Nachweis
+		$wer = 'Link in der Mail' . ( $p['empfaenger'] ? ' (' . $p['empfaenger'] . ')' : '' );
+		if ( 'nein' === ( $e['antwort'] ?? '' ) ) {
+			ekg_predigt_ablehnen( $video, $wer );
+		} else {
+			[ $neu, $fehler ] = ekg_predigt_eingaben( $e, $p );
+			if ( $fehler ) {
+				$p = $neu + $p;
+			} else {
+				ekg_predigt_freigeben( $video, $neu, $wer );
+			}
+		}
+		$p = $fehler ? $p : ekg_predigt( $video );
+	}
+	if ( 'frei' === $p['stand'] ) {
+		$termin = (int) get_post_meta( $video, 'ekg_termin', true );
+		$ziel   = $termin && 'publish' === get_post_status( $termin ) && 'vorschlag' !== get_post_meta( $video, 'ekg_zuordnung', true ) ? ekg_termin_url( array( 'id' => $termin, 'beginn' => (string) get_post_meta( $video, 'ekg_termin_datum', true ) ) ) : home_url( '/predigten/' );
+		return array( 'Vielen Dank, das ist freigegeben', $kopf . '<p>Die Zusammenfassung ist jetzt online.' . ( $p['social'] ? ' Der Beitrag für Social Media ist vorbereitet, das Team prüft ihn vor dem Teilen.' : '' ) . '</p><p><a class="btn" href="' . esc_url( $ziel ) . '">Auf der Website ansehen</a></p><p>Möchten Sie später noch etwas ändern? Dann wenden Sie sich bitte an das Gemeindebüro.</p>' );
+	}
+	if ( 'abgelehnt' === $p['stand'] ) {
+		return array( 'Es wird nichts veröffentlicht', $kopf . '<p>Zusammenfassung und Bilder erscheinen nicht. Haben Sie es sich anders überlegt, wenden Sie sich bitte an das Gemeindebüro.</p>' );
+	}
+	if ( 'wartet' !== $p['stand'] ) {
+		return array( 'Gerade in Arbeit', $kopf . '<p>Die Texte werden neu erstellt. Sie bekommen danach eine neue Mail.</p>' );
+	}
+	return array( 'Predigt prüfen und freigeben', $kopf
+		. '<p>KI hat diese Texte aus den Untertiteln des Videos erstellt. Bitte ändern Sie, was nicht passt. Veröffentlicht wird erst etwas, wenn Sie unten freigeben.</p>'
+		. '<form class="ekg-predigt-formular" method="post" action="">' . ekg_predigt_felder( $video, $p, $fehler )
+		. '<p class="knoepfe"><button class="btn" type="submit" name="antwort" value="ja">Freigeben und veröffentlichen</button> <button class="btn zweit" type="submit" name="antwort" value="nein" formnovalidate>Nicht veröffentlichen</button></p></form>' );
+}
+
+add_action( 'template_redirect', static function (): void {
+	$wert = $_GET['predigt-pruefen'] ?? null;
+	if ( ! is_string( $wert ) ) {
+		return;
+	}
+	// Vor allem anderen: Der Link ist persönlich. Nicht zwischenspeichern, nicht an andere Seiten weitergeben, nicht in Suchmaschinen.
+	nocache_headers();
+	header( 'Referrer-Policy: no-referrer' );
+	header( 'X-Robots-Tag: noindex' );
+	header( 'X-Frame-Options: DENY' );
+	[ $titel, $html ] = ekg_predigt_pruefseite( $wert, 'POST' === ( $_SERVER['REQUEST_METHOD'] ?? '' ) );
+	remove_action( 'template_redirect', 'redirect_canonical' );
+	$q = $GLOBALS['wp_query'];
+	$q->is_home = $q->is_page = $q->is_singular = $q->is_front_page = false;
+	$q->queried_object    = null;
+	$q->queried_object_id = 0;
+	add_filter( 'no_texturize_tags', static fn( array $t ): array => array_merge( $t, array( 'textarea' ) ) );   // Eingaben nicht verändern
+	add_filter( 'ekg_titeldaten', static fn(): array => array( $titel, '', array( array( 'Start', home_url( '/' ) ) ) ) );
+	add_filter( 'pre_get_document_title', static fn(): string => $titel . ' – ' . get_bloginfo( 'name' ) );
+	add_filter( 'template_include', static function () use ( $html ): string {
+		// Eckige Klammern und Block-Kommentare in den Texten sollen nichts auslösen.
+		$html = str_replace( array( '[', ']' ), array( '&#91;', '&#93;' ), $html );
+		$GLOBALS['_wp_current_template_content'] = '<!-- wp:template-part {"slug":"header","tagName":"header"} /--><!-- wp:html --><main class="wp-block-group wrap seite"><div class="wp-block-group text"><div class="kasten">' . $html . '</div></div></main><!-- /wp:html --><!-- wp:template-part {"slug":"footer","tagName":"footer"} /-->';
+		return ABSPATH . WPINC . '/template-canvas.php';
+	}, 99 );
+}, 4 );

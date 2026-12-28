@@ -2,6 +2,16 @@
 
 Neueste Fassung je Paket zuerst. Die Überschrift muss genau „## paket version“ lauten, die Punkte erscheinen in WordPress unter „Details der Version ansehen“ und in der Veröffentlichung auf GitHub.
 
+## ekg-youtube 1.3.0
+- Neu: Zusammenfassungen zu Predigten. Aus den Untertiteln eines Videos schreibt KI eine kurze Zusammenfassung, nennt die Hauptpunkte der Predigt und erzeugt zwei Bilder für Social Media.
+- Wer gepredigt hat, bekommt eine Mail mit einem Link. Dort lassen sich alle Texte ändern, ein Bild wählen und das Ganze freigeben oder ablehnen, ohne Anmeldung. Ist keine Mailadresse hinterlegt, geht die Mail an einen Ersatzkontakt. Vor der Freigabe erscheint nichts.
+- Nach der Freigabe steht die Zusammenfassung beim Gottesdienst und unter „Predigten & Videos“. Bild und Text liegen als vorbereiteter Beitrag unter Social Media, geteilt wird nichts von selbst.
+- Das vollständige Transkript sehen nur Angemeldete, zum Aufklappen beim Video.
+- Eingerichtet wird das unter Gemeinde > YouTube. Bis dahin ändert sich nichts. Dafür bitte auch EKG Kern aktualisieren.
+
+## ekg-kern 0.36.0
+- Neue Seite Gemeinde > KI-Zugang, nur für Administratoren: Hier steht der Zugang zu einem KI-Dienst (Cloudflare) einmal für die ganze Website. Zurzeit nutzen ihn die Zusammenfassungen zu Predigten. Ohne Eintrag bleibt KI ausgeschaltet.
+
 ## ekg-social 0.7.0
 - Beitragsbilder und Bilder im Text lassen sich jetzt direkt in Canva gestalten. Die Knöpfe stehen unter dem Beitragsbild und in der Leiste über dem Bild. Das fertige Bild kommt von selbst zurück in den Editor, Herunterladen und Hochladen entfallen.
 - Copyright „Canva“ mit Link und „Nicht beschneiden“ trägt die Website dabei selbst ein. Beginnen Sie mit einem Foto, bleibt dessen Copyright erhalten.

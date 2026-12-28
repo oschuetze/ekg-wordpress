@@ -111,6 +111,8 @@ Benutzen Sie den Block **Einzelnes YouTube-Video**. Eingebettete Inhalte anderer
 
 Videos des YouTube-Kanals holt die Website selbst und ordnet sie dem Gottesdienst zu. Das Hochladen geschieht bei YouTube. Schreiben Sie dort das Datum in den Titel, zum Beispiel „Predigt 14.05.2026 - 1. Könige 8“.
 
+Zu einer Predigt kann die Website eine Zusammenfassung vorbereiten, siehe [Zusammenfassungen zu Predigten](predigt-zusammenfassungen.md). Sind Sie angemeldet, finden Sie beim Video außerdem das **Transkript** zum Aufklappen. Es ist automatisch entstanden, nicht geprüft und nicht öffentlich.
+
 ## Newsletter
 
 Schreiben und verschicken können nur Personen, die für eine Liste eingetragen sind, auch mit der Rolle Redaktion. Alle Schritte stehen unter [Newsletter schreiben und verwalten](newsletter.md).
