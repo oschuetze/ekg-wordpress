@@ -2,7 +2,7 @@
 /**
  * Plugin Name:       EKG Anmeldungen
  * Description:       Anmeldung zu Terminen auf der Website: Plätze, Warteliste, Kosten per Überweisung, eigene Felder und Mails, wiederverwendbare Vorlagen. Angaben liegen verschlüsselt in der eigenen Datenbank und werden nach dem Termin gelöscht.
- * Version:           1.2.0
+ * Version:           1.3.0
  * Requires at least: 7.0
  * Requires Plugins:  ekg-kern, ekg-termine
  * Requires PHP:      8.1
@@ -13,7 +13,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-const EKG_ANMELDUNG_VERSION = '1.2.0';
+const EKG_ANMELDUNG_VERSION = '1.3.0';
 
 /** Lädt das Plugin erst, wenn alles Nötige da ist. Mit einem zu alten EKG Kern bliebe sonst die ganze Website stehen. */
 $ekg_laden = static function (): void {
@@ -28,6 +28,7 @@ $ekg_laden = static function (): void {
 	require_once __DIR__ . '/includes/mails.php';
 	require_once __DIR__ . '/includes/formular.php';
 	require_once __DIR__ . '/includes/aufgaben.php';
+	require_once __DIR__ . '/includes/datenschutz.php';
 	if ( is_admin() ) {
 		require_once __DIR__ . '/includes/verwaltung.php';
 		require_once __DIR__ . '/includes/einrichten.php';

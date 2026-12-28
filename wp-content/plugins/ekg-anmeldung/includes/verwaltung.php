@@ -120,10 +120,6 @@ function ekg_anm_uebersicht(): void {
 
 /* ---------- Liste ---------- */
 
-function ekg_anm_wert_text( array $f, string $wert ): string {
-	return in_array( $f['art'], array( 'datum', 'geburtsdatum' ), true ) && ekg_datum( $wert ) ? ekg_datum_text( $wert, 'd.m.Y' ) : $wert;
-}
-
 function ekg_anm_kopf( int $termin, string $aktiv ): void {
 	echo '<div class="wrap ekg-anm"><h1>' . esc_html( ekg_anm_titel( $termin ) ) . '</h1><p class="ekg-anm-zeit">' . esc_html( ekg_anm_zeittext( $termin ) ) . '</p><nav class="nav-tab-wrapper ekg-nicht-drucken">';
 	foreach ( array( 'liste' => 'Anmeldungen', 'nachricht' => 'Nachricht schreiben', 'einrichten' => 'Einrichten' ) as $a => $name ) {
