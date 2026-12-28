@@ -2,6 +2,13 @@
 
 Neueste Fassung je Paket zuerst. Die Überschrift muss genau „## paket version“ lauten, die Punkte erscheinen in WordPress unter „Details der Version ansehen“ und in der Veröffentlichung auf GitHub.
 
+## ekg-termine 0.16.0
+- Neu: Beim Gottesdienst lässt sich der Bibeltext aufklappen. Steht eine Bibelstelle dabei, erscheint der Text der Lutherbibel von 1912 von selbst. Er liegt auf Ihrem eigenen Server.
+- Im Kasten „Gottesdienst“ gibt es das Feld „Bibeltext (Lutherbibel 2017)“. Ein dort eingefügter Text ersetzt den alten, die Copyright-Angabe setzt die Website dazu.
+
+## ekg-youtube 1.3.1
+- Wer eine Predigt über den Link in der Mail prüft, kann dort auch die Bibelstelle und den Bibeltext aus der Lutherbibel 2017 eintragen. Beides erscheint nach der Freigabe beim Gottesdienst. Dafür bitte auch EKG Termine aktualisieren.
+
 ## ekg-youtube 1.3.0
 - Neu: Zusammenfassungen zu Predigten. Aus den Untertiteln eines Videos schreibt KI eine kurze Zusammenfassung, nennt die Hauptpunkte der Predigt und erzeugt zwei Bilder für Social Media.
 - Wer gepredigt hat, bekommt eine Mail mit einem Link. Dort lassen sich alle Texte ändern, ein Bild wählen und das Ganze freigeben oder ablehnen, ohne Anmeldung. Ist keine Mailadresse hinterlegt, geht die Mail an einen Ersatzkontakt. Vor der Freigabe erscheint nichts.

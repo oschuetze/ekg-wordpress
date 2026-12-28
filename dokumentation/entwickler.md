@@ -9,7 +9,7 @@ Ein Block-Theme und mehrere Plugins, ohne Build-Schritt: PHP, JavaScript und CSS
 | Paket | Aufgabe |
 | --- | --- |
 | `ekg-kern` | Grundlage: Bereiche, Rollen, Freigabe, Personen, Öffnungszeiten, Startseiten-Boxen, Formulare, Dashboard, Updates, Blöcke |
-| `ekg-termine` | Termine, Serien, Räume, Kalender, ICS |
+| `ekg-termine` | Termine, Serien, Räume, Kalender, ICS, Bibeltext zum Gottesdienst |
 | `ekg-churchtools` | Liest Gottesdienste aus ChurchTools |
 | `ekg-anmeldung` | Anmeldungen zu Terminen |
 | `ekg-newsletter` | Listen, Ausgaben, Versand |

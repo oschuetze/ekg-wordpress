@@ -4,7 +4,7 @@
 	const el = wp.element.createElement;
 	const { useState, useEffect, Fragment } = wp.element;
 	const { useSelect, useDispatch } = wp.data;
-	const { TextControl, ToggleControl, SelectControl, CheckboxControl, Button, Notice, Spinner } = wp.components;
+	const { TextControl, TextareaControl, ToggleControl, SelectControl, CheckboxControl, Button, Notice, Spinner } = wp.components;
 	const Panel = wp.editor.PluginDocumentSettingPanel;
 
 	const TAGE = [ [ 'MO', 'Mo' ], [ 'TU', 'Di' ], [ 'WE', 'Mi' ], [ 'TH', 'Do' ], [ 'FR', 'Fr' ], [ 'SA', 'Sa' ], [ 'SU', 'So' ] ];
@@ -73,6 +73,8 @@
 			el( Schalter, { label: 'Mit Musikteam', checked: !! meta.ekg_musikteam, onChange: set( 'ekg_musikteam' ) } ),
 			el( Feld, { label: 'Weitere Musik', value: meta.ekg_musik || '', onChange: set( 'ekg_musik' ), help: 'Mit Komma getrennt, z. B. Kirchenchor, Violine' } ),
 			el( Feld, { label: 'Bibelstelle', value: meta.ekg_bibelstelle || '', onChange: set( 'ekg_bibelstelle' ), help: 'z. B. 1. Könige 8,22-28' } ),
+			el( 'div', { style: { marginBottom: 12 } }, el( TextareaControl, { __nextHasNoMarginBottom: true, label: 'Bibeltext (Lutherbibel 2017)', rows: 5, value: meta.ekg_bibeltext || '', onChange: set( 'ekg_bibeltext' ),
+				help: 'Freiwillig. Leer zeigt die Website den Text der Lutherbibel von 1912. Bitte nur aus der Lutherbibel 2017 einfügen, die Copyright-Angabe setzt die Website. Ändert sich die Bibelstelle, bitte auch diesen Text ändern.' } ) ),
 			el( Schalter, { label: 'Abendmahl', checked: !! meta.ekg_abendmahl, onChange: set( 'ekg_abendmahl' ) } ),
 			el( Schalter, { label: 'Taufe', checked: !! meta.ekg_taufe, onChange: set( 'ekg_taufe' ) } ),
 			el( Schalter, { label: 'Kinderkirche parallel', checked: !! meta.ekg_kinderkirche, onChange: set( 'ekg_kinderkirche' ) } ),
