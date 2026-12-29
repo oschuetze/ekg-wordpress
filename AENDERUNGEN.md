@@ -2,6 +2,9 @@
 
 Neueste Fassung je Paket zuerst. Die Überschrift muss genau „## paket version“ lauten, die Punkte erscheinen in WordPress unter „Details der Version ansehen“ und in der Veröffentlichung auf GitHub.
 
+## ekg-youtube 1.4.1
+- Unter Gemeinde > YouTube steht in der Liste der Videos jetzt bei jedem zugeordneten Gottesdienst der Link „Gottesdienst ansehen“.
+
 ## ekg-termine 0.17.0
 - Beim Gottesdienst steht im Feld „Bibeltext“ jetzt schon der Text der Lutherbibel von 1912. Ein Link öffnet dieselbe Stelle in der Lutherbibel 2017. Wer den Text von dort einfügt, muss nichts ankreuzen: Die Copyright-Angabe wechselt von selbst.
 
