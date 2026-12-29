@@ -2,6 +2,9 @@
 
 Neueste Fassung je Paket zuerst. Die Überschrift muss genau „## paket version“ lauten, die Punkte erscheinen in WordPress unter „Details der Version ansehen“ und in der Veröffentlichung auf GitHub.
 
+## ekg-kern 0.39.0
+- Das Hauptmenü der Kirchengemeinde beginnt jetzt mit „Start“, so wie bei den Kitas. Der Punkt entsteht einmal von selbst, sobald die Administration nach dem Update die Verwaltung öffnet. Unter Design > Menüs lässt er sich umbenennen, verschieben oder entfernen.
+
 ## ekg-social 0.8.0
 - Neu: die Seite „Instagram“. Links in Instagram-Texten sind nicht anklickbar, deshalb zeigt diese Seite, was Sie zuletzt von der Website aus auf Instagram geteilt haben. Ein Tipp aufs Bild öffnet die Nachricht, den Termin oder den Gottesdienst. Sie füllt sich von selbst.
 - Tragen Sie die Adresse der Seite einmal in Ihrem Instagram-Profil als Link ein. Sie steht unter Social Media > Einstellungen beim „Hinweis statt Link“.

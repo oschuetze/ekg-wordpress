@@ -65,7 +65,27 @@ function ekg_baustein_menue( array $m, int $seite ): void {
 	}
 }
 
+/** Setzt „Start“ an den Anfang des Hauptmenüs, genau einmal. Führt schon ein Punkt zur Startseite, bleibt das Menü, wie es ist. */
+function ekg_menue_start_ergaenzen(): void {
+	$menue = (int) ( get_nav_menu_locations()[ EKG_HAUPTBEREICH ] ?? 0 );
+	$seite = (int) get_option( 'page_on_front' );
+	if ( ! $menue || ! $seite || get_option( 'ekg_menue_start' ) ) {
+		return;
+	}
+	update_option( 'ekg_menue_start', 1 );   // zuerst merken: Wer den Punkt löscht, bekommt ihn nicht wieder
+	foreach ( (array) wp_get_nav_menu_items( $menue ) as $p ) {
+		if ( untrailingslashit( $p->url ) === untrailingslashit( home_url() ) || ( 'post_type' === $p->type && (int) $p->object_id === $seite ) ) {
+			return;
+		}
+	}
+	$punkt = wp_update_nav_menu_item( $menue, 0, array( 'menu-item-status' => 'publish', 'menu-item-type' => 'post_type', 'menu-item-object' => 'page', 'menu-item-object-id' => $seite, 'menu-item-title' => 'Start' ) );
+	if ( ! is_wp_error( $punkt ) ) {
+		wp_update_post( array( 'ID' => $punkt, 'menu_order' => -1 ) );   // vor alle anderen, ohne sie zu verändern (WordPress zählt ab 0)
+	}
+}
+
 function ekg_bausteine_einrichten(): void {
+	ekg_menue_start_ergaenzen();
 	$fertig = (array) get_option( 'ekg_bausteine', array() );
 	$offen  = array_diff_key( ekg_bausteine(), $fertig );
 	if ( ! $offen || empty( get_nav_menu_locations()[ EKG_HAUPTBEREICH ] ) ) {
