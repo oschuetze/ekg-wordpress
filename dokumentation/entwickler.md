@@ -8,15 +8,16 @@ Ein Block-Theme und mehrere Plugins, ohne Build-Schritt: PHP, JavaScript und CSS
 
 | Paket | Aufgabe |
 | --- | --- |
-| `ekg-kern` | Grundlage: Bereiche, Rollen, Freigabe, Personen, Öffnungszeiten, Startseiten-Boxen, Formulare, Dashboard, Updates, Blöcke |
+| `ekg-kern` | Grundlage: Bereiche, Rollen, Freigabe, Personen, Öffnungszeiten, Startseiten-Boxen, Formulare, Dashboard, Updates, Blöcke, KI-Zugang |
 | `ekg-termine` | Termine, Serien, Räume, Kalender, ICS, Bibeltext zum Gottesdienst |
 | `ekg-churchtools` | Liest Gottesdienste aus ChurchTools |
 | `ekg-anmeldung` | Anmeldungen zu Terminen |
 | `ekg-newsletter` | Listen, Ausgaben, Versand |
 | `ekg-push` | Web-Push |
-| `ekg-social` | Facebook, Instagram, Google, dazu Canva |
+| `ekg-social` | Facebook, Instagram, Google, Seite für den Link im Instagram-Profil, dazu Canva |
+| `ekg-youtube` | Videos des Kanals, Zuordnung zum Gottesdienst, Predigt-Zusammenfassungen |
 | `ekg-claude` | MCP-Schnittstelle, nur Vorschläge |
-| `ekg-gemeindebrief`, `ekg-losungen`, `ekg-spenden`, `ekg-youtube` | je eine Funktion |
+| `ekg-gemeindebrief`, `ekg-losungen`, `ekg-spenden` | je eine Funktion |
 | `ekg-testinhalte` | Erfundene Beispiele für eine neue Website |
 | `ekg-gemeinde-neuhausen` | Alles, was nur zu dieser Gemeinde gehört |
 | `ekg-kirchenfenster` (Theme) | Gestaltung, Templates, Suche |
@@ -46,6 +47,20 @@ Abschnitte der Verwaltung meldet ein Plugin über `ekg_abschnitte` an und prüft
 ### Zugangsdaten und Personendaten
 
 `EKG_Krypt` im Kern verschlüsselt mit einem Schlüssel aus den Salts der `wp-config.php`. Zugangsdaten und Personendaten nie im Klartext speichern, protokollieren oder in Fehlermeldungen ausgeben. Wer personenbezogene Daten speichert, braucht eine Löschfrist und eine `uninstall.php`.
+
+### KI
+
+Aufrufe gehen nur über `ekg-kern/includes/ki.php`, zurzeit an Cloudflare Workers AI. Ein anderer Anbieter wird nur dort ausgetauscht.
+
+| Funktion | Zweck |
+| --- | --- |
+| `ekg_ki_bereit()` | Ist ein Zugang eingetragen? |
+| `ekg_ki_text()`, `ekg_ki_json()` | Text oder strukturierte Antwort |
+| `ekg_ki_bild()` | Bild zu einer Beschreibung |
+
+Ein Aufruf kann bis zu einer Minute dauern, deshalb nur im Hintergrund über WP-Cron. Bei Fehlern kommt ein `WP_Error` zurück, dessen Code die Art nennt, zum Beispiel `ekg_ki_kontingent`. Was KI schreibt, erscheint erst nach der Freigabe durch einen Menschen.
+
+Als Beispiel dient `ekg-youtube/includes/predigt.php`: Die Arbeit läuft in kleinen Schritten (`EKG_PREDIGT_SCHRITTE`), der Stand steht als Post-Meta `ekg_predigt` am Video. Das Transkript liegt in `ekg_transkript` und darf nie öffentlich ausgegeben werden.
 
 ## Schnittstellen
 
@@ -92,8 +107,9 @@ Die Funktion steht in `ekg-kern/includes/hilfen.php`. Blöcke werden auf dem Ser
 | --- | --- |
 | `ekg/v1/vorschau/{id}` | Vorschau-Links |
 | `ekg/v1/raumpruefung` | Belegung eines Raums |
+| `ekg/v1/bibeltext` | Text der Lutherbibel 1912 zu einer Bibelstelle |
 | `ekg-push/v1/*` | Geräte an- und abmelden |
-| `ekg-social/v1/*` | Teilen und Planen |
+| `ekg-social/v1/*` | Teilen und Planen, Canva |
 | `ekg-claude/v1/*` | MCP und Anmeldung |
 
 ### WP-CLI
@@ -160,6 +176,9 @@ Die Browsertests lesen `EKG_URL`, `EKG_PASS` und `WP` aus der Umgebung, wo sie g
 - `freigabe.php` vor `freigabe.js` ausführen.
 - `social.js` allein laufen lassen, unter Last gibt es Zeitfehler.
 - `anzahl.js` braucht viele erzeugte Nachrichten.
+- `canva.js` nicht gleichzeitig mit `social.js` ausführen, beide ändern die Einstellungen von Social Media.
+- `linkseite.js` leert die Liste der Sendungen.
+- Canva, YouTube, Google und Cloudflare sind in den Tests nachgestellt, Zugänge brauchen Sie dafür nicht.
 - `push.php` löscht alle Geräte und Push-Nachrichten im Test-WordPress. Was `push.js` braucht, steht am Anfang der Datei.
 
 ## Eine Änderung machen

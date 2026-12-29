@@ -30,6 +30,7 @@ Schritt für Schritt, für Redaktion und Freigabe:
 | Push-Nachricht senden | nein | ja | ja |
 | Newsletter schreiben und senden | nur Zuständige der Liste | nur Zuständige der Liste | nur Zuständige der Liste |
 | Öffnungszeiten & Kontakt | nein | im eigenen Bereich | überall |
+| Predigt-Zusammenfassung prüfen und freigeben | über den Link in der Mail | über den Link in der Mail | ja |
 | Einstellungen, Konten, Updates | nein | nein | ja |
 
 Einzelne Abschnitte der Verwaltung kann die Administration unter **Gemeinde > Rollen & Rechte** anderen Rollen geben. Die Tabelle zeigt die Voreinstellung.
@@ -59,6 +60,8 @@ Einzelne Abschnitte der Verwaltung kann die Administration unter **Gemeinde > Ro
 | Social Media > Einstellungen | [Administration](administration.md#social-media) |
 | Gemeinde > Öffnungszeiten & Kontakt | [Freigabe](freigabe.md#öffnungszeiten--kontakt) |
 | Gemeinde > Claude | [Freigabe](freigabe.md#mit-claude-schreiben) |
+| Gemeinde > YouTube | [Administration](administration.md#youtube), [Zusammenfassungen zu Predigten](predigt-zusammenfassungen.md) |
+| Gemeinde > KI-Zugang | [Zusammenfassungen zu Predigten](predigt-zusammenfassungen.md#einmalig-einrichten) |
 | Gemeinde, alle übrigen Punkte | [Administration](administration.md#einstellungen-im-überblick) |
 | Bereiche | [Administration](administration.md#bereiche) |
 | Design, Plugins, Werkzeuge, Einstellungen | [Administration](administration.md#menüpunkte-von-wordpress) |
