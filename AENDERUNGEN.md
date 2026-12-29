@@ -2,6 +2,9 @@
 
 Neueste Fassung je Paket zuerst. Die Überschrift muss genau „## paket version“ lauten, die Punkte erscheinen in WordPress unter „Details der Version ansehen“ und in der Veröffentlichung auf GitHub.
 
+## ekg-kern 0.37.0
+- Im Kasten „Für Mitarbeitende“ öffnen „Nachrichten“, „Termine“, „Besondere Veranstaltungen“, „Seiten“ und „Ansprechpartner“ jetzt gleich die Liste des Bereichs, auf dessen Seite Sie gerade sind, zum Beispiel einer Kita. Über der Liste zeigt „Alle“ wieder alles.
+
 ## ekg-youtube 1.4.2
 - In der Liste der Videos öffnet jetzt ein Knopf mit Linksymbol rechts neben „Speichern“ den zugeordneten Gottesdienst. Er ersetzt den Textlink darunter.
 
