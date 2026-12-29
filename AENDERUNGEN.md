@@ -8,6 +8,7 @@ Neueste Fassung je Paket zuerst. Die Überschrift muss genau „## paket version
 ## ekg-youtube 1.4.0
 - Beim Prüfen einer Predigt ist der Bibeltext mit der Lutherbibel von 1912 vorausgefüllt. Ein Link führt zur Stelle in der Lutherbibel 2017, und unter dem Feld steht, welche Copyright-Angabe erscheint. Dafür bitte auch EKG Termine aktualisieren.
 - Der Text für Social Media steht dort jetzt immer offen und ist nicht mehr eingeklappt.
+- Transkript und Hinweis darüber nutzen jetzt die ganze Breite des Kastens.
 
 ## ekg-youtube 1.3.2
 - Die Google-Verbindung für Untertitel nutzt jetzt Client-ID und Clientschlüssel mit, die unter Einstellungen > Social Media beim Google-Unternehmensprofil stehen. Sie müssen nichts doppelt eintragen. In der Google Cloud Console fehlt dann nur noch eine zweite Weiterleitungs-URI, die Adresse steht unter Gemeinde > YouTube.
