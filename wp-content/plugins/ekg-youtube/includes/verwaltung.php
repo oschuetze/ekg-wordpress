@@ -43,6 +43,16 @@ function ekg_youtube_auswahl( WP_Post $v ): array {
 	return array( $wahl, $jetzt );
 }
 
+/** Link zum zugeordneten Gottesdienst. Leer, solange die Zuordnung nur ein Vorschlag oder der Gottesdienst nicht online ist. */
+function ekg_youtube_termin_link( int $video, string $art ): string {
+	$termin = in_array( $art, array( 'auto', 'hand' ), true ) ? (int) get_post_meta( $video, 'ekg_termin', true ) : 0;
+	if ( ! $termin || 'publish' !== get_post_status( $termin ) ) {
+		return '';
+	}
+	$url = ekg_termin_url( array( 'id' => $termin, 'beginn' => (string) get_post_meta( $video, 'ekg_termin_datum', true ) ) );
+	return '<p style="margin:6px 0 0"><a href="' . esc_url( $url ) . '" target="_blank" rel="noopener">Gottesdienst ansehen<span class="screen-reader-text">: ' . esc_html( get_the_title( $termin ) ) . '</span></a></p>';
+}
+
 function ekg_youtube_tabelle( array $videos ): void {
 	$arten = array( 'auto' => 'automatisch', 'hand' => 'von Hand', 'vorschlag' => 'bitte bestätigen' );
 	$mit   = function_exists( 'ekg_predigt_stand_text' );
@@ -56,7 +66,7 @@ function ekg_youtube_tabelle( array $videos ): void {
 		foreach ( $wahl as $wert => $name ) {
 			printf( '<option value="%s" %s>%s</option>', esc_attr( $wert ), selected( $jetzt, $wert, false ), esc_html( $name ) );
 		}
-		echo '</select><button class="button' . ( 'vorschlag' === $art ? ' button-primary' : '' ) . '">' . ( 'vorschlag' === $art ? 'Bestätigen' : 'Speichern' ) . '</button></form></td><td>' . esc_html( $arten[ $art ] ?? 'keine' ) . '</td>' . ( $mit ? '<td>' . ekg_predigt_tabelle_zelle( $v->ID ) . '</td>' : '' ) . '</tr>';
+		echo '</select><button class="button' . ( 'vorschlag' === $art ? ' button-primary' : '' ) . '">' . ( 'vorschlag' === $art ? 'Bestätigen' : 'Speichern' ) . '</button></form>' . ekg_youtube_termin_link( $v->ID, $art ) . '</td><td>' . esc_html( $arten[ $art ] ?? 'keine' ) . '</td>' . ( $mit ? '<td>' . ekg_predigt_tabelle_zelle( $v->ID ) . '</td>' : '' ) . '</tr>';
 	}
 	echo '</tbody></table>';
 }

@@ -25,8 +25,11 @@ $ok( array( (string) $a, '2026-11-08', 'auto' ) === $v( 'aaaaaaaaaa1' ), 'ein Go
 $ok( array( (string) $c, '2026-04-05', 'vorschlag' ) === $v( 'aaaaaaaaaa2' ), 'mehrere: Vorschlag nach Uhrzeit', $v( 'aaaaaaaaaa2' ) );
 $ok( '' === $v( 'aaaaaaaaaa3' )[2] && 'Jugend &amp; Musik' === get_the_title( ekg_video_finden( 'aaaaaaaaaa3' ) ) || 'Jugend &#038; Musik' === get_the_title( ekg_video_finden( 'aaaaaaaaaa3' ) ), 'ohne Datum nur in der Liste', get_the_title( ekg_video_finden( 'aaaaaaaaaa3' ) ) );
 $ok( 1 === count( ekg_videos_offen() ) && ! ekg_videos_zum_termin( $c, '2026-04-05' ), 'Vorschlag ist noch nicht öffentlich' );
+$link = static function (): string { ob_start(); ekg_youtube_tabelle( array( get_post( ekg_video_finden( 'aaaaaaaaaa2' ) ) ) ); return (string) ob_get_clean(); };
+$ok( ! str_contains( $link(), 'Gottesdienst ansehen' ), 'Verwaltung: Vorschlag ohne Link zum Gottesdienst' );
 ekg_video_verknuepfen( ekg_video_finden( 'aaaaaaaaaa2' ), $b, '2026-04-05', 'hand' ); $videos['aaaaaaaaaa2'] = 'Osterpredigt 05.04.2026, 10 Uhr neu'; ekg_youtube_abrufen();
 $ok( array( (string) $b, '2026-04-05', 'hand' ) === $v( 'aaaaaaaaaa2' ) && 1 === count( ekg_videos_zum_termin( $b, '2026-04-05' ) ), 'Handarbeit bleibt nach neuem Titel', $v( 'aaaaaaaaaa2' ) );
+$ok( str_contains( $link(), 'href="' . esc_url( get_permalink( $b ) ) . '"' ) && str_contains( $link(), 'Gottesdienst ansehen' ), 'Verwaltung: Link zum zugeordneten Gottesdienst' );
 $ok( 0 === ekg_youtube_abrufen(), 'zweiter Abruf legt nichts doppelt an' ); $ok( is_file( ekg_video_bildpfad( 'aaaaaaaaaa1' ) ), 'Vorschaubild liegt auf dem eigenen Server' );
 unset( $videos['aaaaaaaaaa3'], $videos['aaaaaaaaaa1'] ); $weg = array( 'aaaaaaaaaa3' ); foreach ( array( 'aaaaaaaaaa1', 'aaaaaaaaaa3' ) as $i ) { update_post_meta( ekg_video_finden( $i ), 'ekg_yt_stand', time() - 21 * DAY_IN_SECONDS ); }
 ekg_youtube_abrufen(); $ok( ! ekg_video_finden( 'aaaaaaaaaa3' ) && ! is_file( ekg_video_bildpfad( 'aaaaaaaaaa3' ) ) && 'Neuer Titel' === get_the_title( ekg_video_finden( 'aaaaaaaaaa1' ) ), 'ohne Schlüssel: Gelöschtes verschwindet, Altes wird aufgefrischt' );
