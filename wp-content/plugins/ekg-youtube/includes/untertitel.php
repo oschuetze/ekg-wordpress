@@ -50,6 +50,21 @@ function ekg_google_optionen(): array {
 	return (array) get_option( 'ekg_youtube_google', array() ) + array( 'id' => '', 'geheim' => '', 'token' => '', 'seit' => 0, 'fehler' => '' );
 }
 
+/**
+ * Client-ID und Clientschlüssel im Klartext. Eigene Angaben gehen vor, sonst gelten die von EKG Social Media (Google-Unternehmensprofil).
+ *
+ * @return array{id:string,geheim:string,geteilt:bool}
+ */
+function ekg_google_client(): array {
+	$o     = ekg_google_optionen();
+	$eigen = array( 'id' => $o['id'], 'geheim' => EKG_Krypt::entschluesseln( $o['geheim'] ), 'geteilt' => false );
+	if ( ( $eigen['id'] && $eigen['geheim'] ) || ! class_exists( 'EKG_Social_Settings' ) ) {
+		return $eigen;
+	}
+	$social = array( 'id' => trim( (string) EKG_Social_Settings::get( 'google_client_id' ) ), 'geheim' => (string) EKG_Social_Settings::get( 'google_client_secret' ), 'geteilt' => true );
+	return $social['id'] && $social['geheim'] ? $social : $eigen;
+}
+
 function ekg_google_verbunden(): bool {
 	return '' !== ekg_google_optionen()['token'];
 }
@@ -60,10 +75,10 @@ function ekg_google_rueckadresse(): string {
 
 /** @return array|WP_Error */
 function ekg_google_token_anfrage( array $felder ) {
-	$o = ekg_google_optionen();
+	$c = ekg_google_client();
 	$a = wp_safe_remote_post( 'https://oauth2.googleapis.com/token', array(
 		'timeout' => 15,
-		'body'    => $felder + array( 'client_id' => $o['id'], 'client_secret' => EKG_Krypt::entschluesseln( $o['geheim'] ) ),
+		'body'    => $felder + array( 'client_id' => $c['id'], 'client_secret' => $c['geheim'] ),
 	) );
 	if ( is_wp_error( $a ) ) {
 		return new WP_Error( 'ekg_google_netz', 'Google ist nicht erreichbar.' );
@@ -111,17 +126,20 @@ add_action( 'admin_post_ekg_youtube_google', static function (): void {
 	}
 	$o['id'] = trim( sanitize_text_field( $p['id'] ?? '' ) );
 	$geheim  = trim( sanitize_text_field( $p['geheim'] ?? '' ) );
-	if ( $geheim ) {
+	if ( ! $o['id'] ) {
+		$o['geheim'] = '';   // leeres Feld: wieder die Angaben von Social Media
+	} elseif ( $geheim ) {
 		$o['geheim'] = EKG_Krypt::verschluesseln( $geheim );
 	}
 	update_option( 'ekg_youtube_google', $o, false );
-	if ( ! $o['id'] || ! $o['geheim'] ) {
+	$c = ekg_google_client();
+	if ( ! $c['id'] || ! $c['geheim'] ) {
 		ekg_zurueck( 'ekg-youtube', 'gespeichert', '#predigt' );
 	}
 	$state = bin2hex( random_bytes( 16 ) );
 	set_transient( 'ekg_youtube_google_' . get_current_user_id(), $state, 15 * MINUTE_IN_SECONDS );
 	wp_redirect( 'https://accounts.google.com/o/oauth2/v2/auth?' . http_build_query( array(   // phpcs:ignore WordPress.Security.SafeRedirect -- feste Adresse
-		'client_id'     => $o['id'],
+		'client_id'     => $c['id'],
 		'redirect_uri'  => ekg_google_rueckadresse(),
 		'response_type' => 'code',
 		'scope'         => EKG_GOOGLE_SCOPE,

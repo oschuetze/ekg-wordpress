@@ -7,7 +7,7 @@ foreach ( array( 'ekg_predigt', 'ekg_predigt_sperre', 'ekg_youtube_google', 'ekg
 wp_clear_scheduled_hook( 'ekg_predigt_weiter' );
 $vorher = get_option( 'ekg_youtube' );
 $gd     = static function ( string $titel, string $beginn, string $wer ): int { $id = wp_insert_post( array( 'post_type' => 'veranstaltung', 'post_status' => 'publish', 'post_title' => $titel ) ); update_post_meta( $id, 'ekg_beginn', $beginn ); update_post_meta( $id, 'ekg_prediger', $wer ); update_post_meta( $id, 'ekg_prediger_zeigen', '' ); wp_set_object_terms( $id, 'gottesdienst', 'terminart' ); return $id; };
-$tag    = wp_date( 'Y-m-d', time() - 2 * DAY_IN_SECONDS );
+$zurueck = 2; do { $tag = wp_date( 'Y-m-d', time() - $zurueck++ * DAY_IN_SECONDS ); } while ( ekg_gottesdienste_am( $tag ) );   // ein Tag ohne Beispiel-Gottesdienst
 $t1     = $gd( 'PR-Test Gottesdienst', $tag . 'T10:00', 'Kim Beispiel' );
 $person = wp_insert_post( array( 'post_type' => 'person', 'post_status' => 'publish', 'post_title' => 'Pfarrerin Dr. Kim  Beispiel', 'post_content' => 'PR-Test', 'meta_input' => array( 'ekg_mail' => 'kim@example.org' ) ) );
 
@@ -131,6 +131,18 @@ preg_match( '~predigt-pruefen=(\d+-[a-f0-9]{40})~', $m['message'], $t ); $_POST 
 ekg_predigt_setzen( $b, array( 'bis' => time() - 1 ) ); $ok( ! ekg_predigt_video_zum_link( $t[1] ), 'abgelaufener Link' );
 update_option( 'ekg_predigt', array( 'ersatz' => '' ) + get_option( 'ekg_predigt' ) ); update_post_meta( $t1, 'ekg_prediger', '' ); $ok( is_wp_error( ekg_predigt_mail( $b ) ), 'ohne Ersatzkontakt keine Mail ins Leere' );
 delete_transient( 'ekg_youtube_google' ); $z['abgelaufen'] = true; $e = ekg_untertitel_holen( 'pppppppppp1' ); $ok( is_wp_error( $e ) && str_contains( ekg_google_optionen()['fehler'], 'Testing' ), 'abgelaufene Google-Anmeldung wird erklärt', $e );
+/* Zugangsdaten vom Google-Unternehmensprofil mitbenutzen */
+$social = get_option( 'ekg_social_settings', array() ); delete_option( 'ekg_youtube_google' );
+update_option( 'ekg_social_settings', array( 'google_client_id' => '', 'google_client_secret' => '' ) + (array) $social );
+$ok( ! ekg_google_client()['geteilt'] && ! ekg_google_client()['id'], 'ohne Angaben bei Social Media bleibt der Zugang leer' );
+update_option( 'ekg_social_settings', array( 'google_client_id' => 'social-id', 'google_client_secret' => EKG_Social_Crypt::encrypt( 'social-geheim' ) ) + (array) $social );
+$ok( array( 'id' => 'social-id', 'geheim' => 'social-geheim', 'geteilt' => true ) === ekg_google_client(), 'Zugangsdaten von Social Media gelten mit', ekg_google_client() );
+$anfrage = array(); $merken = static function ( $v, $a, $url ) use ( &$anfrage ) { if ( str_contains( $url, 'oauth2.googleapis.com' ) ) { $anfrage = $a['body']; } return $v; }; add_filter( 'pre_http_request', $merken, 99, 3 );
+ekg_google_token_anfrage( array( 'grant_type' => 'refresh_token' ) ); remove_filter( 'pre_http_request', $merken, 99 );
+$ok( 'social-id' === ( $anfrage['client_id'] ?? '' ) && 'social-geheim' === ( $anfrage['client_secret'] ?? '' ) && ! get_option( 'ekg_youtube_google' ), 'sie gehen an Google, ohne kopiert zu werden', $anfrage );
+ob_start(); ekg_predigt_einstellungen(); $h = ob_get_clean(); $ok( str_contains( $h, 'schon da' ) && ! str_contains( $h, 'social-geheim' ), 'die Seite sagt es und zeigt den Schlüssel nicht' );
+update_option( 'ekg_youtube_google', array( 'id' => 'eigen', 'geheim' => EKG_Krypt::verschluesseln( 'y' ) ) ); $ok( 'eigen' === ekg_google_client()['id'], 'eigene Angaben gehen vor' );
+$social ? update_option( 'ekg_social_settings', $social ) : delete_option( 'ekg_social_settings' );
 ekg_video_loeschen( $b ); $ok( ! glob( wp_upload_dir()['basedir'] . "/ekg-predigt/$b-*.jpg" ), 'mit dem Video verschwinden seine Bilder' );
 $_POST = array(); wp_delete_post( $person, true ); foreach ( array( 'ekg_predigt', 'ekg_youtube_google', 'ekg_ki' ) as $o ) { delete_option( $o ); } delete_transient( 'ekg_youtube_google' ); update_option( 'ekg_youtube', $vorher );
 echo $f ? "$f FEHLER\n" : "alles in Ordnung\n"; exit( $f ? 1 : 0 );
