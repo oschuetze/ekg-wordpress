@@ -190,6 +190,54 @@ $ok( '0.2|0.75' === $fokus( array( 'ekg_fokus_x' => '20', 'ekg_fokus_y' => '75',
 $ok( '0.2|0.75' === $fokus( array( 'ekg_fokus_x' => 'abc', 'ekg_fokus_y' => '', 'ekg_fokus_alt' => '' ) ) && '1|0' === $fokus( array( 'ekg_fokus_x' => '140', 'ekg_fokus_y' => '-3', 'ekg_fokus_alt' => '' ) ), 'Ungültiges verworfen, Werte begrenzt' );
 null === $fokus_vorher ? delete_post_meta( $foto, 'ekg_fokus' ) : update_post_meta( $foto, 'ekg_fokus', $fokus_vorher );
 
+// Seite für den Link im Instagram-Profil
+$dateien  = static fn( int $id ): array => glob( wp_upload_dir()['basedir'] . "/ekg-social/insta-$id-*.jpg" ) ?: array();
+$ids      = static fn(): array => wp_list_pluck( EKG_Social_Linkseite::beitraege( 24 ), 'ID' );
+$teilen   = static fn( int $id, array $kanaele = array( 'instagram' ) ) => $rest( 'POST', '/ekg-social/v1/teilen/' . $id, array( 'kanaele' => $kanaele, 'daten' => EKG_Social_Vorschlag::effektiv( get_post( $id ) ) ) );
+$testmodus = static fn( bool $an ) => update_option( 'ekg_social_settings', array( 'testmodus' => $an, 'hashtags' => '#test', 'absender' => 'Test' ) );
+$wpdb->query( "DELETE FROM $t" );
+$ok( 'publish' === get_post_status( get_page_by_path( 'instagram' ) ) && str_ends_with( untrailingslashit( EKG_Social_Linkseite::adresse() ), '/instagram' ), 'Seite „Instagram“ ist angelegt' );
+$ok( ! $ids() && str_contains( do_blocks( '<!-- wp:ekg/instagram-links /-->' ), 'Alle Termine' ), 'noch nichts geteilt: Hinweis und Links' );
+$probe = array(
+	'nachricht' => $neu( array( 'post_type' => 'post', 'post_title' => 'Neue & alte Lieder' ) ),
+	'termin'    => $termin( '+5 days' ),
+	'mit'       => $neu( array( 'post_title' => 'Aus der Predigt' ), array( 'ekg_social_link' => 'https://example.org/predigt' ) ),
+	'ohne'      => $neu( array( 'post_title' => 'Ohne Link' ) ),
+	'passwort'  => $neu( array( 'post_type' => 'post', 'post_password' => 'geheim' ) ),
+	'facebook'  => $neu( array( 'post_type' => 'post' ) ),
+	'test'      => $neu( array( 'post_type' => 'post' ) ),
+);
+set_post_thumbnail( $probe['nachricht'], $foto );
+$testmodus( true ); $teilen( $probe['test'] ); $testmodus( false );
+$teilen( $probe['facebook'], array( 'facebook' ) );
+foreach ( array( 'nachricht', 'termin', 'mit', 'ohne', 'passwort' ) as $k ) { $teilen( $probe[ $k ] ); }
+$ok( array( $probe['mit'], $probe['termin'], $probe['nachricht'] ) === $ids(), 'nur wirklich auf Instagram Geteiltes mit öffentlichem Ziel, Neuestes zuerst', array( $probe, $ids() ) );
+$html = do_blocks( '<!-- wp:ekg/instagram-links /-->' );
+$ok( str_contains( $html, 'href="' . get_permalink( $probe['nachricht'] ) . '">Neue &amp; alte Lieder<' ) && str_contains( $html, 'href="https://example.org/predigt"' ) && 3 === substr_count( $html, '<img ' ), 'Links und Bilder', $html );
+$ok( str_contains( $html, 'bildnachweis' ) && 540 === ( getimagesize( $dateien( $probe['nachricht'] )[0] )[0] ?? 0 ), 'Bildnachweis, kleine Kopie des gesendeten Bildes' );
+$alt = $dateien( $probe['nachricht'] );
+wp_update_post( array( 'ID' => $probe['nachricht'], 'post_title' => 'Anderer Titel' ) ); do_blocks( '<!-- wp:ekg/instagram-links /-->' );
+$ok( $alt === $dateien( $probe['nachricht'] ), 'Bild bleibt das von Instagram' );
+$teilen( $probe['nachricht'] );
+$ok( 1 === count( $dateien( $probe['nachricht'] ) ) && $alt !== $dateien( $probe['nachricht'] ) && $probe['nachricht'] === $ids()[0] && 3 === count( $ids() ), 'noch einmal geteilt: steht oben, nur einmal, mit neuem Bild' );
+$kaputt = true; $teilen( $probe['facebook'], array( 'facebook', 'instagram' ) ); $kaputt = false;
+$ok( ! in_array( $probe['facebook'], $ids(), true ), 'auf Instagram gescheitert: nicht auf der Seite' );
+EKG_Social_Linkseite::ausblenden( $probe['nachricht'], true );
+$ok( ! in_array( $probe['nachricht'], $ids(), true ) && ! $dateien( $probe['nachricht'] ), 'ausgeblendet, Kopie gelöscht' );
+$testmodus( true ); $teilen( $probe['nachricht'] ); $testmodus( false );
+$ok( ! in_array( $probe['nachricht'], $ids(), true ), 'der Testmodus blendet nichts wieder ein' );
+EKG_Social_Linkseite::ausblenden( $probe['nachricht'], false ); do_blocks( '<!-- wp:ekg/instagram-links /-->' );
+$ok( in_array( $probe['nachricht'], $ids(), true ) && 1 === count( $dateien( $probe['nachricht'] ) ), 'wieder eingeblendet, fehlendes Bild neu erzeugt' );
+$kopie = wp_insert_attachment( array( 'post_title' => 'Foto', 'post_mime_type' => 'image/jpeg' ), get_attached_file( $foto ) );
+rename( $dateien( $probe['nachricht'] )[0], wp_upload_dir()['basedir'] . "/ekg-social/insta-{$probe['nachricht']}-$kopie-x.jpg" );
+do_action( 'delete_attachment', $kopie, get_post( $kopie ) );
+$ok( ! $dateien( $probe['nachricht'] ) && $dateien( $probe['termin'] ), 'gelöschtes Foto verschwindet, andere Bilder bleiben' );
+$wpdb->delete( $wpdb->posts, array( 'ID' => $kopie ) ); clean_post_cache( $kopie );
+wp_update_post( array( 'ID' => $probe['termin'], 'post_status' => 'draft' ) );
+$ok( ! in_array( $probe['termin'], $ids(), true ), 'zurückgezogene Inhalte verschwinden' );
+wp_delete_post( $probe['termin'], true );
+$ok( ! $dateien( $probe['termin'] ), 'mit dem Beitrag verschwindet das Bild' );
+
 // Endgültig gelöscht
 $nr = EKG_Social_Planung::planen( get_post( $b ), array( 'facebook' ), $in( '+1 day' ) );
 wp_delete_post( $b, true );

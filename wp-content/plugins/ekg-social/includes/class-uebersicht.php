@@ -100,6 +100,7 @@ final class EKG_Social_Uebersicht {
 			'zeit'     => array( EKG_Social_Planung::verschieben( $nr, $zeit ), 'Die Zeit ist geändert.' ),
 			'loeschen' => array( EKG_Social_Planung::loeschen( $nr ), 'Die Planung ist gelöscht. Der Beitrag selbst bleibt erhalten.' ),
 			'nochmal'  => array( EKG_Social_Planung::planen( get_post( $p->post_id ), array_map( 'sanitize_key', (array) ( $_POST['kanaele'] ?? array() ) ), $zeit ), 'Der Beitrag ist noch einmal eingeplant.' ),
+			'aus', 'ein' => array( EKG_Social_Linkseite::ausblenden( $p->post_id, 'aus' === $was ), 'aus' === $was ? 'Der Beitrag steht nicht mehr auf der Instagram-Seite der Website. Auf Instagram selbst bleibt er.' : 'Der Beitrag steht wieder auf der Instagram-Seite der Website.' ),
 			default    => array( new WP_Error( 'was', 'Unbekannte Aktion.' ), '' ),
 		};
 		$fehler = is_wp_error( $ok );
@@ -141,7 +142,16 @@ final class EKG_Social_Uebersicht {
 		return '<details><summary>Nochmal planen</summary>'
 			. ( $alt ? '<p><strong>Dieser Termin ist vorbei.</strong> Bitte vorher den Text anpassen.</p>' : '' )
 			. '<p>Es gelten Text und Bild, die jetzt am Beitrag stehen. <a href="' . esc_url( EKG_Social_Beitrag::bearbeiten( $p->post_id ) ) . '">Vorher bearbeiten</a></p>'
-			. self::formular( $p, $reiter, 'nochmal', '<fieldset><legend class="screen-reader-text">Kanäle</legend>' . $wahl . '</fieldset>' . self::zeitfeld( $p, 'Zeitpunkt', $morgen ) . '<button class="button">Einplanen</button>' ) . '</details>';
+			. self::formular( $p, $reiter, 'nochmal', '<fieldset><legend class="screen-reader-text">Kanäle</legend>' . $wahl . '</fieldset>' . self::zeitfeld( $p, 'Zeitpunkt', $morgen ) . '<button class="button">Einplanen</button>' ) . '</details>' . self::linkseite( $p, $reiter );
+	}
+
+	/** Was auf Instagram steht, lässt sich auf der Seite zum Instagram-Profil aus- und einblenden. */
+	private static function linkseite( object $p, string $reiter ): string {
+		if ( ! EKG_Social_Linkseite::erschienen( $p ) || ! EKG_Social_Linkseite::geeignet( get_post( $p->post_id ) ) || ! EKG_Social_Linkseite::adresse() ) {
+			return '';
+		}
+		$aus = (bool) get_post_meta( $p->post_id, EKG_Social_Linkseite::AUS, true );
+		return self::formular( $p, $reiter, $aus ? 'ein' : 'aus', '<button class="button-link">' . ( $aus ? 'Auf der Instagram-Seite wieder zeigen' : 'Auf der Instagram-Seite ausblenden' ) . '<span class="screen-reader-text">: ' . esc_html( get_the_title( $p->post_id ) ) . '</span></button>' );
 	}
 
 	private static function freigabe( array $liste ): void {

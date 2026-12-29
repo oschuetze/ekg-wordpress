@@ -275,6 +275,9 @@ final class EKG_Social_Share {
 		if ( is_wp_error( $res ) ) {
 			return array( 'ok' => false, 'test' => false, 'fehler' => $res->get_error_message() );
 		}
+		if ( 'instagram' === $kanal ) {
+			EKG_Social_Linkseite::gesendet( $post->ID, $bild['path'], $bild_id );
+		}
 		return array( 'ok' => true, 'test' => false, 'url' => $res['url'], 'id' => $res['id'] );
 	}
 }

@@ -2,6 +2,11 @@
 
 Neueste Fassung je Paket zuerst. Die Überschrift muss genau „## paket version“ lauten, die Punkte erscheinen in WordPress unter „Details der Version ansehen“ und in der Veröffentlichung auf GitHub.
 
+## ekg-social 0.8.0
+- Neu: die Seite „Instagram“. Links in Instagram-Texten sind nicht anklickbar, deshalb zeigt diese Seite, was Sie zuletzt von der Website aus auf Instagram geteilt haben. Ein Tipp aufs Bild öffnet die Nachricht, den Termin oder den Gottesdienst. Sie füllt sich von selbst.
+- Tragen Sie die Adresse der Seite einmal in Ihrem Instagram-Profil als Link ein. Sie steht unter Social Media > Einstellungen beim „Hinweis statt Link“.
+- Unter Social Media > Geplant & gesendet lässt sich ein Beitrag auf dieser Seite ausblenden, zum Beispiel wenn Sie ihn auf Instagram gelöscht haben.
+
 ## ekg-kern 0.37.0
 - Im Kasten „Für Mitarbeitende“ öffnen „Nachrichten“, „Termine“, „Besondere Veranstaltungen“, „Seiten“ und „Ansprechpartner“ jetzt gleich die Liste des Bereichs, auf dessen Seite Sie gerade sind, zum Beispiel einer Kita. Über der Liste zeigt „Alle“ wieder alles.
 
