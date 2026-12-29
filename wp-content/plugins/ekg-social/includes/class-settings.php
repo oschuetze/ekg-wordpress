@@ -290,7 +290,11 @@ final class EKG_Social_Settings {
 					<tr>
 						<th scope="row"><label for="ekg-ighinweis">Hinweis statt Link (Instagram)</label></th>
 						<td><input type="text" id="ekg-ighinweis" class="large-text" name="ekg[ig_linkhinweis]" value="<?php echo esc_attr( $s['ig_linkhinweis'] ); ?>">
-							<p class="description">Links in Instagram-Texten sind nicht anklickbar.</p></td>
+							<p class="description">Links in Instagram-Texten sind nicht anklickbar.</p>
+							<?php $linkseite = EKG_Social_Linkseite::adresse(); ?>
+							<?php if ( $linkseite ) : ?>
+								<p class="description">Tragen Sie diese Adresse einmal in Ihrem Instagram-Profil als Link ein: <a href="<?php echo esc_url( $linkseite ); ?>"><?php echo esc_html( $linkseite ); ?></a>. Die Seite zeigt von selbst, was zuletzt auf Instagram geteilt wurde.</p>
+							<?php endif; ?></td>
 					</tr>
 					<tr>
 						<th scope="row">Testmodus</th>

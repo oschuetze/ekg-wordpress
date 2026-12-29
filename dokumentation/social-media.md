@@ -146,6 +146,15 @@ Die Website schlägt für jeden Kanal einen Text aus Titel, Auszug und bei Termi
 
 Unter dem Textfeld steht, wie viele Zeichen Sie schon haben.
 
+### Nur bei Instagram: die Seite für den Link im Profil
+
+Anklickbar ist auf Instagram nur der Link im Profil („Link in der Bio“). Er führt zur Seite **Instagram** auf der Website. Dort steht, was Sie zuletzt von der Website aus auf Instagram geteilt haben, das Neueste zuerst. Ein Tipp aufs Bild öffnet die Nachricht, den Termin oder den Gottesdienst.
+
+- **Einmalig:** Die Adresse der Seite in der Instagram-App unter **Profil bearbeiten > Links** eintragen. Sie steht unter **Social Media > Einstellungen** beim „Hinweis statt Link“. Ändert sich die Adresse der Website, muss sie dort neu eingetragen werden.
+- **Von selbst:** Die Seite füllt sich beim Teilen. Was im Testmodus geteilt oder direkt in der Instagram-App gepostet wurde, erscheint nicht.
+- **Beiträge nur für Social Media** erscheinen dort nur, wenn bei ihnen ein Link eingetragen ist.
+- **Ausblenden:** Haben Sie einen Beitrag auf Instagram gelöscht, blenden Sie ihn auch hier aus: **Social Media > Geplant & gesendet > Gesendet > Auf der Instagram-Seite ausblenden**. Teilen Sie ihn neu, erscheint er wieder.
+
 ### Nur bei Instagram: Text im Bild
 
 **Titel, Datum und Ort ins Bild setzen** ist eingeschaltet. Die Website legt eine farbige Fläche mit diesen Angaben über das Bild. Sie können ändern:
@@ -218,7 +227,7 @@ So lässt sich in ruhigen Zeiten ein Vorrat anlegen.
 | --- | --- |
 | **Geplant** | Zeit ändern, Planung löschen. Der Beitrag selbst bleibt erhalten. |
 | **Freigabe fehlt** | Alles, was ohne Freigabe nicht hinausgeht, mit dem geplanten Zeitpunkt |
-| **Gesendet** | Links zu den Beiträgen, **Nochmal planen** |
+| **Gesendet** | Links zu den Beiträgen, **Nochmal planen**, auf der [Instagram-Seite](#nur-bei-instagram-die-seite-für-den-link-im-profil) aus- oder einblenden |
 | **Nicht gesendet** | Grund nachlesen und neu planen |
 
 **Nochmal planen** nimmt Text und Bild, die jetzt am Beitrag stehen. Lesen Sie vorher nach, ob noch alles stimmt, vor allem Datum und Jahreszeit. Hat nur ein Kanal nicht geklappt, ist nur dieser vorausgewählt.

@@ -1,0 +1,12 @@
+/* Seite für den Link im Instagram-Profil. Fast alle kommen mit dem Handy, deshalb dort schon zwei Spalten. */
+.text .ekg-insta,.ekg-insta{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(calc(50% - .5rem),13rem),1fr));gap:1.8rem 1rem}
+.ekg-insta>li,.entry-content .ekg-insta>li+li{position:relative;margin:0;min-width:0}
+.ekg-insta .bild{aspect-ratio:4/5;display:flex;align-items:flex-end;background:var(--ruhig,#eff0f2)}
+.ekg-insta img{display:block;width:100%;height:auto}
+.ekg-insta h2,.text .ekg-insta h2{margin:.6rem 0 0;font-size:1.15rem;font-weight:700;line-height:1.25;color:var(--tafel,#2b0a28);overflow-wrap:break-word;hyphens:auto}
+.ekg-insta h2 a{color:inherit;text-decoration:none} .ekg-insta h2 a::after{content:"";position:absolute;inset:0}
+.ekg-insta li:hover h2 a{text-decoration:underline}
+.ekg-insta li:has(h2 a:focus-visible){outline:3px solid var(--tafel,#2b0a28);outline-offset:4px} .ekg-insta li:has(h2 a:focus-visible) h2 a{outline:0}
+.ekg-insta p{margin:.2rem 0 0;font-size:1rem;line-height:1.4}
+.ekg-insta .bildnachweis{display:block;position:relative;z-index:1;width:fit-content;max-width:100%;margin-top:.2rem;line-height:1.35;overflow-wrap:anywhere}
+.ekg-insta-mehr{display:flex;flex-wrap:wrap;gap:.8rem;margin-top:2.2rem}
