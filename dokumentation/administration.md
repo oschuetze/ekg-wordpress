@@ -76,7 +76,7 @@ Kommentare sind auf der ganzen Website fest abgeschaltet, auch bei Bildern. Der 
 | Newsletter > Listen | Listen, Zuständige, Mails je Stunde |
 | Anmeldungen > Absender, Vorlagen | Absender der Mails, fertige Formulare |
 | Social Media > Einstellungen | Kanäle verbinden, Testmodus |
-| Design > Menüs | Hauptmenü |
+| Design > Menüs | Hauptmenü. Es beginnt mit „Start“. Wer den Punkt entfernt, bekommt ihn nicht wieder |
 
 ### Formulare & Mail
 

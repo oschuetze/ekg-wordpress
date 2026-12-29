@@ -421,6 +421,17 @@ delete_term_meta( $kid, 'ekg_kachel_text' ); $ok( 'Prüfziel' === ekg_kachel_lin
 update_term_meta( $kid, 'ekg_kachel_text', 'Prüftext' ); wp_update_post( array( 'ID' => $zs, 'post_status' => 'draft' ) );
 $ok( $standard === ekg_kachel_link( $kd ) && str_contains( ekg_kachel_felder( $kd ), 'Prüfziel (nicht öffentlich)' ), 'Nicht öffentliche Zielseite: Standardlink, Hinweis in der Verwaltung' );
 wp_delete_post( $zs, true ); foreach ( $merk as $k => $w ) { '' === $w ? delete_term_meta( $kid, $k ) : update_term_meta( $kid, $k, $w ); }
+/* „Start“ im Hauptmenü */
+$hm = (int) get_nav_menu_locations()[ EKG_HAUPTBEREICH ]; $sf = (int) get_option( 'page_on_front' );
+$punkte = static fn(): array => wp_list_pluck( wp_get_nav_menu_items( $hm ), 'title', 'ID' );
+$sp = static fn(): array => array_keys( array_filter( wp_get_nav_menu_items( $hm ), static fn( $p ) => (int) $p->object_id === $sf ) );
+$x = $punkte(); $ok( 'Start' === reset( $x ) && 1 === count( $sp() ) && untrailingslashit( ekg_menue( EKG_HAUPTBEREICH )[0]['url'] ) === home_url(), 'Das Hauptmenü beginnt mit „Start“', array_values( $x ) );
+wp_delete_post( (int) array_key_first( $x ), true ); $ohne = $punkte(); ekg_menue_start_ergaenzen();
+$ok( $ohne === $punkte(), 'Entferntes „Start“ kommt nicht wieder' );
+delete_option( 'ekg_menue_start' ); ekg_menue_start_ergaenzen(); $x = $punkte();
+$ok( 'Start' === reset( $x ) && array_slice( $x, 1, null, true ) === $ohne, 'Bestehendes Menü: „Start“ kommt nach vorn, der Rest bleibt', array_values( $x ) );
+delete_option( 'ekg_menue_start' ); ekg_menue_start_ergaenzen(); $ok( $x === $punkte(), 'Führt schon ein Punkt zur Startseite, kommt kein zweiter dazu' );
+
 array_map( static fn( $w ) => $w(), array_reverse( $weg ) );
 
 echo $f ? "$f von $n Prüfungen fehlgeschlagen\n" : "alle $n Prüfungen bestanden\n";
