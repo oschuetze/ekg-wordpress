@@ -2,6 +2,15 @@
 
 Neueste Fassung je Paket zuerst. Die Überschrift muss genau „## paket version“ lauten, die Punkte erscheinen in WordPress unter „Details der Version ansehen“ und in der Veröffentlichung auf GitHub.
 
+## ekg-social 0.9.0
+- Neu: Die KI schreibt auf Knopfdruck für jeden Kanal einen eigenen Text, persönlich für Instagram, sachlich für Facebook und Google. Der Knopf „Texte schreiben lassen“ steht in der Leiste „Auf Social Media teilen“. Datum, Ort, Link und Hashtags setzt die Website selbst dazu. Sie lesen und ändern die Texte, gesendet wird nichts von allein.
+- Neu: der Wochenvorschlag. Einmal in der Woche sucht die Website aus Terminen, Gottesdiensten, Nachrichten und vorbereiteten Beiträgen den besten Anlass und schickt dazu einen fertigen Beitrag per Mail. Über den Link in der Mail lässt er sich ohne Anmeldung ändern, freigeben oder auslassen. Ohne Freigabe erscheint nichts. Einschalten und Empfänger eintragen: Social Media > Wochenvorschlag.
+- Neu: „Was kommt an?“ zeigt Monat für Monat, welche Beiträge auf Instagram und Facebook gut ankamen. „Gefällt mir“ und Kommentare erscheinen von selbst. Für „Gesehen“ und „Erreicht“ schaltet die Administration unter Social Media > Einstellungen die Zahlen einmal frei.
+- Für die KI-Texte braucht es den KI-Zugang unter Gemeinde > KI-Zugang, derselbe wie für die Predigt-Zusammenfassungen. Vor dem Einschalten bitte die Datenschutzerklärung ergänzen.
+
+## ekg-kern 0.39.1
+- Die Seite „KI-Zugang“ nennt jetzt auch Social Media als Verwendung.
+
 ## ekg-kern 0.39.0
 - Das Hauptmenü der Kirchengemeinde beginnt jetzt mit „Start“, so wie bei den Kitas. Der Punkt entsteht einmal von selbst, sobald die Administration nach dem Update die Verwaltung öffnet. Unter Design > Menüs lässt er sich umbenennen, verschieben oder entfernen.
 

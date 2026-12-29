@@ -72,6 +72,8 @@ Für Wichtiges und Kurzfristiges gedacht. Zu viele Nachrichten führen dazu, das
 
 Die Redaktion bereitet Texte und Bilder vor, **teilen und einplanen können nur Sie**. Prüfen Sie vorher die drei Bildvorschauen und die Texte je Kanal. Was geplant, gesendet oder liegen geblieben ist, steht unter **Social Media > Geplant & gesendet**.
 
+Vielleicht bekommen Sie einmal in der Woche eine Mail mit einem [fertigen Vorschlag](social-media.md#der-wochenvorschlag). Er erscheint nur, wenn Sie ihn freigeben.
+
 Alle Schritte stehen unter [Auf Social Media teilen und planen](social-media.md).
 
 Geteilte Beiträge ändern sich nicht mit, wenn Sie den Inhalt auf der Website korrigieren. Das müssen Sie im jeweiligen Kanal tun.

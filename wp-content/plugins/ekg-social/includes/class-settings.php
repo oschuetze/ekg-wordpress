@@ -355,6 +355,13 @@ final class EKG_Social_Settings {
 		if ( ! empty( $meta['page_id'] ) ) {
 			echo 'Verbunden mit <strong>' . esc_html( $meta['page_name'] ) . '</strong>. ';
 			echo '<a class="button" href="' . esc_url( self::action_url( 'ekg_social_meta_disconnect' ) ) . '">Trennen</a>';
+			echo '<div id="statistik" style="margin-top:12px"><strong>Zahlen für <a href="' . esc_url( EKG_Social_Statistik::url() ) . '">Was kommt an?</a>:</strong> ';
+			if ( ! empty( $meta['statistik'] ) ) {
+				echo 'freigeschaltet.';
+			} else {
+				echo 'nur „Gefällt mir“ und Kommentare. Für „Gesehen“ und „Erreicht“ zuerst in der Meta-App diese beiden Berechtigungen hinzufügen: <code>instagram_manage_insights</code> (Anwendungsfall Instagram) und <code>read_insights</code> (Anwendungsfall Seite). Dann:<br><a class="button" style="margin-top:8px" href="' . esc_url( add_query_arg( 'statistik', 1, self::action_url( 'ekg_social_meta_connect' ) ) ) . '">Zahlen freischalten</a><p class="description">Die bestehende Verbindung bleibt dabei erhalten. Meldet Meta „Invalid Scopes“, fehlt noch eine der beiden Berechtigungen in der App. Anleitung: <code>KONZEPT.md</code>, Abschnitt 4.</p>';
+			}
+			echo '</div>';
 			return;
 		}
 		if ( ! empty( $meta['pages'] ) ) {

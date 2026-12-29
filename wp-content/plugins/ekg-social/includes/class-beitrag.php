@@ -15,6 +15,9 @@ final class EKG_Social_Beitrag {
 	const TYP  = 'ekg_social_beitrag';
 	const LINK = 'ekg_social_link';
 
+	/** Der Wochenvorschlag verschickt eigene Mails. */
+	public static bool $still = false;
+
 	public static function init(): void {
 		add_action( 'init', array( __CLASS__, 'registrieren' ), 11 );
 		add_filter( 'map_meta_cap', array( __CLASS__, 'rechte' ), 10, 4 );
@@ -80,7 +83,7 @@ final class EKG_Social_Beitrag {
 	/** Einreichen und Freigeben laufen wie bei Nachrichten, die Mails nennen aber keine Webadresse. */
 	public static function mails( int $id, WP_Post $post, bool $update, ?WP_Post $vorher ): void {
 		$alt = $vorher ? $vorher->post_status : '';
-		if ( self::TYP !== $post->post_type || $alt === $post->post_status ) {
+		if ( self::$still || self::TYP !== $post->post_type || $alt === $post->post_status ) {
 			return;
 		}
 		$wer = get_current_user_id();

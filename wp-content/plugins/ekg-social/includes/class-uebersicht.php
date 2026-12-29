@@ -16,6 +16,11 @@ final class EKG_Social_Uebersicht {
 
 	public static function init(): void {
 		add_action( 'admin_menu', array( __CLASS__, 'menue' ) );
+		add_action( 'admin_menu', static function (): void {
+			if ( ekg_social_darf( get_current_user_id() ) ) {
+				add_submenu_page( 'edit.php?post_type=' . EKG_Social_Beitrag::TYP, 'Einstellungen', 'Einstellungen', 'manage_options', 'options-general.php?page=' . EKG_Social_Settings::PAGE );   // nur ein Verweis
+			}
+		}, 12 );
 		add_action( 'admin_post_ekg_social_planung', array( __CLASS__, 'speichern' ) );
 		add_filter( 'ekg_dashboard', static fn( array $k ): array => $k + array(
 			'social' => array( 'titel' => 'Geplante Beiträge', 'darf' => current_user_can( 'edit_posts' ) && ekg_social_darf( get_current_user_id() ), 'inhalt' => array( __CLASS__, 'kasten' ), 'spalte' => 'column3' ),
@@ -38,7 +43,6 @@ final class EKG_Social_Uebersicht {
 			return;
 		}
 		add_submenu_page( 'edit.php?post_type=' . EKG_Social_Beitrag::TYP, 'Geplant & gesendet', 'Geplant & gesendet', 'edit_posts', self::SEITE, array( __CLASS__, 'seite' ) );
-		add_submenu_page( 'edit.php?post_type=' . EKG_Social_Beitrag::TYP, 'Einstellungen', 'Einstellungen', 'manage_options', 'options-general.php?page=' . EKG_Social_Settings::PAGE );   // nur ein Verweis
 	}
 
 	public static function spalte( string $spalte, int $id ): void {
@@ -73,6 +77,7 @@ final class EKG_Social_Uebersicht {
 		if ( EKG_Social_Settings::testmodus() ) {
 			echo '<p><strong>Testmodus:</strong> Zurzeit wird nichts wirklich gesendet.</p>';
 		}
+		echo EKG_Social_Woche::dashboard();   // phpcs:ignore -- dort maskiert
 		$n      = EKG_Social_Planung::anzahl( array( 'geplant' ) );
 		$links  = array( ( $n > 5 ? 'Alle ' . $n . ' geplanten Beiträge' : 'Geplant & gesendet' ) => self::url() );
 		$fehler = count( array_filter( EKG_Social_Planung::liste( array( 'fehler' ), 0, 50 ), static fn( $p ) => $p->zeit > time() - 14 * DAY_IN_SECONDS ) );

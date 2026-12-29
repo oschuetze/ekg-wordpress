@@ -130,7 +130,7 @@ final class EKG_Social_Planung {
 	}
 
 	/** @return int|WP_Error Nummer der Planung */
-	public static function planen( WP_Post $post, array $kanaele, string $eingabe ) {
+	public static function planen( WP_Post $post, array $kanaele, string $eingabe, int $nutzer = 0 ) {
 		if ( ekg_social_arbeitskopie( $post->ID ) ) {
 			return new WP_Error( 'ekg_social_kopie', 'Das ist eine Änderung, die noch auf Freigabe wartet. Bitte am veröffentlichten Inhalt planen.', array( 'status' => 400 ) );
 		}
@@ -148,7 +148,7 @@ final class EKG_Social_Planung {
 				return new WP_Error( 'ekg_social_doppelt', 'Dieser Beitrag ist für ' . self::zeit_text( $p->zeit ) . ' schon eingeplant.', array( 'status' => 409 ) );
 			}
 		}
-		$id = self::eintragen( $post->ID, $zeit, 'geplant', $kanaele, array(), get_current_user_id() );
+		$id = self::eintragen( $post->ID, $zeit, 'geplant', $kanaele, array(), $nutzer ?: get_current_user_id() );
 		if ( ! $id ) {
 			return new WP_Error( 'ekg_social_db', 'Die Planung konnte nicht gespeichert werden.', array( 'status' => 500 ) );
 		}
@@ -222,7 +222,7 @@ final class EKG_Social_Planung {
 
 	private static function kurz( array $ergebnisse, array $daten ): array {
 		foreach ( $ergebnisse as $kanal => $e ) {
-			$ergebnisse[ $kanal ] = array( 'ok' => $e['ok'], 'test' => $e['test'], 'url' => $e['url'] ?? '', 'fehler' => $e['fehler'] ?? '', 'text' => $daten[ $kanal ]['text'] );
+			$ergebnisse[ $kanal ] = array( 'ok' => $e['ok'], 'test' => $e['test'], 'url' => $e['url'] ?? '', 'id' => $e['id'] ?? '', 'fehler' => $e['fehler'] ?? '', 'text' => $daten[ $kanal ]['text'] );
 		}
 		return $ergebnisse;
 	}
@@ -268,6 +268,11 @@ final class EKG_Social_Planung {
 			self::beenden( $p, 'geplant', 'gestoppt', 'Der Termin ist abgesagt.' );
 			return;
 		}
+		$anlass = EKG_Social_Woche::anlass_geaendert( $post );
+		if ( $anlass ) {
+			self::beenden( $p, 'geplant', 'gestoppt', $anlass );
+			return;
+		}
 		$t    = EKG_Social_Vorschlag::termin( $post );
 		$ende = $t['beginn'] ? date_create_immutable( $t['ende'] ?: $t['beginn'], wp_timezone() ) : false;
 		if ( $ende && $ende->getTimestamp() < time() && $ende->getTimestamp() >= $p->zeit ) {
@@ -306,7 +311,7 @@ final class EKG_Social_Planung {
 		$person = get_userdata( $p->nutzer );
 		$titel  = get_post_field( 'post_title', $p->post_id, 'raw' ) ?: 'Beitrag';
 		wp_mail(
-			$person ? $person->user_email : get_option( 'admin_email' ),
+			$person ? $person->user_email : ( get_post_meta( $p->post_id, EKG_Social_Woche::FREI_VON, true ) ?: get_option( 'admin_email' ) ),   // freigegeben über den Link in der Mail, ohne Konto
 			'Nicht geteilt: ' . $titel,
 			sprintf( "Ein geplanter Social-Media-Beitrag ist nicht oder nur zum Teil erschienen.\n\n%s\nGeplant für %s\n\n%s\n\nAnsehen und neu planen:\n%s", $titel, self::zeit_text( $p->zeit ), $grund, EKG_Social_Uebersicht::url( 'fehler' ) )
 		);

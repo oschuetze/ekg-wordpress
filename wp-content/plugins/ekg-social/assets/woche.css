@@ -1,0 +1,6 @@
+.ekg-woche label,.ekg-woche legend{font-weight:600} .ekg-woche .klein{display:block;margin:.2rem 0 .5rem;font-size:.95rem;font-weight:400}
+.ekg-woche textarea,.ekg-woche input[type=text]{width:100%;box-sizing:border-box} .ekg-woche fieldset{min-width:0;margin:1.8rem 0 0;padding:0;border:0} .ekg-woche legend{padding:0;font-size:1.25rem}
+.ekg-woche .feld{margin:1.2rem 0 0} .kasten .fehler{padding:.7rem 1rem;border-left:6px solid #a4201e;background:#fff}
+.ekg-woche .motive{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,9.5rem),1fr));gap:1rem;max-width:32rem;margin-top:.8rem} .ekg-woche .motive img{display:block;width:100%;height:auto;margin-top:.5rem} .ekg-woche .motive label:has(:checked) img{outline:5px solid var(--magenta,#8d197c)}
+.ekg-woche input:is([type=radio],[type=checkbox]){width:auto;min-height:0;margin:0 .4rem 0 0;accent-color:var(--magenta,#8d197c);transform:scale(1.25);vertical-align:middle}
+.ekg-woche .zeit{display:flex;flex-wrap:wrap;gap:0 1.2rem} .ekg-woche .zeit label{display:block} .kasten .knoepfe{display:flex;flex-wrap:wrap;gap:.8rem;margin-top:1.8rem}

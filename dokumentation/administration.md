@@ -75,7 +75,8 @@ Kommentare sind auf der ganzen Website fest abgeschaltet, auch bei Bildern. Der 
 | Personen > Bereiche | Bereiche anlegen und umbenennen |
 | Newsletter > Listen | Listen, Zuständige, Mails je Stunde |
 | Anmeldungen > Absender, Vorlagen | Absender der Mails, fertige Formulare |
-| Social Media > Einstellungen | Kanäle verbinden, Testmodus |
+| Social Media > Einstellungen | Kanäle verbinden, Testmodus, Zahlen freischalten |
+| Social Media > Wochenvorschlag | Einschalten, Tag, Uhrzeit und Empfänger |
 | Design > Menüs | Hauptmenü. Es beginnt mit „Start“. Wer den Punkt entfernt, bekommt ihn nicht wieder |
 
 ### Formulare & Mail
@@ -174,6 +175,15 @@ Legen Sie unter **Newsletter > Listen** eine Liste an und tragen Sie die Zustän
 ### Social Media
 
 Solange der **Testmodus** an ist, wird nichts gesendet. Wie Facebook, Instagram, Google und Canva verbunden werden, steht im [Konzept des Plugins](../wp-content/plugins/ekg-social/KONZEPT.md), Canva dort in Abschnitt 6. Danach verbindet jede Person ihr eigenes Canva-Konto, so wie unter [Bild in Canva gestalten](social-media.md#bild-in-canva-gestalten) beschrieben. Unter **Social Media > Einstellungen** stehen außerdem die Standard-Hashtags, der Standard-Hintergrund für Instagram, der Absender im Bild und der Hinweis statt eines Links. Dort steht auch die Adresse der [Instagram-Seite](social-media.md#nur-bei-instagram-die-seite-für-den-link-im-profil), die einmal ins Instagram-Profil gehört. Nach einem Umzug der Website auf eine andere Adresse tragen Sie sie dort neu ein.
+
+**Wochenvorschlag einschalten**
+
+1. Die Datenschutzerklärung um die Verarbeitung durch Cloudflare ergänzen.
+2. Unter **Gemeinde > KI-Zugang** den Zugang eintragen, falls das für die Predigten noch nicht geschehen ist. Ohne ihn kommen Vorschläge mit den unveränderten Texten der Website.
+3. Unter **Social Media > Wochenvorschlag** die Mailadressen eintragen. **Wer dort steht, darf über den Link in der Mail freigeben**, auch ohne Konto in WordPress.
+4. Mit **Jetzt einen Vorschlag erstellen** ausprobieren, am besten im Testmodus. Danach Tag und Uhrzeit wählen und einschalten.
+
+**Zahlen für „Was kommt an?“ freischalten:** „Gefällt mir“ und Kommentare erscheinen von selbst. Für „Gesehen“ und „Erreicht“ braucht die Meta-App zwei weitere Berechtigungen, siehe [Konzept, Abschnitt 4](../wp-content/plugins/ekg-social/KONZEPT.md). Danach unter **Social Media > Einstellungen** auf **Zahlen freischalten** klicken.
 
 ### Menüpunkte von WordPress
 
