@@ -43,30 +43,31 @@ function ekg_youtube_auswahl( WP_Post $v ): array {
 	return array( $wahl, $jetzt );
 }
 
-/** Link zum zugeordneten Gottesdienst. Leer, solange die Zuordnung nur ein Vorschlag oder der Gottesdienst nicht online ist. */
+/** Knopf mit Linksymbol zum zugeordneten Gottesdienst. Leer, solange die Zuordnung nur ein Vorschlag oder der Gottesdienst nicht online ist. */
 function ekg_youtube_termin_link( int $video, string $art ): string {
 	$termin = in_array( $art, array( 'auto', 'hand' ), true ) ? (int) get_post_meta( $video, 'ekg_termin', true ) : 0;
 	if ( ! $termin || 'publish' !== get_post_status( $termin ) ) {
 		return '';
 	}
 	$url = ekg_termin_url( array( 'id' => $termin, 'beginn' => (string) get_post_meta( $video, 'ekg_termin_datum', true ) ) );
-	return '<p style="margin:6px 0 0"><a href="' . esc_url( $url ) . '" target="_blank" rel="noopener">Gottesdienst ansehen<span class="screen-reader-text">: ' . esc_html( get_the_title( $termin ) ) . '</span></a></p>';
+	return '<a class="button" href="' . esc_url( $url ) . '" target="_blank" rel="noopener" title="Gottesdienst ansehen" style="display:inline-flex;align-items:center;padding:0 9px;line-height:1"><span class="dashicons dashicons-admin-links" style="margin:0;line-height:1;vertical-align:middle" aria-hidden="true"></span><span class="screen-reader-text">Gottesdienst ansehen: ' . esc_html( get_the_title( $termin ) ) . '</span></a>';
 }
 
 function ekg_youtube_tabelle( array $videos ): void {
 	$arten = array( 'auto' => 'automatisch', 'hand' => 'von Hand', 'vorschlag' => 'bitte bestätigen' );
 	$mit   = function_exists( 'ekg_predigt_stand_text' );
+	echo '<style>.ekg-yt-zuordnen{display:flex;gap:6px} @media (max-width:782px){.ekg-yt-zuordnen{flex-wrap:wrap}}</style>';
 	echo '<table class="widefat striped"><thead><tr><th>Video</th><th>Gottesdienst</th><th>Zuordnung</th>' . ( $mit ? '<th>Zusammenfassung</th>' : '' ) . '</tr></thead><tbody>';
 	foreach ( $videos as $v ) {
 		[ $wahl, $jetzt ] = ekg_youtube_auswahl( $v );
 		$art = (string) get_post_meta( $v->ID, 'ekg_zuordnung', true );
-		echo '<tr><td><a href="' . esc_url( 'https://www.youtube.com/watch?v=' . get_post_meta( $v->ID, 'ekg_yt_id', true ) ) . '" target="_blank" rel="noopener">' . esc_html( get_the_title( $v ) ) . '</a></td><td><form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '" style="display:flex;gap:6px;flex-wrap:wrap"><input type="hidden" name="action" value="ekg_youtube_zuordnen"><input type="hidden" name="video" value="' . (int) $v->ID . '">';
+		echo '<tr><td><a href="' . esc_url( 'https://www.youtube.com/watch?v=' . get_post_meta( $v->ID, 'ekg_yt_id', true ) ) . '" target="_blank" rel="noopener">' . esc_html( get_the_title( $v ) ) . '</a></td><td><form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '" class="ekg-yt-zuordnen"><input type="hidden" name="action" value="ekg_youtube_zuordnen"><input type="hidden" name="video" value="' . (int) $v->ID . '">';
 		wp_nonce_field( 'ekg_youtube_zuordnen_' . $v->ID, '_wpnonce', false );
-		echo '<select name="termin" aria-label="Gottesdienst zu ' . esc_attr( get_the_title( $v ) ) . '" style="max-width:26rem"><option value="">keiner</option>';
+		echo '<select name="termin" aria-label="Gottesdienst zu ' . esc_attr( get_the_title( $v ) ) . '" style="max-width:26rem;min-width:0"><option value="">keiner</option>';
 		foreach ( $wahl as $wert => $name ) {
 			printf( '<option value="%s" %s>%s</option>', esc_attr( $wert ), selected( $jetzt, $wert, false ), esc_html( $name ) );
 		}
-		echo '</select><button class="button' . ( 'vorschlag' === $art ? ' button-primary' : '' ) . '">' . ( 'vorschlag' === $art ? 'Bestätigen' : 'Speichern' ) . '</button></form>' . ekg_youtube_termin_link( $v->ID, $art ) . '</td><td>' . esc_html( $arten[ $art ] ?? 'keine' ) . '</td>' . ( $mit ? '<td>' . ekg_predigt_tabelle_zelle( $v->ID ) . '</td>' : '' ) . '</tr>';
+		echo '</select><button class="button' . ( 'vorschlag' === $art ? ' button-primary' : '' ) . '">' . ( 'vorschlag' === $art ? 'Bestätigen' : 'Speichern' ) . '</button>' . ekg_youtube_termin_link( $v->ID, $art ) . '</form></td><td>' . esc_html( $arten[ $art ] ?? 'keine' ) . '</td>' . ( $mit ? '<td>' . ekg_predigt_tabelle_zelle( $v->ID ) . '</td>' : '' ) . '</tr>';
 	}
 	echo '</tbody></table>';
 }

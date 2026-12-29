@@ -163,7 +163,7 @@ Die **Jahreslosung** ist etwas anderes, sie wird [von Hand angelegt](autoren.md#
 
 Unter **Gemeinde > YouTube** die Kanal-ID eintragen, sie beginnt mit `UC`. Ohne Schlüssel kommen die 15 neuesten Videos und alle folgenden, mit einem kostenlosen API-Schlüssel auch die älteren. **Jetzt abrufen** holt neue Videos sofort.
 
-Steht das Datum im Titel, ordnet die Website das Video dem Gottesdienst zu. Gab es an dem Tag mehrere, steht es oben unter **Bitte bestätigen**: richtigen Gottesdienst wählen und **Bestätigen**. In der Liste aller Videos lässt sich jede Zuordnung ändern. **Gottesdienst ansehen** öffnet den zugeordneten Gottesdienst auf der Website.
+Steht das Datum im Titel, ordnet die Website das Video dem Gottesdienst zu. Gab es an dem Tag mehrere, steht es oben unter **Bitte bestätigen**: richtigen Gottesdienst wählen und **Bestätigen**. In der Liste aller Videos lässt sich jede Zuordnung ändern. Das Linksymbol neben **Speichern** öffnet den zugeordneten Gottesdienst auf der Website.
 
 Wie aus einer Predigt eine Zusammenfassung mit Bild für Social Media wird, steht unter [Zusammenfassungen zu Predigten](predigt-zusammenfassungen.md).
 

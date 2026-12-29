@@ -2,6 +2,9 @@
 
 Neueste Fassung je Paket zuerst. Die Überschrift muss genau „## paket version“ lauten, die Punkte erscheinen in WordPress unter „Details der Version ansehen“ und in der Veröffentlichung auf GitHub.
 
+## ekg-youtube 1.4.2
+- In der Liste der Videos öffnet jetzt ein Knopf mit Linksymbol rechts neben „Speichern“ den zugeordneten Gottesdienst. Er ersetzt den Textlink darunter.
+
 ## ekg-youtube 1.4.1
 - Unter Gemeinde > YouTube steht in der Liste der Videos jetzt bei jedem zugeordneten Gottesdienst der Link „Gottesdienst ansehen“.
 
