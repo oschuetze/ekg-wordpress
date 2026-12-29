@@ -46,6 +46,10 @@ Wenn die Gemeinde einen Newsletter anbietet, bestellen Sie ihn auf der Seite **N
 
 Die aktuelle Ausgabe und das Archiv gibt es als PDF auf der Seite **Gemeindebrief**.
 
+### Instagram
+
+Folgen Sie der Gemeinde auf Instagram? Der Link im Profil dort führt zu einer Seite dieser Website mit den zuletzt geteilten Beiträgen. Ein Tipp auf ein Bild öffnet die Nachricht oder den Termin dazu.
+
 ## Predigten, Karten und Spenden
 
 - **Videos** werden erst nach einem Klick von YouTube geladen. Vorher wird nichts an YouTube übertragen. Bei manchen Predigten steht eine kurze Zusammenfassung dabei. Sie ist mit KI entstanden und von Menschen geprüft.

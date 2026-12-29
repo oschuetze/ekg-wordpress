@@ -173,7 +173,7 @@ Legen Sie unter **Newsletter > Listen** eine Liste an und tragen Sie die Zustän
 
 ### Social Media
 
-Solange der **Testmodus** an ist, wird nichts gesendet. Wie Facebook, Instagram, Google und Canva verbunden werden, steht im [Konzept des Plugins](../wp-content/plugins/ekg-social/KONZEPT.md), Canva dort in Abschnitt 6. Danach verbindet jede Person ihr eigenes Canva-Konto, so wie unter [Bild in Canva gestalten](social-media.md#bild-in-canva-gestalten) beschrieben. Unter **Social Media > Einstellungen** stehen außerdem die Standard-Hashtags, der Standard-Hintergrund für Instagram, der Absender im Bild und der Hinweis statt eines Links.
+Solange der **Testmodus** an ist, wird nichts gesendet. Wie Facebook, Instagram, Google und Canva verbunden werden, steht im [Konzept des Plugins](../wp-content/plugins/ekg-social/KONZEPT.md), Canva dort in Abschnitt 6. Danach verbindet jede Person ihr eigenes Canva-Konto, so wie unter [Bild in Canva gestalten](social-media.md#bild-in-canva-gestalten) beschrieben. Unter **Social Media > Einstellungen** stehen außerdem die Standard-Hashtags, der Standard-Hintergrund für Instagram, der Absender im Bild und der Hinweis statt eines Links. Dort steht auch die Adresse der [Instagram-Seite](social-media.md#nur-bei-instagram-die-seite-für-den-link-im-profil), die einmal ins Instagram-Profil gehört. Nach einem Umzug der Website auf eine andere Adresse tragen Sie sie dort neu ein.
 
 ### Menüpunkte von WordPress
 
@@ -208,7 +208,7 @@ Ein Backup umfasst **drei Teile**: Datenbank, `wp-content` und `wp-config.php`. 
 
 ## Ausschalten ist nicht löschen
 
-**Deaktivieren** lässt alle Daten liegen. **Löschen** entfernt bei diesen Plugins auch die Daten: Anmeldung, Newsletter, Push, Losungen, YouTube, Spenden, die Social-Media-Zugänge und die Claude-Verbindungen. Ausgaben und PDFs des Gemeindebriefs bleiben erhalten.
+**Deaktivieren** lässt alle Daten liegen. **Löschen** entfernt bei diesen Plugins auch die Daten: Anmeldung, Newsletter, Push, Losungen, YouTube mit allen Predigt-Zusammenfassungen und Transkripten, Spenden, die Social-Media-Zugänge und die Claude-Verbindungen. Ausgaben und PDFs des Gemeindebriefs bleiben erhalten.
 
 `ekg-testinhalte` legt erfundene Beispiele an und kann sie wieder entfernen. Beispiele, die jemand bearbeitet hat, bleiben. Vor dem Start der echten Website entfernen.
 
@@ -230,6 +230,7 @@ Kommt ein neuer externer Dienst hinzu, gehört er in die Datenschutzerklärung.
 | Seiten melden „nicht gefunden“ | Einstellungen > Permalinks öffnen und speichern |
 | Neue Gottesdienste fehlen | Gemeinde > ChurchTools, letzter Abgleich und Meldung |
 | Seite „Newsletter“ oder das Formular darauf fehlt | Es ist keine Liste eingeschaltet, oder der Block fehlt, siehe [Newsletter](newsletter.md#das-formular-auf-der-website) |
+| Zu einer Predigt entsteht keine Zusammenfassung | Gemeinde > YouTube, Spalte „Zusammenfassung“, dann [Wenn etwas nicht klappt](predigt-zusammenfassungen.md#wenn-etwas-nicht-klappt) |
 | Updates erscheinen nicht | Dashboard > Aktualisierungen, „Erneut prüfen“. Eine neue Fassung wird erst nach der Freigabe auf GitHub angeboten |
 | Jemand sieht einen Menüpunkt nicht | Rolle und „Zuständig für“ im Profil, dann Rollen & Rechte |
 
