@@ -187,6 +187,16 @@ function ekg_logo_ablegen( string $pfad, string $name = 'Logo' ): int {
 	return $id;
 }
 
+/** Nummer eines Bildes der Mediathek nach seinem Dateinamen, 0 = nicht vorhanden. */
+function ekg_bild_nach_dateiname( string $name ): int {
+	foreach ( ekg_medien_pfade() as $pfad => $id ) {
+		if ( basename( (string) $pfad ) === $name && wp_attachment_is_image( $id ) ) {
+			return $id;
+		}
+	}
+	return 0;
+}
+
 /** Setzt das Website-Icon von WordPress, also das Bild im Browser-Tab, und erzeugt die Größen, die Browser und Handys abrufen. */
 function ekg_icon_setzen( int $id ): void {
 	if ( ! $id || ! wp_attachment_is_image( $id ) ) {
@@ -298,6 +308,12 @@ function ekg_startwerte_uebernehmen(): void {
 			}
 		}
 		$zeiten_setzen( $slug, $t->term_id, $b );
+		// Das Logo muss schon in der Mediathek liegen. Fehlt es dort noch, bleibt der Startwert offen.
+		$datei = $text( $b['logo'] ?? '' );
+		$logo  = '' !== $datei && empty( $da[ 'bereich.' . $slug . '.logo' ] ) ? ekg_bild_nach_dateiname( $datei ) : 0;
+		if ( $logo && $erstmals( 'bereich.' . $slug . '.logo' ) && ! get_term_meta( $t->term_id, 'ekg_logo', true ) ) {
+			update_term_meta( $t->term_id, 'ekg_logo', $logo );
+		}
 		$namen[ $slug ] = array( 'name' => $b['formular'] ?? '' );
 	}
 	foreach ( array_filter( $namen, 'is_array' ) as $slug => $e ) {

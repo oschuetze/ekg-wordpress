@@ -398,6 +398,16 @@ wp_update_post( wp_slash( array( 'ID' => $ks->ID, 'post_content' => $alt_inhalt 
 wp_update_post( wp_slash( array( 'ID' => $ks->ID, 'post_content' => $vorher ) ) ); update_option( 'ekg_anfahrt', $merk );
 $ok( 1 === count( ekg_gemeinde_pruefen( array( 'gemeinde' => array( 'kartenpunkt' => 'dort drüben' ) ) ) ), 'Unlesbarer Kartenpunkt im Gemeinde-Plugin wird erkannt' );
 
+/* Logo einer Kita */
+$merk = get_term_meta( $kid, 'ekg_logo', true ); update_term_meta( $kid, 'ekg_logo', 0 );
+$ok( '' === ekg_bereich_logo_html( $kita ) && '' === ekg_bereich_logo_html( EKG_HAUPTBEREICH ), 'Ohne Logo und bei der Kirchengemeinde bleibt das Logo eines Bereichs leer' );
+$lb = (int) get_posts( array( 'post_type' => 'attachment', 'post_mime_type' => 'image', 'post_status' => 'inherit', 'numberposts' => 1, 'fields' => 'ids' ) )[0];
+$ok( $lb === ekg_bild_nach_dateiname( basename( (string) get_post_meta( $lb, '_wp_attached_file', true ) ) ) && 0 === ekg_bild_nach_dateiname( 'gibt-es-nicht.png' ), 'Startwert findet ein Bild der Mediathek nach dem Dateinamen' );
+update_term_meta( $kid, 'ekg_logo', $lb ); $x = do_blocks( '<!-- wp:ekg/kita-kacheln /-->' );
+$ok( 1 === preg_match( '~<div class="kachel-logo"><img[^>]+alt=""[^>]*></div><h3>~', $x ), 'Kachel zeigt das Logo über dem Namen', $x );
+$ok( (bool) array_filter( ekg_bild_verwendung( $lb ), static fn( $v ) => str_starts_with( $v['titel'], 'Logo „' ) ), 'Mediathek nennt das Logo der Kita als Verwendung' );
+'' === $merk ? delete_term_meta( $kid, 'ekg_logo' ) : update_term_meta( $kid, 'ekg_logo', $merk );
+
 /* Link auf den Kacheln der Kitas */
 $kd = ekg_bereich_daten( $kita ); $standard = array( 'text' => 'Anmeldung & Kontakt', 'url' => home_url( $kd['startseite'] . 'kontakt/' ) ); $merk = array();
 foreach ( array( 'ekg_kachel_text', 'ekg_kachel_seite' ) as $k ) { $merk[ $k ] = get_term_meta( $kid, $k, true ); delete_term_meta( $kid, $k ); }

@@ -69,6 +69,7 @@ Kitas oder andere Einrichtungen mit eigenem Menü, eigenen Farben und eigenem Ko
 | `name` | Pflicht, voller Name |
 | `startseite` | Adresse der Startseite, zum Beispiel `/kita-sonnenschein/`. Ohne Angabe `/slug/` |
 | `farben` | `petrol`, `wald` oder `gemeinde` (wie die Kirchengemeinde). Ohne Angabe wechseln sich die ersten beiden ab |
+| `logo` | Dateiname eines Bildes, das schon in der Mediathek liegt, zum Beispiel `logo-sonnenschein.png`. Steht im Kopf der Seiten dieser Einrichtung und auf ihrer Kachel. Ohne Angabe stehen dort farbige Quadrate und nur der Name |
 | `formular` | Name des Empfängers im Kontaktformular, zum Beispiel „Leitung der Kita Sonnenschein“. Ohne Angabe `name` |
 | `strasse`, `plz`, `ort` | Anschrift der Einrichtung. Wird nur übernommen, wenn in WordPress noch keine steht |
 | `kartenpunkt` | Punkt auf der Karte der Seite „Anmeldung & Kontakt“, wie bei `gemeinde` |

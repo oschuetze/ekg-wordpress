@@ -103,6 +103,21 @@ function ekg_bereich_daten( string $slug ): array {
 	return $daten;
 }
 
+/** Nummer des Logos eines weiteren Bereichs in der Mediathek, 0 = keins. Gewählt wird es unter Gemeinde > Öffnungszeiten & Kontakt. */
+function ekg_bereich_logo_id( string $slug ): int {
+	$d = EKG_HAUPTBEREICH === $slug ? array( 'id' => 0 ) : ekg_bereich_daten( $slug );
+	return $d['id'] ? (int) get_term_meta( $d['id'], 'ekg_logo', true ) : 0;
+}
+
+/**
+ * Logo eines weiteren Bereichs, ohne Logo leer. Daneben steht immer der Name, deshalb bleibt der Alternativtext leer.
+ * Ein Logo ist immer ganz zu sehen, der „Ausschnitt für Teaser“ gilt hier nicht.
+ */
+function ekg_bereich_logo_html( string $slug, string $laden = 'lazy' ): string {
+	$id = ekg_bereich_logo_id( $slug );
+	return $id ? wp_get_attachment_image( $id, 'medium_large', false, array( 'class' => 'bereich-logo', 'alt' => '', 'sizes' => '350px', 'loading' => $laden ) ) : '';
+}
+
 /** Bereich eines Inhalts. Seiten ohne eigene Angabe übernehmen den Bereich der übergeordneten Seite. */
 function ekg_bereich_von( int $post_id ): string {
 	$slugs = wp_get_post_terms( $post_id, 'bereich', array( 'fields' => 'slugs' ) );
