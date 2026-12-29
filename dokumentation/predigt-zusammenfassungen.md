@@ -33,7 +33,7 @@ Nur für die Administration.
 
 ### Untertitel von YouTube
 
-YouTube gibt Untertitel nur an ein Google-Konto, das den Kanal verwaltet. Die Schritte stehen unter **Gemeinde > YouTube > Verbindung einrichten**. Die App muss dort auf „In production“ stehen, sonst endet die Verbindung nach sieben Tagen.
+YouTube gibt Untertitel nur an ein Google-Konto, das den Kanal verwaltet. Die Schritte stehen unter **Gemeinde > YouTube > Verbindung einrichten**. Ist unter **Einstellungen > Social Media** schon ein Zugang für das Google-Unternehmensprofil eingetragen, nutzt die Website ihn mit. Dann fehlt in der Google Cloud Console nur noch die zweite Weiterleitungs-URI, die dort steht. Die App muss dort auf „In production“ stehen, sonst endet die Verbindung nach sieben Tagen.
 
 Ohne Verbindung laden Sie die Untertitel bei YouTube Studio als SRT herunter und beim Video auf der Website wieder hoch.
 

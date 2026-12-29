@@ -2,6 +2,9 @@
 
 Neueste Fassung je Paket zuerst. Die Überschrift muss genau „## paket version“ lauten, die Punkte erscheinen in WordPress unter „Details der Version ansehen“ und in der Veröffentlichung auf GitHub.
 
+## ekg-youtube 1.3.2
+- Die Google-Verbindung für Untertitel nutzt jetzt Client-ID und Clientschlüssel mit, die unter Einstellungen > Social Media beim Google-Unternehmensprofil stehen. Sie müssen nichts doppelt eintragen. In der Google Cloud Console fehlt dann nur noch eine zweite Weiterleitungs-URI, die Adresse steht unter Gemeinde > YouTube.
+
 ## ekg-termine 0.16.0
 - Neu: Beim Gottesdienst lässt sich der Bibeltext aufklappen. Steht eine Bibelstelle dabei, erscheint der Text der Lutherbibel von 1912 von selbst. Er liegt auf Ihrem eigenen Server.
 - Im Kasten „Gottesdienst“ gibt es das Feld „Bibeltext (Lutherbibel 2017)“. Ein dort eingefügter Text ersetzt den alten, die Copyright-Angabe setzt die Website dazu.
