@@ -166,7 +166,7 @@ add_action( 'init', static function (): void {
 		$html    = '<div class="logoleiste"><div class="wrap">';
 		if ( $kita ) {
 			$d     = ekg_bereich_daten( $bereich );
-			$html .= '<a class="kita-name" href="' . esc_url( home_url( $d['startseite'] ) ) . '"><span class="kita-marke" aria-hidden="true"></span><span>' . esc_html( $d['name'] ) . '<small>' . esc_html( ekg_profil( 'kurzname' ) ) . '</small></span></a>';
+			$html .= '<a class="kita-name" href="' . esc_url( home_url( $d['startseite'] ) ) . '">' . ( ( function_exists( 'ekg_bereich_logo_html' ) ? ekg_bereich_logo_html( $bereich, 'eager' ) : '' ) ?: '<span class="kita-marke" aria-hidden="true"></span>' ) . '<span>' . esc_html( $d['name'] ) . '<small>' . esc_html( ekg_profil( 'kurzname' ) ) . '</small></span></a>';
 			$hilfe = array( array( 'Zur Kirchengemeinde', home_url( '/' ) ), array( 'Suche', home_url( '/?s=' ) ) );
 		} else {
 			$html .= '<a href="' . esc_url( home_url( '/' ) ) . '">' . ekg_logo_html( ', Startseite' ) . '</a>';

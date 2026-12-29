@@ -18,10 +18,15 @@ function ekg_bild_felder(): array {
 
 /** @return array<int, array{id:int, name:string, url:string}> */
 function ekg_bild_einstellungen(): array {
+	$logos = array();
+	foreach ( ekg_weitere_bereiche() as $slug => $name ) {
+		$logos[] = array( 'id' => ekg_bereich_logo_id( $slug ), 'name' => 'Logo „' . $name . '“', 'url' => admin_url( 'admin.php?page=ekg&bereich=' . $slug ) );
+	}
 	return (array) apply_filters( 'ekg_bild_einstellungen', array(
 		array( 'id' => ekg_logo_id(), 'name' => 'Logo der Website', 'url' => admin_url( 'admin.php?page=ekg-einrichtung' ) ),
 		array( 'id' => (int) get_option( 'site_icon' ), 'name' => 'Icon im Browser-Tab', 'url' => admin_url( 'admin.php?page=ekg-einrichtung' ) ),
 		array( 'id' => (int) get_theme_mod( 'custom_logo' ), 'name' => 'Logo im Design', 'url' => admin_url( 'site-editor.php' ) ),
+		...$logos,
 	) );
 }
 

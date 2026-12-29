@@ -68,6 +68,7 @@ address{font-style:normal}
 .logoleiste img{width:250px}
 .kita-name{display:flex;align-items:center;gap:.9rem;color:var(--aubergine);font-weight:700;font-size:1.45rem;line-height:1.15;text-decoration:none}
 .kita-name small{display:block;font-size:.9rem;font-weight:400;color:var(--text-leise);margin-top:.2rem}
+.kita-name .bereich-logo{flex:0 1 auto;min-width:4rem;width:auto;height:auto;max-width:min(15rem,45vw);max-height:5rem}
 .kita-marke{flex:none;width:3rem;height:3rem;background:linear-gradient(var(--aubergine) 0 0) 0 0/1.4rem 1.4rem no-repeat,linear-gradient(var(--rose) 0 0) 100% 0/1.4rem 1.4rem no-repeat,linear-gradient(var(--logo-rot) 0 0) 0 100%/1.4rem 1.4rem no-repeat,linear-gradient(var(--magenta) 0 0) 100% 100%/1.4rem 1.4rem no-repeat}
 .hilfe{margin-left:auto;display:flex;flex-wrap:wrap;gap:.1rem 1.4rem;font-size:1rem}
 .hilfe a{color:var(--text);text-decoration:none;padding:.35rem 0}
@@ -327,6 +328,7 @@ h2.titel{font-size:clamp(1.7rem,3vw,2.4rem);font-weight:700;color:var(--tafel)}
 /* Die Kitas behalten ihre kräftigen Farben */
 .kachel[class*=bereich-]{background:var(--aubergine);color:var(--weiss)} .kachel[class*=bereich-]:hover{background:var(--magenta)} .kachel[class*=bereich-] h3{color:var(--weiss)}
 .kachel[class*=bereich-]:has(h3 a:focus-visible),.kachel[class*=bereich-] :focus-visible{outline-color:var(--weiss)}
+.kachel-logo{display:flex;align-items:center;justify-content:center;height:9rem;margin:-1.1rem -1.2rem 1rem;padding:.7rem;background:var(--weiss);border:solid var(--aubergine);border-width:2px 2px 0} .kachel-logo img{width:auto;height:auto;max-width:100%;max-height:100%}
 .kachel .mehr{margin-top:auto} .kachel .mehr a{position:relative;z-index:1;display:inline-flex;align-items:center;min-height:2.75rem;color:inherit;font-weight:600}
 .start-medien{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,26rem),1fr));gap:clamp(2.2rem,4.5vw,3.5rem) clamp(1.5rem,4vw,3.5rem);align-items:start;padding-bottom:clamp(2.2rem,4.5vw,4rem)} .start-medien:not(:has(section)){display:none} .start-medien>section{margin:0}
 .start-kitas:not(:has(.kacheln)){display:none} .start-kitas{padding-block:0 clamp(3rem,6vw,5rem)} .start-kitas .kacheln{margin-top:1.2rem;grid-template-columns:repeat(auto-fit,minmax(min(100%,16rem),1fr))}

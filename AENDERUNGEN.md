@@ -7,6 +7,15 @@ Neueste Fassung je Paket zuerst. Die Überschrift muss genau „## paket version
 - Tragen Sie die Adresse der Seite einmal in Ihrem Instagram-Profil als Link ein. Sie steht unter Social Media > Einstellungen beim „Hinweis statt Link“.
 - Unter Social Media > Geplant & gesendet lässt sich ein Beitrag auf dieser Seite ausblenden, zum Beispiel wenn Sie ihn auf Instagram gelöscht haben.
 
+## ekg-kern 0.38.0
+- Neu: Jede Kita kann ihr eigenes Logo haben. Es steht auf der Kachel unter „Unsere Kitas“ auf der Startseite und oben auf allen Seiten der Kita. Auswählen oder ändern lässt es sich unter Gemeinde > Öffnungszeiten & Kontakt. Dafür bitte auch das Theme EKG Kirchenfenster aktualisieren.
+
+## ekg-kirchenfenster 0.20.0
+- Die Logos der Kitas stehen auf den Kacheln der Startseite und im Kopf der Kita-Seiten anstelle der farbigen Quadrate. Dafür bitte auch EKG Kern aktualisieren.
+
+## ekg-gemeinde-neuhausen 1.11.0
+- Die Logos der Kita Hirtenweg und des Kindergartens Horber Wald von der alten Website sind voreingestellt. Sie liegen schon in der Mediathek.
+
 ## ekg-kern 0.37.0
 - Im Kasten „Für Mitarbeitende“ öffnen „Nachrichten“, „Termine“, „Besondere Veranstaltungen“, „Seiten“ und „Ansprechpartner“ jetzt gleich die Liste des Bereichs, auf dessen Seite Sie gerade sind, zum Beispiel einer Kita. Über der Liste zeigt „Alle“ wieder alles.
 

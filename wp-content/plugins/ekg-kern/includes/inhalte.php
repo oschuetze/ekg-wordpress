@@ -287,7 +287,8 @@ add_action( 'init', static function (): void {
 				$seite = get_page_by_path( trim( $d['startseite'], '/' ) );
 				$satz  = $seite && has_excerpt( $seite ) ? get_the_excerpt( $seite ) : 'Unsere Kita, das Team, Aktuelles und Termine.';
 				$link  = ekg_kachel_link( $d );
-				$html .= str_replace( '</li>', '<p class="mehr"><a href="' . esc_url( $link['url'] ) . '">' . esc_html( $link['text'] ) . '<span class="sr-only"> ' . esc_html( $d['name'] ) . '</span></a></p></li>', ekg_kachel( home_url( $d['startseite'] ), $d['name'], $satz, ekg_bereich_klassen( $slug ) ) );
+				$logo  = ekg_bereich_logo_html( $slug );
+				$html .= str_replace( array( '<h3>', '</li>' ), array( ( $logo ? '<div class="kachel-logo">' . $logo . '</div>' : '' ) . '<h3>', '<p class="mehr"><a href="' . esc_url( $link['url'] ) . '">' . esc_html( $link['text'] ) . '<span class="sr-only"> ' . esc_html( $d['name'] ) . '</span></a></p></li>' ), ekg_kachel( home_url( $d['startseite'] ), $d['name'], $satz, ekg_bereich_klassen( $slug ) ) );
 			}
 			if ( ! $html ) {
 				return ekg_leerhinweis( 'Hier erscheinen weitere Bereiche wie Kitas, sobald es welche gibt.' );
