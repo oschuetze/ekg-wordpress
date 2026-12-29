@@ -101,10 +101,60 @@ function ekg_bibel_1912( string $stelle ): string {
 	return $html;
 }
 
+/** Derselbe Text ohne HTML, zum Vorausfüllen eines Textfelds. Leer auch, wenn er für das Feld zu lang wäre. */
+function ekg_bibel_1912_text( string $stelle ): string {
+	$html = str_replace( array( '</p><p>', '</sup>' ), array( "\n\n", ' ' ), ekg_bibel_1912( $stelle ) );
+	$text = trim( wp_specialchars_decode( wp_strip_all_tags( $html ), ENT_QUOTES ) );
+	return mb_strlen( $text ) > 20000 ? '' : $text;
+}
+
+/** Leer, wenn der Text nur der vorausgefüllte von 1912 zu einer der Stellen ist. So entscheidet der Text selbst über die Copyright-Angabe. */
+function ekg_bibeltext_eigen( string $text, string ...$stellen ): string {
+	$glatt = static fn( string $t ): string => (string) preg_replace( '/\s+/u', '', $t );
+	$text  = trim( $text );
+	foreach ( '' === $text ? array() : array_unique( $stellen ) as $stelle ) {
+		if ( $glatt( $text ) === $glatt( ekg_bibel_1912_text( $stelle ) ) ) {
+			return '';
+		}
+	}
+	return $text;
+}
+
+/** Adressen der Stelle in der Lutherbibel 2017 bei der Deutschen Bibelgesellschaft, je Kapitel oder Abschnitt eine. @return string[] */
+function ekg_bibel_2017_links( string $stelle ): array {
+	$kuerzel = explode( ' ', 'GEN EXO LEV NUM DEU JOS JDG RUT 1SA 2SA 1KI 2KI 1CH 2CH EZR NEH EST JOB PSA PRO ECC SNG ISA JER LAM EZK DAN HOS JOL AMO OBA JON MIC NAM HAB ZEP HAG ZEC MAL MAT MRK LUK JHN ACT ROM 1CO 2CO GAL EPH PHP COL 1TH 2TH 1TI 2TI TIT PHM HEB JAS 1PE 2PE 1JN 2JN 3JN JUD REV' );
+	$teile   = array();
+	foreach ( ekg_bibelstelle_lesen( $stelle ) as $t ) {
+		$letzter = array_key_last( $teile );
+		if ( null !== $letzter && $teile[ $letzter ][0] === $t[0] && $teile[ $letzter ][3] === $t[1] && $t[2] > $teile[ $letzter ][4] ) {
+			$teile[ $letzter ][3] = $t[3];   // „3,16.18-20“ ist ein Abschnitt
+			$teile[ $letzter ][4] = $t[4];
+		} else {
+			$teile[] = $t;
+		}
+	}
+	return array_map( static function ( array $t ) use ( $kuerzel ): string {
+		[ $buch, $k1, $v1, $k2, $v2 ] = $t;
+		$b   = $kuerzel[ $buch - 1 ];
+		$ort = 999 === $v2 ? "$b.$k1" : "$b.$k1.$v1" . ( array( $k1, $v1 ) === array( $k2, $v2 ) ? '' : "-$b.$k2.$v2" );
+		return 'https://www.die-bibel.de/bibel/LU17/' . $ort;
+	}, $teile );
+}
+
+/** Für die Eingabefelder: Text von 1912 und Links zu einer Stelle. Öffentlich, weil auch der Link aus der Predigt-Mail ohne Anmeldung gilt. */
+add_action( 'rest_api_init', static function (): void {
+	register_rest_route( 'ekg/v1', '/bibeltext', array(
+		'methods'             => 'GET',
+		'permission_callback' => '__return_true',
+		'args'                => array( 'stelle' => array( 'type' => 'string', 'required' => true, 'maxLength' => 100 ) ),
+		'callback'            => static fn( WP_REST_Request $r ): array => array( 'text' => ekg_bibel_1912_text( $r['stelle'] ), 'links' => ekg_bibel_2017_links( $r['stelle'] ) ),
+	) );
+} );
+
 /** Aufklappbarer Bibeltext eines Gottesdienstes, leer ohne passenden Text. */
 function ekg_bibeltext_html( int $id ): string {
 	$stelle = trim( (string) get_post_meta( $id, 'ekg_bibelstelle', true ) );
-	$eigen  = trim( (string) get_post_meta( $id, 'ekg_bibeltext', true ) );
+	$eigen  = ekg_bibeltext_eigen( (string) get_post_meta( $id, 'ekg_bibeltext', true ), $stelle );
 	$text   = '' !== $eigen ? wpautop( esc_html( $eigen ) ) : ( $stelle ? ekg_bibel_1912( $stelle ) : '' );
 	if ( ! $text ) {
 		return '';
