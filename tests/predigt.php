@@ -143,6 +143,8 @@ $ok( 'social-id' === ( $anfrage['client_id'] ?? '' ) && 'social-geheim' === ( $a
 ob_start(); ekg_predigt_einstellungen(); $h = ob_get_clean(); $ok( str_contains( $h, 'schon da' ) && ! str_contains( $h, 'social-geheim' ), 'die Seite sagt es und zeigt den Schlüssel nicht' );
 update_option( 'ekg_youtube_google', array( 'id' => 'eigen', 'geheim' => EKG_Krypt::verschluesseln( 'y' ) ) ); $ok( 'eigen' === ekg_google_client()['id'], 'eigene Angaben gehen vor' );
 $social ? update_option( 'ekg_social_settings', $social ) : delete_option( 'ekg_social_settings' );
+$e1912 = static fn( string $st, string $vor, string $txt ) => ekg_predigt_eingaben( array( 'zusammenfassung' => str_repeat( 'Text ', 9 ), 'wahl' => 'ohne', 'bibelstelle' => $st, 'bibel_vor' => $vor, 'bibeltext' => $txt ), ekg_predigt( $a ) )[0]['bibeltext'];
+$ok( '' === $e1912( 'Psalm 23', 'Psalm 23', str_replace( "\n", "\r\n", ekg_bibel_1912_text( 'Psalm 23' ) ) ) && '' === $e1912( 'Joh 3,16', 'Psalm 23', ekg_bibel_1912_text( 'Psalm 23' ) ) && 'Neu' === $e1912( 'Joh 3,16', 'Joh 3,16', 'Neu' ), 'vorausgefüllter Bibeltext wird nicht gespeichert, eigener schon' );
 ekg_video_loeschen( $b ); $ok( ! glob( wp_upload_dir()['basedir'] . "/ekg-predigt/$b-*.jpg" ), 'mit dem Video verschwinden seine Bilder' );
 $_POST = array(); wp_delete_post( $person, true ); foreach ( array( 'ekg_predigt', 'ekg_youtube_google', 'ekg_ki' ) as $o ) { delete_option( $o ); } delete_transient( 'ekg_youtube_google' ); update_option( 'ekg_youtube', $vorher );
 echo $f ? "$f FEHLER\n" : "alles in Ordnung\n"; exit( $f ? 1 : 0 );

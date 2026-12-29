@@ -44,6 +44,7 @@ function ekg_video_adresse( int $video ): string {
 
 add_action( 'init', static function (): void {
 	wp_register_style( 'ekg-youtube', plugins_url( 'assets/youtube.css', __DIR__ ), array(), EKG_YOUTUBE_VERSION );
+	wp_register_script( 'ekg-predigt-bibel', plugins_url( 'assets/predigt-bibel.js', __DIR__ ), array(), EKG_YOUTUBE_VERSION, array( 'in_footer' => true, 'strategy' => 'defer' ) );
 	wp_register_script( 'ekg-youtube', plugins_url( 'assets/youtube.js', __DIR__ ), array(), EKG_YOUTUBE_VERSION, array( 'in_footer' => true, 'strategy' => 'defer' ) );
 
 	ekg_block( 'videos', 'Predigten & Videos', 'Alle Videos des YouTube-Kanals, neueste zuerst, mit Suche und Seitenzahlen.', 'video-alt3',

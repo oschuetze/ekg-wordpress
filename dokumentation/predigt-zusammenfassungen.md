@@ -12,10 +12,10 @@ Erscheint eine Predigt bei YouTube, kann die Website daraus eine kurze Zusammenf
 Öffnen Sie **Prüfen und freigeben**. Eine Anmeldung ist nicht nötig, der Link gilt 60 Tage. Ein zweiter Link in der Mail führt zum Video auf der Website.
 
 - **Zusammenfassung:** Lesen Sie genau. Untertitel enthalten Hörfehler, und KI kann etwas falsch verstehen. Achten Sie auf Namen, Bibelstellen und darauf, ob es Ihre Aussage trifft.
-- **Bibelstelle und Bibeltext:** Die Bibelstelle ist meist schon eingetragen. Möchten Sie den Text der Lutherbibel 2017 zeigen, fügen Sie ihn ein. Sonst erscheint der von 1912. Die Felder fehlen, wenn das Video keinem Gottesdienst zugeordnet ist.
+- **Bibelstelle und Bibeltext:** Die Bibelstelle ist meist schon eingetragen. Der Text der Lutherbibel von 1912 steht schon da. Möchten Sie den von 2017 zeigen, öffnen Sie ihn über den Link und ersetzen Sie den ganzen Text. Die Copyright-Angabe wechselt von selbst. Die Felder fehlen, wenn das Video keinem Gottesdienst zugeordnet ist.
 - **Hauptpunkte:** Sie stehen im Bild. Leere Zeilen fallen weg.
 - **Bild:** Zur Wahl stehen zwei Bilder von der KI und der Standard-Hintergrund, oder kein Beitrag für Social Media. Ändern Sie die Punkte, setzt die Website die Schrift im Bild nach der Freigabe neu.
-- **Text für Social Media:** Aufklappen, wenn Sie ihn ansehen oder ändern möchten.
+- **Text für Social Media:** Er steht unter den Bildern. Ändern Sie, was nicht passt.
 
 **Freigeben und veröffentlichen** stellt die Zusammenfassung sofort online. Der Beitrag für Social Media wartet, bis das Team ihn prüft und teilt. Mit **Nicht veröffentlichen** erscheint nichts.
 
