@@ -88,7 +88,7 @@ Unter **Gemeinde > Öffnungszeiten & Kontakt** pflegen Sie für Ihren Bereich:
 
 - **Regelmäßige Zeiten.** Ein Knopf wie „Wie Montag“ übernimmt die Zeiten des Vortags.
 - **Ausnahmen** wie Ferien und Schließtage. Sie erscheinen ab zwei Wochen vorher, oder ab dem Tag unter „Ankündigen ab“. Die Jahresübersicht zeigt sie sofort.
-- **Kontaktdaten**, bei Kitas auch Farben und die Kachel in der Übersicht.
+- **Kontaktdaten**, bei Kitas auch Farben, Logo und die Kachel in der Übersicht. Das Logo steht oben auf allen Seiten der Kita und auf ihrer Kachel.
 - **Soziale Medien**, nur bei der Kirchengemeinde: die Links im Fuß der Website. Ein leeres Feld blendet den Kanal aus.
 
 Die Angaben ändern sich überall auf der Website, wo der passende Block steht.

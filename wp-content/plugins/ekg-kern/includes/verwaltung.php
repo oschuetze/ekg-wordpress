@@ -69,6 +69,24 @@ function ekg_kachel_felder( array $daten ): string {
 	return $html . '</select>' . ( $wahl && ! $dabei ? '<p class="description">Die gewählte Seite ist nicht öffentlich. Bis dahin steht auf der Kachel „Anmeldung &amp; Kontakt“.</p>' : '' ) . '</td></tr></table>';
 }
 
+/** Zeile „Logo“ in den Kontaktdaten eines weiteren Bereichs. */
+function ekg_bereich_logo_feld( string $bereich ): string {
+	wp_enqueue_media();
+	$id  = ekg_bereich_logo_id( $bereich );
+	$url = $id ? (string) wp_get_attachment_image_url( $id, 'medium_large' ) : '';
+	return '<tr><th>Logo</th><td><input type="hidden" id="ekg-logo" name="logo" value="' . $id . '"><img id="ekg-logo-bild" src="' . esc_url( $url ) . '" alt="" style="max-width:350px;max-height:120px;background:#fff;padding:8px"' . ( $url ? '' : ' hidden' ) . '><p><button type="button" class="button" id="ekg-logo-waehlen">Logo auswählen</button> <button type="button" class="button" id="ekg-logo-weg">Ohne Logo</button></p><p class="description">Steht oben auf allen Seiten dieser Einrichtung und auf ihrer Kachel, auch auf der Startseite. Am besten ein Bild mit weißem oder durchsichtigem Hintergrund, mindestens 240 Pixel hoch.</p></td></tr>'
+		. wp_get_inline_script_tag( "( function () {
+	const feld = document.getElementById( 'ekg-logo' ), bild = document.getElementById( 'ekg-logo-bild' );
+	const setzen = ( id, url ) => { feld.value = id; bild.src = url; bild.hidden = ! url; };
+	document.getElementById( 'ekg-logo-weg' ).addEventListener( 'click', () => setzen( 0, '' ) );
+	document.getElementById( 'ekg-logo-waehlen' ).addEventListener( 'click', () => {
+		const wahl = wp.media( { title: 'Logo auswählen', library: { type: 'image' }, multiple: false } );
+		wahl.on( 'select', () => { const b = wahl.state().get( 'selection' ).first().toJSON(); setzen( b.id, b.url ); } );
+		wahl.open();
+	} );
+}() );" );
+}
+
 function ekg_seite_zeiten(): void {
 	$erlaubt = ekg_bereiche_der_person( get_current_user_id() );
 	$bereich = sanitize_title( $_GET['bereich'] ?? '' );
@@ -149,7 +167,7 @@ function ekg_seite_zeiten(): void {
 		foreach ( ekg_farbreihen() as $slug => $name ) {
 			printf( '<option value="%s" %s>%s</option>', esc_attr( $slug ), selected( $wahl, $slug, false ), esc_html( $name ) );
 		}
-		echo '</select></td></tr>';
+		echo '</select></td></tr>' . ekg_bereich_logo_feld( $bereich );
 	}
 	echo '</table>';
 	if ( EKG_HAUPTBEREICH !== $bereich ) {
@@ -186,6 +204,10 @@ add_action( 'admin_post_ekg_zeiten', static function (): void {
 	}
 	if ( EKG_HAUPTBEREICH !== $bereich && isset( $p['farben'] ) ) {
 		update_term_meta( $id, 'ekg_farben', isset( ekg_farbreihen()[ $p['farben'] ] ) ? $p['farben'] : '' );
+	}
+	if ( EKG_HAUPTBEREICH !== $bereich && isset( $p['logo'] ) ) {
+		$logo = absint( $p['logo'] );
+		update_term_meta( $id, 'ekg_logo', $logo && wp_attachment_is_image( $logo ) ? $logo : 0 );
 	}
 	if ( EKG_HAUPTBEREICH !== $bereich && isset( $p['kachel'] ) ) {
 		$seite = absint( $p['kachel']['seite'] ?? 0 );

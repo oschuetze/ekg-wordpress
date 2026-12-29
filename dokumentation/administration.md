@@ -90,7 +90,7 @@ Alle Mails der Website gehen über dieses Postfach: Formulare, Freigaben, Anmeld
 Für eine weitere Kita oder Einrichtung:
 
 1. **Personen > Bereiche**, Name eintragen, **Neuer Bereich**.
-2. **Gemeinde > Öffnungszeiten & Kontakt:** Kontaktdaten, Startseite des Bereichs, Farben und Kachel.
+2. **Gemeinde > Öffnungszeiten & Kontakt:** Kontaktdaten, Startseite des Bereichs, Farben, Logo und Kachel.
 3. **Gemeinde > Einrichtung:** **Seitenstruktur anlegen** erzeugt Seiten und Menü des Bereichs. Was es schon gibt, bleibt unverändert.
 4. **Gemeinde > Formulare & Mail:** Empfänger des Kontaktformulars.
 5. Bei den Konten unter **Zuständig für** ankreuzen.
