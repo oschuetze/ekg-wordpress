@@ -1,4 +1,4 @@
-// Prüft, dass neue Inhalte den Bereich schon gewählt haben, aus dem heraus sie angelegt werden.
+// Prüft, dass neue Inhalte den Bereich schon gewählt haben, aus dem heraus sie angelegt werden, und dass Listen gleich danach gefiltert sind.
 // Aufruf: NODE_PATH=$(npm root -g) node vorauswahl.js [Bildordner]. Braucht die Seitenstruktur, die Testkonten aus abkuerzungen-konten.php und admin/admin.
 const { chromium } = require('playwright');
 const basis = process.env.EKG_URL || 'http://localhost:8080', bilder = process.argv[2];
@@ -24,6 +24,15 @@ const basis = process.env.EKG_URL || 'http://localhost:8080', bilder = process.a
       ziele.push(['Leiste oben', await link(p, '#wp-admin-bar-new-content-default a', 'Beitrag')]);
       ok(/bereich=/.test(await link(p, '.abk-gruppen a[href*="post-new.php"]', 'Jahreslosung')), false, seite + ' Jahreslosung ohne Bereich');
       for (const [t, url] of ziele) { ok(await editor(p, url), soll, seite + ' ' + t); if (bilder && t === 'Seite') await p.screenshot({ path: `${bilder}/vorauswahl-${soll}.png` }); }
+      await p.goto(basis + seite);
+      const listen = [];
+      for (const t of ['Nachrichten', 'Termine', 'Seiten', 'Ansprechpartner', 'Besondere Veranstaltungen']) listen.push([t, await link(p, '.abk-gruppen a[href*="edit.php"]', t)]);
+      for (const [t, url] of listen) {
+        await p.goto(url); ok(await p.locator('.ekg-bereich-zeile a.current').evaluate(a => new URL(a.href).searchParams.get('bereich')), soll, `${seite} Liste ${t} gefiltert`);
+        if (t === 'Besondere Veranstaltungen') ok(new URL(p.url()).searchParams.get('ekg_besonders'), '1', seite + ' eigener Filter bleibt');
+        if (bilder && t === 'Nachrichten') await p.screenshot({ path: `${bilder}/liste-${soll}.png` });
+      }
+      await p.goto(basis + seite); ok((await p.locator('.abk-gruppen a[href*="post_status=future"]').evaluateAll(l => l.map(a => a.href))).some(h => /bereich=/.test(h)), false, seite + ' „Geplant“ zählt alle Bereiche und bleibt ungefiltert');
     }
     await p.goto(basis + '/kita-hirtenweg/'); await editor(p, await link(p, '.abk-gruppen a', 'Nachricht'));
     ok(await speichern(p), 'hirtenweg', 'gespeicherte Nachricht gehört zur Kita'); await loeschen(p);
@@ -45,6 +54,8 @@ const basis = process.env.EKG_URL || 'http://localhost:8080', bilder = process.a
     ok(await speichern(p), 'hirtenweg', 'Kita-Konto kann speichern');
     const q = await anmelden('abk_red', 'test-abk_red');
     await q.goto(basis + '/kita-hirtenweg/'); ok(await editor(q, await link(q, '.abk-gruppen a', 'Nachricht')), 'kirchengemeinde', 'Gemeinde-Konto auf einer Kita-Seite: eigener Bereich');
+    await p.goto(basis + '/kita-hirtenweg/'); ok(/bereich=hirtenweg/.test(await link(p, '.abk-gruppen a', 'Nachrichten')), true, 'Kita-Konto auf der eigenen Seite: Liste gefiltert');
+    await p.goto(basis + '/'); ok(/bereich=/.test(await link(p, '.abk-gruppen a', 'Nachrichten')), false, 'Kita-Konto auf fremder Seite: Liste ungefiltert');
   };
   // Nur einmal als admin anmelden: Bei gleichzeitigen Anmeldungen desselben Kontos verliert WordPress eine Sitzung.
   const a = await anmelden('admin', 'admin');

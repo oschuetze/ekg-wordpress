@@ -70,12 +70,27 @@ function ekg_abkuerzungen(): array {
 	}
 	$pflege['Mein Profil'] = admin_url( 'profile.php' );
 
-	return array_filter( apply_filters( 'ekg_abkuerzungen', array(
+	$gruppen = apply_filters( 'ekg_abkuerzungen', array(
 		'Offen'     => $offen,
 		'Neu anlegen' => $neu,
 		'Ansehen & ändern' => $liste,
 		'Verwalten' => $pflege,
-	) ) );
+	) );
+	$gruppen['Ansehen & ändern'] = array_map( 'ekg_liste_im_bereich', $gruppen['Ansehen & ändern'] ?? array() );
+	return array_filter( $gruppen );
+}
+
+/**
+ * Adresse einer Liste der Verwaltung, schon gefiltert nach dem Bereich der aufgerufenen Seite.
+ * Unverändert bleiben Listen ohne die Zeile „Bereiche“ und Bereiche, für die die Person nicht zuständig ist.
+ */
+function ekg_liste_im_bereich( string $url ): string {
+	if ( ! str_starts_with( $url, admin_url( 'edit.php' ) ) || ! ekg_weitere_bereiche() ) {
+		return $url;
+	}
+	wp_parse_str( (string) wp_parse_url( $url, PHP_URL_QUERY ), $angaben );
+	$slug = in_array( $angaben['post_type'] ?? 'post', ekg_bereich_zeile_typen(), true ) ? ekg_bereich_zum_anlegen() : '';
+	return $slug && ekg_darf_bereich( get_current_user_id(), array( $slug ) ) ? add_query_arg( 'bereich', $slug, $url ) : $url;
 }
 
 /** Der ganze Kasten, leer für Besucher. */

@@ -6,7 +6,7 @@ Zurück zur [Übersicht](README.md). Diese Anleitung gilt für Konten mit der Ro
 
 ## Anmelden und zurechtfinden
 
-Ganz unten auf der Website steht **Anmelden**. Danach finden Sie dort den Kasten **„Für Mitarbeitende“** mit den wichtigsten Wegen. Auf jeder Seite, die Sie bearbeiten dürfen, führt ein Knopf wie „Diese Seite ändern“ direkt in den Editor.
+Ganz unten auf der Website steht **Anmelden**. Danach finden Sie dort den Kasten **„Für Mitarbeitende“** mit den wichtigsten Wegen. Auf jeder Seite, die Sie bearbeiten dürfen, führt ein Knopf wie „Diese Seite ändern“ direkt in den Editor. Die Listen unter „Ansehen & ändern“, zum Beispiel „Nachrichten“ oder „Termine“, zeigen gleich nur den Bereich, auf dessen Seite Sie gerade sind. „Alle“ über der Liste hebt das auf.
 
 Das Dashboard zeigt:
 
