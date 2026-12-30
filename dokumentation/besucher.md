@@ -18,6 +18,12 @@ Unter **Kalender** stehen alle Gottesdienste und Veranstaltungen.
 - **In meinen Kalender übernehmen:** Speichert einen einzelnen Termin in Ihrem eigenen Kalender. Spätere Änderungen kommen dort nicht an.
 - **Kalender abonnieren:** Ihr Kalenderprogramm holt sich neue und geänderte Termine regelmäßig selbst. Wie oft, bestimmt das Programm. Es gibt auch Abos nur für Gottesdienste oder für einen einzelnen Bereich.
 
+## Kirchenjahr
+
+Die Seite **Kirchenjahr** unter **Gemeindeleben > Feste im Jahr** zeigt alle Sonntage und Feste als rundes Fenster, für jeden Tag eine Scheibe in seiner Farbe. Der goldene Punkt steht bei heute. Wählen Sie eine Scheibe oder blättern Sie mit **Davor** und **Danach**: Daneben steht, was der Tag bedeutet, und bei kommenden Tagen, wann Gottesdienst ist. Dieselben Tage finden Sie weiter unten als Liste.
+
+Auf der Startseite steht, welche Zeit gerade ist, und auf der Seite eines Gottesdienstes, welchen Namen der Sonntag hat.
+
 ## Zu einer Veranstaltung anmelden
 
 Manche Termine haben ein Anmeldeformular.

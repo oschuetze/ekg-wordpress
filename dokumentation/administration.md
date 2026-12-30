@@ -48,7 +48,7 @@ Unter **Gemeinde > Rollen & Rechte** geben Sie einzelne Abschnitte an Redaktion 
 | --- | --- |
 | Öffnungszeiten & Kontakt | Freigabe, im eigenen Bereich |
 | Mit Claude schreiben | Freigabe |
-| Blöcke im Editor, Räume & Adressen, Gottesdienst-Texte, Absender für Anmeldungen, Losungen, Newsletter-Listen, Push-Nachrichten, Spenden, YouTube | Administration |
+| Blöcke im Editor, Räume & Adressen, Gottesdienst-Texte, Absender für Anmeldungen, Kirchenjahr, Losungen, Newsletter-Listen, Push-Nachrichten, Spenden, YouTube | Administration |
 
 Abschnitte, die nicht nach Bereichen getrennt sind, sehen nur Personen, die für die Kirchengemeinde zuständig sind.
 
@@ -69,6 +69,7 @@ Kommentare sind auf der ganzen Website fest abgeschaltet, auch bei Bildern. Der 
 | Gemeinde > Blöcke im Editor | Welche Blöcke Redaktion und Freigabe angeboten werden |
 | Gemeinde > ChurchTools | Abgleich der Gottesdienste |
 | Gemeinde > Losungen, Spenden, YouTube | Tageslosung, Spendenformular und Bankverbindung, Videokanal und [Zusammenfassungen zu Predigten](predigt-zusammenfassungen.md) |
+| Gemeinde > Kirchenjahr | Texte zu Sonntagen und Festen, Sätze „Bei uns“, Farbe an Karfreitag, siehe [Kirchenjahr](#kirchenjahr) |
 | Gemeinde > KI-Zugang | Konto-ID und Token von Cloudflare, siehe [Zusammenfassungen zu Predigten](predigt-zusammenfassungen.md#einmalig-einrichten) |
 | Gemeinde > Push-Nachrichten | Angemeldete Geräte, gesendete Nachrichten, Name auf dem Startbildschirm |
 | Gemeinde > Rollen & Rechte | Abschnitte an andere Rollen geben, siehe [oben](#rollen--rechte) |
@@ -155,6 +156,18 @@ Was dabei gilt:
 - Verschwindet ein Gottesdienst in ChurchTools, wird er zum Entwurf und die Freigabe bekommt eine Mail.
 - Verschwinden auf einmal mehr als drei und zugleich mehr als die Hälfte, hält der Abgleich an. Meist fehlt dann ein Recht oder ein Kalender.
 
+### Kirchenjahr
+
+Die Daten aller Sonntage und Feste berechnet die Website für jedes Jahr selbst, hier ist nichts zu pflegen. Unter **Gemeinde > Kirchenjahr** ändern Sie die Texte:
+
+- **Farbe an Karfreitag und Karsamstag:** Schwarz oder Violett, je nachdem, was in der Kirche hängt.
+- **Bei uns:** ein Satz zu jedem Abschnitt, was Ihre Gemeinde dann feiert. Leer heißt: Der Satz fehlt auf der Website.
+- **Erklärung zu jedem Tag:** Leeren Sie ein Feld, gilt wieder der mitgelieferte Text.
+
+Zu sehen ist das Kirchenjahr an drei Stellen: auf der Seite **Kirchenjahr** (Block „Kirchenjahr“), als Streifen auf der Startseite und als Kasten auf der Seite jedes Gottesdienstes, der auf einen Sonntag oder ein Fest des Kirchenjahrs fällt. Bei kommenden Tagen nennt die Seite die Gottesdienste aus dem Kalender. Die Wochensprüche stehen in der Lutherbibel von 1912.
+
+Die Seite **Kirchenjahr** legt das Plugin beim ersten Mal unter „Feste im Jahr“ an. Sie dürfen sie verschieben oder umbenennen, die Links ziehen mit.
+
 ### Losungen
 
 Ab November holt sich die Website den neuen Jahrgang selbst. Klappt das nicht, bekommt die Adresse unter **Erinnerung** eine Mail. Öffnen Sie dann **Gemeinde > Losungen** und wählen Sie **Fehlende Jahrgänge jetzt holen**. Hilft das nicht, laden Sie bei losungen.de das Format „XML“ herunter und die ZIP-Datei hier unverändert hoch.
@@ -219,7 +232,7 @@ Ein Backup umfasst **drei Teile**: Datenbank, `wp-content` und `wp-config.php`. 
 
 ## Ausschalten ist nicht löschen
 
-**Deaktivieren** lässt alle Daten liegen. **Löschen** entfernt bei diesen Plugins auch die Daten: Anmeldung, Newsletter, Gebetsanliegen, Push, Losungen, YouTube mit allen Predigt-Zusammenfassungen und Transkripten, Spenden, die Social-Media-Zugänge und die Claude-Verbindungen. Ausgaben und PDFs des Gemeindebriefs bleiben erhalten.
+**Deaktivieren** lässt alle Daten liegen. **Löschen** entfernt bei diesen Plugins auch die Daten: Anmeldung, Newsletter, Gebetsanliegen, Push, Losungen, YouTube mit allen Predigt-Zusammenfassungen und Transkripten, Spenden, die eigenen Texte zum Kirchenjahr, die Social-Media-Zugänge und die Claude-Verbindungen. Ausgaben und PDFs des Gemeindebriefs bleiben erhalten.
 
 `ekg-testinhalte` legt erfundene Beispiele an und kann sie wieder entfernen. Beispiele, die jemand bearbeitet hat, bleiben. Vor dem Start der echten Website entfernen.
 

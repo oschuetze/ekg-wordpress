@@ -232,6 +232,14 @@
 		"bic": "ESSLDE66XXX",
 		"bar": "Bei der Kirchenpflege, Dietrich-Bonhoeffer-Straße 7, Telefon 07158 / 70 98 00."
 	},
+	"kirchenjahr": {
+		"bei_weihnachten": "Krippenspiel der Kinderkirche am 24. Dezember, Weihnachtslieder-Gottesdienst zum Mitwünschen am 26. Dezember, ökumenischer Gottesdienst am 31. Dezember.",
+		"bei_vorpassion": "Ökumenische Bibeltage im Februar.",
+		"bei_passion": "Gottesdienste mit Abendmahl an Gründonnerstag und Karfreitag.",
+		"bei_ostern": "Im Frühling feiern wir Konfirmation.",
+		"bei_trinitatis": "Erntedank Anfang Oktober, ein Familiengottesdienst mit unseren Kitas.",
+		"bei_ende": "Am Ewigkeitssonntag hören wir die Namen der Verstorbenen und zünden für sie Kerzen an."
+	},
 	"gottesdiensttexte": {
 		"ankommen_titel": "Ankommen ab {ankommen} Uhr",
 		"ankommen_text": "Zeit für ein erstes gemeinsames Gespräch und einen Kaffee.",

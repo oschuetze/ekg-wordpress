@@ -2,7 +2,7 @@
 // Aufruf: NODE_PATH=$(npm root -g) node tests/kontrast.js
 const { chromium } = require('playwright');
 const basis = process.env.EKG_URL || 'http://localhost:8080';
-const seiten = ['/', '/termine/', '/termine/?ansicht=monat&monat=2027-01', '/gottesdienste/', '/kontakt/', '/kita-hirtenweg/', '/kita-hirtenweg/kontakt/', '/kiga-horber-wald/', '/kiga-horber-wald/aktuelles/', '/jahreslosung/', '/gemeindebrief/', '/gemeindebrief/2026-12/', '/predigten/', '/spenden/', '/termine/kinderbibeltag-probe/', '/aktuelles/', '/a-z/', '/?s=konzert', '/lebensfeste/', '/ueber-uns/kirchengemeinderat/', '/termine/beispielkonzert-am-dreikoenigstag/', '/aktuelles/2026/krippenspiel-wer-spielt-mit/'];
+const seiten = ['/', '/termine/', '/termine/?ansicht=monat&monat=2027-01', '/gottesdienste/', '/kontakt/', '/kita-hirtenweg/', '/kita-hirtenweg/kontakt/', '/kiga-horber-wald/', '/kiga-horber-wald/aktuelles/', '/jahreslosung/', '/gemeindebrief/', '/gemeindebrief/2026-12/', '/predigten/', '/spenden/', '/termine/kinderbibeltag-probe/', '/aktuelles/', '/gemeindeleben/feste/kirchenjahr/', '/a-z/', '/?s=konzert', '/lebensfeste/', '/ueber-uns/kirchengemeinderat/', '/termine/beispielkonzert-am-dreikoenigstag/', '/aktuelles/2026/krippenspiel-wer-spielt-mit/'];
 (async () => {
   const b = await chromium.launch(), funde = new Set(); let texte = 0;
   for (const breite of [1440, 390]) {

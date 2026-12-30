@@ -3,7 +3,7 @@
 // Aufruf: NODE_PATH=$(npm root -g) node lange-woerter.js [Pfad …]
 const { chromium } = require('playwright');
 const basis = process.env.EKG_URL || 'http://localhost:8080';
-const seiten = process.argv.slice(2).length ? process.argv.slice(2) : ['/', '/termine/', '/termine/?ansicht=monat&monat=2027-01', '/gottesdienste/', '/ueber-uns/kirchengemeinderat/', '/kontakt/', '/kita-hirtenweg/', '/kiga-horber-wald/', '/kita-hirtenweg/aktuelles/', '/jahreslosung/', '/gemeindebrief/', '/predigten/', '/aktuelles/', '/newsletter/', '/impressum/', '/?s=a'];
+const seiten = process.argv.slice(2).length ? process.argv.slice(2) : ['/', '/termine/', '/termine/?ansicht=monat&monat=2027-01', '/gottesdienste/', '/ueber-uns/kirchengemeinderat/', '/kontakt/', '/kita-hirtenweg/', '/kiga-horber-wald/', '/kita-hirtenweg/aktuelles/', '/jahreslosung/', '/gemeindebrief/', '/predigten/', '/aktuelles/', '/gemeindeleben/feste/kirchenjahr/', '/newsletter/', '/impressum/', '/?s=a'];
 const wort = 'Jugendreferent/Jugendreferentin', breiten = [320, 390, 768];
 (async () => {
   const b = await chromium.launch(); let fehler = 0;
