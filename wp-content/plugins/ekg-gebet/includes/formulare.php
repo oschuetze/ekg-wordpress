@@ -137,8 +137,8 @@ function ekg_ge_formular_anliegen(): string {
 		. ekg_ge_haken( $f, $w['ja'], $je( 'Ich bin einverstanden, dass mein Anliegen geprüft, ohne Namen veröffentlicht und nach ' . ekg_ge_wochen_text() . ' gelöscht wird. Ich kann es jederzeit selbst löschen.', 'Ich bin einverstanden, dass ' . esc_html( $wer ) . ' mein Anliegen liest und es ' . ekg_ge_wochen_text_akk() . ' gespeichert wird. Ich kann es jederzeit selbst löschen.' ) . $link )
 		. '<div><button class="btn" type="submit">Anliegen abschicken</button></div></form></div></div>';
 
-	return $html . '<aside class="seitenleiste">' . ekg_ge_not() . '<section class="kasten"><h2>So geht es weiter</h2><ol class="ablauf nur-gemeinde"><li>Eine Person, die wir damit beauftragt haben, liest Ihr Anliegen ' . ekg_ge_tage_text() . ' und nimmt Namen heraus.</li><li>Es erscheint unter „Füreinander beten“.</li><li>Sie sehen, wie viele Menschen mitgebetet haben.</li><li>Nach ' . ekg_ge_wochen_text() . ' wird es gelöscht.</li></ol>'
-		. ( $privat ? '<ol class="ablauf nur-pfarrer"><li>' . esc_html( $gross ) . ' liest Ihr Anliegen ' . ekg_ge_tage_text() . ' und betet dafür.</li><li>Wenn Sie es möchten, bekommen Sie eine Antwort.</li><li>Nach ' . ekg_ge_wochen_text() . ' wird es gelöscht.</li></ol>' : '' ) . '</section></aside></div>';
+	return $html . '<aside class="seitenleiste"><section class="kasten"><h2>So geht es weiter</h2><ol class="ablauf nur-gemeinde"><li>Eine Person, die wir damit beauftragt haben, liest Ihr Anliegen ' . ekg_ge_tage_text() . ' und nimmt Namen heraus.</li><li>Es erscheint unter „Füreinander beten“.</li><li>Sie sehen, wie viele Menschen mitgebetet haben.</li><li>Nach ' . ekg_ge_wochen_text() . ' wird es gelöscht.</li></ol>'
+		. ( $privat ? '<ol class="ablauf nur-pfarrer"><li>' . esc_html( $gross ) . ' liest Ihr Anliegen ' . ekg_ge_tage_text() . ' und betet dafür.</li><li>Wenn Sie es möchten, bekommen Sie eine Antwort.</li><li>Nach ' . ekg_ge_wochen_text() . ' wird es gelöscht.</li></ol>' : '' ) . '</section>' . ekg_ge_not() . '</aside></div>';
 }
 
 function ekg_ge_formular_abo(): string {
