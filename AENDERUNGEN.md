@@ -2,6 +2,10 @@
 
 Neueste Fassung je Paket zuerst. Die Überschrift muss genau „## paket version“ lauten, die Punkte erscheinen in WordPress unter „Details der Version ansehen“ und in der Veröffentlichung auf GitHub.
 
+## ekg-kirchenfenster 0.20.1
+- Untermenü oben rechts auf den Unterseiten: Die aktuelle Seite ist jetzt mit einer dunkleren Fläche hinterlegt statt mit einem Quadrat vor dem Text. Dadurch brechen die Menüpunkte auf jeder Seite gleich um, und beim Durchklicken verschiebt sich nichts mehr.
+- Im Untermenü ist immer nur eine Seite hervorgehoben. Bisher waren es auf der Seite „Seelsorge“ zwei, auch „Hilfsangebote“.
+
 ## ekg-social 0.9.2
 - Dashboard: Im Kasten „Schnellzugriff“ gibt es jetzt auch den Knopf „Neuer Social-Media-Beitrag“. Ihn sehen alle, die Beiträge für Social Media vorbereiten dürfen.
 

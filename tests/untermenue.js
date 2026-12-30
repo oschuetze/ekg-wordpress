@@ -1,5 +1,6 @@
 // Prüft: Das Untermenü rechts im Kopf der Unterseiten beginnt links auf derselben Linie wie der Text im Kasten der Seitenleiste darunter, und kein Menüpunkt ragt heraus.
 // Seiten ohne Untermenü: Die Überschrift nutzt die ganze Breite des Kopfes.
+// Beim Durchklicken bleibt das Untermenü gleich: Jeder Punkt behält auf allen Seiten des Menüs Platz und Größe, auch der hervorgehobene.
 // Aufruf: NODE_PATH=$(npm root -g) node untermenue.js   (braucht die Beispieldaten aus demo.php)
 const { chromium } = require('playwright');
 const basis = process.env.EKG_URL || 'http://localhost:8080';
@@ -35,6 +36,25 @@ const ohneMenue = ['/kita-hirtenweg/', '/impressum/'];
         return { nav: !!kopf.querySelector('.bereich'), h1: kopf.querySelector('h1').clientWidth, platz: kopf.clientWidth - parseFloat(stil.paddingLeft) - parseFloat(stil.paddingRight) };
       });
       melde(!m.nav && Math.abs(m.h1 - m.platz) < 2, `${breite} ${s} Überschrift ${m.h1} von ${m.platz}`);
+    }
+  }
+  for (const breite of [901, 1081, 1280, 1440, 1920]) {
+    await p.setViewportSize({ width: breite, height: 900 });
+    for (const start of ['/ueber-uns/kirchengemeinderat/', '/gemeindeleben/musik/', '/lebensfeste/']) {
+      await p.goto(basis + start, { waitUntil: 'load' });
+      const seiten = await p.evaluate(() => [...document.querySelectorAll('.titelscheibe .bereich a')].map(a => a.href));
+      const bilder = {};
+      for (const s of seiten) {
+        await p.goto(s, { waitUntil: 'load' });
+        const m = await p.evaluate(() => {
+          const nav = document.querySelector('.titelscheibe .bereich'); if (!nav) return null;
+          const n = nav.getBoundingClientRect(), r = x => Math.round(x * 10) / 10;
+          return { aktiv: nav.querySelectorAll('a[aria-current]').length, lage: JSON.stringify([...nav.querySelectorAll('a')].map(a => { const k = a.getBoundingClientRect(); return [r(k.left - n.left), r(k.top - n.top), r(k.width), r(k.height)]; })) };
+        });
+        if (!m || m.aktiv !== 1) { melde(false, `${breite} ${s} hebt ${m ? m.aktiv : 'ohne Untermenü 0'} Menüpunkte hervor statt einen`); continue; }
+        (bilder[m.lage] ||= []).push(new URL(s).pathname);
+      }
+      melde(seiten.length > 1 && Object.keys(bilder).length === 1, `${breite} ${start} Menü auf ${seiten.length} Seiten gleich` + (Object.keys(bilder).length > 1 ? ', abweichend: ' + Object.values(bilder).slice(1).flat() : ''));
     }
   }
   await b.close(); console.log(fehler ? fehler + ' Fehler' : 'alles in Ordnung'); process.exit(fehler ? 1 : 0);
