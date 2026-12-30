@@ -1,0 +1,73 @@
+// Gebetsanliegen im Browser: einschalten, schicken mit und ohne JavaScript, lesen, mitbeten, Rückmeldung, Nachrichten per Mail und Push.
+// Braucht admin/admin, wp im Pfad (oder WP=anderer Befehl), sendmail_path=/bin/true, tests/mock-push.php und das mu-plugin aus push.js. Löscht alle Anliegen und Anmeldungen dazu.
+// Aufruf: NODE_PATH=$(npm root -g) node tests/gebet.js [Bildordner]
+const { chromium } = require('playwright'); const { execFileSync } = require('child_process'); const krypto = require('crypto');
+const basis = process.env.EKG_URL || 'http://localhost:8080', ziel = process.argv[2] || '/tmp/bilder'; require('fs').mkdirSync(ziel, { recursive: true });
+let f = 0; const ok = (g, w, i) => { if (!g) { f++; console.log('FEHLER', w, i ?? ''); } else console.log('ok', w); };
+const wp = (c) => execFileSync(process.env.WP || 'wp', ['eval', c], { encoding: 'utf8' }).trim();
+const leeren = () => wp(`global $wpdb; foreach ( array( 'anliegen', 'abos' ) as $t ) { $wpdb->query( 'DELETE FROM ' . ekg_ge_tabelle( $t ) ); } $wpdb->query( 'DELETE FROM ' . ekg_push_tabelle( 'abos' ) ); delete_option( 'ekg_gebet' ); $wpdb->query( "DELETE FROM $wpdb->options WHERE option_name LIKE '%transient%ekg_gebet%' OR option_name LIKE '%transient%ekg_push_%'" ); wp_cache_flush();`);
+const geraet = krypto.createECDH('prime256v1'); geraet.generateKeys(); const auth = krypto.randomBytes(16), b64 = (b) => b.toString('base64url');
+const nachbau = ({ p, a }) => { const b = (t) => Uint8Array.from(atob(t.replace(/-/g, '+').replace(/_/g, '/')), (z) => z.charCodeAt(0)).buffer;
+  const bau = () => { const d = JSON.parse(localStorage.getItem('abo') || 'null'); return d && { endpoint: d.e, options: { applicationServerKey: b(d.k) }, getKey: (n) => b(n === 'auth' ? a : p), unsubscribe: async () => { localStorage.removeItem('abo'); return true; } }; };
+  PushManager.prototype.getSubscription = async () => bau(); PushManager.prototype.subscribe = async (o) => { localStorage.setItem('abo', JSON.stringify({ e: 'http://localhost:9200/ok/gebet-browser', k: btoa(String.fromCharCode(...new Uint8Array(o.applicationServerKey))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '') })); return bau(); }; };
+(async () => {
+  leeren();
+  const b = await chromium.launch({ channel: 'chromium' }); const js = [];
+  const seite = async (o) => { const k = await b.newContext({ reducedMotion: 'reduce', locale: 'de-DE', ...o }); const s = await k.newPage(); s.setDefaultTimeout(12000); s.on('pageerror', (e) => js.push(e.message)); return s; };
+  const a = await seite({ viewport: { width: 1280, height: 1000 } }); a.on('dialog', (d) => d.accept());
+  const g = await seite({ viewport: { width: 1280, height: 900 } }), o = await seite({ viewport: { width: 390, height: 844 }, javaScriptEnabled: false });
+  const h = await seite({ viewport: { width: 390, height: 844 } }); await h.context().grantPermissions(['notifications', 'clipboard-read', 'clipboard-write'], { origin: basis }); await h.addInitScript(nachbau, { p: b64(geraet.getPublicKey()), a: b64(auth) });
+  const bild = (s, n) => s.screenshot({ path: `${ziel}/gebet-${n}.png`, fullPage: true });
+  const passt = async (s, n) => { const alt = s.viewportSize(); for (const w of [1280, 390, 340]) { await s.setViewportSize({ width: w, height: 800 }); ok(await s.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `${n} passt bei ${w}`); } await s.setViewportSize(alt); };
+  const warten = () => new Promise((r) => setTimeout(r, 3200)); // so lange braucht ein Mensch mindestens
+  try {
+    await a.goto(basis + '/wp-login.php'); await a.fill('#user_login', 'admin'); await a.fill('#user_pass', 'admin'); await a.click('#wp-submit'); await a.waitForURL(/wp-admin/);
+    await a.goto(basis + '/wp-admin/admin.php?page=ekg-gebet-einstellungen'); await a.check('[name=an]'); await a.getByRole('button', { name: 'Speichern' }).click(); ok(/mindestens eine Person/.test(await a.locator('.notice-error').innerText()), 'ohne Person bleibt es aus');
+    await a.goto(basis + '/fuereinander-beten/'); ok(/keine Gebetsanliegen/.test(await a.locator('main').innerText()) && /0800 111 0 111/.test(await a.locator('main').innerText()), 'ausgeschaltet: Hinweis und Telefonseelsorge');
+    await a.goto(basis + '/wp-admin/admin.php?page=ekg-gebet-einstellungen'); await a.check('[name=an]'); await a.locator('[name="personen[]"][value="1"]').check(); await a.locator('[name="pfarrer[]"][value="1"]').check(); await a.getByRole('button', { name: 'Speichern' }).click(); ok(await a.getByRole('link', { name: /ansehen/ }).count(), 'eingeschaltet'); await bild(a, 'einstellungen');
+
+    // Mit JavaScript schicken
+    await g.goto(basis + '/fuereinander-beten/'); ok(/kein Anliegen/.test(await g.locator('main').innerText()) && await g.locator('meta[name=robots][content*=noindex]').count(), 'leere Liste, nicht für Suchmaschinen');
+    await g.getByRole('link', { name: 'Eigenes Anliegen schicken' }).click(); ok('Anliegen schicken' === (await g.locator('h1').innerText()).trim(), 'Titel der Unteransicht', await g.locator('h1').innerText());
+    ok(!(await g.locator('#gebet-kontakt').isVisible()) && '600' === await g.locator('#gebet-text').getAttribute('maxlength'), 'Gemeinde: ohne Kontaktfeld, 600 Zeichen'); await passt(g, 'Formular'); await bild(g, 'schicken');
+    await g.getByLabel(/^Nur der Pfarrer/).check(); ok(await g.locator('#gebet-kontakt').isVisible() && '3000' === await g.locator('#gebet-text').getAttribute('maxlength') && await g.getByText('dass der Pfarrer mein Anliegen liest').isVisible() && !(await g.getByText('ohne Namen veröffentlicht').isVisible()), 'Vertraulich: Kontaktfeld und passende Einwilligung'); await bild(g, 'schicken-vertraulich');
+    await g.getByLabel(/^Die Gemeinde darf/).check(); await g.getByRole('button', { name: 'Anliegen abschicken' }).click(); ok(3 > await g.locator('.hinweis.schlecht li').count() && 2 === await g.locator('.fehler').count(), 'leeres Formular nennt beide Fehler');
+    await g.fill('#gebet-text', 'Bitte betet für Erika Beispiel, sie ist krank.'); await g.check('#gebet-ja'); await warten(); await g.getByRole('button', { name: 'Anliegen abschicken' }).click(); await g.waitForURL(/gebet-anliegen=/); const link = g.url().replace(/&neu=1/, '');
+    ok(/ist angekommen/.test(await g.locator('main').innerText()) && /zwei Werktagen/.test(await g.locator('main').innerText()), 'angekommen, mit geheimem Link'); await passt(g, 'Seite des Absenders'); ok('rgb(255, 255, 255)' === await g.getByRole('button', { name: 'Link kopieren' }).evaluate((k) => getComputedStyle(k).color), 'Knopf ist lesbar'); await bild(g, 'angekommen');
+
+    // Ohne JavaScript schicken, am Handy
+    await o.goto(basis + '/fuereinander-beten/?gebet=schicken'); ok(!(await o.locator('#gebet-kontakt').isVisible()), 'ohne JavaScript: passende Felder'); await o.getByLabel(/^Nur der Pfarrer/).check(); await o.fill('#gebet-text', 'Ich möchte reden.'); await o.fill('#gebet-kontakt', 'm.muster@example.org'); await o.check('#gebet-ja'); await warten(); await o.getByRole('button', { name: 'Anliegen abschicken' }).click(); ok(/angekommen/.test(await o.locator('main').innerText()) && !(await o.getByText('Auf der Website').count()), 'Vertrauliches ohne JavaScript geschickt'); const privat = o.url();
+
+    // Lesen
+    await a.goto(basis + '/wp-admin/admin.php?page=ekg-freigabe'); ok(2 === await a.locator('.row-title', { hasText: 'Gebetsanliegen' }).count(), 'steht unter „Zur Freigabe“'); await a.locator('.row-title', { hasText: 'Gebetsanliegen' }).first().click(); await bild(a, 'lesen');
+    await a.getByRole('button', { name: 'Als gelesen markieren' }).click(); await a.locator('textarea').first().fill('Bitte betet für eine kranke Frau.'); await a.getByRole('button', { name: 'Veröffentlichen', exact: true }).click(); ok(/Auf der Website \(1\)/.test(await a.locator('.wrap').innerText()), 'veröffentlicht'); await bild(a, 'gelesen');
+    await o.goto(privat); ok(/hat Ihr Anliegen gelesen/.test(await o.locator('main').innerText()), 'Absender sieht: gelesen');
+
+    // Mitbeten
+    wp(`foreach ( array( 'Seit dem Tod meines Mannes sind die Abende sehr still.', 'Unser Sohn sucht einen Ausbildungsplatz. Donaudampfschifffahrtsgesellschaftskapitänsausbildungsplatz' ) as $i => $t ) { $x = ekg_ge_anliegen_nach_token( ekg_ge_anlegen( 'gemeinde', $t ) ); ekg_ge_veroeffentlichen( $x, $t ); $GLOBALS['wpdb']->update( ekg_ge_tabelle(), array( 'gebete' => 12 + $i, 'online' => time() - 86400 * ( $i + 2 ) ), array( 'id' => $x->id ) ); }`);
+    await g.goto(basis + '/fuereinander-beten/'); const karte = g.locator('.anliegen>li').first(); ok(/kranke Frau/.test(await karte.innerText()) && !/Erika/.test(await g.content()), 'neuestes zuerst, ohne Namen'); await passt(g, 'Liste');
+    await karte.getByRole('button', { name: 'Ich habe gebetet' }).click(); await karte.getByRole('button', { name: 'Zurücknehmen' }).waitFor(); ok(/1 Mensch hat mitgebetet/.test(await karte.innerText()) && await karte.getByRole('button').evaluate((k) => k === document.activeElement), 'gezählt ohne Neuladen, Fokus bleibt'); await bild(g, 'liste'); await g.reload(); ok(await karte.getByRole('button', { name: 'Zurücknehmen' }).isVisible(), 'das Gerät merkt es sich');
+    await karte.getByRole('button', { name: 'Zurücknehmen' }).click(); await karte.getByRole('button', { name: 'Ich habe gebetet' }).click(); await karte.getByText('1 Mensch hat').waitFor(); ok(true, 'zurückgenommen und wieder gebetet');
+    await o.goto(basis + '/fuereinander-beten/'); await o.locator('.anliegen>li').first().getByRole('button').click(); ok(/2 Menschen haben/.test(await o.locator('.anliegen>li').first().innerText()), 'auch ohne JavaScript'); await bild(o, 'liste-handy');
+
+    // Rückmeldung
+    await g.goto(link); ok(/2\s*Menschen haben\s*für Sie gebetet/.test(await g.locator('main').innerText()), 'Absender sieht die Zahl', await g.locator('main').innerText()); await g.fill('#gebet-dank', 'Es geht ihr besser. Danke!'); await g.getByRole('button', { name: 'Nachricht schicken' }).click(); ok(/Nachricht ist angekommen/.test(await g.locator('#dank').innerText()), 'Dank geschickt');
+    await g.fill('#gebet-mail', 'quatsch'); await g.getByRole('button', { name: 'Rückmeldung per Mail' }).click(); ok(/gültige/.test(await g.locator('#mail').innerText()), 'falsche Adresse'); await g.fill('#gebet-mail', 'mara@example.org'); await g.getByRole('button', { name: 'Rückmeldung per Mail' }).click(); ok(/Postfach/.test(await g.locator('#mail').innerText()), 'Mail zum Bestätigen');
+    const ml = wp(`$x = ekg_ge_anliegen_nach_token( '${new URL(link).searchParams.get('gebet-anliegen')}' ); echo ekg_ge_rueckmeldung_link( $x );`); await o.goto(ml); await o.getByRole('button', { name: 'Ja, bitte per Mail' }).click(); ok(/hat geklappt/.test(await o.locator('main').innerText()), 'Adresse bestätigt');
+    await a.goto(basis + '/wp-admin/admin.php?page=ekg-gebet'); await a.getByRole('button', { name: 'Veröffentlichen', exact: true }).click(); await g.goto(link); await passt(g, 'Rückmeldung'); await bild(g, 'rueckmeldung'); await h.goto(link); await h.getByRole('button', { name: 'Link kopieren' }).click(); await h.getByText('Der Link ist kopiert').waitFor(); ok(link === await h.evaluate(() => navigator.clipboard.readText()), 'Link kopiert'); await bild(h, 'rueckmeldung-handy');
+    ok('no-referrer' === (await g.request.get(link)).headers()['referrer-policy'], 'geheimer Link wird nicht weitergegeben');
+
+    // Nachrichten per Mail
+    await o.goto(basis + '/fuereinander-beten/?gebet=informieren'); ok(!(await o.getByText('Per Push-Nachricht').isVisible()), 'ohne JavaScript nur per Mail'); await o.fill('#gebet-mail', 'eva@example.org'); await o.check('#gebet-ja'); await o.getByLabel(/^Einmal in der Woche/).check(); await warten(); await o.getByRole('button', { name: 'Anmelden' }).click(); ok(/Postfach/.test(await o.locator('main').innerText()), 'Mail zur Anmeldung');
+    const t = wp(`echo ekg_ge_abo_nach_mail( 'eva@example.org' )->d['token'];`); await o.goto(`${basis}/?gebet-bestaetigen=${t}`); await o.getByRole('button', { name: 'Ja, bitte benachrichtigen' }).click(); ok(/einmal in der Woche/.test(await o.locator('main').innerText()), 'angemeldet'); await bild(o, 'angemeldet'); await o.goto(`${basis}/?gebet-abmelden=${t}`); await o.getByRole('button', { name: 'Jetzt abmelden' }).click(); ok(/Erledigt/.test(await o.locator('main').innerText()) && '0' === wp(`echo ekg_ge_abo_anzahl( 'mail' );`), 'abgemeldet');
+
+    // Push, zusammen mit den Push-Nachrichten der Website
+    await h.goto(basis + '/fuereinander-beten/?gebet=informieren'); await bild(h, 'informieren'); await h.getByLabel(/^Per Push-Nachricht/).check(); ok(!(await h.locator('#gebet-mail').isVisible()), 'Push braucht keine Adresse'); await passt(h, 'Informieren'); await h.getByLabel(/^Sofort/).check(); await h.getByRole('button', { name: 'Push einschalten' }).click(); const m = h.locator('[data-push-meldung]'); await h.getByText('Geschafft.').waitFor(); await bild(h, 'push'); await h.reload(); await h.getByText('sind die Nachrichten eingeschaltet').waitFor(); ok(await h.getByLabel(/^Sofort/).isChecked(), 'Push eingeschaltet, Auswahl bleibt', await m.innerText());
+    await h.goto(basis + '/push-nachrichten/'); await h.locator('[data-ein]').click(); await h.locator('[data-aus]').click(); await h.getByText('Ausgeschaltet.').waitFor(); ok(await h.evaluate(() => !!localStorage.getItem('abo')) && '1' === wp(`echo ekg_ge_abo_anzahl( 'push' );`), 'Push der Website aus, Gebetsanliegen bleiben an');
+    await h.goto(basis + '/fuereinander-beten/?gebet=informieren'); await h.getByRole('button', { name: 'Ausschalten' }).click(); await h.getByText('Ausgeschaltet.').waitFor(); ok(await h.evaluate(() => !localStorage.getItem('abo')) && '0' === wp(`echo ekg_ge_abo_anzahl( 'push' );`), 'Push ausgeschaltet');
+
+    // Löschen
+    await g.goto(link); await g.getByText('Anliegen jetzt löschen').click(); await g.getByRole('button', { name: 'Ja, löschen' }).click(); ok(/ist gelöscht/.test(await g.locator('main').innerText()), 'Absender löscht'); await g.goto(link); ok(/kein Anliegen/.test(await g.locator('main').innerText()), 'Link gilt nicht mehr'); await g.goto(basis + '/fuereinander-beten/'); ok(!/kranke Frau/.test(await g.content()), 'nicht mehr auf der Website');
+  } catch (e) { f++; console.log('FEHLER Abbruch', e.message); await bild(g, 'abbruch-g'); await bild(a, 'abbruch-a'); await bild(h, 'abbruch-h'); await bild(o, 'abbruch-o'); }
+  ok(!js.length, 'keine JavaScript-Fehler', js); await b.close(); leeren(); console.log(f ? `\n${f} FEHLER` : '\nAlles in Ordnung.'); process.exit(f ? 1 : 0);
+})();

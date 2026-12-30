@@ -14,6 +14,20 @@ Neueste Fassung je Paket zuerst. Die Überschrift muss genau „## paket version
 ## ekg-gemeinde-neuhausen 1.13.0
 - Startwerte für das neue Plugin „EKG Kirchenjahr“: Sätze, was wir in Neuhausen in jedem Abschnitt feiern.
 
+## ekg-gebet 1.0.0
+- Neu: „Füreinander beten“. Besucherinnen und Besucher schicken ein Gebetsanliegen, auf Wunsch ohne Namen. Andere beten mit und tippen auf „Ich habe gebetet“.
+- Wer ein Anliegen schickt, sieht über einen geheimen Link, wie viele Menschen mitgebetet haben. Auf Wunsch kommt diese Rückmeldung per Mail.
+- Jedes Anliegen wird vor dem Veröffentlichen gelesen, und zwar nur von den Personen, die Sie dafür eintragen. Vertrauliche Anliegen gehen nur an die Seelsorge.
+- Wer mitbeten möchte, bekommt bei neuen Anliegen eine Nachricht per Mail oder Push. Der Text des Anliegens steht nie darin.
+- Nach vier Wochen wird ein Anliegen gelöscht. Die Frist können Sie ändern.
+- Nach dem Aktivieren ist alles ausgeschaltet. Einschalten können Sie es unter „Gebetsanliegen > Einstellungen“.
+
+## ekg-push 1.2.0
+- Vorbereitet für „Füreinander beten“: Wer die Push-Nachrichten der Website ausschaltet, bekommt weiter Bescheid bei neuen Gebetsanliegen, und umgekehrt.
+
+## ekg-gemeinde-neuhausen 1.12.0
+- Datenschutzerklärung: Abschnitt zu den Gebetsanliegen ergänzt. Er gilt nur für neu angelegte Seiten. Eine vorhandene Datenschutzerklärung bleibt, wie sie ist.
+
 ## ekg-kern 0.41.2
 - Seite einer Person: Die Aufgabe, zum Beispiel „Vorsitz“, steht nur noch einmal da, oben unter dem Namen.
 

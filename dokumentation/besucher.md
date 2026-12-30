@@ -34,6 +34,24 @@ Manche Termine haben ein Anmeldeformular.
 
 Ist alles belegt, kann es eine **Warteliste** geben. Wird ein Platz frei, rücken Sie der Reihe nach auf und bekommen eine Mail. Kostet die Teilnahme etwas, stehen die Angaben zur Überweisung in der Bestätigung.
 
+## Füreinander beten
+
+Wenn die Gemeinde die Seite **Füreinander beten** eingeschaltet hat, können Sie dort ein Gebetsanliegen schicken oder für andere mitbeten. Eine Anmeldung ist nicht nötig.
+
+**Ein Anliegen schicken**
+
+1. Wählen Sie, ob die Gemeinde mitbeten darf oder nur die Seelsorge Ihr Anliegen lesen soll.
+2. Schreiben Sie, was Sie bewegt, möglichst ohne Namen. Ihren eigenen Namen müssen Sie nicht nennen.
+3. Speichern Sie nach dem Abschicken den **geheimen Link**. Nur darüber sehen Sie, wie viele Menschen mitgebetet haben, können sich bedanken oder das Anliegen löschen.
+
+Vor dem Veröffentlichen liest jemand Ihr Anliegen und nimmt Namen heraus. Nach einigen Wochen wird es gelöscht, die genaue Frist steht neben dem Formular.
+
+**Mitbeten:** Tippen Sie nach Ihrem Gebet auf „Ich habe gebetet“. Wer das Anliegen geschickt hat, sieht nur die Zahl.
+
+**Nachricht bei neuen Anliegen:** gibt es per E-Mail oder Push, sofort, höchstens täglich oder wöchentlich. Der Text eines Anliegens steht nie darin.
+
+Brauchen Sie sofort jemanden zum Reden, ist die Telefonseelsorge Tag und Nacht da: 0800 111 0 111 oder 0800 111 0 222.
+
 ## Auf dem Laufenden bleiben
 
 ### Push-Nachrichten

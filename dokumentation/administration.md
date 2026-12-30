@@ -74,6 +74,7 @@ Kommentare sind auf der ganzen Website fest abgeschaltet, auch bei Bildern. Der 
 | Gemeinde > Push-Nachrichten | Angemeldete Geräte, gesendete Nachrichten, Name auf dem Startbildschirm |
 | Gemeinde > Rollen & Rechte | Abschnitte an andere Rollen geben, siehe [oben](#rollen--rechte) |
 | Personen > Bereiche | Bereiche anlegen und umbenennen |
+| Gebetsanliegen > Einstellungen | „Füreinander beten“ einschalten, Zuständige, Fristen, siehe [Gebetsanliegen](gebetsanliegen.md) |
 | Newsletter > Listen | Listen, Zuständige, Mails je Stunde |
 | Anmeldungen > Absender, Vorlagen | Absender der Mails, fertige Formulare |
 | Social Media > Einstellungen | Kanäle verbinden, Testmodus, Zahlen freischalten |
@@ -227,11 +228,11 @@ Updates der `ekg`-Pakete verändern Ihre Eingaben nicht. Wie eine neue Fassung e
 
 Ein Backup umfasst **drei Teile**: Datenbank, `wp-content` und `wp-config.php`. Probieren Sie das Wiederherstellen einmal aus.
 
-> **Die Schlüssel in `wp-config.php` nicht ändern.** Aus den „Salts“ wird der Schlüssel für gespeicherte Zugangsdaten, Anmeldungen, Newsletter-Adressen und Push abgeleitet. Mit neuen Salts ist all das nicht mehr lesbar. Müssen sie nach einem Angriff doch gewechselt werden, exportieren Sie vorher laufende Anmeldungen und geben Sie die Zugangsdaten danach neu ein.
+> **Die Schlüssel in `wp-config.php` nicht ändern.** Aus den „Salts“ wird der Schlüssel für gespeicherte Zugangsdaten, Anmeldungen, Gebetsanliegen, Newsletter-Adressen und Push abgeleitet. Mit neuen Salts ist all das nicht mehr lesbar. Müssen sie nach einem Angriff doch gewechselt werden, exportieren Sie vorher laufende Anmeldungen und geben Sie die Zugangsdaten danach neu ein.
 
 ## Ausschalten ist nicht löschen
 
-**Deaktivieren** lässt alle Daten liegen. **Löschen** entfernt bei diesen Plugins auch die Daten: Anmeldung, Newsletter, Push, Losungen, YouTube mit allen Predigt-Zusammenfassungen und Transkripten, Spenden, die eigenen Texte zum Kirchenjahr, die Social-Media-Zugänge und die Claude-Verbindungen. Ausgaben und PDFs des Gemeindebriefs bleiben erhalten.
+**Deaktivieren** lässt alle Daten liegen. **Löschen** entfernt bei diesen Plugins auch die Daten: Anmeldung, Newsletter, Gebetsanliegen, Push, Losungen, YouTube mit allen Predigt-Zusammenfassungen und Transkripten, Spenden, die eigenen Texte zum Kirchenjahr, die Social-Media-Zugänge und die Claude-Verbindungen. Ausgaben und PDFs des Gemeindebriefs bleiben erhalten.
 
 `ekg-testinhalte` legt erfundene Beispiele an und kann sie wieder entfernen. Beispiele, die jemand bearbeitet hat, bleiben. Vor dem Start der echten Website entfernen.
 

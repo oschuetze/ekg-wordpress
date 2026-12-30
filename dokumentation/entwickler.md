@@ -14,6 +14,7 @@ Ein Block-Theme und mehrere Plugins, ohne Build-Schritt: PHP, JavaScript und CSS
 | `ekg-anmeldung` | Anmeldungen zu Terminen |
 | `ekg-newsletter` | Listen, Ausgaben, Versand |
 | `ekg-push` | Web-Push |
+| `ekg-gebet` | Gebetsanliegen, Zählen der Gebete, Nachrichten per Mail und über `ekg-push` |
 | `ekg-social` | Facebook, Instagram, Google, Seite für den Link im Instagram-Profil, dazu Canva |
 | `ekg-youtube` | Videos des Kanals, Zuordnung zum Gottesdienst, Predigt-Zusammenfassungen |
 | `ekg-claude` | MCP-Schnittstelle, nur Vorschläge |
@@ -32,7 +33,7 @@ Plugins und Theme sind neutral. Namen, Adressen, Texte, Seitenstruktur und Farbe
 
 - **Inhaltstypen:** `post` (Nachricht), `page`, `veranstaltung`, `person`, `jahreslosung`, `gemeindebrief`, `ekg_ausgabe`, `ekg_video`, `ekg_social_beitrag`, `ekg_startbox` (Startseiten-Box), `ekg_vorschlag` (Vorschläge von Claude, die nicht am Inhalt selbst stehen)
 - **Taxonomien:** `bereich`, `funktion`, `terminart`, `gottesdiensttyp`, `raum`
-- **Eigene Tabellen** (mit Präfix): `ekg_anmeldungen`, `ekg_newsletter_abos`, `ekg_newsletter_post`, `ekg_push_abos`, `ekg_push_nachrichten`, `ekg_social_sendungen`, `ekg_termine_daten`
+- **Eigene Tabellen** (mit Präfix): `ekg_anmeldungen`, `ekg_newsletter_abos`, `ekg_newsletter_post`, `ekg_gebet_anliegen`, `ekg_gebet_abos`, `ekg_push_abos`, `ekg_push_nachrichten`, `ekg_social_sendungen`, `ekg_termine_daten`
 
 ### Bereiche und Rechte
 
@@ -86,6 +87,7 @@ Als Beispiel dient `ekg-youtube/includes/predigt.php`: Die Arbeit läuft in klei
 | `ekg_beschreibung`, `ekg_teilen`, `ekg_schema`, `ekg_termine_schema`, `ekg_suchangaben` | Suchmaschinen und Teilen |
 | `ekg_raumpruefung` | Weitere Belegungen |
 | `ekg_push_typen`, `ekg_push_dienste`, `ekg_push_adresse_erlaubt`, `ekg_push_manifest` | Push |
+| `ekg_push_geraet_gebraucht`, `ekg_push_adresse_gewechselt` | Push: Ein anderes Plugin stellt auf demselben Gerät etwas zu |
 | `ekg_social_post_types` | Teilbare Inhaltstypen |
 | `ekg_gemeindebrief_bereich_waehlbar`, `ekg_losungen_adresse`, `ekg_update_quelle`, `ekg_wp_rollen_entfernen` | Einzelne Einstellungen |
 | `ekg_heute`, `ekg_jetzt` | Datum und Uhrzeit, für Tests verstellbar |
@@ -113,6 +115,7 @@ Die Funktion steht in `ekg-kern/includes/hilfen.php`. Blöcke werden auf dem Ser
 | `ekg/v1/raumpruefung` | Belegung eines Raums |
 | `ekg/v1/bibeltext` | Text der Lutherbibel 1912 zu einer Bibelstelle |
 | `ekg-push/v1/*` | Geräte an- und abmelden |
+| `ekg-gebet/v1/geraet` | Push bei neuen Gebetsanliegen an- und abmelden |
 | `ekg-social/v1/*` | Teilen und Planen, KI-Texte, Canva |
 | `ekg-claude/v1/*` | MCP und Anmeldung |
 
@@ -124,10 +127,10 @@ Die Funktion steht in `ekg-kern/includes/hilfen.php`. Blöcke werden auf dem Ser
 
 | Rhythmus | Aufgaben |
 | --- | --- |
-| Stündlich | `ekg_herzschlag`, `ekg_ct_abgleich`, `ekg_youtube_abruf`, `ekg_social_nachsehen` |
+| Stündlich | `ekg_herzschlag`, `ekg_ct_abgleich`, `ekg_youtube_abruf`, `ekg_social_nachsehen`, `ekg_gebet_stuendlich` |
 | Zweimal täglich | `ekg_anmeldung_taeglich`, `ekg_newsletter_taeglich` |
 | Täglich | `ekg_serien_verlaengern`, `ekg_losungen_taeglich`, `ekg_social_statistik_holen` |
-| Bei Bedarf | `ekg_predigt_weiter`, `ekg_push_weiter`, `ekg_newsletter_weiter`, `ekg_anmeldung_post`, `ekg_anmeldung_erinnern`, `ekg_social_faellig`, `ekg_social_ki`, `ekg_social_woche_weiter` |
+| Bei Bedarf | `ekg_predigt_weiter`, `ekg_push_weiter`, `ekg_newsletter_weiter`, `ekg_gebet_weiter`, `ekg_anmeldung_post`, `ekg_anmeldung_erinnern`, `ekg_social_faellig`, `ekg_social_ki`, `ekg_social_woche_weiter` |
 
 Lange Arbeiten in kleine Pakete teilen und neu einplanen, weil viele Hoster lange Aufrufe abbrechen.
 
@@ -146,7 +149,7 @@ ln -s "$REPO"/wp-content/themes/ekg-kirchenfenster wp-content/themes/
 wp theme activate ekg-kirchenfenster
 wp plugin activate ekg-kern ekg-gemeinde-neuhausen
 wp plugin activate ekg-termine
-wp plugin activate ekg-anmeldung ekg-churchtools ekg-claude ekg-gemeindebrief \
+wp plugin activate ekg-anmeldung ekg-churchtools ekg-claude ekg-gebet ekg-gemeindebrief \
   ekg-kirchenjahr ekg-losungen ekg-newsletter ekg-push ekg-social ekg-spenden ekg-youtube
 wp rewrite structure '/%postname%/'
 wp ekg gemeinde
@@ -183,6 +186,7 @@ Die Browsertests lesen `EKG_URL`, `EKG_PASS` und `WP` aus der Umgebung, wo sie g
 - `canva.js`, `social.js` und `social-ki.js` nicht gleichzeitig ausführen, sie ändern die Einstellungen von Social Media.
 - `linkseite.js` leert die Liste der Sendungen.
 - Canva, YouTube, Google und Cloudflare sind in den Tests nachgestellt, Zugänge brauchen Sie dafür nicht.
+- `gebet.php` und `gebet.js` löschen alle Gebetsanliegen im Test-WordPress.
 - `push.php` löscht alle Geräte und Push-Nachrichten im Test-WordPress. Was `push.js` braucht, steht am Anfang der Datei.
 
 ## Eine Änderung machen

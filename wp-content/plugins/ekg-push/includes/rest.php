@@ -24,7 +24,8 @@ add_action( 'rest_api_init', static function (): void {
 	}, array( 'adresse' => $adresse ) );
 	$oeffentlich( '/geraet/aus', static function ( WP_REST_Request $r ) {
 		ekg_push_abo_loeschen( $r['adresse'] );
-		return array( 'an' => false );
+		// Stellt ein anderes Plugin auf diesem Gerät noch etwas zu, muss die Anmeldung im Browser bleiben.
+		return array( 'an' => false, 'behalten' => (bool) apply_filters( 'ekg_push_geraet_gebraucht', false, $r['adresse'] ) );
 	}, array( 'adresse' => $adresse ) );
 
 	/** Name und Zeichen für den Startbildschirm. iPhones erlauben Benachrichtigungen nur, wenn die Website dort liegt. */
@@ -68,6 +69,12 @@ function ekg_push_rest_geraet( WP_REST_Request $r ) {
 	$bisher   = $r['bisher'] ? ekg_push_abo( $r['bisher'] ) : null;   // Der Browser hat die Adresse des Geräts gewechselt.
 	$bereiche = $bisher ? ekg_push_bereiche( explode( ',', $bisher->bereiche ) ) : ekg_push_bereiche( $r['bereiche'] );
 	$fehler   = static fn( string $text, int $status = 400 ) => new WP_Error( 'ekg_push', $text, array( 'status' => $status ) );
+	if ( $r['bisher'] && ekg_push_dienst_erlaubt( $r['adresse'] ) ) {
+		$weitere = apply_filters( 'ekg_push_adresse_gewechselt', false, $r['bisher'], array( 'adresse' => $r['adresse'], 'p256dh' => $r['p256dh'], 'auth' => $r['auth'] ) );
+		if ( $weitere && ! $bisher ) {
+			return array( 'an' => false, 'bereiche' => array() );   // Das Gerät ist nur bei einem anderen Plugin angemeldet.
+		}
+	}
 	if ( ! $bereiche ) {
 		return $fehler( 'Bitte mindestens einen Bereich wählen.' );
 	}
