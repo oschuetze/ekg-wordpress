@@ -67,6 +67,11 @@ add_action( 'init', static function (): void {
 	ekg_block( 'push', 'Push-Nachrichten', 'Knopf zum Ein- und Ausschalten der Benachrichtigungen, mit Auswahl der Bereiche.', 'bell', array(), 'ekg_push_block' );
 }, 11 );
 
+/** Adresse des Service Workers. Andere Plugins, die selbst etwas zustellen, müssen genau dieselbe benutzen, sonst hätte der Browser zwei Anmeldungen. */
+function ekg_push_dienst_url(): string {
+	return add_query_arg( 'rest', rawurlencode( rest_url( 'ekg-push/v1/geraet' ) ), plugins_url( 'assets/sw.js', __DIR__ ) );
+}
+
 function ekg_push_block(): string {
 	$schluessel = ekg_push_schluessel();
 	if ( ! $schluessel['geheim'] ) {
@@ -78,7 +83,7 @@ function ekg_push_block(): string {
 	$rest     = rest_url( 'ekg-push/v1/geraet' );
 	$recht    = get_page_by_path( 'datenschutz' );
 	$recht    = get_privacy_policy_url() ?: ( $recht && 'publish' === $recht->post_status ? (string) get_permalink( $recht ) : '' );
-	$html     = '<div class="ekg-push" data-rest="' . esc_url( $rest ) . '" data-schluessel="' . esc_attr( $schluessel['oeffentlich'] ) . '" data-dienst="' . esc_url( add_query_arg( 'rest', rawurlencode( $rest ), plugins_url( 'assets/sw.js', __DIR__ ) ) ) . '">';
+	$html     = '<div class="ekg-push" data-rest="' . esc_url( $rest ) . '" data-schluessel="' . esc_attr( $schluessel['oeffentlich'] ) . '" data-dienst="' . esc_url( ekg_push_dienst_url() ) . '">';
 	$html    .= '<p class="hinweis" data-zeigen="laden">Einen Moment, Ihr Gerät wird geprüft. Ohne JavaScript lassen sich Benachrichtigungen nicht einschalten.</p>';
 	$html    .= '<div class="hinweis" data-zeigen="iphone" hidden><p><strong>Auf iPhone und iPad ist vorher ein Schritt nötig:</strong> Die Website muss auf dem Home-Bildschirm liegen, so verlangt es Apple.</p><ol><li>Unten oder oben im Browser auf „Teilen“ tippen, das Quadrat mit dem Pfeil nach oben. Falls es fehlt, zuerst auf die drei Punkte tippen.</li><li>„Zum Home-Bildschirm“ wählen und bestätigen.</li><li>Die Website über das neue Zeichen öffnen und im Menü wieder „Push-Nachrichten“ aufrufen.</li></ol><p>Es geht ab iOS 16.4.</p></div>';
 	$html    .= '<p class="hinweis" data-zeigen="unmoeglich" hidden>Dieser Browser kann keine Benachrichtigungen empfangen. In einem privaten Fenster geht es nie, sonst hilft meist ein aktueller Browser wie Firefox, Chrome, Edge oder Safari.</p>';
