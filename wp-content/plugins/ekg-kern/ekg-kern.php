@@ -2,7 +2,7 @@
 /**
  * Plugin Name:       EKG Kern
  * Description:       Grundfunktionen der Gemeinde-Website: Bereiche (Kirchengemeinde und zum Beispiel Kitas), Personen, Öffnungszeiten, Jahreslosung, Kontaktformulare, Mailrahmen, Bildnachweise und Freigabe je Bereich.
- * Version:           0.39.1
+ * Version:           0.40.0
  * Requires at least: 7.0
  * Requires PHP:      8.1
  * Author:            Ev. Kirchengemeinde Neuhausen a.d.F.
@@ -13,7 +13,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'EKG_KERN_VERSION', '0.39.1' );
+define( 'EKG_KERN_VERSION', '0.40.0' );
 define( 'EKG_KERN_DIR', plugin_dir_path( __FILE__ ) );
 define( 'EKG_KERN_URL', plugin_dir_url( __FILE__ ) );
 
@@ -29,6 +29,7 @@ require_once EKG_KERN_DIR . 'includes/jahreslosung.php';
 require_once EKG_KERN_DIR . 'includes/bildnachweis.php';
 require_once EKG_KERN_DIR . 'includes/bildausschnitt.php';
 require_once EKG_KERN_DIR . 'includes/teaserbild.php';
+require_once EKG_KERN_DIR . 'includes/webp.php';
 require_once EKG_KERN_DIR . 'includes/bildverwendung.php';
 require_once EKG_KERN_DIR . 'includes/mail.php';
 require_once EKG_KERN_DIR . 'includes/kontakt.php';
