@@ -178,6 +178,26 @@ add_filter( 'manage_funktion_custom_column', static function ( $html, string $sp
 	return 'ekg_reihe' === $spalte ? esc_html( (string) get_term_meta( $id, 'ekg_reihe', true ) ?: '–' ) : $html;
 }, 10, 3 );
 
+/** Spalten „Aufgabe“ und „E-Mail“ in der Übersicht der Personen. Die Adresse sieht dort nur, wer die Person bearbeiten darf. */
+add_filter( 'manage_person_posts_columns', static function ( array $s ): array {
+	$neu = array();
+	foreach ( $s as $name => $titel ) {
+		$neu[ $name ] = $titel;
+		if ( 'title' === $name ) {
+			$neu += array( 'ekg_aufgabe' => 'Aufgabe', 'ekg_mail' => 'E-Mail' );
+		}
+	}
+	return $neu;
+} );
+add_action( 'manage_person_posts_custom_column', static function ( string $spalte, int $id ): void {
+	if ( 'ekg_aufgabe' === $spalte ) {
+		echo esc_html( (string) get_post_meta( $id, 'ekg_aufgabe', true ) ?: '–' );
+	} elseif ( 'ekg_mail' === $spalte ) {
+		$mail = current_user_can( 'edit_post', $id ) ? (string) get_post_meta( $id, 'ekg_mail', true ) : '';
+		echo $mail ? '<a href="' . esc_url( 'mailto:' . $mail ) . '" style="overflow-wrap:anywhere">' . esc_html( $mail ) . '</a>' : '–';
+	}
+}, 10, 2 );
+
 /** Funktionen je Bereich, wie in der Spalte „Bereiche“: Kürzel => Nummern, „-“ = für alle Bereiche. */
 function ekg_funktionen_je_bereich(): array {
 	$liste = array( '-' => array(), EKG_HAUPTBEREICH => array() ) + array_fill_keys( array_keys( ekg_weitere_bereiche() ), array() );
@@ -309,6 +329,20 @@ function ekg_personen_liste( string $funktion, string $bereich ): array {
 	) );
 }
 
+/** Feld einer Funktion mit der von Hand gewählten Reihenfolge ihrer Personen in einem Bereich. */
+function ekg_personen_reihe_feld( string $bereich ): string {
+	return 'ekg_personen_reihe_' . (int) ekg_bereich_daten( $bereich )['id'];
+}
+
+/** Personen einer Gruppe, wie sie auf der Website stehen: von Hand sortierte zuerst, alle anderen danach (Leitung, Zahl, Name). */
+function ekg_personen_der_gruppe( WP_Term $gruppe, string $bereich ): array {
+	$personen = ekg_personen_liste( $gruppe->slug, $bereich );
+	$platz    = array_flip( array_filter( (array) get_term_meta( $gruppe->term_id, ekg_personen_reihe_feld( $bereich ), true ), 'is_int' ) );
+	$rang     = static fn( WP_Post $p ): array => isset( $platz[ $p->ID ] ) ? array( 0, $platz[ $p->ID ] ) : array( 1, ekg_person_leitet( $p->ID, $gruppe->term_id ) ? 0 : 1 );
+	usort( $personen, static fn( WP_Post $a, WP_Post $b ): int => $rang( $a ) <=> $rang( $b ) );
+	return $personen;
+}
+
 add_action( 'init', static function (): void {
 	ekg_block( 'personen', 'Personenliste', 'Alle Personen mit einer bestimmten Funktion, zum Beispiel Kirchengemeinderat.', 'groups',
 		array(
@@ -322,11 +356,10 @@ add_action( 'init', static function (): void {
 			$html    = '';
 			$haupt   = EKG_HAUPTBEREICH === $bereich;   // ein Kita-Team bekommt einen Knopf für alle statt einen je Person
 			foreach ( $gruppen as $gruppe ) {
-				$personen = ekg_personen_liste( $gruppe->slug, $bereich );
+				$personen = ekg_personen_der_gruppe( $gruppe, $bereich );
 				if ( ! $personen ) {
 					continue;
 				}
-				usort( $personen, static fn( $x, $y ) => ekg_person_leitet( $y->ID, $gruppe->term_id ) <=> ekg_person_leitet( $x->ID, $gruppe->term_id ) );   // Leitung zuerst, sonst bleibt die Reihenfolge
 				$html .= $a['funktion'] ? '' : '<h2>' . esc_html( $gruppe->name ) . '</h2>';
 				$html .= '<ul class="personen">' . implode( '', array_map( static fn( $p ) => ekg_person_karte( $p, 'h3', $haupt, $gruppe->term_id ), $personen ) ) . '</ul>';
 			}

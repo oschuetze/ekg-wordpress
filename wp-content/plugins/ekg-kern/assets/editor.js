@@ -109,7 +109,7 @@
 		const { editPost } = useDispatch( 'core/editor' );
 		return el( Panel, { name: 'ekg-person', title: 'Person' },
 			el( Text, { label: 'Aufgabe', value: meta.ekg_aufgabe || '', onChange: set( 'ekg_aufgabe' ), help: 'z. B. Vorsitz oder Bauausschuss. Wer eine Kita-Gruppe leitet, wird unten bei „Funktionen“ angekreuzt.' } ),
-			el( Text, { label: 'Reihenfolge', type: 'number', value: String( reihe ), onChange: ( v ) => editPost( { menu_order: parseInt( v, 10 ) || 0 } ), help: 'Kleine Zahlen stehen in der Gruppe weiter vorn, bei gleicher Zahl zählt das Alphabet.' } ),
+			el( Text, { label: 'Reihenfolge', type: 'number', value: String( reihe ), onChange: ( v ) => editPost( { menu_order: parseInt( v, 10 ) || 0 } ), help: 'Kleine Zahlen stehen weiter vorn, bei gleicher Zahl zählt das Alphabet. Bequemer geht es mit der Maus unter „Personen > Reihenfolge“. Was dort gespeichert ist, hat Vorrang.' } ),
 			el( Schalter, { label: 'Einwilligung für Foto und Kontaktdaten liegt vor', checked: !! meta.ekg_einwilligung, onChange: set( 'ekg_einwilligung' ), help: meta.ekg_einwilligung ? '' : 'Ohne Einwilligung bleiben Foto, Telefon und E-Mail verborgen.' } ),
 			meta.ekg_einwilligung && el( Text, { label: 'Einwilligung vom', type: 'date', value: meta.ekg_einwilligung_am || '', onChange: set( 'ekg_einwilligung_am' ) } ),
 			el( Text, { label: 'Telefon', value: meta.ekg_telefon || '', onChange: set( 'ekg_telefon' ) } ),

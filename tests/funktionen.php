@@ -371,6 +371,18 @@ add_post_meta( $p1, 'ekg_leitet', $ga ); update_post_meta( $p1, 'ekg_aufgabe', '
 $x = do_blocks( '<!-- wp:ekg/personen {"bereich":"' . $kita . '"} /-->' ); $z = strstr( strstr( $x, 'Prüfgruppe Zebra' ), 'Prüfgruppe Affe', true );
 $ok( strpos( $z, 'Prüfperson Eins' ) < strpos( $z, 'Aaron Prüf' ) && str_contains( $z, '<p class="aufgabe">Gruppenleitung</p>' ) && str_contains( $z, 'Erzieher' ) && 1 === substr_count( $x, 'Gruppenleitung' ) && str_contains( $x, '<p class="aufgabe">Leitung</p>' ), 'Gruppenleitung steht nur in ihrer Gruppe und dort zuerst', $x );
 $ok( 'Gruppenleitung' === ekg_person_aufgabe( $p1, $ga ) && 'Leitung' === ekg_person_aufgabe( $p1, $gc ), 'Aufgabe je Gruppe' );
+/* Von Hand gewählte Reihenfolge, je Gruppe und Bereich */
+$folge = static fn( int $g, string $b ): array => wp_list_pluck( ekg_personen_der_gruppe( get_term( $g ), $b ), 'post_title' );
+$pz = $person( 'Zoe Prüf', $kita, array( $ga, $gc ) ); $feld = ekg_personen_reihe_feld( $kita );
+$ok( array( 'Prüfperson Eins', 'Aaron Prüf', 'Zoe Prüf' ) === $folge( $ga, $kita ), 'Ohne Sortierung von Hand: Leitung, dann Alphabet', $folge( $ga, $kita ) );
+update_term_meta( $ga, $feld, array( $pz, 999999, $p1 ) );
+$ok( array( 'Zoe Prüf', 'Prüfperson Eins', 'Aaron Prüf' ) === $folge( $ga, $kita ), 'Von Hand sortiert, Leitung darf hinten stehen, Übrige folgen am Ende', $folge( $ga, $kita ) );
+$ok( array( 'Prüfperson Eins', 'Zoe Prüf' ) === $folge( $gc, $kita ), 'Andere Gruppe derselben Personen bleibt, wie sie war', $folge( $gc, $kita ) );
+$x = do_blocks( '<!-- wp:ekg/personen {"bereich":"' . $kita . '"} /-->' ); $z = strstr( strstr( $x, 'Prüfgruppe Zebra' ), 'Prüfgruppe Affe', true );
+$ok( strpos( $z, 'Zoe Prüf' ) < strpos( $z, 'Prüfperson Eins' ) && strpos( $z, 'Prüfperson Eins' ) < strpos( $z, 'Aaron Prüf' ), 'Website zeigt die Reihenfolge von Hand', $z );
+wp_set_current_user( $kf ); $j = ekg_personenreihe_gruppen(); $w = ekg_personenreihe_wahl( EKG_HAUPTBEREICH . ':' . $gb, $j ); wp_set_current_user( 0 );
+$ok( array( $kita ) === array_keys( $j ) && null === $w && in_array( $ga, wp_list_pluck( $j[ $kita ], 'term_id' ), true ), 'Kita-Konto sortiert nur Gruppen der eigenen Kita', array_keys( $j ) );
+delete_term_meta( $ga, $feld );
 $andere = array_keys( ekg_weitere_bereiche() )[1] ?? EKG_HAUPTBEREICH; update_term_meta( $gc, 'ekg_bereich', $andere );
 $j = ekg_funktionen_je_bereich(); $ok( in_array( $gc, $j[ $andere ], true ) && ! in_array( $gc, $j['-'], true ) && in_array( $ga, $j['-'], true ), 'Filter „Bereiche“ ordnet Funktionen wie die Spalte zu', $j );
 $ok( $andere === ekg_funktion_bereich( $gc ) && ! user_can( $kf, 'edit_term', $gc ) && user_can( $kf, 'edit_term', $ga ), 'Gruppe einer anderen Einrichtung bleibt für das Kita-Konto gesperrt' );
