@@ -2,6 +2,9 @@
 
 Neueste Fassung je Paket zuerst. Die Überschrift muss genau „## paket version“ lauten, die Punkte erscheinen in WordPress unter „Details der Version ansehen“ und in der Veröffentlichung auf GitHub.
 
+## ekg-gebet 1.1.1
+- Beim Formular für ein Anliegen steht jetzt „So geht es weiter“ über „Sofort mit jemandem reden“.
+
 ## ekg-kern 0.42.0
 - Die Verwaltung und die Anmeldeseite sind jetzt für alle fest auf Deutsch. Das Feld „Sprache“ im Benutzerprofil und beim Anlegen eines Benutzers entfällt, ebenso die Sprachauswahl auf der Anmeldeseite.
 
