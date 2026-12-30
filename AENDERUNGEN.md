@@ -2,6 +2,9 @@
 
 Neueste Fassung je Paket zuerst. Die Überschrift muss genau „## paket version“ lauten, die Punkte erscheinen in WordPress unter „Details der Version ansehen“ und in der Veröffentlichung auf GitHub.
 
+## ekg-kern 0.42.0
+- Die Verwaltung und die Anmeldeseite sind jetzt für alle fest auf Deutsch. Das Feld „Sprache“ im Benutzerprofil und beim Anlegen eines Benutzers entfällt, ebenso die Sprachauswahl auf der Anmeldeseite.
+
 ## ekg-kirchenfenster 0.22.1
 - Startseite: Der Streifen „Jetzt im Kirchenjahr“ steht jetzt weiter unten, direkt vor der Jahreslosung und den täglichen Losungen.
 
