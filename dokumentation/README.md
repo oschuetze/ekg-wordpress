@@ -15,6 +15,7 @@ Schritt für Schritt, für Redaktion und Freigabe:
 - [Gemeindebrief veröffentlichen](gemeindebrief.md)
 - [Auf Social Media teilen und planen](social-media.md)
 - [Newsletter schreiben und verwalten](newsletter.md)
+- [Gebetsanliegen einrichten und lesen](gebetsanliegen.md)
 - [Zusammenfassungen zu Predigten](predigt-zusammenfassungen.md), auch für alle, die predigen
 
 ## Wer darf was?
@@ -29,6 +30,7 @@ Schritt für Schritt, für Redaktion und Freigabe:
 | Bilder in Canva gestalten | ja | ja | ja |
 | Push-Nachricht senden | nein | ja | ja |
 | Newsletter schreiben und senden | nur Zuständige der Liste | nur Zuständige der Liste | nur Zuständige der Liste |
+| Gebetsanliegen lesen und veröffentlichen | nur Zuständige | nur Zuständige | nur Zuständige |
 | Öffnungszeiten & Kontakt | nein | im eigenen Bereich | überall |
 | Predigt-Zusammenfassung prüfen und freigeben | über den Link in der Mail | über den Link in der Mail | ja |
 | Einstellungen, Konten, Updates | nein | nein | ja |
@@ -56,6 +58,7 @@ Einzelne Abschnitte der Verwaltung kann die Administration unter **Gemeinde > Ro
 | Anmeldungen > Absender | [Administration](administration.md#absender-für-anmeldungen) |
 | Newsletter | [Newsletter](newsletter.md) |
 | Gemeindebriefe | [Gemeindebrief](gemeindebrief.md) |
+| Gebetsanliegen | [Gebetsanliegen](gebetsanliegen.md) |
 | Social Media | [Social Media](social-media.md) |
 | Social Media > Wochenvorschlag | [Der Wochenvorschlag](social-media.md#der-wochenvorschlag) |
 | Social Media > Was kommt an? | [Was kommt an?](social-media.md#was-kommt-an) |

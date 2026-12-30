@@ -88,8 +88,8 @@
 	ausKnopf.addEventListener( 'click', () => tun( async () => {
 		const s = await anmeldung();
 		if ( s ) {
-			await fragen( '/aus', { adresse: s.endpoint } );
-			await s.unsubscribe();
+			const antwort = await fragen( '/aus', { adresse: s.endpoint } );
+			if ( ! antwort.behalten ) { await s.unsubscribe(); }   // sonst kämen auch Nachrichten anderer Plugins nicht mehr an
 		}
 		formularZeigen( false );
 		melden( 'Ausgeschaltet. Ihre Angaben sind gelöscht.' );
