@@ -5,8 +5,8 @@ $f = 0; $ok = static function ( $g, string $w, $i = '' ) use ( &$f ): void { if 
 global $wpdb; $ta = ekg_ge_tabelle(); $tb = ekg_ge_tabelle( 'abos' );
 $wpdb->query( "DELETE FROM $ta" ); $wpdb->query( "DELETE FROM $tb" ); foreach ( array( 'ekg_gebet', 'ekg_gebet_stunde', 'ekg_gebet_erinnert' ) as $o ) { delete_option( $o ); }
 $wpdb->query( "DELETE FROM $wpdb->options WHERE option_name LIKE '%transient%ekg_push%' OR option_name LIKE '%transient%ekg_gebet%'" ); wp_cache_flush();
-$person = static function ( string $name, string $rolle ): int { $u = get_user_by( 'login', $name ); return $u ? $u->ID : wp_insert_user( array( 'user_login' => $name, 'user_pass' => wp_generate_password(), 'user_email' => "$name@example.org", 'role' => $rolle ) ); };
-$team = $person( 'gebet-team', 'ekg_redaktion' ); $pfarrer = $person( 'gebet-pfarrer', 'ekg_freigabe' ); $fremd = $person( 'gebet-fremd', 'ekg_freigabe' ); $admin = 1;
+$person = static function ( string $name, string $rolle ): int { $u = get_user_by( 'login', $name ); if ( $u ) { $u->set_role( $rolle ); return $u->ID; } return wp_insert_user( array( 'user_login' => $name, 'user_pass' => wp_generate_password(), 'user_email' => "$name@example.org", 'role' => $rolle ) ); };
+$team = $person( 'gebet-team', 'ekg_freigabe' ); $pfarrer = $person( 'gebet-pfarrer', 'ekg_freigabe' ); $fremd = $person( 'gebet-fremd', 'ekg_freigabe' ); $admin = 1;
 $mails = array(); $kaputt = false;
 add_filter( 'pre_wp_mail', static function ( $x ) use ( &$kaputt ) { return $kaputt ? false : $x; } );
 add_filter( 'pre_spawn_cron', '__return_true' ); add_filter( 'pre_http_request', static fn( $x, $a, $url ) => str_contains( $url, 'wp-cron.php' ) ? new WP_Error( 'aus' ) : $x, 10, 3 );
@@ -15,10 +15,15 @@ $zeile = static fn( int $id ) => $wpdb->get_row( "SELECT * FROM $ta WHERE id = $
 $setze = static fn( string $t, int $id, array $w ) => $wpdb->update( $t, $w, array( 'id' => $id ) );
 
 /* Anfangs aus */
+$ok( '' === ekg_ge_block_start(), 'ausgeschaltet: kein Streifen auf der Startseite' );
 $ok( ! ekg_ge_offen() && ! isset( ekg_bausteine()['gebet'] ) && ! str_contains( ekg_ge_block(), 'schicken' ) && str_contains( ekg_ge_block(), '0800 111 0 111' ), 'nach dem Aktivieren aus: keine Seite, kein Formular' );
 $l = ekg_ge_einstellungen_lesen( array( 'an' => '1', 'personen' => array( 999999 ), 'wochen' => 99, 'tage' => 0, 'wer' => '<b>' ) );
 $ok( ! $l['an'] && array() === $l['personen'] && 12 === $l['wochen'] && 1 === $l['tage'] && 'der Pfarrer' === $l['wer'], 'ohne vorhandene Person nicht einschaltbar, Zahlen begrenzt', $l );
 update_option( 'ekg_gebet', ekg_ge_einstellungen_lesen( array( 'an' => '1', 'personen' => array( $team ), 'gebet' => 'Gott, sei nahe.' ) ) );
+$alt = get_option( 'ekg_gebet' ); update_option( 'ekg_gebet', array( 'wer' => 'das Pfarramt' ) + (array) $alt );
+$ok( array( 'der Pfarrer', 'die Pfarrerin', 'das Pfarrteam', 'das Gemeindebüro' ) === EKG_GE_WER && 'das Pfarramt' === ekg_ge_einstellungen_lesen( array( 'wer' => 'das Pfarramt' ) )['wer'] && 'das Gemeindebüro' === ekg_ge_einstellungen_lesen( array( 'wer' => 'das Gemeindebüro' ) )['wer'], 'vier Bezeichnungen, eine früher gespeicherte bleibt' );
+update_option( 'ekg_gebet', $alt );
+$ok( ! str_contains( ekg_ge_formular_anliegen(), 'Pfarrteam' ), 'Formular behauptet nicht, wer prüft' );
 $ok( ekg_ge_offen() && isset( ekg_bausteine()['gebet'] ) && ! str_contains( ekg_ge_formular_anliegen(), 'value="pfarrer"' ), 'eingeschaltet; ohne Person für Vertrauliches fehlt diese Auswahl' );
 update_option( 'ekg_gebet', ekg_ge_einstellungen_lesen( array( 'an' => '1', 'personen' => array( $team ), 'pfarrer' => array( $pfarrer ), 'gebet' => 'Gott, sei nahe.', 'pro_stunde' => 1000 ) ) );
 $fertig = (array) get_option( 'ekg_bausteine', array() ); unset( $fertig['gebet'] ); update_option( 'ekg_bausteine', $fertig ); ekg_bausteine_einrichten();
@@ -27,6 +32,17 @@ $ok( $seite && has_block( 'ekg/gebet', $seite ) && in_array( get_permalink( $sei
 
 /* Rechte */
 $ok( user_can( $team, 'ekg_gebet' ) && user_can( $pfarrer, 'ekg_gebet' ) && user_can( $admin, 'ekg_gebet' ) && ! user_can( $fremd, 'ekg_gebet' ), 'Menü nur für Zuständige und Administration' );
+$red = $person( 'gebet-redaktion', 'ekg_redaktion' ); $rechte = get_option( 'ekg_rechte' ); delete_option( 'ekg_rechte' ); $vorher = get_option( 'ekg_gebet' );
+$liste = static function (): string { ob_start(); ekg_ge_seite_einstellungen(); return (string) ob_get_clean(); };
+$kreuz = static fn( int $id, string $feld = 'personen' ): string => 'name="' . $feld . '[]" value="' . $id . '"';
+wp_set_current_user( $admin ); $h = $liste();
+$ok( str_contains( $h, $kreuz( $team ) ) && str_contains( $h, $kreuz( $admin ) ) && ! str_contains( $h, $kreuz( $red ) ) && ! in_array( $red, ekg_ge_einstellungen_lesen( array( 'personen' => array( $red ) ) )['personen'], true ), 'Voreinstellung: Redaktion steht nicht zur Wahl und lässt sich nicht eintragen' );
+ekg_rechte_speichern( array( 'gebet' => array( 'ekg_redaktion', 'ekg_freigabe' ) ) ); $h = $liste();
+$ok( str_contains( $h, $kreuz( $red ) ) && ! str_contains( $h, $kreuz( $red, 'pfarrer' ) ) && ! ekg_ge_darf( 'gemeinde', $red ) && ! user_can( $red, 'ekg_gebet' ) && ! user_can( $red, 'ekg_gemeinde' ), 'Rolle zugelassen: wählbar, liest aber erst nach dem Eintragen, Vertrauliches bleibt getrennt' );
+update_option( 'ekg_gebet', ekg_ge_einstellungen_lesen( array( 'personen' => array( $red ), 'an' => '1' ) + $vorher ) ); $ok( ekg_ge_darf( 'gemeinde', $red ) && ekg_ge_offen(), 'eingetragene Redaktion liest' );
+delete_option( 'ekg_rechte' ); $h = $liste();
+$ok( ! ekg_ge_darf( 'gemeinde', $red ) && ! user_can( $red, 'ekg_gebet' ) && ! ekg_ge_offen() && str_contains( $h, 'liest zurzeit nicht' ) && array( $red ) === ekg_ge_einstellungen_lesen( array( 'personen' => array( $red ), 'an' => '1' ) )['personen'], 'Rolle entzogen: liest sofort nicht mehr, der Eintrag bleibt mit Hinweis stehen' );
+false === $rechte ? delete_option( 'ekg_rechte' ) : update_option( 'ekg_rechte', $rechte ); update_option( 'ekg_gebet', $vorher ); wp_delete_user( $red );
 $ok( ekg_ge_darf( 'gemeinde', $team ) && ! ekg_ge_darf( 'pfarrer', $team ) && ! ekg_ge_darf( 'gemeinde', $pfarrer ) && ekg_ge_darf( 'pfarrer', $pfarrer ) && ! ekg_ge_darf( 'gemeinde', $admin ), 'Lesen nur, wofür jemand eingetragen ist, auch die Administration nicht' );
 
 /* Schicken */
@@ -53,6 +69,8 @@ $ok( 'ge_online' === ekg_ge_entscheiden( $a->id, 'online', $neu ) && wp_next_sch
 $a = ekg_ge_anliegen( $a->id ); $ok( ! str_contains( wp_json_encode( $a->d ), 'Erika' ), 'ursprüngliche Fassung ist überschrieben' );
 wp_set_current_user( 0 ); $html = ekg_ge_liste();
 $ok( str_contains( $html, 'kranke Frau' ) && ! str_contains( $html, 'Muster' ) && ! str_contains( $html, '<script>' ) && ! str_contains( $html, '[gallery' ) && ! str_contains( $html, 'https://example.org/video' ), 'Liste: ohne Namen, fremder Text löst nichts aus' );
+$ok( '' === ekg_ge_block_start(), 'Streifen abgeschaltet: Startseite bleibt leer' ); $o = get_option( 'ekg_gebet' ); update_option( 'ekg_gebet', array_diff_key( $o, array( 'startseite' => 1 ) ) ); ekg_bausteine_einrichten(); $html = ekg_ge_block_start();
+$ok( str_contains( $html, 'Ein Mensch bittet' ) && str_contains( $html, 'gebet=schicken' ) && ! str_contains( $html, 'kranke' ), 'Startseite nennt die Zahl, nie den Text; ohne eigene Festlegung an', $html ); update_option( 'ekg_gebet', $o );
 $ok( 'ge_fort_fehler' === ekg_ge_entscheiden( $a->id, 'ablehnen', '' ), 'ohne Anmeldung keine Entscheidung' );
 
 /* Mitbeten */

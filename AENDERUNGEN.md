@@ -2,6 +2,19 @@
 
 Neueste Fassung je Paket zuerst. Die Überschrift muss genau „## paket version“ lauten, die Punkte erscheinen in WordPress unter „Details der Version ansehen“ und in der Veröffentlichung auf GitHub.
 
+## ekg-kirchenfenster 0.22.0
+- Die Startseite zeigt unter den Losungen einen Streifen „Füreinander beten“, wenn das Plugin „EKG Gebetsanliegen“ eingeschaltet ist.
+
+## ekg-gebet 1.1.0
+- Auf der Startseite lädt ein Streifen zum Mitbeten ein. Er nennt die Zahl der Anliegen, nie ihren Text. In den Einstellungen lässt er sich abschalten. Dafür braucht es auch das Design ab Version 0.22.0.
+- Unter „Gemeinde > Rollen & Rechte“ legen Sie fest, welche Rollen Gebetsanliegen lesen dürfen, für vertrauliche getrennt. Nur diese Personen stehen in den Einstellungen zur Wahl. Voreingestellt sind Freigabe und Administration.
+- Ist jemand mit einer anderen Rolle schon angekreuzt, bleibt das Häkchen stehen. Die Person liest aber erst wieder mit, wenn ihre Rolle vorgesehen ist. Die Einstellungen weisen darauf hin.
+- Einstellungen: Bei „Bezeichnung im Formular“ stehen jetzt „der Pfarrer“, „die Pfarrerin“, „das Pfarrteam“ und „das Gemeindebüro“ zur Wahl. Eine schon gespeicherte Bezeichnung bleibt erhalten.
+- Im Formular steht nicht mehr, das Pfarrteam prüfe die Anliegen. Dort heißt es jetzt „eine Person, die wir damit beauftragt haben“.
+
+## ekg-gemeinde-neuhausen 1.13.1
+- Vorlage der Datenschutzerklärung: Vertrauliche Gebetsanliegen lesen nur die Personen, die eigens dafür bestimmt sind. Ihre bestehende Seite ändert sich dadurch nicht.
+
 ## ekg-kirchenjahr 1.0.0
 - Neues Plugin. Die Seite „Kirchenjahr“ zeigt alle Sonntage und Feste vom 1. Advent bis zum Ewigkeitssonntag als rundes Fenster, für jeden Tag eine Scheibe in seiner Farbe. Ein Klick erklärt den Tag und nennt den Wochenspruch und die Gottesdienste aus dem Kalender.
 - Auf der Startseite steht, welche Zeit im Kirchenjahr gerade ist und welcher Tag als Nächstes kommt.

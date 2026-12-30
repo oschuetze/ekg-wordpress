@@ -121,7 +121,20 @@ add_action( 'init', static function (): void {
 	wp_register_style( 'ekg-gebet', plugins_url( 'assets/gebet.css', __DIR__ ), array(), EKG_GEBET_VERSION );
 	wp_register_script( 'ekg-gebet', plugins_url( 'assets/gebet.js', __DIR__ ), array(), EKG_GEBET_VERSION, array( 'in_footer' => true, 'strategy' => 'defer' ) );
 	ekg_block( 'gebet', 'Füreinander beten', 'Gebetsanliegen zum Mitbeten, dazu das Formular für ein eigenes Anliegen und die Anmeldung für Nachrichten.', 'heart', array(), 'ekg_ge_block' );
+	ekg_block( 'gebet-start', 'Füreinander beten: Startseite', 'Streifen, der zum Mitbeten einlädt. Er nennt nur die Zahl der Anliegen. Ausgeschaltet bleibt er unsichtbar.', 'heart', array(), 'ekg_ge_block_start' );
 }, 11 );
+
+/** Ohne die Texte: Die Startseite steht in Suchmaschinen, die Anliegen sollen dort nicht hin. */
+function ekg_ge_block_start(): string {
+	if ( ! ekg_ge_offen() || ! ekg_ge_o( 'startseite' ) || ! ekg_ge_seite_id() || 'publish' !== get_post_status( ekg_ge_seite_id() ) ) {
+		return '';
+	}
+	wp_enqueue_style( 'ekg-gebet' );
+	$n = count( ekg_ge_sichtbare() );
+	return '<div ' . get_block_wrapper_attributes( array( 'class' => 'wrap' ) ) . '><section class="gebet-streifen" aria-labelledby="gebet-start"><div><h2 id="gebet-start">Füreinander beten</h2><p>'
+		. ( $n ? ( 1 === $n ? 'Ein Mensch bittet' : ( $n <= 12 ? ucfirst( ekg_ge_zahlwort( $n ) ) : $n ) . ' Menschen bitten' ) . ' gerade um Ihr Gebet. Und wenn Sie selbst etwas bewegt, beten andere für Sie.' : 'Bewegt Sie etwas? Schreiben Sie es uns, wenn Sie möchten ohne Namen. Dann beten andere für Sie.' )
+		. '</p></div><p class="mehr">' . ( $n ? '<a class="btn" href="' . esc_url( ekg_ge_seite() ) . '">Mitbeten</a>' : '' ) . '<a class="btn' . ( $n ? ' zweit' : '' ) . '" href="' . esc_url( ekg_ge_seite( 'schicken' ) ) . '">Anliegen schicken</a></p></section></div>';
+}
 
 function ekg_ge_block(): string {
 	wp_enqueue_style( 'ekg-gebet' );

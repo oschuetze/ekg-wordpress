@@ -48,6 +48,7 @@ Unter **Gemeinde > Rollen & Rechte** geben Sie einzelne Abschnitte an Redaktion 
 | --- | --- |
 | Öffnungszeiten & Kontakt | Freigabe, im eigenen Bereich |
 | Mit Claude schreiben | Freigabe |
+| Gebetsanliegen: Zuständige, Gebetsanliegen: Vertrauliches | Freigabe. Die Rolle macht nur wählbar, lesen darf erst, wer unter Gebetsanliegen > Einstellungen angekreuzt ist |
 | Blöcke im Editor, Räume & Adressen, Gottesdienst-Texte, Absender für Anmeldungen, Kirchenjahr, Losungen, Newsletter-Listen, Push-Nachrichten, Spenden, YouTube | Administration |
 
 Abschnitte, die nicht nach Bereichen getrennt sind, sehen nur Personen, die für die Kirchengemeinde zuständig sind.
