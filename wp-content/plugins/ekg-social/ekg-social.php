@@ -2,7 +2,7 @@
 /**
  * Plugin Name:       EKG Social Media teilen
  * Description:       Teilt Beiträge, Seiten und Termine der Website auf Facebook, Instagram und im Google-Unternehmensprofil. Sofort oder zu einer geplanten Zeit, auch mit vorbereiteten Beiträgen nur für Social Media. Eigener Text pro Kanal, Bildzuschnitt per Fokuspunkt, kein Abo.
- * Version:           0.8.0
+ * Version:           0.9.0
  * Requires at least: 6.5
  * Requires PHP:      8.1
  * Author:            Ev. Kirchengemeinde Neuhausen a.d.F.
@@ -13,7 +13,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'EKG_SOCIAL_VERSION', '0.8.0' );
+define( 'EKG_SOCIAL_VERSION', '0.9.0' );
 define( 'EKG_SOCIAL_FILE', __FILE__ );
 define( 'EKG_SOCIAL_DIR', plugin_dir_path( __FILE__ ) );
 define( 'EKG_SOCIAL_URL', plugin_dir_url( __FILE__ ) );
@@ -33,6 +33,9 @@ require_once EKG_SOCIAL_DIR . 'includes/class-share.php';
 require_once EKG_SOCIAL_DIR . 'includes/class-vorschlag.php';
 require_once EKG_SOCIAL_DIR . 'includes/class-beitrag.php';
 require_once EKG_SOCIAL_DIR . 'includes/class-planung.php';
+require_once EKG_SOCIAL_DIR . 'includes/class-ki.php';
+require_once EKG_SOCIAL_DIR . 'includes/class-statistik.php';
+require_once EKG_SOCIAL_DIR . 'includes/class-woche.php';
 require_once EKG_SOCIAL_DIR . 'includes/class-linkseite.php';
 require_once EKG_SOCIAL_DIR . 'includes/class-uebersicht.php';
 require_once EKG_SOCIAL_DIR . 'includes/class-editor.php';
@@ -47,6 +50,9 @@ add_action( 'plugins_loaded', static function () {
 	EKG_Social_Share::init();
 	EKG_Social_Beitrag::init();
 	EKG_Social_Planung::init();
+	EKG_Social_KI::init();
+	EKG_Social_Statistik::init();
+	EKG_Social_Woche::init();
 	EKG_Social_Linkseite::init();
 	EKG_Social_Uebersicht::init();
 	EKG_Social_Editor::init();

@@ -1,6 +1,6 @@
 # Auf Social Media teilen und planen
 
-Zurück zur [Übersicht](README.md). Teilen lassen sich Nachrichten, Termine, Seiten und eigene Beiträge nur für Social Media, und zwar auf Facebook, Instagram und im Google-Unternehmensprofil. Von selbst wird nichts gesendet.
+Zurück zur [Übersicht](README.md). Teilen lassen sich Nachrichten, Termine, Seiten und eigene Beiträge nur für Social Media, und zwar auf Facebook, Instagram und im Google-Unternehmensprofil. Von selbst wird nichts gesendet. Einmal in der Woche kann die Website auch [selbst einen Beitrag vorschlagen](#der-wochenvorschlag).
 
 ## Wer macht was?
 
@@ -20,7 +20,7 @@ Die Konten gehören der Kirchengemeinde. Wer nur für eine Kita zuständig ist, 
 1. Nachricht, Termin oder Seite fertig schreiben und **speichern**.
 2. Rechts **Auf Social Media teilen** anklicken. Es öffnet sich eine Leiste.
 3. **Bild** prüfen und den wichtigsten Bildbereich setzen.
-4. **Facebook**, **Instagram** und **Google-Unternehmensprofil** nacheinander aufklappen. Kanäle, die nicht passen, ausschalten. Texte anpassen.
+4. Wenn Sie mögen, [Texte schreiben lassen](#texte-mit-ki-schreiben-lassen). Danach **Facebook**, **Instagram** und **Google-Unternehmensprofil** nacheinander aufklappen. Kanäle, die nicht passen, ausschalten. Texte anpassen.
 5. Noch einmal **speichern**.
 6. **Jetzt teilen** oder unter **Für später planen** einen Zeitpunkt wählen.
 
@@ -146,6 +146,22 @@ Die Website schlägt für jeden Kanal einen Text aus Titel, Auszug und bei Termi
 
 Unter dem Textfeld steht, wie viele Zeichen Sie schon haben.
 
+### Texte mit KI schreiben lassen
+
+Im Abschnitt **Texte mit KI** schreibt eine KI für jeden Kanal eine eigene Fassung: kurz und persönlich für Instagram, sachlich für Facebook und Google.
+
+1. Titel und Text fertig schreiben und den Inhalt einmal **speichern**. Die KI schreibt nur aus dem, was dort steht.
+2. **Texte schreiben lassen** anklicken. Nach meist weniger als einer Minute stehen die Texte bei den Kanälen.
+3. **Lesen und ändern, was nicht passt.** Steht dort „Bitte prüfen“, ist der KI vielleicht ein Fehler passiert, zum Beispiel eine Zahl, die nirgends steht.
+4. **Speichern**, dann wie gewohnt teilen oder planen.
+
+Gut zu wissen:
+
+- Datum, Uhrzeit, Ort, Link und Hashtags schreibt nicht die KI. Die Website setzt sie aus den Angaben beim Termin dazu. Ändert sich der Termin später, müssen Sie sie auch hier ändern oder die Texte neu schreiben lassen.
+- Vorhandene Texte werden ersetzt. **Rückgängig** holt sie zurück, solange die Leiste offen ist.
+- Titel und Text gehen dafür an den Dienst Cloudflare. Schreiben Sie nichts Vertrauliches hinein.
+- Fehlt der Abschnitt, hat die Administration noch keinen KI-Zugang eingetragen.
+
 ### Nur bei Instagram: die Seite für den Link im Profil
 
 Anklickbar ist auf Instagram nur der Link im Profil („Link in der Bio“). Er führt zur Seite **Instagram** auf der Website. Dort steht, was Sie zuletzt von der Website aus auf Instagram geteilt haben, das Neueste zuerst. Ein Tipp aufs Bild öffnet die Nachricht, den Termin oder den Gottesdienst.
@@ -220,6 +236,42 @@ Für Dinge, die nicht auf die Website gehören, etwa ein Satz aus der Predigt od
 7. Freigabe: **Jetzt teilen** oder **Einplanen**.
 
 So lässt sich in ruhigen Zeiten ein Vorrat anlegen.
+
+## Der Wochenvorschlag
+
+Einmal in der Woche sucht die Website einen Anlass für den nächsten Beitrag, schreibt die Texte und schickt alles per Mail an die eingetragenen Personen. **Ohne Freigabe erscheint nichts.**
+
+**Woraus wählt sie?** Aus Terminen und Gottesdiensten der nächsten Wochen, neuen Nachrichten und Beiträgen, die fertig im Vorrat liegen, zum Beispiel aus einer Predigt. Besonderes geht vor Regelmäßigem. Was in den letzten 60 Tagen geteilt oder in den letzten vier Wochen ausgelassen wurde, kommt nicht noch einmal. Es geht nur um Inhalte der Kirchengemeinde, nicht um die der Kitas.
+
+**Was tun Sie?**
+
+1. In der Mail auf **Ansehen, ändern oder freigeben** tippen. Das geht am Handy und ohne Anmeldung.
+2. Ein Bild wählen: das Foto von der Website oder ein Bild ohne Foto. Sind Menschen zu erkennen, brauchen Sie deren Einwilligung für Social Media. Die KI erzeugt keine Bilder.
+3. Texte lesen und ändern, unpassende Kanäle ausschalten, Tag und Uhrzeit wählen.
+4. **Freigeben und einplanen** oder **Diese Woche auslassen**.
+
+Danach zeigt derselbe Link den Stand. Bis zum Senden können Sie die **Planung zurückziehen**.
+
+| Fall | Ergebnis |
+| --- | --- |
+| Niemand antwortet | Es erscheint nichts. Nach sieben Tagen verfällt der Link. |
+| Mehrere Personen bekommen die Mail | Die erste Antwort zählt, die anderen sehen das Ergebnis. |
+| Der Termin wird nach der Freigabe abgesagt, verschoben oder verlegt | Es wird nichts gesendet, eine Mail nennt den Grund. |
+| Für die nächsten Tage ist schon etwas eingeplant | In dieser Woche kommt kein Vorschlag. |
+| Die KI ist nicht erreichbar | Der Vorschlag kommt trotzdem, mit den Texten der Website. |
+
+Unter **Social Media > Wochenvorschlag** stehen der Stand und der Knopf **Jetzt einen Vorschlag erstellen**. Die Administration schaltet den Wochenvorschlag dort ein und bestimmt Tag, Uhrzeit und Empfänger, siehe [Administration](administration.md#social-media).
+
+## Was kommt an?
+
+**Social Media > Was kommt an?** zeigt für jeden Monat, wie die Beiträge auf Instagram und Facebook ankamen, die besten zuerst. Auch Beiträge, die Sie direkt in der App gepostet haben, zählen mit. Die Zahlen kommen einmal am Tag.
+
+- **Gesehen** zählt jede Anzeige, **Erreicht** jeden Menschen nur einmal.
+- Vergleichen Sie erst nach etwa einer Woche, vorher kommen noch Zahlen dazu.
+- Ein Strich heißt: keine Angabe. Facebook nennt „Gesehen“ und „Erreicht“ erst ab 100 „Gefällt mir“ für die Seite. Google gibt zu einzelnen Beiträgen keine Zahlen heraus.
+- Ab fünf Beiträgen auf Instagram achtet auch der Wochenvorschlag darauf, was gut ankam.
+
+Nehmen Sie die Zahlen als Hinweis, nicht als Zeugnis. Bei wenigen Beiträgen entscheidet oft der Zufall.
 
 ## Geplant & gesendet
 

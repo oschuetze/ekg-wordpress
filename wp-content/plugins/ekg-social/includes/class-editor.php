@@ -38,6 +38,8 @@ final class EKG_Social_Editor {
 					'formate'       => $formats,
 					'einstellungen' => current_user_can( 'manage_options' ) ? EKG_Social_Settings::page_url() : '',
 					'darfTeilen'    => current_user_can( 'publish_posts' ),
+					'ki'            => EKG_Social_KI::bereit(),
+					'kiEinrichten'  => ! EKG_Social_KI::bereit() && function_exists( 'ekg_ki_json' ) && current_user_can( 'manage_options' ) ? admin_url( 'admin.php?page=ekg-ki' ) : '',
 					'canva'         => EKG_Social_Canva::configured(),
 					'standardHintergrund' => (int) EKG_Social_Settings::get( 'ig_hintergrund' ),
 					'beitrag'       => EKG_Social_Beitrag::TYP === $screen->post_type,

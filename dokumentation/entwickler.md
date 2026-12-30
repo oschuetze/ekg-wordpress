@@ -109,7 +109,7 @@ Die Funktion steht in `ekg-kern/includes/hilfen.php`. Blöcke werden auf dem Ser
 | `ekg/v1/raumpruefung` | Belegung eines Raums |
 | `ekg/v1/bibeltext` | Text der Lutherbibel 1912 zu einer Bibelstelle |
 | `ekg-push/v1/*` | Geräte an- und abmelden |
-| `ekg-social/v1/*` | Teilen und Planen, Canva |
+| `ekg-social/v1/*` | Teilen und Planen, KI-Texte, Canva |
 | `ekg-claude/v1/*` | MCP und Anmeldung |
 
 ### WP-CLI
@@ -122,8 +122,8 @@ Die Funktion steht in `ekg-kern/includes/hilfen.php`. Blöcke werden auf dem Ser
 | --- | --- |
 | Stündlich | `ekg_herzschlag`, `ekg_ct_abgleich`, `ekg_youtube_abruf`, `ekg_social_nachsehen` |
 | Zweimal täglich | `ekg_anmeldung_taeglich`, `ekg_newsletter_taeglich` |
-| Täglich | `ekg_serien_verlaengern`, `ekg_losungen_taeglich` |
-| Bei Bedarf | `ekg_predigt_weiter`, `ekg_push_weiter`, `ekg_newsletter_weiter`, `ekg_anmeldung_post`, `ekg_anmeldung_erinnern`, `ekg_social_faellig` |
+| Täglich | `ekg_serien_verlaengern`, `ekg_losungen_taeglich`, `ekg_social_statistik_holen` |
+| Bei Bedarf | `ekg_predigt_weiter`, `ekg_push_weiter`, `ekg_newsletter_weiter`, `ekg_anmeldung_post`, `ekg_anmeldung_erinnern`, `ekg_social_faellig`, `ekg_social_ki`, `ekg_social_woche_weiter` |
 
 Lange Arbeiten in kleine Pakete teilen und neu einplanen, weil viele Hoster lange Aufrufe abbrechen.
 
@@ -176,7 +176,7 @@ Die Browsertests lesen `EKG_URL`, `EKG_PASS` und `WP` aus der Umgebung, wo sie g
 - `freigabe.php` vor `freigabe.js` ausführen.
 - `social.js` allein laufen lassen, unter Last gibt es Zeitfehler.
 - `anzahl.js` braucht viele erzeugte Nachrichten.
-- `canva.js` nicht gleichzeitig mit `social.js` ausführen, beide ändern die Einstellungen von Social Media.
+- `canva.js`, `social.js` und `social-ki.js` nicht gleichzeitig ausführen, sie ändern die Einstellungen von Social Media.
 - `linkseite.js` leert die Liste der Sendungen.
 - Canva, YouTube, Google und Cloudflare sind in den Tests nachgestellt, Zugänge brauchen Sie dafür nicht.
 - `push.php` löscht alle Geräte und Push-Nachrichten im Test-WordPress. Was `push.js` braucht, steht am Anfang der Datei.

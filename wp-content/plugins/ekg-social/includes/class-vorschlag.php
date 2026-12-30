@@ -34,7 +34,7 @@ final class EKG_Social_Vorschlag {
 		return $t;
 	}
 
-	private static function zeit( string $beginn, string $trenner ): string {
+	public static function zeit( string $beginn, string $trenner ): string {
 		$d = $beginn ? date_create_immutable( $beginn, wp_timezone() ) : false;
 		return $d ? wp_date( 'l, j. F', $d->getTimestamp() ) . $trenner . wp_date( 'H:i', $d->getTimestamp() ) . ' Uhr' : '';
 	}

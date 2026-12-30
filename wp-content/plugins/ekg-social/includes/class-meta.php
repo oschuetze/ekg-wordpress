@@ -18,6 +18,8 @@ final class EKG_Social_Meta {
 		'instagram_content_publish',
 		'business_management',
 	);
+	/** Nur auf Wunsch: Fehlen sie in der Meta-App, bricht Meta die Anmeldung mit „Invalid Scopes“ ab. */
+	const SCOPES_STATISTIK = array( 'instagram_manage_insights', 'read_insights' );
 
 	public static function connection(): array {
 		return (array) get_option( self::OPTION, array() );
@@ -40,7 +42,7 @@ final class EKG_Social_Meta {
 				'client_id'     => EKG_Social_Settings::get( 'meta_app_id' ),
 				'redirect_uri'  => rawurlencode( EKG_Social_Settings::callback_url( 'ekg_social_meta_cb' ) ),
 				'state'         => EKG_Social_Settings::make_state( 'meta' ),
-				'scope'         => implode( ',', self::SCOPES ),
+				'scope'         => implode( ',', array_merge( self::SCOPES, empty( $_GET['statistik'] ) ? array() : self::SCOPES_STATISTIK ) ),
 				'response_type' => 'code',
 			),
 			'https://www.facebook.com/' . EKG_Social_Settings::get( 'meta_version' ) . '/dialog/oauth'
@@ -100,6 +102,11 @@ final class EKG_Social_Meta {
 			EKG_Social_Settings::redirect( 'Es wurde keine Facebook-Seite freigegeben. Beim Verbinden die Seite der Gemeinde anhaken.', 'error' );
 		}
 
+		$rechte    = EKG_Social_Http::get( self::graph( 'me/permissions' ), array( 'access_token' => $long['access_token'] ) );
+		$erlaubt   = is_wp_error( $rechte ) ? array() : array_column( array_filter( (array) ( $rechte['data'] ?? array() ), static fn( $r ) => 'granted' === ( $r['status'] ?? '' ) ), 'permission' );
+		$statistik = ! array_diff( self::SCOPES_STATISTIK, $erlaubt );
+		$bisher    = (string) ( self::connection()['page_id'] ?? '' );
+
 		$list = array();
 		foreach ( $pages['data'] as $p ) {
 			$list[] = array(
@@ -110,11 +117,15 @@ final class EKG_Social_Meta {
 				'ig_username' => (string) ( $p['instagram_business_account']['username'] ?? '' ),
 			);
 		}
-		update_option( self::OPTION, array( 'pages' => $list ), false );
-
-		if ( 1 === count( $list ) ) {
-			self::use_page( $list[0] );
-			EKG_Social_Settings::redirect( 'Verbunden mit „' . $list[0]['name'] . '“.' );
+		// Schon verbunden und nur eine Erlaubnis ergänzt: bei derselben Seite bleiben.
+		$treffer = array_values( array_filter( $list, static fn( $p ) => 1 === count( $list ) || $p['id'] === $bisher ) );
+		update_option( self::OPTION, array( 'pages' => $list, 'statistik' => $statistik ), false );
+		if ( $treffer ) {
+			self::use_page( $treffer[0] );
+			if ( $statistik ) {
+				wp_schedule_single_event( time(), EKG_Social_Statistik::HAKEN );
+			}
+			EKG_Social_Settings::redirect( 'Verbunden mit „' . $treffer[0]['name'] . '“.' . ( $statistik ? ' Die Zahlen für „Was kommt an?“ sind freigeschaltet.' : '' ) );
 		}
 		EKG_Social_Settings::redirect( 'Bitte die Facebook-Seite der Gemeinde wählen.' );
 	}
@@ -141,6 +152,7 @@ final class EKG_Social_Meta {
 				'ig_id'       => $page['ig_id'],
 				'ig_username' => $page['ig_username'],
 				'verbunden'   => time(),
+				'statistik'   => ! empty( self::connection()['statistik'] ),
 			),
 			false
 		);
@@ -244,5 +256,65 @@ final class EKG_Social_Meta {
 			'id'  => $published['id'],
 			'url' => is_wp_error( $info ) ? '' : ( $info['permalink'] ?? '' ),
 		);
+	}
+
+	/* ---------- Zahlen ---------- */
+
+	private static function anzahl( $w ): ?int {
+		return is_numeric( $w ) ? (int) $w : null;
+	}
+
+	/** Die letzten Beiträge eines Kanals, auch direkt in der App gepostete. @return array[]|WP_Error id, url, zeit, text, gefaellt, kommentare, geteilt */
+	public static function beitraege( string $kanal ) {
+		$conn = self::connection();
+		$zeit = array( 'timeout' => 15 );
+		if ( 'instagram' === $kanal ) {
+			$r = EKG_Social_Http::request( 'GET', add_query_arg( array( 'fields' => 'id,caption,permalink,timestamp,like_count,comments_count', 'limit' => 50, 'access_token' => rawurlencode( self::page_token() ) ), self::graph( $conn['ig_id'] . '/media' ) ), $zeit );
+		} else {
+			// Kommentare und Reaktionen zu zählen erlaubt Meta nicht jeder App. Dann wenigstens die Beiträge selbst.
+			foreach ( array( ',reactions.summary(total_count).limit(0),comments.summary(total_count).limit(0)', '' ) as $mehr ) {
+				$r = EKG_Social_Http::request( 'GET', add_query_arg( array( 'fields' => 'id,message,permalink_url,created_time,shares' . $mehr, 'limit' => 50, 'access_token' => rawurlencode( self::page_token() ) ), self::graph( $conn['page_id'] . '/published_posts' ) ), $zeit );
+				if ( ! is_wp_error( $r ) || 'ekg_social_api' !== $r->get_error_code() ) {
+					break;
+				}
+			}
+		}
+		if ( is_wp_error( $r ) ) {
+			return $r;
+		}
+		$liste = array();
+		foreach ( (array) ( $r['data'] ?? array() ) as $b ) {
+			if ( empty( $b['id'] ) ) {
+				continue;
+			}
+			$text    = trim( (string) strtok( (string) ( $b['caption'] ?? $b['message'] ?? '' ), "\n" ) );
+			$liste[] = array(
+				'id'         => (string) $b['id'],
+				'url'        => (string) ( $b['permalink'] ?? $b['permalink_url'] ?? '' ),
+				'zeit'       => (int) strtotime( (string) ( $b['timestamp'] ?? $b['created_time'] ?? '' ) ),
+				'text'       => mb_substr( $text, 0, 100 ),
+				'gefaellt'   => self::anzahl( $b['like_count'] ?? $b['reactions']['summary']['total_count'] ?? null ),
+				'kommentare' => self::anzahl( $b['comments_count'] ?? $b['comments']['summary']['total_count'] ?? null ),
+			) + ( 'facebook' === $kanal ? array( 'geteilt' => self::anzahl( $b['shares']['count'] ?? 0 ) ) : array() );
+		}
+		return $liste;
+	}
+
+	/** @return array<string,?int>|WP_Error */
+	public static function zahlen( string $kanal, string $id ) {
+		$namen = 'instagram' === $kanal
+			? array( 'views' => 'gesehen', 'reach' => 'erreicht', 'shares' => 'geteilt', 'saved' => 'gespeichert' )
+			: array( 'post_media_view' => 'gesehen', 'post_total_media_view_unique' => 'erreicht' );
+		$r     = EKG_Social_Http::request( 'GET', add_query_arg( array( 'metric' => implode( ',', array_keys( $namen ) ), 'access_token' => rawurlencode( self::page_token() ) ), self::graph( $id . '/insights' ) ), array( 'timeout' => 10 ) );
+		if ( is_wp_error( $r ) ) {
+			return $r;
+		}
+		$z = array();
+		foreach ( (array) ( $r['data'] ?? array() ) as $m ) {
+			if ( isset( $namen[ $m['name'] ?? '' ] ) ) {
+				$z[ $namen[ $m['name'] ] ] = self::anzahl( $m['values'][0]['value'] ?? $m['total_value']['value'] ?? null );
+			}
+		}
+		return $z;
 	}
 }

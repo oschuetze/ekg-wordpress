@@ -57,6 +57,8 @@ Einzelne Abschnitte der Verwaltung kann die Administration unter **Gemeinde > Ro
 | Newsletter | [Newsletter](newsletter.md) |
 | Gemeindebriefe | [Gemeindebrief](gemeindebrief.md) |
 | Social Media | [Social Media](social-media.md) |
+| Social Media > Wochenvorschlag | [Der Wochenvorschlag](social-media.md#der-wochenvorschlag) |
+| Social Media > Was kommt an? | [Was kommt an?](social-media.md#was-kommt-an) |
 | Social Media > Einstellungen | [Administration](administration.md#social-media) |
 | Gemeinde > Öffnungszeiten & Kontakt | [Freigabe](freigabe.md#öffnungszeiten--kontakt) |
 | Gemeinde > Claude | [Freigabe](freigabe.md#mit-claude-schreiben) |

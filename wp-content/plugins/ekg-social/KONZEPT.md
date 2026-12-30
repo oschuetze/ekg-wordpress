@@ -1,6 +1,6 @@
 # Auf Social Media teilen: Konzept und Einrichtung
 
-Stand: 26.12.2026 · Version 0.4.1 (Vorrat, Planen und Wiederholen) · Plugins `ekg-social` und `ekg-termine`
+Stand: 29.12.2026 · Version 0.9.0 (KI-Texte, Wochenvorschlag, „Was kommt an?“) · Plugins `ekg-social` und `ekg-termine`
 
 ## 1. Ziel
 
@@ -29,6 +29,8 @@ In der rechten Spalte des Block-Editors steht der Knopf **„Auf Social Media te
 
 **Übersicht:** „Social Media > Geplant & gesendet“ zeigt Geplantes, Gesendetes und Fehlgeschlagenes, dazu unter „Freigabe fehlt“ alles Vorbereitete oder Eingeplante, das noch niemand freigegeben hat. Dort lässt sich die Zeit ändern, eine Planung löschen und mit „Nochmal planen“ ein alter Beitrag wiederholen.
 
+**KI-Texte, Wochenvorschlag und „Was kommt an?“** sind in der [Anleitung](../../../dokumentation/social-media.md) beschrieben. Grundsätze: Die KI entwirft nur, ein Mensch gibt frei. Datum, Ort, Link und Hashtags setzt die Website. Die KI erzeugt hier keine Bilder.
+
 Regeln:
 - Solange niemand einen Text ändert, folgt der Vorschlag automatisch Titel und Auszug. Wer einen Text ändert, behält seine Fassung. „Vorschlag wiederherstellen“ setzt sie zurück.
 - Teilen geht erst, wenn die Seite **veröffentlicht und gespeichert** ist. Vorher würden Link und Bild ins Leere zeigen.
@@ -47,6 +49,9 @@ Regeln:
 | Texte pro Beitrag | Post-Meta `ekg_social` (JSON) | Bild-ID, eigenes Bild je Kanal (`bilder`, z. B. aus Canva), je Kanal: an/aus, Text, Instagram-Format, Google-Typ, Event-Titel, Beginn, Ende, Schaltfläche. Leere Texte bedeuten „Vorschlag verwenden“. |
 | Vorrat | Inhaltstyp `ekg_social_beitrag`, Post-Meta `ekg_social_link` | Nicht öffentlich, auch nicht über REST |
 | Planung | Tabelle `ekg_social_sendungen`, Cron-Haken `ekg_social_faellig` und stündlich `ekg_social_nachsehen` | Beitrag, Zeitpunkt (UTC), Kanäle, Stand (geplant, laeuft, fertig, fehler, gestoppt), Ergebnis, Person |
+| KI-Texte | `class-ki.php`, Cron-Haken `ekg_social_ki`, kurzlebiger Zwischenstand je Beitrag und Person | Läuft im Hintergrund über `ekg-kern/includes/ki.php`, die Seitenleiste fragt nach |
+| Wochenvorschlag | `class-woche.php`, Optionen `ekg_social_woche` (Einstellungen) und `ekg_social_woche_lauf` (aktueller Vorschlag), Cron-Haken `ekg_social_woche_weiter`, Post-Meta `ekg_social_quelle`, `ekg_social_beginn`, `ekg_social_ort` | Der Vorschlag ist ein normaler Beitrag im Vorrat. Links gelten 7 Tage, gespeichert ist nur ihre Prüfsumme. Vor dem Senden wird verglichen, ob der Anlass noch stimmt. |
+| Statistik | `class-statistik.php`, Option `ekg_social_statistik`, täglich `ekg_social_statistik_holen` | Summen je Beitrag (gesehen, erreicht, Gefällt mir, Kommentare, geteilt, gespeichert), 400 Tage lang, keine Namen |
 | Protokoll | Post-Meta `ekg_social_protokoll` (JSON) | Die letzten 30 Sendungen: Kanal, Zeit, Person, Erfolg, Link oder Fehler |
 | Instagram-Bild | Einstellungen `ig_hintergrund` (Medien-ID), `absender`; Felder in `ekg_social.instagram`: `overlay`, `bild_titel`, `bild_zeile`, `bild_ort`, `stil` | Fertige Bilder als `uploads/ekg-social/ig-<Beitrag>-<Prüfsumme>.jpg`, alte Vorschauen werden nach einer Stunde gelöscht. Schrift Sarabun (OFL-Lizenz) liegt im Plugin unter `assets/fonts`. |
 | Format | Medien-Meta `ekg_format` | `ig_hoch`, `ig_quadrat`, `facebook`, `google`, `quer`, `hoch`; beim Hochladen gesetzt, vorhandene Bilder werden einmalig nachgetragen |
@@ -91,6 +96,8 @@ Schritte:
 8. Testmodus aus und einen ersten Beitrag teilen.
 
 Berechtigungen, die abgefragt werden: `pages_show_list`, `pages_read_engagement`, `pages_manage_posts`, `instagram_basic`, `instagram_content_publish`, `business_management`.
+
+**Zahlen für „Was kommt an?“ (freiwillig):** Für „Gesehen“ und „Erreicht“ in der App zusätzlich `read_insights` (Anwendungsfall Seite) und `instagram_manage_insights` (Anwendungsfall Instagram) hinzufügen, dann in WordPress auf „Zahlen freischalten“ klicken. Das normale Verbinden fragt diese beiden nicht ab, damit es nicht scheitert, wenn sie fehlen. Facebook liefert die Werte erst ab 100 „Gefällt mir“ für die Seite ([Meta](https://developers.facebook.com/docs/graph-api/reference/v26.0/insights)), Google zu einzelnen Beiträgen seit 2023 gar nicht mehr ([Google](https://developers.google.com/my-business/content/sunset-dates)).
 
 **Fehlermeldung „Invalid Scopes: …“ beim Verbinden:** Der App fehlen die Berechtigungen, die in der Meldung stehen. In Schritt 3 beim passenden Anwendungsfall hinzufügen (`pages_…` bei der Seite, `instagram_…` bei Instagram) und in WordPress noch einmal auf „Mit Facebook verbinden“ klicken.
 
@@ -160,6 +167,7 @@ Der Block erscheint nur, wenn **Beginn, Ort und Stadt** ausgefüllt sind. Ohne d
 ## 8. Was der Prototyp (noch) nicht kann
 
 - Auf die Minute genau senden. Geplantes geht beim ersten Seitenaufruf nach dem Zeitpunkt hinaus (WP-Cron), spätestens 12 Stunden danach, sonst gar nicht. Genauer wird es, wenn ein Dienst alle 5 bis 15 Minuten `/wp-cron.php` aufruft.
+- KI-Texte und Statistik sind nur mit nachgebauten Antworten von Meta geprüft, die KI selbst mit erfundenen Beispielen.
 - Mehrere Bilder (Karussell) und Videos/Reels.
 - Einbettung ins Block-Theme: Die beiden Plugins sind eigenständig. Das spätere Theme kann den Termine-Typ übernehmen oder erweitern (Hervorheben, Kalenderfilter, Kalender-Abo).
 - **Getestet** (24.12.2026, WordPress 7.2 mit SQLite, Chromium): Aktivieren, Einstellungsseite mit Wahl des Standard-Hintergrunds, Seitenleiste mit Fokuspunkt, Vorschauen und Instagram-Live-Vorschau (aktualisiert sich bei Textänderung), Hintergrund aus der Mediathek, Formatfilter in Mediathek-Raster, -Liste und Bildauswahl-Fenster, Instagram-Bilder in allen drei Farben und beiden Formaten auch ohne Foto, Testmodus-Teilen an alle drei Kanäle, Event-JSON-LD, Weiterleitung zur Canva-Anmeldung, Abweisen einer gefälschten Canva-Rückkehr. Dazu 30 automatische Kurztests. **Nicht getestet**: echte Aufrufe bei Meta, Google und Canva, denn dafür braucht es die Zugänge der Gemeinde und eine öffentlich erreichbare Website.

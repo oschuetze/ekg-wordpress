@@ -286,6 +286,66 @@
 		);
 	}
 
+	/** „Texte schreiben lassen“: Die KI arbeitet im Hintergrund, die Seitenleiste fragt alle drei Sekunden nach. */
+	function TexteKI( { post, termin, link, onTexte } ) {
+		const pfad = '/ekg-social/v1/ki-texte/' + post.id;
+		const [ laeuft, setLaeuft ] = useState( false );
+		const [ fehler, setFehler ] = useState( '' );
+		const [ fertig, setFertig ] = useState( null );
+		const takt = useRef( 0 );
+		useEffect( () => () => clearTimeout( takt.current ), [] );
+		const abbruch = ( text ) => {
+			setLaeuft( false );
+			setFehler( text );
+		};
+		const fragen = ( seit ) => {
+			takt.current = setTimeout( () => {
+				apiFetch( { path: pfad } ).then( ( a ) => {
+					if ( a.stand === 'fertig' ) {
+						setLaeuft( false );
+						setFertig( { hinweise: a.hinweise || [], zurueck: onTexte( a ) } );
+					} else if ( a.stand === 'fehler' ) {
+						abbruch( a.fehler );
+					} else if ( ! a.stand || Date.now() - seit > 180000 ) {
+						abbruch( 'Die KI hat nicht rechtzeitig geantwortet. Bitte noch einmal versuchen.' );
+					} else {
+						fragen( seit );
+					}
+				} ).catch( () => ( Date.now() - seit > 180000 ? abbruch( 'Die Website antwortet nicht. Bitte noch einmal versuchen.' ) : fragen( seit ) ) );
+			}, 3000 );
+		};
+		const beginnen = () => {
+			setLaeuft( true );
+			setFehler( '' );
+			setFertig( null );
+			apiFetch( { path: pfad, method: 'POST', data: { titel: post.titel, auszug: post.auszug, inhalt: post.inhalt, termin, link } } )
+				.then( () => fragen( Date.now() ) )
+				.catch( ( e ) => abbruch( ( e && e.message ) || 'Unbekannter Fehler.' ) );
+		};
+		const neu = post.status === 'auto-draft';
+		return el( PanelBody, { title: 'Texte mit KI', initialOpen: true, className: 'ekg-social-ki' },
+			! cfg.ki
+				? el( 'p', null, 'Dafür fehlt noch der KI-Zugang. ', el( 'a', { href: cfg.kiEinrichten }, 'KI-Zugang eintragen' ) )
+				: el( Fragment, null,
+					el( 'p', null, 'Schreibt für jeden Kanal einen eigenen Text: persönlich für Instagram, sachlich für Facebook und Google. Vorhandene Texte werden ersetzt.' ),
+					neu ? el( Notice, { status: 'warning', isDismissible: false }, 'Bitte zuerst speichern.' ) : null,
+					el( Button, { variant: 'secondary', __next40pxDefaultSize: true, isBusy: laeuft, disabled: laeuft || neu, onClick: beginnen }, laeuft ? 'Die KI schreibt …' : 'Texte schreiben lassen' ),
+					el( 'div', { 'aria-live': 'polite' },
+						laeuft ? el( 'p', { className: 'ekg-social-hinweis', style: { marginTop: 8 } }, 'Das dauert meist weniger als eine Minute.' ) : null,
+						fehler ? el( Notice, { status: 'error', isDismissible: false, className: 'ekg-social-ergebnis' }, fehler ) : null,
+						fertig ? el( Notice, { status: fertig.hinweise.length ? 'warning' : 'success', isDismissible: false, className: 'ekg-social-ergebnis' },
+							el( 'p', null, 'Die Texte stehen jetzt unten bei jedem Kanal. Bitte lesen und ändern, was nicht passt. Gesendet ist noch nichts.' ),
+							fertig.hinweise.map( ( h ) => el( 'p', { key: h }, el( 'strong', null, 'Bitte prüfen: ' ), h ) ),
+							el( Button, { variant: 'link', onClick: () => {
+								fertig.zurueck();
+								setFertig( null );
+							} }, 'Rückgängig' )
+						) : null
+					)
+				)
+		);
+	}
+
 	function Teilen() {
 		const post = useSelect( ( select ) => {
 			const ed = select( 'core/editor' );
@@ -408,6 +468,22 @@
 				canvaAktion( kanal, 'uebernehmen' );
 			}
 		}, [ post.id ] );
+
+		/** Setzt die Texte der KI ein und gibt eine Funktion zurück, die den alten Stand der Texte wiederherstellt. */
+		const texteEinsetzen = ( a ) => {
+			const nurTexte = ( d ) => [ d.facebook.text, d.instagram.text, d.google.text, d.instagram.bild_titel ];
+			const setzen = ( [ facebook, instagram, google, titel ] ) => {
+				const d = datenRef.current;
+				setDaten( Object.assign( {}, d, {
+					facebook: Object.assign( {}, d.facebook, { text: facebook } ),
+					instagram: Object.assign( {}, d.instagram, { text: instagram, bild_titel: titel } ),
+					google: Object.assign( {}, d.google, { text: google } ),
+				} ) );
+			};
+			const vorher = nurTexte( datenRef.current );
+			setzen( [ a.texte.facebook, a.texte.instagram, a.texte.google, a.bild_titel || vorher[ 3 ] ] );
+			return () => setzen( vorher );
+		};
 
 		const [ frage, setFrage ] = useState( false );
 		const [ laeuft, setLaeuft ] = useState( false );
@@ -585,6 +661,8 @@
 					daten.bild_id ? el( Button, { variant: 'tertiary', onClick: () => setDaten( Object.assign( {}, daten, { bild_id: 0 } ) ) }, 'Beitragsbild nehmen' ) : null
 				)
 			),
+
+			cfg.ki || cfg.kiEinrichten ? el( TexteKI, { post, termin, link: cfg.beitrag ? ( post.meta.ekg_social_link || '' ) : post.link, onTexte: texteEinsetzen } ) : null,
 
 			el( PanelBody, { title: 'Facebook', initialOpen: false },
 				kanalKopf( 'facebook' ),
