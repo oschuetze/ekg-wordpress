@@ -156,11 +156,17 @@ function ekg_ge_seite_einstellungen(): void {
 	$leute = get_users( array( 'capability' => 'edit_posts', 'orderby' => 'display_name' ) );
 	$wahl  = static function ( string $feld ) use ( $leute ): string {
 		$html = '';
+		$drin = array_map( 'intval', (array) ekg_ge_o( $feld ) );
 		foreach ( $leute as $u ) {
-			$html .= '<label style="display:block;margin:.25rem 0"><input type="checkbox" name="' . $feld . '[]" value="' . (int) $u->ID . '"' . checked( in_array( $u->ID, array_map( 'intval', (array) ekg_ge_o( $feld ) ), true ), true, false ) . '> ' . esc_html( $u->display_name ) . '</label>';
+			$darf = ekg_ge_waehlbar( $u->ID, $feld );
+			if ( ! $darf && ! in_array( $u->ID, $drin, true ) ) {
+				continue;
+			}
+			$html .= '<label style="display:block;margin:.25rem 0"><input type="checkbox" name="' . $feld . '[]" value="' . (int) $u->ID . '"' . checked( in_array( $u->ID, $drin, true ), true, false ) . '> ' . esc_html( $u->display_name ) . ( $darf ? '' : ' <strong>(liest zurzeit nicht, die Rolle oder der Bereich ist nicht vorgesehen)</strong>' ) . '</label>';
 		}
 		return '<fieldset><legend class="screen-reader-text">Personen</legend>' . $html . '</fieldset>';
 	};
+	$rolle = ' Welche Rollen hier zur Wahl stehen, legen Sie unter <a href="' . esc_url( admin_url( 'admin.php?page=ekg-rechte' ) ) . '">Rollen &amp; Rechte</a> fest.';
 	$zahl  = static fn( string $feld, int $bis ): string => '<input type="number" min="1" max="' . $bis . '" class="small-text" id="ge-' . $feld . '" name="' . $feld . '" value="' . (int) ekg_ge_o( $feld ) . '">';
 	$zeile = static fn( string $titel, string $feld, string $html, string $text ): string => '<tr><th scope="row">' . ( $feld ? '<label for="ge-' . $feld . '">' . $titel . '</label>' : $titel ) . '</th><td>' . $html . '<p class="description">' . $text . '</p></td></tr>';
 	echo '<div class="wrap" style="max-width:1000px"><h1>Einstellungen für Gebetsanliegen</h1>';
@@ -174,8 +180,9 @@ function ekg_ge_seite_einstellungen(): void {
 	wp_nonce_field( 'ekg_gebet_einstellungen' );
 	echo '<table class="form-table"><tbody>'
 		. $zeile( 'Füreinander beten', '', '<label><input type="checkbox" name="an" value="1"' . checked( (bool) ekg_ge_o( 'an' ), true, false ) . '> eingeschaltet</label>', 'Beim ersten Einschalten entstehen die Seite „Füreinander beten“ und ein Menüpunkt unter „Lebensfeste &amp; Hilfe“, falls es diesen Punkt im Hauptmenü gibt. Ausschalten nimmt alle Anliegen sofort von der Website, gelöscht wird dabei nichts.' )
-		. $zeile( 'Wer liest und veröffentlicht?', '', $wahl( 'personen' ), 'Am besten zwei Personen, die zur Verschwiegenheit verpflichtet sind. Nur sie sehen die Anliegen, auch Administratoren sonst nicht. Bei jedem neuen Anliegen bekommen sie eine Mail ohne den Text.' )
-		. $zeile( 'Wer liest Vertrauliches?', '', $wahl( 'pfarrer' ), 'Für Anliegen, die nicht auf die Website sollen. Ist niemand ausgewählt, gibt es diese Möglichkeit im Formular nicht.' )
+		. $zeile( 'Startseite', '', '<label><input type="checkbox" name="startseite" value="1"' . checked( (bool) ekg_ge_o( 'startseite' ), true, false ) . '> auf der Startseite der Website zeigen</label>', 'Ein Streifen unter den Losungen lädt zum Mitbeten ein und nennt die Zahl der Anliegen, nie ihren Text. Er erscheint nur, solange „Füreinander beten“ eingeschaltet ist.' )
+		. $zeile( 'Wer liest und veröffentlicht?', '', $wahl( 'personen' ), 'Am besten zwei Personen, die zur Verschwiegenheit verpflichtet sind. Nur sie sehen die Anliegen, auch Administratoren sonst nicht. Bei jedem neuen Anliegen bekommen sie eine Mail ohne den Text.' . $rolle )
+		. $zeile( 'Wer liest Vertrauliches?', '', $wahl( 'pfarrer' ), 'Für Anliegen, die nicht auf die Website sollen. Ist niemand ausgewählt, gibt es diese Möglichkeit im Formular nicht.' . $rolle )
 		. $zeile( 'Bezeichnung im Formular', 'wer', '<select id="ge-wer" name="wer">' . implode( '', array_map( static fn( string $w ): string => '<option' . selected( $w, ekg_ge_o( 'wer' ), false ) . '>' . esc_html( $w ) . '</option>', ekg_ge_wer_auswahl() ) ) . '</select>', 'Im Formular steht dann zum Beispiel „Nur ' . esc_html( ekg_ge_wer() ) . '“.' )
 		. $zeile( 'Gelesen innerhalb von', 'tage', $zahl( 'tage', 10 ) . ' Werktagen', 'Diese Zusage steht neben dem Formular. Danach kommt an Werktagen täglich eine Erinnerung.' )
 		. $zeile( 'Gelöscht nach', 'wochen', $zahl( 'wochen', 12 ) . ' Wochen', 'Gezählt wird ab dem Abschicken. Eine Änderung gilt nur für neue Anliegen.' )

@@ -24,8 +24,11 @@ Dann unter **Gebetsanliegen > Einstellungen**:
 
 1. Bei „Wer liest und veröffentlicht?“ mindestens eine Person ankreuzen.
 2. Bei „Wer liest Vertrauliches?“ zum Beispiel den Pfarrer ankreuzen. Bleibt die Liste leer, fehlt diese Möglichkeit im Formular.
+   Zur Wahl stehen Administratoren und Personen mit der Rolle Freigabe, die für die Kirchengemeinde zuständig sind. Andere Rollen lassen Sie unter **Gemeinde > Rollen & Rechte** zu.
 3. Bezeichnung und Fristen prüfen. Voreingestellt sind zwei Werktage bis zum Lesen und vier Wochen bis zum Löschen.
 4. „eingeschaltet“ ankreuzen und speichern.
+
+Auf der Startseite erscheint dann unter den Losungen ein Streifen, der zum Mitbeten einlädt. Er nennt nur die Zahl der Anliegen, nie ihren Text, weil die Startseite in Suchmaschinen steht. Ohne das Häkchen bei „Startseite“ bleibt er weg.
 
 Beim ersten Mal entstehen die Seite und ein Punkt im Hauptmenü. **Ausschalten** nimmt alle Anliegen sofort von der Website, ohne sie zu löschen.
 
