@@ -62,6 +62,10 @@ Ein Aufruf kann bis zu einer Minute dauern, deshalb nur im Hintergrund über WP-
 
 Als Beispiel dient `ekg-youtube/includes/predigt.php`: Die Arbeit läuft in kleinen Schritten (`EKG_PREDIGT_SCHRITTE`), der Stand steht als Post-Meta `ekg_predigt` am Video. Das Transkript liegt in `ekg_transkript` und darf nie öffentlich ausgegeben werden.
 
+## PNG-Bilder als WebP
+
+`ekg-kern/includes/webp.php` legt im Hintergrund zu jedem PNG der Mediathek und seinen Größen eine WebP-Fassung in `uploads/ekg-webp` an und tauscht nur im `<img>` auf der Website die Adresse. `wp_get_attachment_image_url()` liefert weiter das PNG, weil Mails und Social Media nicht überall WebP können.
+
 ## Schnittstellen
 
 ### Filter

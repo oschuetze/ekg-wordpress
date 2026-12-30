@@ -2,6 +2,10 @@
 
 Neueste Fassung je Paket zuerst. Die Überschrift muss genau „## paket version“ lauten, die Punkte erscheinen in WordPress unter „Details der Version ansehen“ und in der Veröffentlichung auf GitHub.
 
+## ekg-kern 0.40.0
+- Die Seiten laden schneller: Bilder im Format PNG, zum Beispiel Plakate und Grafiken, zeigt die Website jetzt in einer viel kleineren WebP-Fassung. Sie entsteht von selbst im Hintergrund, auch für schon vorhandene Bilder.
+- Die Originale in der Mediathek bleiben unverändert. Mails, Social Media und die Vorschau beim Teilen benutzen weiter das PNG. Sie müssen nichts tun.
+
 ## ekg-social 0.9.0
 - Neu: Die KI schreibt auf Knopfdruck für jeden Kanal einen eigenen Text, persönlich für Instagram, sachlich für Facebook und Google. Der Knopf „Texte schreiben lassen“ steht in der Leiste „Auf Social Media teilen“. Datum, Ort, Link und Hashtags setzt die Website selbst dazu. Sie lesen und ändern die Texte, gesendet wird nichts von allein.
 - Neu: der Wochenvorschlag. Einmal in der Woche sucht die Website aus Terminen, Gottesdiensten, Nachrichten und vorbereiteten Beiträgen den besten Anlass und schickt dazu einen fertigen Beitrag per Mail. Über den Link in der Mail lässt er sich ohne Anmeldung ändern, freigeben oder auslassen. Ohne Freigabe erscheint nichts. Einschalten und Empfänger eintragen: Social Media > Wochenvorschlag.
