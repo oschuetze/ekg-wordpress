@@ -10,7 +10,7 @@ Ganz unten auf der Website steht **Anmelden**. Danach finden Sie dort den Kasten
 
 Das Dashboard zeigt:
 
-- **Schnellzugriff:** neue Nachricht, neuer Termin, neuer Gemeindebrief
+- **Schnellzugriff:** neue Nachricht, neuer Termin, neuer Gemeindebrief, neuer Social-Media-Beitrag
 - **Zur Freigabe:** was noch wartet
 - **Nächste Termine:** die nächsten 14 Tage, mit rotem Hinweis, wenn Text oder Copyright fehlen (bei Gottesdiensten nur beim Copyright, ein eigener Text ist dort freiwillig)
 - **Anmeldungen** und **Geplante Beiträge**

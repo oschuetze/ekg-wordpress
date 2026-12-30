@@ -27,6 +27,7 @@ final class EKG_Social_Beitrag {
 		add_action( 'wp_after_insert_post', array( __CLASS__, 'mails' ), 20, 4 );
 		add_filter( 'ekg_abkuerzungen', array( __CLASS__, 'abkuerzungen' ) );
 		add_filter( 'ekg_freigaben', array( __CLASS__, 'freigaben' ) );
+		add_filter( 'ekg_schnellzugriff', static fn( array $k ): array => current_user_can( 'ekg_social_vorbereiten' ) ? $k + array( 'Neuer Social-Media-Beitrag' => admin_url( 'post-new.php?post_type=' . self::TYP ) ) : $k );
 	}
 
 	public static function registrieren(): void {

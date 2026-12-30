@@ -37,8 +37,8 @@ wp_set_current_user( 0 ); $ok( ! ekg_dashboard_kaesten(), 'ohne Anmeldung kein K
 $als( 'admin' ); $behalten = static fn(): array => array(); add_filter( 'ekg_dashboard_entfernen', $behalten ); $ok( in_array( 'dashboard_quick_press', $kaesten(), true ), 'über den Filter bleiben sie' ); remove_filter( 'ekg_dashboard_entfernen', $behalten );
 
 /* Schnellzugriff */
-$als( 'dash_red' );  $ok( array( 'Neue Nachricht', 'Neuer Termin', 'Neuer Gemeindebrief' ) === array_keys( ekg_schnellzugriff() ), 'drei Knöpfe', ekg_schnellzugriff() );
-$als( 'dash_kita' ); $ok( array( 'Neue Nachricht', 'Neuer Termin' ) === array_keys( ekg_schnellzugriff() ), 'Kita legt keinen Gemeindebrief an', ekg_schnellzugriff() );
+$als( 'dash_red' );  $ok( array( 'Neue Nachricht', 'Neuer Termin', 'Neuer Gemeindebrief', 'Neuer Social-Media-Beitrag' ) === array_keys( ekg_schnellzugriff() ), 'vier Knöpfe', ekg_schnellzugriff() );
+$als( 'dash_kita' ); $ok( array( 'Neue Nachricht', 'Neuer Termin' ) === array_keys( ekg_schnellzugriff() ), 'Kita legt weder Gemeindebrief noch Social-Media-Beitrag an', ekg_schnellzugriff() );
 
 /* Zur Freigabe */
 $neu( array( 'post_type' => 'post', 'post_status' => 'pending', 'post_title' => 'DASH <b>Eingereicht</b> & mehr', 'post_content' => 'x' ), 'kirchengemeinde' );
