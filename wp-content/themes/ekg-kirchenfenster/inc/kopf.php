@@ -45,6 +45,13 @@ function ekg_ist_aktuell( array $punkt ): bool {
 	return $hier && untrailingslashit( $punkt['url'] ) === untrailingslashit( $hier );
 }
 
+/** Welcher Punkt im Untermenü ist hervorgehoben? Höchstens einer: die Seite selbst, sonst ihre Oberseite. */
+function ekg_unter_aktuell( array $unter ): int|string|null {
+	$treffer = array_filter( $unter, 'ekg_ist_aktuell' );
+	$genau   = array_filter( $treffer, static fn( array $u ): bool => untrailingslashit( $u['url'] ) === untrailingslashit( ekg_aktuelle_url() ) || ( $u['seite'] && is_page( $u['seite'] ) ) );
+	return array_key_first( $genau ?: $treffer );
+}
+
 function ekg_menue_html( array $baum ): string {
 	$html = '<ul class="hauptnav">';
 	foreach ( $baum as $i => $p ) {
@@ -53,8 +60,9 @@ function ekg_menue_html( array $baum ): string {
 		$html .= '<li' . ( $aktiv ? ' class="aktiv"' : '' ) . '><a href="' . esc_url( $p['url'] ) . '"' . ( $aktiv ? ' aria-current="' . ( $genau ? 'page' : 'true' ) . '"' : '' ) . '>' . esc_html( $p['titel'] ) . '</a>';
 		if ( $p['unter'] ) {
 			$html .= '<button type="button" class="aufklappen" aria-expanded="false" aria-controls="unter-' . $i . '"><span class="sr-only">Untermenü ' . esc_html( $p['titel'] ) . '</span></button><ul class="unter" id="unter-' . $i . '">';
-			foreach ( $p['unter'] as $u ) {
-				$html .= '<li><a href="' . esc_url( $u['url'] ) . '"' . ( ekg_ist_aktuell( $u ) ? ' aria-current="page"' : '' ) . '>' . esc_html( $u['titel'] ) . '</a></li>';
+			$hier  = ekg_unter_aktuell( $p['unter'] );
+			foreach ( $p['unter'] as $k => $u ) {
+				$html .= '<li><a href="' . esc_url( $u['url'] ) . '"' . ( $k === $hier ? ' aria-current="page"' : '' ) . '>' . esc_html( $u['titel'] ) . '</a></li>';
 			}
 			$html .= '</ul>';
 		}
@@ -148,8 +156,9 @@ function ekg_titelscheibe( array $baum ): string {
 	foreach ( $baum as $p ) {
 		if ( $p['unter'] && ( ekg_ist_aktuell( $p ) || array_filter( $p['unter'], 'ekg_ist_aktuell' ) ) ) {
 			$html .= '<nav class="bereich' . ( count( $p['unter'] ) > 5 ? ' lang' : '' ) . '" aria-label="' . esc_attr( $p['titel'] ) . '">';
-			foreach ( $p['unter'] as $u ) {
-				$html .= '<a href="' . esc_url( $u['url'] ) . '"' . ( ekg_ist_aktuell( $u ) ? ' aria-current="page"' : '' ) . '>' . esc_html( $u['titel'] ) . '</a>';
+			$hier  = ekg_unter_aktuell( $p['unter'] );
+			foreach ( $p['unter'] as $k => $u ) {
+				$html .= '<a href="' . esc_url( $u['url'] ) . '"' . ( $k === $hier ? ' aria-current="page"' : '' ) . '>' . esc_html( $u['titel'] ) . '</a>';
 			}
 			$html .= '</nav>';
 			break;

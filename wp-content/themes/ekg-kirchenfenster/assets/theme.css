@@ -115,8 +115,9 @@ header.wp-block-template-part:has(>.menueleiste){display:contents}
 /* auto statt gleicher Breite: So brechen lange Menüpunkte seltener um. */
 .titelscheibe .bereich.lang{grid-template-columns:auto auto;column-gap:.7rem}
 .titelscheibe .bereich a{display:block;padding:.45rem 0;text-decoration:none;font-weight:600;font-size:1rem;line-height:1.3;border-bottom:1px solid rgba(43,10,40,.25)}
-.titelscheibe .bereich a:hover,.titelscheibe .bereich a[aria-current]{border-bottom-color:currentColor;text-decoration:underline}
-.titelscheibe .bereich a[aria-current]::before{content:"";display:inline-block;width:.6rem;height:.6rem;margin-right:.5rem;background:currentColor}
+.titelscheibe .bereich a:hover{border-bottom-color:currentColor;text-decoration:underline}
+/* Die Fläche ragt nur als Schatten über den Text hinaus. Der zählt nicht zur Größe, so bleibt das Menü auf jeder Seite gleich (tests/untermenue.js). */
+.titelscheibe .bereich a[aria-current]{background:var(--glas-b);border-bottom-color:transparent;box-shadow:-.35rem 0 var(--glas-b),.35rem 0 var(--glas-b),-.35rem 2px var(--aubergine),.35rem 2px var(--aubergine)}
 
 /* ---------- Startseite: Fenster ---------- */
 .fensterbereich{padding-top:clamp(1rem,2vw,1.6rem)}
