@@ -24,7 +24,7 @@ WordPress erledigt Aufgaben wie geplante Beiträge, Abgleich und Löschfristen s
 
 ## Konten und Rechte
 
-Unter **Benutzer** anlegen, Rolle wählen und unter **Zuständig für** den Bereich ankreuzen. Ohne Auswahl gilt die Kirchengemeinde. Später ändern Sie beides im Profil der Person.
+Unter **Benutzer** anlegen, Rolle wählen und unter **Zuständig für** den Bereich ankreuzen. Ohne Auswahl gilt die Kirchengemeinde. Später ändern Sie beides im Profil der Person. Eine Sprache ist nicht zu wählen, die Verwaltung ist für alle deutsch.
 
 - **Redaktion** schreibt und reicht ein.
 - **Freigabe** prüft und veröffentlicht. Jeder Bereich sollte mindestens zwei Personen haben, damit bei Urlaub nichts liegen bleibt. Gibt es keine, geht die Mail an die Administrationsadresse.
