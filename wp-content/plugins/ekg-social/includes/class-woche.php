@@ -407,6 +407,8 @@ TEXT;
 		$klein  = is_wp_error( $bild ) ? '' : self::verkleinert( $bild['path'] );
 		$absatz = static fn( string $t ): string => '<p style="margin:0 0 16px">' . $t . '</p>';
 		$titel  = static fn( string $t ): string => '<h2 style="margin:0 0 8px;font-size:19px;color:#591855">' . esc_html( $t ) . '</h2>';
+		// Rahmen als Tabelle, damit ihn auch Outlook zeigt: So ist klar, wo ein Beitragstext aufhört.
+		$kasten = static fn( string $t ): string => '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:0 0 24px;border-collapse:separate"><tr><td style="padding:14px 16px;background:#f7f3f6;border:1px solid #d9c9d6;word-break:break-word">' . $t . '</td></tr></table>';
 		$keys   = array();
 		foreach ( $mails as $m ) {
 			$keys[ $m ] = bin2hex( random_bytes( 20 ) );
@@ -421,11 +423,12 @@ TEXT;
 			$html .= '<p style="margin:0 0 24px"><a href="' . esc_url( self::adresse( $schluessel ) ) . '" style="display:inline-block;padding:12px 22px;background:#8d197c;color:#ffffff;font-weight:bold;text-decoration:none">Ansehen, ändern oder freigeben</a></p>';
 			$html .= $klein ? '<p style="margin:0 0 16px"><img src="cid:vorschlag" width="280" alt="Vorschau des Instagram-Bildes" style="display:block;width:100%;max-width:280px;height:auto"></p>' : '';
 			foreach ( self::kanaele() as $k => $name ) {
-				$html .= $titel( $name ) . $absatz( nl2br( esc_html( $daten[ $k ]['text'] ) ) );
+				$html .= $titel( 'Text für ' . $name ) . $kasten( nl2br( esc_html( $daten[ $k ]['text'] ) ) );
 			}
 			foreach ( $l['hinweise'] as $h ) {
 				$html .= $absatz( '<strong>Bitte prüfen:</strong> ' . esc_html( $h ) );
 			}
+			$html .= $titel( 'Gut zu wissen' );
 			$html .= $absatz( 'Passt es diese Woche nicht? Auf der Seite können Sie den Vorschlag auslassen. Antworten Sie gar nicht, passiert auch nichts.' );
 			$html .= $absatz( 'Der Link gilt ' . self::TAGE . ' Tage und ohne Anmeldung. Bitte geben Sie ihn nur an Personen weiter, die freigeben dürfen.' );
 			$ok   += (int) wp_mail( $m, 'Vorschlag für Social Media: ' . $post->post_title, $html, array( 'Content-Type: text/html; charset=UTF-8' ), array(), $klein ? array( 'vorschlag' => $klein ) : array() );

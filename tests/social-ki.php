@@ -69,6 +69,7 @@ $ok( 'wartet' === $l['stand'] && 2 === count( $mails ), 'zwei Mails, dann warten
 $b = get_post( $l['post'] ); $d = json_decode( get_post_meta( $b->ID, 'ekg_social', true ), true );
 $ok( 'pending' === $b->post_status && $sing === (int) get_post_meta( $b->ID, $W::QUELLE, true ) && 'EVENT' === $d['google']['typ'] && ! EKG_Social_Planung::liste( array( 'geplant' ) ), 'Beitrag wartet auf Freigabe, nichts eingeplant', $d );
 $html = $mails[0]['message']; preg_match( '/social-vorschlag=([a-f0-9]{40})/', $html, $m1 ); preg_match( '/social-vorschlag=([a-f0-9]{40})/', $mails[1]['message'], $m2 );
+$ok( 3 === preg_match_all( '~<table[^>]*border-collapse:separate.*?</table>~s', $html, $kaesten ) && ! str_contains( implode( $kaesten[0] ), 'Passt es diese Woche' ) && strpos( $html, 'Gut zu wissen' ) > strpos( $html, end( $kaesten[0] ) ), 'Mail: jeder Text in eigenem Kasten, Hinweise danach' );
 $ok( $m1 && $m2 && $m1[1] !== $m2[1] && ! str_contains( wp_json_encode( $l ), $m1[1] ), 'jede Person eigener Link, gespeichert nur als Prüfsumme' );
 $ok( str_contains( $html, 'Besondere Veranstaltung' ) && str_contains( $html, 'Bitte prüfen' ) && str_contains( $html, 'cid:vorschlag' ), 'Mail nennt Grund und Hinweise und zeigt das Bild' );
 $zeit = $l['zeit']; $ok( $zeit === ( new DateTimeImmutable( '+6 days 17:00', wp_timezone() ) )->getTimestamp(), 'Zeitpunkt drei Tage vorher, höchstens in sechs Tagen', wp_date( 'c', $zeit ) );
