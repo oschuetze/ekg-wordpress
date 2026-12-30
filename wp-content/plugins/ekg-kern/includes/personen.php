@@ -180,14 +180,9 @@ add_filter( 'manage_funktion_custom_column', static function ( $html, string $sp
 
 /** Spalten „Aufgabe“ und „E-Mail“ in der Übersicht der Personen. Die Adresse sieht dort nur, wer die Person bearbeiten darf. */
 add_filter( 'manage_person_posts_columns', static function ( array $s ): array {
-	$neu = array();
-	foreach ( $s as $name => $titel ) {
-		$neu[ $name ] = $titel;
-		if ( 'title' === $name ) {
-			$neu += array( 'ekg_aufgabe' => 'Aufgabe', 'ekg_mail' => 'E-Mail' );
-		}
-	}
-	return $neu;
+	$platz = array_search( 'taxonomy-funktion', array_keys( $s ), true );
+	$platz = false === $platz ? count( $s ) : $platz + 1;   // rechts von „Funktionen“
+	return array_slice( $s, 0, $platz, true ) + array( 'ekg_aufgabe' => 'Aufgabe', 'ekg_mail' => 'E-Mail' ) + array_slice( $s, $platz, null, true );
 } );
 add_action( 'manage_person_posts_custom_column', static function ( string $spalte, int $id ): void {
 	if ( 'ekg_aufgabe' === $spalte ) {
