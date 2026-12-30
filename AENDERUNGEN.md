@@ -2,6 +2,9 @@
 
 Neueste Fassung je Paket zuerst. Die Überschrift muss genau „## paket version“ lauten, die Punkte erscheinen in WordPress unter „Details der Version ansehen“ und in der Veröffentlichung auf GitHub.
 
+## ekg-kern 0.41.2
+- Seite einer Person: Die Aufgabe, zum Beispiel „Vorsitz“, steht nur noch einmal da, oben unter dem Namen.
+
 ## ekg-kern 0.41.1
 - Liste „Alle Personen“: Die Spalten „Aufgabe“ und „E-Mail“ stehen jetzt rechts von „Funktionen“.
 

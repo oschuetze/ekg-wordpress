@@ -61,6 +61,10 @@ const weg = `require_once ABSPATH . 'wp-admin/includes/user.php'; foreach ( arra
     wp(`update_user_meta( username_exists( 'pr-red' ), 'ekg_bereiche', array( array_key_first( ekg_weitere_bereiche() ) ) );`);
     await red.goto(basis + '/wp-admin/edit.php?post_type=person&all_posts=1'); ok(await zeile(red, 'Erika Beispiel').count() === 0 || await zeile(red, 'Erika Beispiel').locator('td.ekg_mail').innerText() === '–', 'fremder Bereich sieht die Adresse nicht');
 
+    /* Seite einer Person */
+    await gast.goto(wp(`echo get_permalink( get_posts( array( 'post_type' => 'person', 'title' => 'Erika Beispiel', 'numberposts' => 1 ) )[0] );`));
+    ok(await gast.locator('main, header, .kopf').getByText('Vorsitz', { exact: true }).count() === 1, 'die Aufgabe steht auf der Seite einer Person nur einmal'); if (bilder) await gast.screenshot({ path: `${bilder}/person.png` });
+
     /* Rechte */
     await frei.goto(basis + seite); ok((await liste(frei)).length === 4, 'Freigabe darf sortieren');
     await frei.getByRole('button', { name: 'Zoe Zusatz nach unten' }).click(); await speichern(frei); ok(gleich(await liste(frei), await website()), 'Freigabe speichert');
