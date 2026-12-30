@@ -4,7 +4,7 @@ Diese Beschreibung richtet sich an Menschen und an KI-Agenten, die ein solches P
 
 ## Wozu es dient
 
-Die Plugins `ekg-kern`, `ekg-termine`, `ekg-churchtools`, `ekg-social`, `ekg-losungen`, `ekg-gemeindebrief`, `ekg-anmeldung`, `ekg-youtube`, `ekg-spenden`, `ekg-claude` und das Theme `ekg-kirchenfenster` sind neutral. Alles, was nur zu einer Gemeinde gehört, steht in einem eigenen kleinen Plugin wie diesem. Es enthält nur Daten und die wenigen Zeilen, die sie an EKG Kern weitergeben.
+Die Plugins `ekg-kern`, `ekg-termine`, `ekg-churchtools`, `ekg-social`, `ekg-losungen`, `ekg-gemeindebrief`, `ekg-anmeldung`, `ekg-youtube`, `ekg-spenden`, `ekg-kirchenjahr`, `ekg-claude` und das Theme `ekg-kirchenfenster` sind neutral. Alles, was nur zu einer Gemeinde gehört, steht in einem eigenen kleinen Plugin wie diesem. Es enthält nur Daten und die wenigen Zeilen, die sie an EKG Kern weitergeben.
 
 **Es liefert Startwerte.** EKG Kern (ab 0.8.0) übernimmt jeden Wert genau einmal in die Datenbank. Danach zählt nur, was in WordPress steht. Was dort geändert, geleert oder gelöscht wurde, kommt auch nach einem Update dieses Plugins nicht zurück. Ein neuer Wert in `gemeinde.json` wirkt deshalb nur, wenn es ihn vorher noch nicht gab. Einen schon übernommenen Wert ändert man in WordPress.
 
@@ -132,6 +132,15 @@ Nur mit dem Plugin `ekg-spenden`. Startwerte der Spendenseite:
 | `twingle` | Adresse des Formulars, beginnt mit `https://spenden.twingle.de/` und endet auf `/widget` |
 | `inhaber`, `bank`, `iban`, `bic` | Bankverbindung. Eine IBAN mit falscher Prüfsumme zeigt die Website nicht an |
 | `bar` | Hinweis zur Barzahlung |
+
+### `kirchenjahr`
+
+Nur mit dem Plugin `ekg-kirchenjahr`. Später änderbar unter Gemeinde > Kirchenjahr.
+
+| Feld | Bedeutung |
+|---|---|
+| `karfreitag` | Farbe an Karfreitag und Karsamstag: `schwarz` (Vorgabe) oder `violett` |
+| `bei_advent`, `bei_weihnachten`, `bei_epiphanias`, `bei_vorpassion`, `bei_passion`, `bei_ostern`, `bei_pfingsten`, `bei_trinitatis`, `bei_ende` | Satz „Bei uns“ zum jeweiligen Abschnitt: was die Gemeinde dann feiert |
 
 ### `gottesdiensttexte`
 

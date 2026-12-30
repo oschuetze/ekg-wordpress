@@ -50,6 +50,7 @@ Einzelne Abschnitte der Verwaltung kann die Administration unter **Gemeinde > Ro
 | Personen | [Autoren](autoren.md#personen-und-teams) |
 | Personen > Funktionen | [Freigabe](freigabe.md#gruppen-für-personen) |
 | Jahreslosungen | [Autoren](autoren.md#jahreslosung) |
+| Gemeinde > Kirchenjahr | [Administration](administration.md#kirchenjahr) |
 | Termine | [Autoren](autoren.md#termin-anlegen) |
 | Termine > Terminarten, Gottesdienstformen, Räume | [Administration](administration.md#kategorien-terminarten-und-räume) |
 | Anmeldungen, Vorlagen | [Autoren](autoren.md#anmeldung-zu-einem-termin) |

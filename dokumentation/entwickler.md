@@ -17,7 +17,7 @@ Ein Block-Theme und mehrere Plugins, ohne Build-Schritt: PHP, JavaScript und CSS
 | `ekg-social` | Facebook, Instagram, Google, Seite für den Link im Instagram-Profil, dazu Canva |
 | `ekg-youtube` | Videos des Kanals, Zuordnung zum Gottesdienst, Predigt-Zusammenfassungen |
 | `ekg-claude` | MCP-Schnittstelle, nur Vorschläge |
-| `ekg-gemeindebrief`, `ekg-losungen`, `ekg-spenden` | je eine Funktion |
+| `ekg-gemeindebrief`, `ekg-losungen`, `ekg-spenden`, `ekg-kirchenjahr` | je eine Funktion |
 | `ekg-testinhalte` | Erfundene Beispiele für eine neue Website |
 | `ekg-gemeinde-neuhausen` | Alles, was nur zu dieser Gemeinde gehört |
 | `ekg-kirchenfenster` (Theme) | Gestaltung, Templates, Suche |
@@ -147,7 +147,7 @@ wp theme activate ekg-kirchenfenster
 wp plugin activate ekg-kern ekg-gemeinde-neuhausen
 wp plugin activate ekg-termine
 wp plugin activate ekg-anmeldung ekg-churchtools ekg-claude ekg-gemeindebrief \
-  ekg-losungen ekg-newsletter ekg-push ekg-social ekg-spenden ekg-youtube
+  ekg-kirchenjahr ekg-losungen ekg-newsletter ekg-push ekg-social ekg-spenden ekg-youtube
 wp rewrite structure '/%postname%/'
 wp ekg gemeinde
 wp --user=1 ekg struktur

@@ -2,6 +2,18 @@
 
 Neueste Fassung je Paket zuerst. Die Überschrift muss genau „## paket version“ lauten, die Punkte erscheinen in WordPress unter „Details der Version ansehen“ und in der Veröffentlichung auf GitHub.
 
+## ekg-kirchenjahr 1.0.0
+- Neues Plugin. Die Seite „Kirchenjahr“ zeigt alle Sonntage und Feste vom 1. Advent bis zum Ewigkeitssonntag als rundes Fenster, für jeden Tag eine Scheibe in seiner Farbe. Ein Klick erklärt den Tag und nennt den Wochenspruch und die Gottesdienste aus dem Kalender.
+- Auf der Startseite steht, welche Zeit im Kirchenjahr gerade ist und welcher Tag als Nächstes kommt.
+- Auf der Seite eines Gottesdienstes erklärt ein Kasten den Sonntag oder das Fest.
+- Die Daten berechnet die Website für jedes Jahr selbst. Texte und die Farbe an Karfreitag ändern Sie unter „Gemeinde > Kirchenjahr“.
+
+## ekg-kirchenfenster 0.21.0
+- Ist das neue Plugin „EKG Kirchenjahr“ aktiv, zeigt die Startseite einen Streifen „Jetzt im Kirchenjahr“ und beim nächsten Gottesdienst den Namen des Sonntags. Auf der Seite eines Gottesdienstes kommt ein Kasten dazu.
+
+## ekg-gemeinde-neuhausen 1.13.0
+- Startwerte für das neue Plugin „EKG Kirchenjahr“: Sätze, was wir in Neuhausen in jedem Abschnitt feiern.
+
 ## ekg-kern 0.41.2
 - Seite einer Person: Die Aufgabe, zum Beispiel „Vorsitz“, steht nur noch einmal da, oben unter dem Namen.
 

@@ -12,6 +12,7 @@ Plugins und Block-Theme für die Website einer evangelischen Kirchengemeinde mit
 | `ekg-gemeindebrief` | Ausgaben mit Archiv, Titelbild und Einleitung aus dem PDF |
 | `ekg-losungen` | Tageslosung aus dem Jahrgang auf dem eigenen Server |
 | `ekg-spenden` | Spendenseite mit Twingle-Formular und Bankverbindung |
+| `ekg-kirchenjahr` | Kirchenjahr als rundes Fenster, Streifen auf der Startseite, Kasten beim Gottesdienst |
 | `ekg-youtube` | Neue Videos übernehmen, Predigten den Gottesdiensten zuordnen |
 | `ekg-push` | Push-Nachrichten beim Veröffentlichen, je Bereich abonnierbar, ohne fremden Anbieter |
 | `ekg-social` | Teilen auf Facebook, Instagram und im Google-Unternehmensprofil |

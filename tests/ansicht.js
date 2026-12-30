@@ -2,7 +2,7 @@
 // Aufruf: NODE_PATH=$(npm root -g) node ansicht.js <Zielordner> [Pfad …]
 const { chromium } = require('playwright');
 const ziel = process.argv[2] || '/tmp/bilder', basis = process.env.EKG_URL || 'http://localhost:8080';
-const seiten = process.argv.slice(3).length ? process.argv.slice(3) : ['/', '/termine/', '/termine/?ansicht=monat&monat=2027-01', '/gottesdienste/', '/ueber-uns/kirchengemeinderat/', '/kontakt/', '/kita-hirtenweg/', '/kiga-horber-wald/', '/kita-hirtenweg/aktuelles/', '/jahreslosung/', '/gemeindebrief/', '/gemeindebrief/2026-12/', '/predigten/', '/spenden/', '/termine/kinderbibeltag-probe/', '/aktuelles/', '/?s=konzert', '/?s=', '/a-z/', '/gemeindeleben/musik/', '/lebensfeste/', '/ueber-uns/stellenangebote/', '/termine/beispielkonzert-am-dreikoenigstag/', '/aktuelles/2026/krippenspiel-wer-spielt-mit/', '/gibtsnichtt/'];
+const seiten = process.argv.slice(3).length ? process.argv.slice(3) : ['/', '/termine/', '/termine/?ansicht=monat&monat=2027-01', '/gottesdienste/', '/ueber-uns/kirchengemeinderat/', '/kontakt/', '/kita-hirtenweg/', '/kiga-horber-wald/', '/kita-hirtenweg/aktuelles/', '/jahreslosung/', '/gemeindebrief/', '/gemeindebrief/2026-12/', '/predigten/', '/spenden/', '/termine/kinderbibeltag-probe/', '/aktuelles/', '/gemeindeleben/feste/kirchenjahr/', '/?s=konzert', '/?s=', '/a-z/', '/gemeindeleben/musik/', '/lebensfeste/', '/ueber-uns/stellenangebote/', '/termine/beispielkonzert-am-dreikoenigstag/', '/aktuelles/2026/krippenspiel-wer-spielt-mit/', '/gibtsnichtt/'];
 require('fs').mkdirSync(ziel, { recursive: true });
 (async () => {
   const b = await chromium.launch(); let fehler = 0;
