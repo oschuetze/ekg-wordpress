@@ -2,6 +2,9 @@
 
 Neueste Fassung je Paket zuerst. Die Überschrift muss genau „## paket version“ lauten, die Punkte erscheinen in WordPress unter „Details der Version ansehen“ und in der Veröffentlichung auf GitHub.
 
+## ekg-social 0.9.1
+- Mail zum Wochenvorschlag: Jeder Beitragstext steht jetzt in einem eigenen Kasten. So ist klar zu erkennen, wo er endet und wo die Hinweise zur Mail beginnen.
+
 ## ekg-kern 0.40.0
 - Die Seiten laden schneller: Bilder im Format PNG, zum Beispiel Plakate und Grafiken, zeigt die Website jetzt in einer viel kleineren WebP-Fassung. Sie entsteht von selbst im Hintergrund, auch für schon vorhandene Bilder.
 - Die Originale in der Mediathek bleiben unverändert. Mails, Social Media und die Vorschau beim Teilen benutzen weiter das PNG. Sie müssen nichts tun.
