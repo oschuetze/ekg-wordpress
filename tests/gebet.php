@@ -23,6 +23,7 @@ update_option( 'ekg_gebet', ekg_ge_einstellungen_lesen( array( 'an' => '1', 'per
 $alt = get_option( 'ekg_gebet' ); update_option( 'ekg_gebet', array( 'wer' => 'das Pfarramt' ) + (array) $alt );
 $ok( array( 'der Pfarrer', 'die Pfarrerin', 'das Pfarrteam', 'das Gemeindebüro' ) === EKG_GE_WER && 'das Pfarramt' === ekg_ge_einstellungen_lesen( array( 'wer' => 'das Pfarramt' ) )['wer'] && 'das Gemeindebüro' === ekg_ge_einstellungen_lesen( array( 'wer' => 'das Gemeindebüro' ) )['wer'], 'vier Bezeichnungen, eine früher gespeicherte bleibt' );
 update_option( 'ekg_gebet', $alt );
+$ok( ! str_contains( ekg_ge_formular_anliegen(), 'Pfarrteam' ), 'Formular behauptet nicht, wer prüft' );
 $ok( ekg_ge_offen() && isset( ekg_bausteine()['gebet'] ) && ! str_contains( ekg_ge_formular_anliegen(), 'value="pfarrer"' ), 'eingeschaltet; ohne Person für Vertrauliches fehlt diese Auswahl' );
 update_option( 'ekg_gebet', ekg_ge_einstellungen_lesen( array( 'an' => '1', 'personen' => array( $team ), 'pfarrer' => array( $pfarrer ), 'gebet' => 'Gott, sei nahe.', 'pro_stunde' => 1000 ) ) );
 $fertig = (array) get_option( 'ekg_bausteine', array() ); unset( $fertig['gebet'] ); update_option( 'ekg_bausteine', $fertig ); ekg_bausteine_einrichten();

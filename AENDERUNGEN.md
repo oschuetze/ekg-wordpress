@@ -10,6 +10,7 @@ Neueste Fassung je Paket zuerst. Die Überschrift muss genau „## paket version
 - Unter „Gemeinde > Rollen & Rechte“ legen Sie fest, welche Rollen Gebetsanliegen lesen dürfen, für vertrauliche getrennt. Nur diese Personen stehen in den Einstellungen zur Wahl. Voreingestellt sind Freigabe und Administration.
 - Ist jemand mit einer anderen Rolle schon angekreuzt, bleibt das Häkchen stehen. Die Person liest aber erst wieder mit, wenn ihre Rolle vorgesehen ist. Die Einstellungen weisen darauf hin.
 - Einstellungen: Bei „Bezeichnung im Formular“ stehen jetzt „der Pfarrer“, „die Pfarrerin“, „das Pfarrteam“ und „das Gemeindebüro“ zur Wahl. Eine schon gespeicherte Bezeichnung bleibt erhalten.
+- Im Formular steht nicht mehr, das Pfarrteam prüfe die Anliegen. Dort heißt es jetzt „eine Person, die wir damit beauftragt haben“.
 
 ## ekg-gemeinde-neuhausen 1.13.1
 - Vorlage der Datenschutzerklärung: Vertrauliche Gebetsanliegen lesen nur die Personen, die eigens dafür bestimmt sind. Ihre bestehende Seite ändert sich dadurch nicht.
