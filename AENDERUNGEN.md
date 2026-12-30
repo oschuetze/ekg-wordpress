@@ -5,6 +5,9 @@ Neueste Fassung je Paket zuerst. Die Überschrift muss genau „## paket version
 ## ekg-kern 0.42.0
 - Die Verwaltung und die Anmeldeseite sind jetzt für alle fest auf Deutsch. Das Feld „Sprache“ im Benutzerprofil und beim Anlegen eines Benutzers entfällt, ebenso die Sprachauswahl auf der Anmeldeseite.
 
+## ekg-kirchenfenster 0.22.2
+- Startseite: Kirchenjahr, Jahreslosung und die täglichen Losungen stehen jetzt unter der Überschrift „Durch das Jahr“ und heben sich so vom Block darüber ab.
+
 ## ekg-kirchenfenster 0.22.1
 - Startseite: Der Streifen „Jetzt im Kirchenjahr“ steht jetzt weiter unten, direkt vor der Jahreslosung und den täglichen Losungen.
 

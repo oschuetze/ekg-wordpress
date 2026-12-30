@@ -441,7 +441,7 @@ input:not([type=checkbox],[type=hidden]),select,textarea{font:inherit;font-weigh
 .losung figure{margin:0;position:relative} .losung img{width:100%;height:100%;object-fit:cover} .losung .bildnachweis{position:absolute;right:0;bottom:0;background:rgba(25,6,22,.8);color:var(--weiss);padding:.1rem .45rem}
 .losung-text{padding:clamp(1.4rem,3vw,2.6rem);align-self:center} .losung h2,.text .losung h2{font-size:1.15rem;font-weight:600;color:#fbe3f6;margin:0 0 .7rem}
 .losung blockquote{margin:0 0 1rem;padding:0;border:0} .losung blockquote p{font-size:clamp(1.5rem,3vw,2.3rem);line-height:1.2;font-weight:700;color:var(--weiss);max-width:24ch;text-wrap:balance} .losung cite{display:block;font-style:normal;margin-top:.7rem} .losung a{color:var(--weiss)}
-.start-losung{padding-bottom:clamp(2.2rem,4.5vw,4rem)} .start-losung .losung{margin:0} .start-losung>.kj-streifen{margin:0 0 var(--fuge)} .start-losung .losung blockquote p{font-size:clamp(1.9rem,4vw,3.2rem)}
+.start-losung{padding-bottom:clamp(2.2rem,4.5vw,4rem)} .start-losung:not(:has(.kj-streifen,.losung,.tageslosung)){display:none} .start-losung .losung{margin:0} .start-losung>.kj-streifen{margin:0 0 var(--fuge)} .start-losung .losung blockquote p{font-size:clamp(1.9rem,4vw,3.2rem)}
 .personen{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,17rem),1fr));gap:1.6rem}
 .entry-content .personen li{margin:0}
 /* Foto samt Bildnachweis und Text liegen in zwei gemeinsamen Zeilen. So stehen die Namen auf einer Linie, auch wenn nur manche Fotos einen Nachweis haben. */
