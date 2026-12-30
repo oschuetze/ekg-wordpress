@@ -2,6 +2,9 @@
 
 Neueste Fassung je Paket zuerst. Die Überschrift muss genau „## paket version“ lauten, die Punkte erscheinen in WordPress unter „Details der Version ansehen“ und in der Veröffentlichung auf GitHub.
 
+## ekg-kern 0.41.1
+- Liste „Alle Personen“: Die Spalten „Aufgabe“ und „E-Mail“ stehen jetzt rechts von „Funktionen“.
+
 ## ekg-kern 0.41.0
 - Neu: Unter „Personen > Reihenfolge“ ziehen Sie die Personen einer Gruppe, zum Beispiel des Kirchengemeinderats, mit der Maus an ihren Platz. Mit den Pfeilen daneben geht es auch am Handy und mit der Tastatur.
 - Jede Gruppe hat ihre eigene Reihenfolge. Wer in mehreren Gruppen steht, kann in der einen vorn und in der anderen hinten stehen.

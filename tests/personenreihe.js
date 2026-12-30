@@ -55,6 +55,8 @@ const weg = `require_once ABSPATH . 'wp-admin/includes/user.php'; foreach ( arra
     await p.setViewportSize({ width: 1280, height: 900 }); await p.goto(basis + '/wp-admin/edit.php?post_type=person');
     const zeile = (s, name) => s.locator('#the-list tr', { hasText: name }).first();
     ok(await zeile(p, 'Erika Beispiel').locator('td.ekg_aufgabe').innerText() === 'Vorsitz' && await zeile(p, 'Erika Beispiel').locator('td.ekg_mail').innerText() === 'privat@example.org' && await zeile(p, 'Zoe Zusatz').locator('td.ekg_mail').innerText() === '–', 'Spalten „Aufgabe“ und „E-Mail“');
+    const spalten = await p.locator('table.wp-list-table thead [id]').evaluateAll((l) => l.map((e) => e.id)), i = spalten.indexOf('taxonomy-funktion');
+    ok(i > 0 && gleich(spalten.slice(i + 1, i + 3), ['ekg_aufgabe', 'ekg_mail']), 'sie stehen rechts von „Funktionen“', spalten);
     if (bilder) await p.screenshot({ path: `${bilder}/liste.png` });
     wp(`update_user_meta( username_exists( 'pr-red' ), 'ekg_bereiche', array( array_key_first( ekg_weitere_bereiche() ) ) );`);
     await red.goto(basis + '/wp-admin/edit.php?post_type=person&all_posts=1'); ok(await zeile(red, 'Erika Beispiel').count() === 0 || await zeile(red, 'Erika Beispiel').locator('td.ekg_mail').innerText() === '–', 'fremder Bereich sieht die Adresse nicht');
