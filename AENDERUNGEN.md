@@ -2,6 +2,12 @@
 
 Neueste Fassung je Paket zuerst. Die Überschrift muss genau „## paket version“ lauten, die Punkte erscheinen in WordPress unter „Details der Version ansehen“ und in der Veröffentlichung auf GitHub.
 
+## ekg-gebet 1.0.1
+- Einstellungen: Bei „Bezeichnung im Formular“ stehen jetzt „der Pfarrer“, „die Pfarrerin“, „das Pfarrteam“ und „das Gemeindebüro“ zur Wahl. Eine schon gespeicherte Bezeichnung bleibt erhalten.
+
+## ekg-gemeinde-neuhausen 1.13.1
+- Vorlage der Datenschutzerklärung: Vertrauliche Gebetsanliegen lesen nur die Personen, die eigens dafür bestimmt sind. Ihre bestehende Seite ändert sich dadurch nicht.
+
 ## ekg-kirchenjahr 1.0.0
 - Neues Plugin. Die Seite „Kirchenjahr“ zeigt alle Sonntage und Feste vom 1. Advent bis zum Ewigkeitssonntag als rundes Fenster, für jeden Tag eine Scheibe in seiner Farbe. Ein Klick erklärt den Tag und nennt den Wochenspruch und die Gottesdienste aus dem Kalender.
 - Auf der Startseite steht, welche Zeit im Kirchenjahr gerade ist und welcher Tag als Nächstes kommt.

@@ -2,7 +2,7 @@
 /**
  * Plugin Name:       EKG Gebetsanliegen
  * Description:       „Füreinander beten“: Anliegen ohne Namen schicken, andere beten mit, der Absender sieht über einen geheimen Link, wie viele es waren. Jedes Anliegen wird vorher gelesen und nach einigen Wochen gelöscht. Auf Wunsch Nachricht bei neuen Anliegen per Mail oder Push. Nach dem Aktivieren zunächst ausgeschaltet.
- * Version:           1.0.0
+ * Version:           1.0.1
  * Requires at least: 7.0
  * Requires Plugins:  ekg-kern
  * Requires PHP:      8.1
@@ -13,7 +13,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-const EKG_GEBET_VERSION = '1.0.0';
+const EKG_GEBET_VERSION = '1.0.1';
 
 /** Lädt das Plugin erst, wenn alles Nötige da ist. Mit einem zu alten EKG Kern bliebe sonst die ganze Website stehen. */
 $ekg_laden = static function (): void {

@@ -15,8 +15,13 @@ function ekg_ge_vorgabe(): array {
 	);
 }
 
-/** Bezeichnungen für die Seelsorge, wie sie mitten im Satz stehen. */
-const EKG_GE_WER = array( 'der Pfarrer', 'die Pfarrerin', 'das Pfarramt', 'die Seelsorge' );
+/** Wer Vertrauliches liest, wie es mitten im Satz steht. */
+const EKG_GE_WER = array( 'der Pfarrer', 'die Pfarrerin', 'das Pfarrteam', 'das Gemeindebüro' );
+
+/** Die Auswahl, dazu eine früher gespeicherte Bezeichnung, die es nicht mehr gibt. So ändert ein Update keine Eingabe. */
+function ekg_ge_wer_auswahl(): array {
+	return array_values( array_unique( array_merge( EKG_GE_WER, array( (string) ekg_ge_o( 'wer' ) ) ) ) );
+}
 
 function ekg_ge_o( string $feld ) {
 	return ( (array) get_option( 'ekg_gebet', array() ) + ekg_ge_vorgabe() )[ $feld ];
@@ -30,7 +35,7 @@ function ekg_ge_einstellungen_lesen( array $p ): array {
 		'an'         => ! empty( $p['an'] ) && (bool) $ids( $p['personen'] ?? array() ),
 		'personen'   => $ids( $p['personen'] ?? array() ),
 		'pfarrer'    => $ids( $p['pfarrer'] ?? array() ),
-		'wer'        => in_array( $p['wer'] ?? '', EKG_GE_WER, true ) ? $p['wer'] : EKG_GE_WER[0],
+		'wer'        => in_array( $p['wer'] ?? '', ekg_ge_wer_auswahl(), true ) ? $p['wer'] : EKG_GE_WER[0],
 		'tage'       => $zahl( 'tage', 1, 10 ),
 		'wochen'     => $zahl( 'wochen', 1, 12 ),
 		'pro_stunde' => $zahl( 'pro_stunde', 1, 5000 ),
