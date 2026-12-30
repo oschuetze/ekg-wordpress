@@ -2,6 +2,12 @@
 
 Neueste Fassung je Paket zuerst. Die Überschrift muss genau „## paket version“ lauten, die Punkte erscheinen in WordPress unter „Details der Version ansehen“ und in der Veröffentlichung auf GitHub.
 
+## ekg-kern 0.41.0
+- Neu: Unter „Personen > Reihenfolge“ ziehen Sie die Personen einer Gruppe, zum Beispiel des Kirchengemeinderats, mit der Maus an ihren Platz. Mit den Pfeilen daneben geht es auch am Handy und mit der Tastatur.
+- Jede Gruppe hat ihre eigene Reihenfolge. Wer in mehreren Gruppen steht, kann in der einen vorn und in der anderen hinten stehen.
+- Solange Sie dort nichts speichern, bleibt auf der Website alles, wie es ist. Neue Personen stehen in einer sortierten Gruppe zunächst am Ende.
+- Die Liste „Alle Personen“ zeigt jetzt auch die Aufgabe und die E-Mail-Adresse. Die Adresse sehen dort nur Konten, die die Person bearbeiten dürfen.
+
 ## ekg-kirchenfenster 0.20.1
 - Untermenü oben rechts auf den Unterseiten: Die aktuelle Seite ist jetzt mit einer dunkleren Fläche hinterlegt statt mit einem Quadrat vor dem Text. Dadurch brechen die Menüpunkte auf jeder Seite gleich um, und beim Durchklicken verschiebt sich nichts mehr.
 - Im Untermenü ist immer nur eine Seite hervorgehoben. Bisher waren es auf der Seite „Seelsorge“ zwei, auch „Hilfsangebote“.

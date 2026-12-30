@@ -100,10 +100,20 @@ Die Angaben ändern sich überall auf der Website, wo der passende Block steht.
 Unter **Personen > Funktionen** stehen die Gruppen, aus denen die Personenlisten der Website entstehen, zum Beispiel „Kirchengemeinderat“ oder eine Kita-Gruppe.
 
 - **Neue Funktion:** Name eintragen und den **Bereich** wählen. Die Gruppe steht dann nur bei Personen dieses Bereichs zur Auswahl.
-- **Reihenfolge:** Kleine Zahlen stehen auf der Seite weiter oben.
+- **Reihenfolge:** Kleine Zahlen stehen auf der Seite weiter oben. Das gilt für die Gruppen, nicht für die Personen darin.
 - **Umbenennen** geht jederzeit. Die **Titelform** dabei nicht ändern, Personenlisten finden die Gruppe darüber.
 
 Löschen kann nur die Administration.
+
+### Personen einer Gruppe sortieren
+
+1. **Personen > Reihenfolge** öffnen und oben die Gruppe wählen.
+2. Die Personen mit der Maus an ihren Platz ziehen. Am Handy oder mit der Tastatur nehmen Sie die Pfeile.
+3. **Reihenfolge speichern**. Sie gilt sofort auf der Website.
+
+Jede Gruppe hat ihre eigene Reihenfolge. Neue Personen stehen danach am Ende, bis Sie sie einsortieren. **Sortierung von Hand aufheben** stellt wieder die Reihenfolge nach der Zahl bei der Person her, bei gleicher Zahl nach dem Alphabet.
+
+Soll jemand gekennzeichnet sein, zum Beispiel mit „Vorsitz“, tragen Sie das bei der Person unter **Aufgabe** ein. Es steht dann unter dem Namen.
 
 ## Mit Claude schreiben
 

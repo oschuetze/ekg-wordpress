@@ -1,0 +1,11 @@
+.ekg-reihe-wahl{margin:1em 0} .ekg-reihe-wahl label{font-weight:600;margin-right:.4em}
+#ekg-reihe-liste{list-style:none;margin:0;max-width:40rem;counter-reset:platz}
+#ekg-reihe-liste li{counter-increment:platz;display:flex;align-items:center;gap:.6rem;margin:0 0 6px;padding:.5rem .7rem;background:#fff;border:1px solid #c3c4c7;cursor:grab}
+#ekg-reihe-liste li::before{content:counter(platz) ".";min-width:1.8em;text-align:right;color:#50575e}
+#ekg-reihe-liste li.ui-sortable-helper{cursor:grabbing;box-shadow:0 3px 10px rgba(0,0,0,.25)}
+#ekg-reihe-liste li.ui-sortable-helper::before,#ekg-reihe-liste li.platzhalter::before{content:""}
+#ekg-reihe-liste li.ui-sortable-helper,#ekg-reihe-liste li.platzhalter{counter-increment:none}
+#ekg-reihe-liste li.platzhalter{background:#f0f0f1;border-style:dashed}
+#ekg-reihe-liste .name{flex:1;min-width:0;overflow-wrap:anywhere} #ekg-reihe-liste .aufgabe{color:#50575e;margin-left:.3em}
+#ekg-reihe-liste .dashicons-menu{color:#646970} #ekg-reihe-liste .button{display:inline-flex;align-items:center;justify-content:center;margin:0;padding:0 .3rem;line-height:1} #ekg-reihe-liste .button .dashicons{width:20px;height:20px;font-size:20px;line-height:1;margin:0;vertical-align:middle}
+#ekg-reihe-offen{font-weight:600}
