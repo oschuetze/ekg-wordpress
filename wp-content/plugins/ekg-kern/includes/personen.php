@@ -369,15 +369,15 @@ add_action( 'init', static function (): void {
 			return $html ? '<div ' . get_block_wrapper_attributes() . '>' . $html . '</div>' : '';
 		}
 	);
-	ekg_block( 'person-kopf', 'Person: Foto und Kontakt', 'Foto, Aufgabe und Kontakt auf der Seite einer Person.', 'id', array(),
+	ekg_block( 'person-kopf', 'Person: Foto und Kontakt', 'Foto und Kontakt auf der Seite einer Person.', 'id', array(),
 		static function ( array $a, string $inhalt, $block ): string {
 			$id = ekg_block_inhalt( $block );
 			if ( 'person' !== get_post_type( $id ) ) {
 				return '';
 			}
-			$aufgabe = (string) get_post_meta( $id, 'ekg_aufgabe', true );
+			// Die Aufgabe steht schon oben unter dem Namen, siehe inc/kopf.php im Theme.
 			return '<div ' . get_block_wrapper_attributes( array( 'class' => 'person' ) ) . '>' . ekg_person_foto( $id, 'large' )
-				. '<div>' . ( $aufgabe ? '<p class="aufgabe">' . esc_html( $aufgabe ) . '</p>' : '' ) . ekg_person_kontakt_html( $id ) . '</div></div>';
+				. '<div>' . ekg_person_kontakt_html( $id ) . '</div></div>';
 		}, 'vorlage'
 	);
 } );
