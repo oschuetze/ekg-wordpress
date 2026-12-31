@@ -33,7 +33,6 @@
 /* Startseite */
 .kj-streifen{display:grid;grid-template-columns:11rem minmax(0,1fr) auto;gap:.4rem 2rem;align-items:center;margin-top:var(--fuge,7px);padding:1.2rem clamp(1.1rem,1.9vw,1.6rem);background:var(--ruhig,#f5edf3);color:var(--tafel,#2b0a28)} .kj-streifen p{margin:0} .kj-streifen .kopf{font-weight:600}
 .kj-streifen h2{margin:0 0 .3rem;font-size:clamp(1.5rem,2.4vw,2rem);line-height:1.15;font-weight:700;color:var(--aubergine,#591855);hyphens:auto}
-.kj-zeile{display:flex;align-items:center;gap:.5rem} .kj-zeile i{flex:none;width:1.1rem;height:1.1rem}
 .kj-kasten h2{font-size:1.6rem}.text .kj-kasten h2{font-size:1.6rem}
 
 @media (max-width:900px){.kj-rund{grid-template-columns:minmax(0,1fr)} .kj-tafel .unten{min-height:0} .kj-streifen{grid-template-columns:7rem minmax(0,1fr);column-gap:1rem} .kj-streifen .mehr{grid-column:1/-1} .kj-kasten .unten a,.kj-gd a{display:inline-flex;align-items:center;min-height:2.75rem}}

@@ -2,6 +2,12 @@
 
 Neueste Fassung je Paket zuerst. Die Überschrift muss genau „## paket version“ lauten, die Punkte erscheinen in WordPress unter „Details der Version ansehen“ und in der Veröffentlichung auf GitHub.
 
+## ekg-kirchenfenster 0.23.2
+- Startseite: Beim nächsten Gottesdienst steht der Name des Sonntags im Kirchenjahr nicht mehr. Auf der Seite des Gottesdienstes bleibt er.
+
+## ekg-kirchenjahr 1.0.1
+- Startseite: Der Name des Sonntags beim nächsten Gottesdienst entfällt. Der Streifen „Jetzt im Kirchenjahr“ und der Kasten beim Gottesdienst bleiben.
+
 ## ekg-kern 0.45.0
 - Kasten „Für Mitarbeitende“ am Fuß der Website: „Zur Freigabe“ zählt nur noch, was zum Bereich der aufgerufenen Seite gehört. Auf den Seiten einer Kita stehen dort also keine Einträge der Kirchengemeinde mehr. Der Link öffnet die Liste gleich passend gefiltert.
 - Die Liste „Zur Freigabe“ hat oben eine Zeile „Bereiche“. Damit wechseln Sie zwischen allen Einträgen und einem einzelnen Bereich.

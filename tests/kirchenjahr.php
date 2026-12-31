@@ -40,7 +40,7 @@ $ok( substr_count( $h, 'data-kj-tag=' ) === count( $liste ) && str_contains( $h,
 $ok( $offen( $hol( add_query_arg( 'kj', $liste[5]['datum'], $url ) ) ) === $liste[5]['datum'], 'Tag über die Adresse, auch ohne JavaScript' );
 $h = $hol( add_query_arg( 'kj', ekg_kj_datum( ekg_kj_advent( $j + 1 ) ), $url ) ); $ok( str_contains( $h, '>' . ( $j + 1 ) . '/' ) && ! str_contains( $h, '>Heute, ' ) && ! str_contains( $h, 'data-kj-jetzt' ), 'nächstes Kirchenjahr ohne „Heute“' );
 foreach ( array( '1999-05-05', '2999-05-05', 'x"><b>', '2027-02-31' ) as $q ) { $h = $hol( add_query_arg( 'kj', rawurlencode( $q ), $url ) ); $ok( str_contains( $h, '>Heute, ' ) && ! str_contains( $h, 'x"><b>' ), 'unsinnige Angabe zeigt das laufende Jahr: ' . $q ); }
-$ok( str_contains( $hol( home_url( '/' ) ), 'Jetzt im Kirchenjahr' ), 'Streifen auf der Startseite' );
+$h = $hol( home_url( '/' ) ); $ok( str_contains( $h, 'Jetzt im Kirchenjahr' ) && ! str_contains( $h, 'kj-zeile' ), 'Startseite: Streifen, aber kein Name des Tages beim nächsten Gottesdienst' );
 
 /* Streifen mit gestelltem Datum */
 $heute = ''; $stellen = static function () use ( &$heute ) { return $heute; }; add_filter( 'ekg_heute', $stellen );
@@ -50,10 +50,9 @@ $heute = '2027-03-01';
 
 /* Gottesdienst und anderer Termin am selben Tag */
 $neu = static function ( string $titel, string $art ) use ( &$weg ): int { $id = wp_insert_post( array( 'post_type' => 'veranstaltung', 'post_status' => 'publish', 'post_title' => $titel, 'meta_input' => array( 'ekg_beginn' => '2027-03-26T10:00', 'ekg_ende' => '2027-03-26T11:00' ) ) ); $weg[] = $id; wp_set_object_terms( $id, $art, 'terminart' ); wp_set_object_terms( $id, 'kirchengemeinde', 'bereich' ); return $id; };
-$gd = $neu( 'Gottesdienst mit Abendmahl', 'gottesdienst' ); $konzert = $neu( 'Konzert', 'konzert' ); $name = $neu( 'Karfreitag in der Kirche', 'gottesdienst' );
+$gd = $neu( 'Gottesdienst mit Abendmahl', 'gottesdienst' ); $konzert = $neu( 'Konzert', 'konzert' );
 $h = $block( 'kirchenjahr-tag', $gd ); $ok( str_contains( $h, 'Karfreitag' ) && str_contains( $h, 'kj-schwarz' ) && str_contains( $h, 'kj=2027-03-26' ), 'Kasten beim Gottesdienst', $h );
 $ok( '' === $block( 'kirchenjahr-tag', $konzert ) && '' === $block( 'kirchenjahr-tag', $seite->ID ), 'kein Kasten bei Konzert und Seite' );
-$ok( str_contains( ekg_kirchenjahr_zeile( (array) ekg_termin_einzeln( $gd ) ), 'Karfreitag' ) && '' === ekg_kirchenjahr_zeile( (array) ekg_termin_einzeln( $name ) ), 'Zeile auf der Startseite, nicht doppelt zum Titel' );
 $h = $block( 'kirchenjahr' ); $ok( (bool) preg_match( '/data-datum="2027-03-26".*?So feiern wir:.*?Gottesdienst mit Abendmahl.*?<\/ul>/s', $h ) && ! str_contains( $h, 'Konzert</a>' ), 'Gottesdienste aus dem Kalender auf der Seite' );
 remove_filter( 'ekg_heute', $stellen );
 

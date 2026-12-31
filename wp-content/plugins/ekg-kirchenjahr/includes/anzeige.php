@@ -163,16 +163,6 @@ function ekg_kj_seite_html(): string {
 		. '<p class="kj-quelle">Festtage, Farben und Sprüche folgen der Ordnung der Evangelischen Landeskirche in Württemberg. Bibeltext: Lutherbibel 1912. Lesungen, Lieder und Gebete zu jedem Sonntag finden Sie auf <a href="https://kirchenjahr-evangelisch.de/" rel="noopener">kirchenjahr-evangelisch.de</a>.</p>';
 }
 
-/** Name des Sonntags für die Scheibe „Nächster Gottesdienst“ im Theme. Leer, wenn er schon im Titel steht. */
-function ekg_kirchenjahr_zeile( array $t ): string {
-	$e = ekg_kj_tag_zum_termin( $t );
-	if ( ! $e || false !== mb_stripos( html_entity_decode( get_the_title( $t['id'] ), ENT_QUOTES, 'UTF-8' ), $e['name'] ) ) {
-		return '';
-	}
-	ekg_kj_stil();
-	return '<p class="kj-zeile"><i class="kj-' . $e['farbe'] . '" aria-hidden="true"></i>' . esc_html( $e['name'] ) . '</p>';
-}
-
 add_action( 'init', static function (): void {
 	wp_register_style( 'ekg-kirchenjahr', plugins_url( 'assets/kirchenjahr.css', __DIR__ ), array(), EKG_KIRCHENJAHR_VERSION );
 	wp_register_script( 'ekg-kirchenjahr', plugins_url( 'assets/kirchenjahr.js', __DIR__ ), array(), EKG_KIRCHENJAHR_VERSION, array( 'in_footer' => true, 'strategy' => 'defer' ) );
