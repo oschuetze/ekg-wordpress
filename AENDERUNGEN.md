@@ -2,6 +2,10 @@
 
 Neueste Fassung je Paket zuerst. Die Überschrift muss genau „## paket version“ lauten, die Punkte erscheinen in WordPress unter „Details der Version ansehen“ und in der Veröffentlichung auf GitHub.
 
+## ekg-kern 0.44.1
+- Fehlt die Jahreslosung für das laufende Jahr, zeigt die Startseite keine mehr. Bisher blieb dann die alte stehen. Frühere Jahreslosungen stehen weiter im Archiv „Jahreslosung“.
+- Der Text der Erinnerung am 30. Dezember ist entsprechend angepasst.
+
 ## ekg-kern 0.44.0
 - Fehlt am 30. Dezember die Jahreslosung für das kommende Jahr oder ist sie noch nicht freigegeben, bekommen alle Administratoren eine Mail als Erinnerung, einmal im Jahr und mit Link zum Anlegen oder Prüfen.
 
