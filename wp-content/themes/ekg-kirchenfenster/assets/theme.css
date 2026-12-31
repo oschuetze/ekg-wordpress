@@ -523,6 +523,8 @@ input:not([type=checkbox],[type=hidden]),select,textarea{font:inherit;font-weigh
   .hl1.ohne-bild .zahl{order:-1;align-self:flex-start;padding-bottom:0}
   .nachrichtenliste .nachricht:has(.foto){grid-template-columns:minmax(0,1fr) 7rem;gap:1rem} .nachrichtenliste h2{font-size:1.25rem}
   .termin .seitenleiste{order:-1}
+  /* Der Kasten zum Kirchenjahr folgt erst nach dem Text, die übrige Seitenleiste bleibt darüber. */
+  .termin:has(.kj-kasten)>.seitenleiste{display:contents} .termin .seitenleiste>:not(.kj-kasten){order:-1}
   .terminliste>li,.terminliste>li.mit-foto{grid-template-columns:3.2rem minmax(0,1fr);gap:.3rem 1rem} .terminliste .uhr{grid-column:2;text-align:left} .terminliste .foto{grid-column:2;grid-row:auto;max-width:16rem;margin-top:.4rem} .terminliste .datum{grid-row:1/span 3}
   .gd-gross,.losung,.wp-block-ekg-person-kopf{grid-template-columns:minmax(0,1fr)} .person-foto{max-width:17rem}
   .fuss-spalten,.fuss-spalten:has(>:nth-child(3):last-child){grid-template-columns:repeat(2,minmax(0,1fr))}

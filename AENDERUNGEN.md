@@ -2,6 +2,9 @@
 
 Neueste Fassung je Paket zuerst. Die Überschrift muss genau „## paket version“ lauten, die Punkte erscheinen in WordPress unter „Details der Version ansehen“ und in der Veröffentlichung auf GitHub.
 
+## ekg-kirchenfenster 0.22.3
+- Seite eines Gottesdienstes am Handy: Der Text des Termins steht jetzt vor dem Kasten „Dieser Tag im Kirchenjahr“. Am Computer bleibt der Kasten rechts neben dem Text.
+
 ## ekg-kern 0.44.1
 - Fehlt die Jahreslosung für das laufende Jahr, zeigt die Startseite keine mehr. Bisher blieb dann die alte stehen. Frühere Jahreslosungen stehen weiter im Archiv „Jahreslosung“.
 - Der Text der Erinnerung am 30. Dezember ist entsprechend angepasst.
