@@ -24,6 +24,7 @@ $alt = get_option( 'ekg_gebet' ); update_option( 'ekg_gebet', array( 'wer' => 'd
 $ok( array( 'der Pfarrer', 'die Pfarrerin', 'das Pfarrteam', 'das Gemeindebüro' ) === EKG_GE_WER && 'das Pfarramt' === ekg_ge_einstellungen_lesen( array( 'wer' => 'das Pfarramt' ) )['wer'] && 'das Gemeindebüro' === ekg_ge_einstellungen_lesen( array( 'wer' => 'das Gemeindebüro' ) )['wer'], 'vier Bezeichnungen, eine früher gespeicherte bleibt' );
 update_option( 'ekg_gebet', $alt );
 $h = ekg_ge_formular_anliegen(); $ok( strpos( $h, 'So geht es weiter' ) < strpos( $h, 'Sofort mit jemandem reden' ), 'Ablauf steht vor der Telefonseelsorge' );
+preg_match_all( '/ name="([^"\[]+)/', $h . ekg_ge_formular_abo(), $felder ); $ok( count( $felder[1] ) > 8 && ! array_intersect( $felder[1], $GLOBALS['wp']->public_query_vars ), 'kein Feld heißt wie eine Abfrage von WordPress, sonst „Seite nicht gefunden“', $felder[1] );
 $ok( ! str_contains( ekg_ge_formular_anliegen(), 'Pfarrteam' ), 'Formular behauptet nicht, wer prüft' );
 $ok( ekg_ge_offen() && isset( ekg_bausteine()['gebet'] ) && ! str_contains( ekg_ge_formular_anliegen(), 'value="pfarrer"' ), 'eingeschaltet; ohne Person für Vertrauliches fehlt diese Auswahl' );
 update_option( 'ekg_gebet', ekg_ge_einstellungen_lesen( array( 'an' => '1', 'personen' => array( $team ), 'pfarrer' => array( $pfarrer ), 'gebet' => 'Gott, sei nahe.', 'pro_stunde' => 1000 ) ) );
