@@ -37,17 +37,9 @@ function ekg_jahreslosung_registrieren(): void {
 }
 add_action( 'init', 'ekg_jahreslosung_registrieren', 9 );
 
-/** Losung des laufenden Jahres. Fehlt sie, gilt die jüngste vergangene, nie eine künftige. */
+/** Losung des laufenden Jahres. Fehlt sie, gibt es keine: weder eine alte noch eine künftige. */
 function ekg_jahreslosung_aktuell(): ?WP_Post {
-	$treffer = get_posts( array(
-		'post_type'   => 'jahreslosung',
-		'numberposts' => 1,
-		'meta_key'    => 'ekg_jahr',
-		'orderby'     => 'meta_value_num',
-		'order'       => 'DESC',
-		'meta_query'  => array( array( 'key' => 'ekg_jahr', 'value' => (int) substr( ekg_heute(), 0, 4 ), 'compare' => '<=', 'type' => 'NUMERIC' ) ),
-	) );
-	return $treffer[0] ?? null;
+	return get_post( ekg_jahreslosung_eintrag( (int) substr( ekg_heute(), 0, 4 ), array( 'publish' ) ) ?: -1 );
 }
 
 /** Das Archiv zeigt nur Jahre bis heute, neueste zuerst. Künftige Einträge bleiben vor dem 1. Januar verborgen. */
@@ -158,7 +150,7 @@ add_action( 'ekg_herzschlag', static function (): void {
 	$text = $id
 		? sprintf( "die Jahreslosung %d ist angelegt, aber noch nicht freigegeben.\n\nPrüfen und veröffentlichen:\n%s", $jahr, admin_url( 'post.php?post=' . $id . '&action=edit' ) )
 		: sprintf( "für %d ist noch keine Jahreslosung angelegt.\n\nJahreslosung anlegen:\n%s", $jahr, admin_url( 'post-new.php?post_type=jahreslosung&jahr=' . $jahr ) );
-	$text = "Guten Tag,\n\n" . $text . "\n\nOhne sie zeigt die Website ab dem 1. Januar weiter die bisherige Jahreslosung.";
+	$text = "Guten Tag,\n\n" . $text . "\n\nOhne sie zeigt die Website ab dem 1. Januar keine Jahreslosung.";
 	$ok   = false;
 	foreach ( ekg_admin_mails() as $adresse ) {
 		$ok = wp_mail( $adresse, 'Erinnerung: Jahreslosung ' . $jahr . ( $id ? ' freigeben' : ' fehlt' ), $text ) || $ok;

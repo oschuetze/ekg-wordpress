@@ -165,7 +165,7 @@ Einmal im Jahr, am besten im November oder Dezember:
 4. Der große Textbereich ist für „Gedanken zur Jahreslosung“ da und darf leer bleiben.
 5. **Zur Überprüfung einreichen**.
 
-Sie können sie früh vorbereiten: Bis zum 1. Januar sehen Besucherinnen und Besucher sie nicht. Danach wechselt die Website von selbst, die alten stehen weiter im Archiv „Jahreslosung“. Die täglichen Losungen kommen von selbst und haben damit nichts zu tun.
+Sie können sie früh vorbereiten: Bis zum 1. Januar sehen Besucherinnen und Besucher sie nicht. Danach wechselt die Website von selbst. Fehlt die neue, zeigt die Startseite keine Jahreslosung. Die alten stehen weiter im Archiv „Jahreslosung“. Die täglichen Losungen kommen von selbst und haben damit nichts zu tun.
 
 ## Gemeindebrief
 

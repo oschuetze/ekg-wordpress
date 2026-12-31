@@ -51,6 +51,10 @@ $als( 'dash_kita' ); $ok( ! ekg_jahreslosung_knopf(), 'Kita sieht ihn nicht' );
 $heute = '2030-12-01'; $als( 'dash_red' ); $entwurf = $losung( 2031, 'draft' ); $ok( ! ekg_jahreslosung_knopf(), 'ein Entwurf genügt' );
 wp_trash_post( $entwurf ); $ok( (bool) ekg_jahreslosung_knopf(), 'im Papierkorb zählt er nicht' );
 
+$heute = '2030-06-01'; $ok( 2030 === (int) get_post_meta( ekg_jahreslosung_aktuell()->ID ?? 0, 'ekg_jahr', true ), 'im laufenden Jahr steht die Losung auf der Startseite' );
+$heute = '2031-01-01'; $ok( null === ekg_jahreslosung_aktuell() && ! str_contains( do_blocks( '<!-- wp:ekg/jahreslosung /-->' ), 'DASH' ), 'fehlt die neue, erscheint nicht die alte', do_blocks( '<!-- wp:ekg/jahreslosung /-->' ) );
+$heute = '2030-12-01';
+
 /* Jahreslosung: Mail an die Administration am 30. Dezember */
 $post = array(); $geht = true; $fang = static function ( $x, array $m ) use ( &$post, &$geht ): bool { $post[] = $m; return $geht; }; add_filter( 'pre_wp_mail', $fang, 20, 2 );
 $merker = get_option( 'ekg_jahreslosung_erinnert' ); delete_option( 'ekg_jahreslosung_erinnert' );
