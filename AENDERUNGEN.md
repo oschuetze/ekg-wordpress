@@ -2,6 +2,9 @@
 
 Neueste Fassung je Paket zuerst. Die Überschrift muss genau „## paket version“ lauten, die Punkte erscheinen in WordPress unter „Details der Version ansehen“ und in der Veröffentlichung auf GitHub.
 
+## ekg-kirchenfenster 0.23.1
+- Große Ansicht von Galeriebildern am Handy: Das Bild sitzt jetzt in der Mitte des sichtbaren Bereichs. Copyright und Pfeile verschwinden nicht mehr hinter den Leisten des Browsers.
+
 ## ekg-kirchenfenster 0.23.0
 - Stehen auf einer Seite mehrere Bilder als Galerie zusammen, öffnen sie sich beim Antippen groß. Dort geht es mit den Pfeilen oder am Handy mit Wischen zum nächsten Bild. Das gilt auch für alle vorhandenen Galerien.
 - Bildunterschrift und Copyright stehen bei Galerien jetzt unter dem Bild statt darauf, auch in der großen Ansicht.

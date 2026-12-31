@@ -7,13 +7,17 @@ let fehler = 0; const ok = (gut, text) => { console.log((gut ? 'ok      ' : 'FEH
 (async () => {
   const id = wp(`
     $ids = get_posts( array( 'post_type' => 'attachment', 'post_mime_type' => 'image/jpeg', 'post_status' => 'inherit', 'numberposts' => 3, 'fields' => 'ids', 'orderby' => 'ID', 'order' => 'ASC' ) );
+    require_once ABSPATH . 'wp-admin/includes/image.php';
+    $e = wp_get_image_editor( get_attached_file( $ids[2] ) ); $g = $e->get_size(); $h = $g['height']; $e->crop( 0, 0, (int) ( $h * .75 ), $h ); $d = $e->save( wp_upload_dir()['path'] . '/galerie-hochformat.jpg' );
+    $ids[2] = wp_insert_attachment( array( 'post_title' => 'Hochformat', 'post_mime_type' => 'image/jpeg', 'post_status' => 'inherit' ), $d['path'] );
+    wp_update_attachment_metadata( $ids[2], wp_generate_attachment_metadata( $ids[2], $d['path'] ) ); update_post_meta( $ids[2], 'ekg_copyright', 'Foto: Hochformat' );
     $bild = static fn( int $id, string $mehr = '', string $vor = '', string $nach = '' ): string => '<!-- wp:image {"id":' . $id . ',"sizeSlug":"large"' . $mehr . '} --><figure class="wp-block-image size-large">' . $vor . '<img src="' . wp_get_attachment_image_url( $id, 'large' ) . '" alt="Bild ' . $id . '" class="wp-image-' . $id . '"/>' . $nach . '</figure><!-- /wp:image -->';
     $galerie = '<!-- wp:gallery {"linkTo":"none"} --><figure class="wp-block-gallery has-nested-images columns-default is-cropped">' . implode( '', array_map( $bild, $ids ) ) . $bild( $ids[0], ',"linkDestination":"custom"', '<a href="https://example.org/">', '</a>' ) . '</figure><!-- /wp:gallery -->';
     echo wp_insert_post( array( 'post_type' => 'page', 'post_status' => 'publish', 'post_title' => 'Galerie-Test', 'post_content' => $galerie . $bild( $ids[0] ) ) );`);
   const b = await chromium.launch();
   try {
     for (const breite of [390, 1280]) {
-      const handy = breite < 600, k = await b.newContext({ viewport: { width: breite, height: handy ? 844 : 800 }, deviceScaleFactor: 2, hasTouch: handy, isMobile: handy });
+      const handy = breite < 600, k = await b.newContext({ viewport: { width: breite, height: handy ? 690 : 800 }, deviceScaleFactor: 2, hasTouch: handy, isMobile: handy });
       const p = await k.newPage(); p.setDefaultTimeout(5000); const meldungen = []; p.on('pageerror', e => meldungen.push(e.message)); p.on('console', m => m.type() === 'error' && meldungen.push(m.text()));
       await p.goto(`${basis}/?page_id=${id}`, { waitUntil: 'networkidle' });
       const inGalerie = p.locator('.wp-block-gallery img'), dialog = p.getByRole('dialog'), gross = dialog.locator('.lightbox-image-container').last().locator('img');
@@ -30,9 +34,13 @@ let fehler = 0; const ok = (gut, text) => { console.log((gut ? 'ok      ' : 'FEH
       const weiter = dialog.getByRole('button', { name: 'Nächstes' }), zurueck = dialog.getByRole('button', { name: 'Vorheriges' }), zu = dialog.getByRole('button', { name: 'Schließen' });
       for (const [n, knopf] of [['Weiter', weiter], ['Zurück', zurueck], ['Schließen', zu]]) { const r = await knopf.boundingBox(); ok(r && r.width >= 40 && r.height >= 40 && r.x >= 0 && r.x + r.width <= breite, `${breite}: Knopf „${n}“ ist sichtbar und groß genug (${r && Math.round(r.width)}×${r && Math.round(r.height)})`); }
       await weiter.click(); ok(await zeigt(1), `${breite}: „Weiter“ zeigt das nächste Bild`); ok(await unter.innerText() === await nachweis(1), `${breite}: Copyright wechselt mit`);
-      await zurueck.click(); await zurueck.click(); ok(await zeigt(2), `${breite}: „Zurück“ vor dem ersten springt zum letzten`);
+      await zurueck.click(); await zurueck.click(); ok(await zeigt(2), `${breite}: „Zurück“ vor dem ersten springt zum letzten`); await p.waitForTimeout(300);
+      const h = await gross.boundingBox(), hu = await unter.boundingBox(), hw = await weiter.boundingBox(), sicht = p.viewportSize().height;
+      ok(h.height > h.width && Math.abs(h.y + h.height / 2 - sicht / 2) < 2, `${breite}: Hochformat sitzt in der Mitte`);
+      ok(hu.y >= h.y + h.height - 1 && hu.y + hu.height <= sicht && (hu.x + hu.width <= hw.x || hu.y + hu.height <= hw.y), `${breite}: Copyright unter dem Hochformat ist ganz zu sehen und frei von den Pfeilen`);
+      if (bilder) await p.screenshot({ path: `${bilder}/hoch-${breite}.png` });
       if (handy) {
-        const cdp = await k.newCDPSession(p), wisch = async (von, bis) => { await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: von, y: 420 }] }); for (let i = 1; i <= 5; i++) await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: von + (bis - von) * i / 5, y: 420 }] }); await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] }); };
+        const cdp = await k.newCDPSession(p), wisch = async (von, bis) => { await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: von, y: 340 }] }); for (let i = 1; i <= 5; i++) await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: von + (bis - von) * i / 5, y: 340 }] }); await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] }); };
         await wisch(320, 60); ok(await zeigt(0), `${breite}: Wischen nach links zeigt das nächste Bild`); await p.waitForTimeout(600);
         await wisch(60, 320); ok(await zeigt(2), `${breite}: Wischen nach rechts zeigt das vorige Bild`); await p.waitForTimeout(600);
         await zu.tap();
@@ -44,6 +52,6 @@ let fehler = 0; const ok = (gut, text) => { console.log((gut ? 'ok      ' : 'FEH
       if (bilder) await p.screenshot({ path: `${bilder}/seite-${breite}.png` });
       ok(!meldungen.length, `${breite}: keine Fehlermeldung im Browser ${meldungen.join(' | ')}`);
     }
-  } finally { wp(`wp_delete_post( ${id}, true );`); await b.close(); }
+  } finally { wp(`wp_delete_post( ${id}, true ); foreach ( get_posts( array( 'post_type' => 'attachment', 'post_status' => 'inherit', 'title' => 'Hochformat' ) ) as $a ) { wp_delete_attachment( $a->ID, true ); }`); await b.close(); }
   console.log(fehler ? `${fehler} Fehler` : 'Alles in Ordnung'); process.exit(fehler ? 1 : 0);
 })();
