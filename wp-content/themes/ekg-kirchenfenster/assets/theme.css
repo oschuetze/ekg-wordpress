@@ -543,3 +543,12 @@ input:not([type=checkbox],[type=hidden]),select,textarea{font:inherit;font-weigh
 .wp-block-gallery.has-nested-images figure.wp-block-image.wp-block-image:has(figcaption)::before{content:none}
 /* Dasselbe in der Großansicht. Am Handy bleibt links und rechts Platz für die Pfeile. */
 .galerie-unterschrift{position:absolute;z-index:2000001;top:calc(50% + var(--wp--lightbox-container-height)/2 + .4rem);left:50%;transform:translateX(-50%);width:max-content;max-width:calc(100vw - 9rem);margin:0;font-size:.875rem;line-height:1.3;text-align:center;color:var(--text);cursor:default} .wp-lightbox-overlay:not(.active) .galerie-unterschrift{display:none}
+/* Am Handy zählt 100vh die Leisten des Browsers mit. Dadurch säße das große Bild zu tief, Copyright und Pfeile lägen unter dem Rand. dvh ist die wirklich sichtbare Höhe, auch für den Startpunkt der Vergrößerung. */
+@supports (height:100dvh){
+  .wp-lightbox-overlay.wp-lightbox-overlay{height:100dvh}
+  .wp-lightbox-overlay.wp-lightbox-overlay.zoom.active .lightbox-image-container{animation-name:galerie-auf}
+  .wp-lightbox-overlay.wp-lightbox-overlay.zoom.show-closing-animation:not(.active) .lightbox-image-container{animation-name:galerie-zu}
+}
+@keyframes galerie-auf{0%{clip-path:var(--wp--lightbox-initial-clip);transform:var(--galerie-start)} to{clip-path:inset(0);transform:translate(-50%,-50%) scale(1)}}
+@keyframes galerie-zu{0%{clip-path:inset(0);transform:translate(-50%,-50%) scale(1);visibility:visible} 99%{visibility:visible} to{clip-path:var(--wp--lightbox-initial-clip);transform:var(--galerie-start);visibility:hidden}}
+.wp-lightbox-overlay{--galerie-start:translate(calc((-100vw + var(--wp--lightbox-scrollbar-width))/2 + var(--wp--lightbox-initial-left-position)),calc(-50dvh + var(--wp--lightbox-initial-top-position))) scale(var(--wp--lightbox-scale))}
