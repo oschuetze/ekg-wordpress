@@ -4,7 +4,7 @@ Neueste Fassung je Paket zuerst. Die Überschrift muss genau „## paket version
 
 ## ekg-kirchenfenster 0.23.0
 - Stehen auf einer Seite mehrere Bilder als Galerie zusammen, öffnen sie sich beim Antippen groß. Dort geht es mit den Pfeilen oder am Handy mit Wischen zum nächsten Bild. Das gilt auch für alle vorhandenen Galerien.
-- Die Copyright-Angabe auf Bildern einer Galerie ist jetzt hell und damit besser lesbar.
+- Bildunterschrift und Copyright stehen bei Galerien jetzt unter dem Bild statt darauf, auch in der großen Ansicht.
 
 ## ekg-gebet 1.1.3
 - Seite zum eigenen Anliegen: Der geheime Link steht nur noch direkt nach dem Abschicken da. Wer später über ihn zurückkommt, sieht ihn nicht noch einmal und fragt sich nicht mehr, ob es ein neuer ist.

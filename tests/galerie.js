@@ -19,14 +19,17 @@ let fehler = 0; const ok = (gut, text) => { console.log((gut ? 'ok      ' : 'FEH
       const inGalerie = p.locator('.wp-block-gallery img'), dialog = p.getByRole('dialog'), gross = dialog.locator('.lightbox-image-container').last().locator('img');
       const zeigt = async (nr) => p.waitForFunction(([alt]) => [...document.querySelectorAll('.wp-lightbox-overlay.active .lightbox-image-container img')].pop()?.alt === alt, [await inGalerie.nth(nr).getAttribute('alt')], { timeout: 3000 }).then(() => true, () => false);
       ok(await p.locator('.wp-lightbox-container').count() === 3, `${breite}: nur die drei Bilder der Galerie ohne eigenen Link öffnen sich`);
+      for (const nr of [0, 3]) { const f = p.locator('.wp-block-gallery figure.wp-block-image').nth(nr), i = await f.locator('img').boundingBox(), c = await f.locator('figcaption').boundingBox(); ok(c.y >= i.y + i.height, `${breite}: Copyright steht auf der Seite unter Bild ${nr + 1}`); }
       await inGalerie.nth(0).scrollIntoViewIfNeeded(); await (handy ? inGalerie.nth(0).tap() : inGalerie.nth(0).click());
       ok(await zeigt(0), `${breite}: Bild öffnet sich groß`); await p.waitForTimeout(600);
       const k1 = await gross.boundingBox(); ok(k1.x >= 0 && k1.y >= 0 && k1.x + k1.width <= breite + 1 && k1.width > breite * .55, `${breite}: großes Bild passt ganz auf den Bildschirm`);
       const nat = await gross.evaluate(async e => { await e.decode(); return e.naturalWidth / e.naturalHeight; }); ok(Math.abs(nat - k1.width / k1.height) < .02, `${breite}: großes Bild ist nicht beschnitten`);
+      const unter = p.locator('.galerie-unterschrift'), nachweis = nr => p.locator('.wp-block-gallery figure.wp-block-image').nth(nr).locator('.bildnachweis').innerText();
+      const u1 = await unter.boundingBox(); ok(await unter.innerText() === await nachweis(0) && u1.y >= k1.y + k1.height && u1.y + u1.height <= p.viewportSize().height, `${breite}: Copyright steht unter dem großen Bild`);
       if (bilder) await p.screenshot({ path: `${bilder}/gross-${breite}.png` });
       const weiter = dialog.getByRole('button', { name: 'Nächstes' }), zurueck = dialog.getByRole('button', { name: 'Vorheriges' }), zu = dialog.getByRole('button', { name: 'Schließen' });
       for (const [n, knopf] of [['Weiter', weiter], ['Zurück', zurueck], ['Schließen', zu]]) { const r = await knopf.boundingBox(); ok(r && r.width >= 40 && r.height >= 40 && r.x >= 0 && r.x + r.width <= breite, `${breite}: Knopf „${n}“ ist sichtbar und groß genug (${r && Math.round(r.width)}×${r && Math.round(r.height)})`); }
-      await weiter.click(); ok(await zeigt(1), `${breite}: „Weiter“ zeigt das nächste Bild`);
+      await weiter.click(); ok(await zeigt(1), `${breite}: „Weiter“ zeigt das nächste Bild`); ok(await unter.innerText() === await nachweis(1), `${breite}: Copyright wechselt mit`);
       await zurueck.click(); await zurueck.click(); ok(await zeigt(2), `${breite}: „Zurück“ vor dem ersten springt zum letzten`);
       if (handy) {
         const cdp = await k.newCDPSession(p), wisch = async (von, bis) => { await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: von, y: 420 }] }); for (let i = 1; i <= 5; i++) await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: von + (bis - von) * i / 5, y: 420 }] }); await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] }); };
