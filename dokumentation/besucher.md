@@ -24,6 +24,10 @@ Die Seite **Kirchenjahr** unter **Gemeindeleben > Feste im Jahr** zeigt alle Son
 
 Auf der Startseite steht, welche Zeit gerade ist, und auf der Seite eines Gottesdienstes, welchen Namen der Sonntag hat.
 
+## Losungen
+
+Die Losung und der Lehrtext des Tages stehen auf der Startseite unter **Durch das Jahr**, darüber die Jahreslosung. Frühere Jahreslosungen finden Sie auf der Seite **Jahreslosung**.
+
 ## Zu einer Veranstaltung anmelden
 
 Manche Termine haben ein Anmeldeformular.

@@ -97,6 +97,7 @@ Nicht möglich auf diesem Weg: die Adresse der Seite ändern oder eine Änderung
 - **Nicht beschneiden:** Für Plakate und Logos, die ganz zu sehen sein müssen.
 - **Ausschnitt für Teaser:** Zeigt in Kacheln und Listen nur einen Teil des Bildes, zum Beispiel das Foto aus einem Plakat ohne die Schrift. **Ausschnitt wählen** anklicken, auf dem Bild einen Rahmen aufziehen und **Ausschnitt übernehmen**. Auf der Seite der Nachricht oder des Termins bleibt das ganze Bild. Der Ausschnitt gilt überall, wo das Bild als Teaser steht, auch mit dem Haken „Nicht beschneiden“, und wirkt sofort. Beim Teilen auf Social Media zählt weiter der wichtigste Bildbereich.
 - **Hochformat oder Querformat:** Beides geht. Bei Terminen auf der Startseite stehen Fotos im Hochformat neben dem Text, im Querformat je nach Platz darüber oder daneben.
+- **Dateigröße:** Besucherinnen und Besucher bekommen von selbst kleinere Fassungen, damit die Seiten schnell laden. Das Original bleibt unverändert in der Mediathek.
 - **Verwendet in:** Zeigt, wo das Bild oder die Datei auf der Website vorkommt. Schauen Sie hier nach, bevor Sie etwas löschen oder austauschen.
 
 **Passendes Bild finden:** In der Listenansicht der Mediathek filtern Sie nach Format (zum Beispiel „Instagram Hochformat“), **nur Bilder ohne Copyright** oder **nur nicht verwendete**.
@@ -153,7 +154,9 @@ Unter **Anmeldungen** können Berechtigte Plätze vergeben, stornieren, „bezah
 
 ## Personen und Teams
 
-Unter **Personen** ist der Titel der Name, dazu kommen Aufgabe und Reihenfolge. Kreuzen Sie unter **Funktionen** die Gruppen an, zu denen die Person gehört, zum Beispiel „Kirchengemeinderat“. Davon hängt ab, in welchen Listen sie auf der Website steht. Eine neue Gruppe legt die [Freigabe](freigabe.md#gruppen-für-personen) an. Foto, Telefon und Mail erscheinen nur, wenn die **Einwilligung** vermerkt ist. Ist die Mailadresse nicht öffentlich, führt ein Knopf zum Kontaktformular.
+Die Liste **Personen** zeigt auch Aufgabe und E-Mail-Adresse. Die Adresse sehen Sie nur bei Personen, die Sie bearbeiten dürfen.
+
+Beim Bearbeiten ist der Titel der Name, dazu kommen Aufgabe und Reihenfolge. Die Zahl bei **Reihenfolge** gilt nur, solange die Freigabe die Gruppe nicht [von Hand sortiert](freigabe.md#personen-einer-gruppe-sortieren) hat. Kreuzen Sie unter **Funktionen** die Gruppen an, zu denen die Person gehört, zum Beispiel „Kirchengemeinderat“. Davon hängt ab, in welchen Listen sie auf der Website steht. Eine neue Gruppe legt die [Freigabe](freigabe.md#gruppen-für-personen) an. Foto, Telefon und Mail erscheinen nur, wenn die **Einwilligung** vermerkt ist. Ist die Mailadresse nicht öffentlich, führt ein Knopf zum Kontaktformular.
 
 ## Jahreslosung
 
@@ -165,7 +168,7 @@ Einmal im Jahr, am besten im November oder Dezember:
 4. Der große Textbereich ist für „Gedanken zur Jahreslosung“ da und darf leer bleiben.
 5. **Zur Überprüfung einreichen**.
 
-Sie können sie früh vorbereiten: Bis zum 1. Januar sehen Besucherinnen und Besucher sie nicht. Danach wechselt die Website von selbst. Fehlt die neue, zeigt die Startseite keine Jahreslosung. Die alten stehen weiter im Archiv „Jahreslosung“. Die täglichen Losungen kommen von selbst und haben damit nichts zu tun.
+Sie können sie früh vorbereiten: Bis zum 1. Januar sehen Besucherinnen und Besucher sie nicht. Danach wechselt die Website von selbst. Fehlt die neue, zeigt die Startseite keine Jahreslosung. Die alten stehen weiter im Archiv „Jahreslosung“. In der Liste **Jahreslosungen** sortiert ein Klick auf **Jahr** nach dem Jahr. Die täglichen Losungen kommen von selbst und haben damit nichts zu tun.
 
 ## Gemeindebrief
 
