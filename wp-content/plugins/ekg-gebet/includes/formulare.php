@@ -32,7 +32,7 @@ add_action( 'template_redirect', static function (): void {
 }, 5 );
 
 function ekg_ge_schicken_annehmen( array $p ): void {
-	$w      = array( 'art' => 'pfarrer' === ( $p['art'] ?? '' ) ? 'pfarrer' : ( 'gemeinde' === ( $p['art'] ?? '' ) ? 'gemeinde' : '' ), 'text' => ekg_ge_eingabe( $p, 'text' ), 'name' => mb_substr( sanitize_text_field( ekg_ge_eingabe( $p, 'name' ) ), 0, 120 ), 'kontakt' => mb_substr( sanitize_text_field( ekg_ge_eingabe( $p, 'kontakt' ) ), 0, 200 ), 'ja' => ! empty( $p['ja'] ) );
+	$w      = array( 'art' => 'pfarrer' === ( $p['art'] ?? '' ) ? 'pfarrer' : ( 'gemeinde' === ( $p['art'] ?? '' ) ? 'gemeinde' : '' ), 'text' => ekg_ge_eingabe( $p, 'text' ), 'name' => mb_substr( sanitize_text_field( ekg_ge_eingabe( $p, 'absender' ) ), 0, 120 ), 'kontakt' => mb_substr( sanitize_text_field( ekg_ge_eingabe( $p, 'kontakt' ) ), 0, 200 ), 'ja' => ! empty( $p['ja'] ) );
 	$fehler = array();
 	$laenge = 'pfarrer' === $w['art'] ? EKG_GE_LAENGE_PRIVAT : EKG_GE_LAENGE;
 	if ( '' === $w['art'] || ! ekg_ge_zustaendige( $w['art'] ) ) {
@@ -96,10 +96,10 @@ function ekg_ge_fehlertext( array $fehler, string $feld ): string {
 	return isset( $fehler[ $feld ] ) ? '<p class="fehler" id="gebet-' . $feld . '-fehler">' . esc_html( $fehler[ $feld ] ) . '</p>' : '';
 }
 
-/** id, name und die Verbindung zu Hinweis und Fehlertext. */
+/** id, name und die Verbindung zu Hinweis und Fehlertext. Ein Feld „name“ hielte WordPress für die Adresse eines Beitrags und zeigte „Seite nicht gefunden“, deshalb „absender“. */
 function ekg_ge_attr( array $fehler, string $feld, string $hinweis = '' ): string {
 	$dazu = trim( ( $hinweis ? 'gebet-' . $feld . '-hinweis ' : '' ) . ( isset( $fehler[ $feld ] ) ? 'gebet-' . $feld . '-fehler' : '' ) );
-	return ' id="gebet-' . $feld . '" name="' . $feld . '"' . ( isset( $fehler[ $feld ] ) ? ' aria-invalid="true"' : '' ) . ( $dazu ? ' aria-describedby="' . $dazu . '"' : '' );
+	return ' id="gebet-' . $feld . '" name="' . ( 'name' === $feld ? 'absender' : $feld ) . '"' . ( isset( $fehler[ $feld ] ) ? ' aria-invalid="true"' : '' ) . ( $dazu ? ' aria-describedby="' . $dazu . '"' : '' );
 }
 
 function ekg_ge_wahl( string $name, string $wert, bool $an, string $titel, string $text = '' ): string {
