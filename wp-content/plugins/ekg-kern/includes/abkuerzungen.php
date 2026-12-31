@@ -43,9 +43,10 @@ function ekg_abkuerzungen(): array {
 			$offen[ 'Geplant: ' . ( $n > 99 ? 'über 99' : $n ) . ' ' . ( 1 === $n ? $eins : $viele ) ] = admin_url( 'edit.php?post_status=future&post_type=' . $typ );
 		}
 	}
-	$n = count( ekg_freigaben() );
+	$hier = ekg_bereich_der_seite();
+	$n    = count( ekg_freigaben( $hier ) );
 	if ( $n ) {
-		$offen = array( 'Zur Freigabe: ' . $n . ( 1 === $n ? ' Eintrag' : ' Einträge' ) => ekg_freigabe_url() ) + $offen;
+		$offen = array( 'Zur Freigabe: ' . $n . ( 1 === $n ? ' Eintrag' : ' Einträge' ) => $hier ? add_query_arg( 'bereich', $hier, ekg_freigabe_url() ) : ekg_freigabe_url() ) + $offen;
 	}
 	if ( current_user_can( 'upload_files' ) ) {
 		$neu['Bild oder Datei']     = admin_url( 'media-new.php' );
@@ -80,17 +81,23 @@ function ekg_abkuerzungen(): array {
 	return array_filter( $gruppen );
 }
 
+/** Bereich der aufgerufenen Seite. Leer, wenn es nur einen Bereich gibt oder die Person für diesen nicht zuständig ist. */
+function ekg_bereich_der_seite(): string {
+	$slug = ekg_weitere_bereiche() ? ekg_bereich_zum_anlegen() : '';
+	return $slug && ekg_darf_bereich( get_current_user_id(), array( $slug ) ) ? $slug : '';
+}
+
 /**
  * Adresse einer Liste der Verwaltung, schon gefiltert nach dem Bereich der aufgerufenen Seite.
  * Unverändert bleiben Listen ohne die Zeile „Bereiche“ und Bereiche, für die die Person nicht zuständig ist.
  */
 function ekg_liste_im_bereich( string $url ): string {
-	if ( ! str_starts_with( $url, admin_url( 'edit.php' ) ) || ! ekg_weitere_bereiche() ) {
+	if ( ! str_starts_with( $url, admin_url( 'edit.php' ) ) ) {
 		return $url;
 	}
 	wp_parse_str( (string) wp_parse_url( $url, PHP_URL_QUERY ), $angaben );
-	$slug = in_array( $angaben['post_type'] ?? 'post', ekg_bereich_zeile_typen(), true ) ? ekg_bereich_zum_anlegen() : '';
-	return $slug && ekg_darf_bereich( get_current_user_id(), array( $slug ) ) ? add_query_arg( 'bereich', $slug, $url ) : $url;
+	$slug = in_array( $angaben['post_type'] ?? 'post', ekg_bereich_zeile_typen(), true ) ? ekg_bereich_der_seite() : '';
+	return $slug ? add_query_arg( 'bereich', $slug, $url ) : $url;
 }
 
 /** Der ganze Kasten, leer für Besucher. */

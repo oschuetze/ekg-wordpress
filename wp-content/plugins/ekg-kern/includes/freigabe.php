@@ -22,9 +22,11 @@ function ekg_art_name( string $typ ): string {
  * Was für die angemeldete Person auf Freigabe wartet, das Älteste zuerst.
  *
  * Je Eintrag: id, original (bei einer Änderung die Nummer des veröffentlichten Inhalts, sonst 0), titel, art, bereich (Kürzel),
- * autor (Benutzernummer), seit (Unix-Zeit), link, hinweis (freiwillig, einfacher Text).
+ * autor (Benutzernummer), seit (Unix-Zeit), link, hinweis (freiwillig, einfacher Text), bereiche (freiwillig, alle Kürzel, wenn es mehrere sind).
+ *
+ * @param string $bereich Kürzel, um nur diesen Bereich zu zeigen. Leer steht für alles.
  */
-function ekg_freigaben(): array {
+function ekg_freigaben( string $bereich = '' ): array {
 	$liste = array();
 	foreach ( get_posts( array( 'post_type' => ekg_freigabe_typen(), 'post_status' => 'pending', 'numberposts' => 200, 'orderby' => 'modified', 'order' => 'ASC' ) ) as $p ) {
 		$bereiche = ekg_freigabe_bereiche( $p->ID );
@@ -38,6 +40,7 @@ function ekg_freigaben(): array {
 			'titel'    => html_entity_decode( get_the_title( $p ), ENT_QUOTES, 'UTF-8' ),
 			'art'      => ekg_art_name( $p->post_type ),
 			'bereich'  => $bereiche[0],
+			'bereiche' => $bereiche,
 			'autor'    => (int) get_post_meta( $p->ID, '_ekg_eingereicht_von', true ) ?: (int) $p->post_author,
 			'seit'     => (int) get_post_meta( $p->ID, '_ekg_eingereicht', true ) ?: (int) get_post_timestamp( $p, 'modified' ),
 			'link'     => $original ? ekg_pruef_url( $p->ID ) : admin_url( 'post.php?action=edit&post=' . $p->ID ),
@@ -46,8 +49,16 @@ function ekg_freigaben(): array {
 	}
 	$liste = array_filter( (array) apply_filters( 'ekg_freigaben', $liste ), static fn( $e ) => is_array( $e ) && ! empty( $e['link'] ) );
 	$liste = array_map( static fn( array $e ): array => $e + array( 'id' => 0, 'original' => 0, 'titel' => '', 'art' => '', 'bereich' => EKG_HAUPTBEREICH, 'autor' => 0, 'seit' => 0, 'hinweis' => '' ), $liste );
+	if ( '' !== $bereich ) {
+		$liste = array_filter( $liste, static fn( array $e ): bool => ekg_freigabe_im_bereich( $e, $bereich ) );
+	}
 	usort( $liste, static fn( array $a, array $b ): int => $a['seit'] <=> $b['seit'] );
 	return $liste;
+}
+
+/** Gehört ein Eintrag aus ekg_freigaben() zu diesem Bereich? */
+function ekg_freigabe_im_bereich( array $e, string $bereich ): bool {
+	return in_array( $bereich, (array) ( $e['bereiche'] ?? $e['bereich'] ), true );
 }
 
 /** Merkt, wer wann eingereicht hat. Läuft vor den Mails. */
@@ -89,9 +100,21 @@ function ekg_seite_freigabe(): void {
 	if ( 'freigegeben' === ( $_GET['ekg_hinweis'] ?? '' ) && $inhalt && get_post( $inhalt ) ) {
 		echo '<div class="notice notice-success"><p>Freigegeben: „' . esc_html( get_the_title( $inhalt ) ) . '“. ' . ( 'publish' === get_post_status( $inhalt ) ? '<a href="' . esc_url( get_permalink( $inhalt ) ) . '">Auf der Website ansehen</a>' : '' ) . '</p></div>';
 	}
-	$liste = ekg_freigaben();
+	$alle  = ekg_freigaben();
+	$namen = ekg_weitere_bereiche() ? array_intersect_key( ekg_bereich_namen(), array_flip( ekg_bereiche_der_person( get_current_user_id() ) ) ) : array();
+	$wahl  = is_string( $_GET['bereich'] ?? null ) ? sanitize_title( wp_unslash( $_GET['bereich'] ) ) : '';
+	$wahl  = isset( $namen[ $wahl ] ) ? $wahl : '';
+	$im    = static fn( string $slug ): array => array_filter( $alle, static fn( array $e ): bool => ekg_freigabe_im_bereich( $e, $slug ) );
+	$liste = $wahl ? $im( $wahl ) : $alle;
+	if ( $alle && ( count( $namen ) > 1 || count( $liste ) < count( $alle ) ) ) {
+		$punkte = array( '' => array( 'Alle', count( $alle ) ) );
+		foreach ( $namen as $slug => $name ) {
+			$punkte[ $slug ] = array( $name, count( $im( $slug ) ) );
+		}
+		echo ekg_bereich_zeile_html( $punkte, $wahl, 'bereich' ); // phpcs:ignore WordPress.Security.EscapeOutput
+	}
 	if ( ! $liste ) {
-		echo '<p>Zurzeit wartet nichts auf Freigabe.</p></div>';
+		echo '<p>' . ( $wahl ? 'Im Bereich „' . esc_html( $namen[ $wahl ] ) . '“ wartet zurzeit nichts auf Freigabe.' : 'Zurzeit wartet nichts auf Freigabe.' ) . '</p></div>';
 		return;
 	}
 	echo '<p>' . ( current_user_can( 'publish_posts' ) ? 'Diese Inhalte warten auf Ihre Prüfung.' : 'Diese Inhalte sind eingereicht und warten auf die Prüfung.' ) . ' Das Älteste steht oben.</p>';
