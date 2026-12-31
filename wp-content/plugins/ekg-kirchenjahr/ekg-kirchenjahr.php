@@ -2,7 +2,7 @@
 /**
  * Plugin Name:       EKG Kirchenjahr
  * Description:       Zeigt das evangelische Kirchenjahr als rundes Fenster mit einer farbigen Scheibe je Sonntag und Festtag, dazu einen Streifen für die Startseite und einen Kasten beim Gottesdienst. Alle Daten berechnet die Website selbst.
- * Version:           1.0.0
+ * Version:           1.0.1
  * Requires at least: 7.0
  * Requires Plugins:  ekg-kern
  * Requires PHP:      8.1
@@ -13,7 +13,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-const EKG_KIRCHENJAHR_VERSION = '1.0.0';
+const EKG_KIRCHENJAHR_VERSION = '1.0.1';
 
 /** Lädt das Plugin erst, wenn alles Nötige da ist. Mit einem zu alten EKG Kern bliebe sonst die ganze Website stehen. */
 $ekg_laden = static function (): void {
