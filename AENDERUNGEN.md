@@ -2,6 +2,9 @@
 
 Neueste Fassung je Paket zuerst. Die Überschrift muss genau „## paket version“ lauten, die Punkte erscheinen in WordPress unter „Details der Version ansehen“ und in der Veröffentlichung auf GitHub.
 
+## ekg-gebet 1.1.3
+- Seite zum eigenen Anliegen: Wer über den geheimen Link zurückkommt, liest jetzt „Ihr Link bleibt gleich“. Es ist immer derselbe Link, nicht jedes Mal ein neuer.
+
 ## ekg-gebet 1.1.2
 - Fehler behoben: Wer beim Gebetsanliegen einen Namen angab, landete auf „Seite nicht gefunden“, und das Anliegen kam nicht an. Ohne Namen war alles in Ordnung.
 

@@ -166,7 +166,8 @@ function ekg_ge_absenderseite( string $token, array $p ): array {
 
 	/* Links */
 	$html = '<div class="ekg-gebet zweispaltig"><div class="text stapel">';
-	if ( isset( $_GET['neu'] ) && 'wartet' === $a->stand ) {
+	$neu  = isset( $_GET['neu'] ) && 'wartet' === $a->stand;   // direkt nach dem Abschicken
+	if ( $neu ) {
 		$html .= ekg_ge_hinweis( 'gut', '<strong>Danke, Ihr Anliegen ist angekommen.</strong> Bitte speichern Sie jetzt den geheimen Link.' );
 	}
 	if ( $da && $a->gebete ) {
@@ -193,7 +194,9 @@ function ekg_ge_absenderseite( string $token, array $p ): array {
 	}
 
 	/* Rechts */
-	$html .= '</div><aside class="seitenleiste"><section class="kasten rose"><h2>Ihr geheimer Link</h2><p>Nur damit kommen Sie auf diese Seite zurück. Wir können ihn nicht noch einmal schicken, weil wir nicht wissen, wer Sie sind.</p><div class="linkzeile"><code data-link>' . esc_html( $url ) . '</code><button type="button" class="btn klein" data-kopieren hidden>Link kopieren</button></div><p class="klein" role="status" data-kopiert></p></section>';
+	$html .= '</div><aside class="seitenleiste">' . ( $neu
+		? '<section class="kasten rose"><h2>Ihr geheimer Link</h2><p><strong>Bitte speichern Sie ihn jetzt.</strong> Nur damit kommen Sie auf diese Seite zurück. Er bleibt immer gleich. Wir können ihn nicht noch einmal schicken, weil wir nicht wissen, wer Sie sind.</p>'
+		: '<section class="kasten"><h2>Ihr Link bleibt gleich</h2><p><strong>Das ist kein neuer Link.</strong> Es ist derselbe, den Sie nach dem Abschicken bekommen haben. Haben Sie ihn schon gespeichert, brauchen Sie nichts zu tun. Er gilt, bis Ihr Anliegen gelöscht wird.</p>' ) . '<div class="linkzeile"><code data-link>' . esc_html( $url ) . '</code><button type="button" class="btn klein" data-kopieren hidden>Link kopieren</button></div><p class="klein" role="status" data-kopiert></p></section>';
 	if ( ! $privat && 'abgelehnt' !== $a->stand ) {
 		$mail  = '<strong>' . ekg_ge_harmlos( esc_html( $a->d['mail'] ) ) . '</strong>';
 		$html .= '<section class="kasten" id="mail"><h2>Auf Wunsch per E-Mail</h2>';

@@ -46,7 +46,7 @@ Wenn die Gemeinde die Seite **Füreinander beten** eingeschaltet hat, können Si
 
 1. Wählen Sie, ob die Gemeinde mitbeten darf oder nur die Seelsorge Ihr Anliegen lesen soll.
 2. Schreiben Sie, was Sie bewegt, möglichst ohne Namen. Ihren eigenen Namen müssen Sie nicht nennen.
-3. Speichern Sie nach dem Abschicken den **geheimen Link**. Nur darüber sehen Sie, wie viele Menschen mitgebetet haben, können sich bedanken oder das Anliegen löschen.
+3. Speichern Sie nach dem Abschicken den **geheimen Link**. Nur darüber sehen Sie, wie viele Menschen mitgebetet haben, können sich bedanken oder das Anliegen löschen. Der Link bleibt immer gleich.
 
 Vor dem Veröffentlichen liest jemand Ihr Anliegen und nimmt Namen heraus. Nach einigen Wochen wird es gelöscht, die genaue Frist steht neben dem Formular.
 

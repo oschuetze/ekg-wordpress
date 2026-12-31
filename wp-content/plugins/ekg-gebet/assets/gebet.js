@@ -35,6 +35,13 @@
 	} );
 
 	/* Geheimer Link */
+	// „neu“ aus der Adresse nehmen: Wer sie als Lesezeichen speichert, soll beim nächsten Besuch nicht „jetzt speichern“ lesen.
+	const adresse = new URL( location.href );
+	if ( adresse.searchParams.has( 'gebet-anliegen' ) && adresse.searchParams.has( 'neu' ) ) {
+		adresse.searchParams.delete( 'neu' );
+		history.replaceState( history.state, '', adresse );
+	}
+
 	const kopieren = document.querySelector( '[data-kopieren]' );
 	if ( kopieren && navigator.clipboard ) {
 		kopieren.hidden = false;
