@@ -29,6 +29,13 @@ const url = basis + '/gemeindeleben/feste/kirchenjahr/';
     const o = await neu({ javaScriptEnabled: false }); await o.goto(url); await o.locator('.kj-zeiten summary').nth(4).click(); await o.locator('.tage a:visible', { hasText: 'Karfreitag' }).click();
     ok(await o.locator('.kj-tag:visible h2').innerText() === 'Karfreitag' && await o.locator('.kj-blaettern').isHidden(), 'ohne JavaScript: Link zeigt den Tag, keine toten Knöpfe');
 
+    /* Gottesdienst: Am Handy steht der Text vor dem Kasten, am Rechner liegt der Kasten daneben. Dazu ein Gottesdienst aus demo.php mit Hinweisen im Text. */
+    const gd = wp(`foreach ( ekg_termine_liste( array( 'art' => 'gottesdienst', 'anzahl' => 20 ) ) as $t ) { if ( ekg_kj_tag_zum_termin( $t ) ) { echo ekg_termin_url( $t ); break; } }`);
+    for (const breite of [390, 1280]) {
+      const p = await neu({ viewport: { width: breite, height: 900 } }); await p.goto(gd); const [wann, text, kasten] = await p.evaluate(() => ['.termin-kopf', '.termin>.text', '.kj-kasten'].map((s) => document.querySelector(s).getBoundingClientRect()).map((r) => ({ x: r.x, y: r.y, unten: r.bottom })));
+      ok(breite < 900 ? wann.unten <= text.y && text.unten <= kasten.y : kasten.x > text.x && wann.unten <= kasten.y, `${breite}: Reihenfolge beim Gottesdienst`, { wann, text, kasten });
+    }
+
     /* Verwaltung */
     const v = await neu({ viewport: { width: 1280, height: 900 } }); await v.goto(basis + '/wp-login.php'); await v.fill('#user_login', 'admin'); await v.fill('#user_pass', 'admin'); await v.click('#wp-submit');
     const seite = basis + '/wp-admin/admin.php?page=ekg-kirchenjahr', speichern = async () => { await v.getByRole('button', { name: 'Speichern', exact: true }).click(); await v.locator('.notice-success').waitFor(); };
