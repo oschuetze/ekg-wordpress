@@ -50,6 +50,19 @@ $heute = '2031-01-01'; $ok( array( 'Neue Jahreslosung 2031' ) === array_keys( ek
 $als( 'dash_kita' ); $ok( ! ekg_jahreslosung_knopf(), 'Kita sieht ihn nicht' );
 $heute = '2030-12-01'; $als( 'dash_red' ); $entwurf = $losung( 2031, 'draft' ); $ok( ! ekg_jahreslosung_knopf(), 'ein Entwurf genügt' );
 wp_trash_post( $entwurf ); $ok( (bool) ekg_jahreslosung_knopf(), 'im Papierkorb zählt er nicht' );
+
+/* Jahreslosung: Mail an die Administration am 30. Dezember */
+$post = array(); $geht = true; $fang = static function ( $x, array $m ) use ( &$post, &$geht ): bool { $post[] = $m; return $geht; }; add_filter( 'pre_wp_mail', $fang, 20, 2 );
+$merker = get_option( 'ekg_jahreslosung_erinnert' ); delete_option( 'ekg_jahreslosung_erinnert' );
+$erinnern = static function ( string $tag ) use ( &$heute, &$post ): array { $heute = $tag; $post = array(); do_action( 'ekg_herzschlag' ); return array_values( array_filter( $post, static fn( array $m ): bool => str_contains( $m['subject'], 'Jahreslosung' ) ) ); };
+$ok( ! $erinnern( '2030-12-29' ), 'am 29. noch keine Mail' );
+$geht = false; $erinnern( '2030-12-30' ); $geht = true;
+$m = $erinnern( '2030-12-30' ); $ok( count( ekg_admin_mails() ) === count( $m ) && 'Erinnerung: Jahreslosung 2031 fehlt' === $m[0]['subject'] && str_contains( $m[0]['message'], 'jahr=2031' ), 'am 30. an alle Administratoren, nach gescheitertem Versand erneut', $m );
+$ok( ! $erinnern( '2030-12-31' ), 'nur einmal' );
+delete_option( 'ekg_jahreslosung_erinnert' ); $offen = $losung( 2031, 'pending' );
+$m = $erinnern( '2030-12-31' ); $ok( 'Erinnerung: Jahreslosung 2031 freigeben' === ( $m[0]['subject'] ?? '' ) && str_contains( html_entity_decode( $m[0]['message'], ENT_QUOTES | ENT_HTML5, 'UTF-8' ), 'post=' . $offen . '&action=edit' ), 'nicht freigegeben: Mail mit Link zum Eintrag', $m );
+delete_option( 'ekg_jahreslosung_erinnert' ); wp_update_post( array( 'ID' => $offen, 'post_status' => 'publish' ) ); $ok( ! $erinnern( '2030-12-30' ), 'freigegeben: keine Mail' );
+remove_filter( 'pre_wp_mail', $fang, 20 ); false === $merker ? delete_option( 'ekg_jahreslosung_erinnert' ) : update_option( 'ekg_jahreslosung_erinnert', $merker, false );
 remove_filter( 'ekg_heute', $uhr );
 $ok( array( 'cb', 'title', 'ekg_jahr', 'date' ) === array_keys( apply_filters( 'manage_jahreslosung_posts_columns', array( 'cb' => '', 'title' => 'Titel', 'date' => 'Datum' ) ) ), 'Spalte „Jahr“ rechts vom Titel' );
 
