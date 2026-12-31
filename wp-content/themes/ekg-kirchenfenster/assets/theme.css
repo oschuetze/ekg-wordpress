@@ -538,3 +538,8 @@ input:not([type=checkbox],[type=hidden]),select,textarea{font:inherit;font-weigh
 @media (max-height:26rem){.menueleiste,.admin-bar .menueleiste{position:static} html,html:has(.admin-bar){scroll-padding-top:1rem}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
 @media print{.menueleiste,.diagramm-zahlen,.vorschau-hinweis,.hilfe,.kopfsuche,.fuss,.abkuerzungen,.filter,.filterform,.anzahlwahl{display:none}}
+/* Galerie: Bildunterschrift und Copyright stehen unter dem Bild. WordPress legt sie sonst darüber, dort sind sie schlecht zu lesen und fangen am Handy das Antippen ab. */
+.wp-block-gallery.has-nested-images figure.wp-block-image>figcaption.wp-element-caption{position:static;flex:none;margin:.3rem 0 0;padding:0;overflow:visible;scrollbar-gutter:auto;background:none;color:var(--text-leise);font-size:.8rem;line-height:1.3;text-align:left;text-shadow:none;will-change:auto}
+.wp-block-gallery.has-nested-images figure.wp-block-image.wp-block-image:has(figcaption)::before{content:none}
+/* Dasselbe in der Großansicht. Am Handy bleibt links und rechts Platz für die Pfeile. */
+.galerie-unterschrift{position:absolute;z-index:2000001;top:calc(50% + var(--wp--lightbox-container-height)/2 + .4rem);left:50%;transform:translateX(-50%);width:max-content;max-width:calc(100vw - 9rem);margin:0;font-size:.875rem;line-height:1.3;text-align:center;color:var(--text);cursor:default} .wp-lightbox-overlay:not(.active) .galerie-unterschrift{display:none}

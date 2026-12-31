@@ -97,6 +97,7 @@ Nicht möglich auf diesem Weg: die Adresse der Seite ändern oder eine Änderung
 - **Nicht beschneiden:** Für Plakate und Logos, die ganz zu sehen sein müssen.
 - **Ausschnitt für Teaser:** Zeigt in Kacheln und Listen nur einen Teil des Bildes, zum Beispiel das Foto aus einem Plakat ohne die Schrift. **Ausschnitt wählen** anklicken, auf dem Bild einen Rahmen aufziehen und **Ausschnitt übernehmen**. Auf der Seite der Nachricht oder des Termins bleibt das ganze Bild. Der Ausschnitt gilt überall, wo das Bild als Teaser steht, auch mit dem Haken „Nicht beschneiden“, und wirkt sofort. Beim Teilen auf Social Media zählt weiter der wichtigste Bildbereich.
 - **Hochformat oder Querformat:** Beides geht. Bei Terminen auf der Startseite stehen Fotos im Hochformat neben dem Text, im Querformat je nach Platz darüber oder daneben.
+- **Mehrere Bilder:** Fügen Sie sie mit dem Block **Galerie** ein. Dann lassen sie sich auf der Website groß öffnen und durchblättern. Bilder mit eigenem Link führen weiter zu ihrem Ziel.
 - **Dateigröße:** Besucherinnen und Besucher bekommen von selbst kleinere Fassungen, damit die Seiten schnell laden. Das Original bleibt unverändert in der Mediathek.
 - **Verwendet in:** Zeigt, wo das Bild oder die Datei auf der Website vorkommt. Schauen Sie hier nach, bevor Sie etwas löschen oder austauschen.
 

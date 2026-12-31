@@ -2,6 +2,10 @@
 
 Neueste Fassung je Paket zuerst. Die Überschrift muss genau „## paket version“ lauten, die Punkte erscheinen in WordPress unter „Details der Version ansehen“ und in der Veröffentlichung auf GitHub.
 
+## ekg-kirchenfenster 0.23.0
+- Stehen auf einer Seite mehrere Bilder als Galerie zusammen, öffnen sie sich beim Antippen groß. Dort geht es mit den Pfeilen oder am Handy mit Wischen zum nächsten Bild. Das gilt auch für alle vorhandenen Galerien.
+- Bildunterschrift und Copyright stehen bei Galerien jetzt unter dem Bild statt darauf, auch in der großen Ansicht.
+
 ## ekg-gebet 1.1.3
 - Seite zum eigenen Anliegen: Der geheime Link steht nur noch direkt nach dem Abschicken da. Wer später über ihn zurückkommt, sieht ihn nicht noch einmal und fragt sich nicht mehr, ob es ein neuer ist.
 

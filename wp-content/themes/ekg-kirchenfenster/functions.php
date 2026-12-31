@@ -43,6 +43,41 @@ add_filter( 'render_block', static function ( string $html, array $block ): stri
 	return preg_replace_callback( '~<h([1-4])\b.*?</h\1>~su', static fn( array $m ): string => preg_replace( '~(?<=\pL)/(?=\pL)(?![^<]*>)~u', '/<wbr>', $m[0] ), $html ) ?? $html;
 }, 10, 2 );
 
+/**
+ * Bilder einer Galerie gehen beim Antippen groß auf und lassen sich dort durchblättern oder wischen. Das kann WordPress selbst, hier wird es nur eingeschaltet.
+ * Bilder mit eigenem Link und Bilder, bei denen „Beim Klicken vergrößern“ im Editor eingestellt wurde, behalten ihr Verhalten. Mails und Feeds bleiben unberührt.
+ */
+add_filter( 'render_block_data', static function ( array $block ): array {
+	if ( 'core/gallery' !== $block['blockName'] || ! is_singular() || is_feed() ) {
+		return $block;
+	}
+	foreach ( $block['innerBlocks'] as $i => $bild ) {
+		if ( 'core/image' === $bild['blockName'] && ! isset( $bild['attrs']['lightbox'] ) ) {
+			$block['innerBlocks'][ $i ]['attrs']['lightbox'] = array( 'enabled' => true );
+		}
+	}
+	return $block;
+} );
+
+/** Die Großansicht zeigt von sich aus keine Bildunterschrift. Hier kommen Unterschrift und Copyright dazu, als reiner Text. Die Kennung des Bildes vergibt WordPress mit Priorität 15. */
+add_filter( 'render_block_core/image', static function ( string $html ): string {
+	$bild = new WP_HTML_Tag_Processor( $html );
+	if ( $bild->next_tag( array( 'class_name' => 'wp-lightbox-container' ) ) && is_string( $bild->get_attribute( 'data-wp-key' ) ) ) {
+		$text = preg_match( '~<figcaption\b[^>]*>(.*?)</figcaption>~s', $html, $m ) ? trim( html_entity_decode( wp_strip_all_tags( $m[1] ), ENT_QUOTES | ENT_HTML5, 'UTF-8' ) ) : '';
+		wp_interactivity_state( 'core/image', array( 'metadata' => array( $bild->get_attribute( 'data-wp-key' ) => array( 'ekgUnterschrift' => $text ) ) ) );
+	}
+	return $html;
+}, 20 );
+add_action( 'wp_footer', static function (): void {
+	if ( ! has_action( 'wp_footer', 'block_core_image_print_lightbox_overlay' ) ) {
+		return;
+	}
+	remove_action( 'wp_footer', 'block_core_image_print_lightbox_overlay' );
+	ob_start();
+	block_core_image_print_lightbox_overlay();
+	echo preg_replace( '~(?=<div class="scrim")~', '<p class="galerie-unterschrift" data-wp-text="state.selectedImage.ekgUnterschrift"></p>', (string) ob_get_clean(), 1 );
+}, 5 );
+
 /** Keine Verbindung zu fremden Servern: Emojis und Avatare kämen sonst von wordpress.org. */
 add_action( 'init', static function (): void {
 	remove_action( 'wp_head', 'print_emoji_detection_script', 7 );
