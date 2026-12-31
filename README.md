@@ -13,10 +13,10 @@ Plugins und Block-Theme für die Website einer evangelischen Kirchengemeinde mit
 | `ekg-losungen` | Tageslosung aus dem Jahrgang auf dem eigenen Server |
 | `ekg-spenden` | Spendenseite mit Twingle-Formular und Bankverbindung |
 | `ekg-kirchenjahr` | Kirchenjahr als rundes Fenster, Streifen auf der Startseite, Kasten beim Gottesdienst |
-| `ekg-youtube` | Neue Videos übernehmen, Predigten den Gottesdiensten zuordnen |
+| `ekg-youtube` | Neue Videos übernehmen, Predigten den Gottesdiensten zuordnen und auf Wunsch mit KI zusammenfassen |
 | `ekg-push` | Push-Nachrichten beim Veröffentlichen, je Bereich abonnierbar, ohne fremden Anbieter |
 | `ekg-gebet` | „Füreinander beten“: Gebetsanliegen ohne Namen, andere beten mit, Rückmeldung über einen geheimen Link |
-| `ekg-social` | Teilen auf Facebook, Instagram und im Google-Unternehmensprofil |
+| `ekg-social` | Teilen auf Facebook, Instagram und im Google-Unternehmensprofil, auf Wunsch mit KI-Texten und einem Vorschlag pro Woche |
 | `ekg-claude` | Mit Claude Texte schreiben und Angaben vorbereiten, zum Beispiel zu Bildern, Anmeldungen, Push und Social Media. Claude kennt die Website, alles landet unter „Zur Freigabe“ |
 | `ekg-testinhalte` | Beispielinhalte für den Aufbau, auf Knopfdruck wieder entfernt |
 | `ekg-kirchenfenster` | Theme mit eigenen Farben je Bereich |
