@@ -8,6 +8,10 @@ Zurück zur [Übersicht](README.md). Für alles auf dieser Seite brauchen Sie ke
 - **Suche:** Das Suchfeld steht im Kopf jeder Seite.
 - **Von A bis Z:** Die Stichwortliste führt direkt zur passenden Seite.
 
+## Bilder groß ansehen
+
+Stehen auf einer Seite mehrere Bilder als Galerie zusammen, öffnet ein Klick oder Tipp das Bild groß. Mit den Pfeilen, den Pfeiltasten oder am Handy durch Wischen kommen Sie zum nächsten Bild. Das Kreuz oben rechts schließt die Ansicht.
+
 ## Termine
 
 Unter **Kalender** stehen alle Gottesdienste und Veranstaltungen.

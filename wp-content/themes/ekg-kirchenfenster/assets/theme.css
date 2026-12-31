@@ -538,3 +538,7 @@ input:not([type=checkbox],[type=hidden]),select,textarea{font:inherit;font-weigh
 @media (max-height:26rem){.menueleiste,.admin-bar .menueleiste{position:static} html,html:has(.admin-bar){scroll-padding-top:1rem}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
 @media print{.menueleiste,.diagramm-zahlen,.vorschau-hinweis,.hilfe,.kopfsuche,.fuss,.abkuerzungen,.filter,.filterform,.anzahlwahl{display:none}}
+/* Bilder einer Galerie öffnen sich groß. Die Bildunterschrift liegt über dem Bild und darf das Antippen nicht abfangen, Links darin schon. */
+.wp-block-gallery .wp-lightbox-container figcaption{pointer-events:none} .wp-block-gallery .wp-lightbox-container figcaption a{pointer-events:auto}
+.wp-block-gallery .wp-lightbox-container img{cursor:zoom-in}
+.wp-block-gallery.has-nested-images .wp-block-image figcaption :is(.bildnachweis,.bildnachweis a){color:var(--weiss)}

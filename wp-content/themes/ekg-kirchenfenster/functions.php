@@ -43,6 +43,22 @@ add_filter( 'render_block', static function ( string $html, array $block ): stri
 	return preg_replace_callback( '~<h([1-4])\b.*?</h\1>~su', static fn( array $m ): string => preg_replace( '~(?<=\pL)/(?=\pL)(?![^<]*>)~u', '/<wbr>', $m[0] ), $html ) ?? $html;
 }, 10, 2 );
 
+/**
+ * Bilder einer Galerie gehen beim Antippen groß auf und lassen sich dort durchblättern oder wischen. Das kann WordPress selbst, hier wird es nur eingeschaltet.
+ * Bilder mit eigenem Link und Bilder, bei denen „Beim Klicken vergrößern“ im Editor eingestellt wurde, behalten ihr Verhalten. Mails und Feeds bleiben unberührt.
+ */
+add_filter( 'render_block_data', static function ( array $block ): array {
+	if ( 'core/gallery' !== $block['blockName'] || ! is_singular() || is_feed() ) {
+		return $block;
+	}
+	foreach ( $block['innerBlocks'] as $i => $bild ) {
+		if ( 'core/image' === $bild['blockName'] && ! isset( $bild['attrs']['lightbox'] ) ) {
+			$block['innerBlocks'][ $i ]['attrs']['lightbox'] = array( 'enabled' => true );
+		}
+	}
+	return $block;
+} );
+
 /** Keine Verbindung zu fremden Servern: Emojis und Avatare kämen sonst von wordpress.org. */
 add_action( 'init', static function (): void {
 	remove_action( 'wp_head', 'print_emoji_detection_script', 7 );
