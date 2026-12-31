@@ -121,5 +121,17 @@ $ok( str_contains( $html, '&lt;b&gt;Fremd' ) && str_contains( $html, 'geplant' )
 $ok( 1 === count( preg_grep( '/^Zur Freigabe: ' . count( $l ) . ' Einträge$/', array_keys( ekg_abkuerzungen()['Offen'] ) ) ), 'eine gemeinsame Zahl in den Abkürzungen', array_keys( ekg_abkuerzungen()['Offen'] ?? array() ) );
 remove_filter( 'ekg_freigaben', $fremd );
 
+/* Liste je Bereich */
+$beide = $neu( array( 'post_title' => 'Für beide', 'post_status' => 'pending' ), 'kirchengemeinde' ); wp_set_object_terms( $beide, array( $kg, $kita ), 'bereich' );
+$nurk  = $neu( array( 'post_title' => 'Nur für die Kita', 'post_status' => 'pending' ), 'hirtenweg' );
+$ids   = static fn( string $b ): array => array_intersect( array( $d['id'], $beide, $nurk ), array_column( ekg_freigaben( $b ), 'id' ) );
+$html  = static function ( string $b ): string { $_GET['bereich'] = $b; ob_start(); ekg_seite_freigabe(); unset( $_GET['bereich'] ); return ob_get_clean(); };
+$als( 'admin' );
+$ok( array( $d['id'], $beide ) === array_values( $ids( 'kirchengemeinde' ) ) && array( $beide, $nurk ) === array_values( $ids( 'hirtenweg' ) ) && 3 === count( $ids( '' ) ), 'Liste je Bereich, Gemeinsames steht in beiden', array( $ids( 'kirchengemeinde' ), $ids( 'hirtenweg' ) ) );
+$h = $html( 'hirtenweg' ); $ok( str_contains( $h, 'ekg-bereich-zeile' ) && str_contains( $h, 'Nur für die Kita' ) && ! str_contains( $h, 'Ganz neu' ), 'Seite zeigt nur den gewählten Bereich' );
+$h = $html( 'gibt-es-nicht' ); $ok( str_contains( $h, 'Nur für die Kita' ) && str_contains( $h, 'Ganz neu' ), 'unbekannter Bereich zeigt alles' );
+$h = $html( 'horber-wald' ); $ok( str_contains( $h, 'wartet zurzeit nichts' ) && str_contains( $h, 'ekg-bereich-zeile' ), 'leerer Bereich führt zurück zu allen' );
+$als( 'frei_kita' ); $h = $html( 'kirchengemeinde' ); $ok( str_contains( $h, 'Nur für die Kita' ) && ! str_contains( $h, 'Ganz neu' ) && ! str_contains( $h, 'ekg-bereich-zeile' ), 'mit nur einem Bereich keine Auswahl, Fremdes bleibt verborgen' );
+
 wp_set_current_user( 1 ); foreach ( array_filter( $alle ) as $id ) { wp_delete_post( $id, true ); }
 echo $f ? "$f von $n Prüfungen fehlgeschlagen\n" : "alle $n Prüfungen bestanden\n";

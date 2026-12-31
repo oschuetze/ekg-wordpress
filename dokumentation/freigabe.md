@@ -6,7 +6,7 @@ Zurück zur [Übersicht](README.md). Diese Anleitung gilt für Konten mit der Ro
 
 ## Was wartet auf mich?
 
-Sie bekommen eine Mail „Zur Freigabe: …“, wenn in Ihrem Bereich etwas eingereicht wird. Gibt es mehrere zuständige Personen, bekommen alle diese Mail. Alles Offene steht auch unter **Zur Freigabe**, das Älteste zuerst, dazu Social-Media-Beiträge ohne Freigabe.
+Sie bekommen eine Mail „Zur Freigabe: …“, wenn in Ihrem Bereich etwas eingereicht wird. Gibt es mehrere zuständige Personen, bekommen alle diese Mail. Alles Offene steht auch unter **Zur Freigabe**, das Älteste zuerst, dazu Social-Media-Beiträge ohne Freigabe. Sind Sie für mehrere Bereiche zuständig, wechseln Sie oben in der Zeile **Bereiche** zwischen allen Einträgen und einem einzelnen Bereich. Im Kasten „Für Mitarbeitende“ auf der Website zählt „Zur Freigabe“ nur, was zum Bereich der aufgerufenen Seite gehört.
 
 ## Neuen Inhalt freigeben
 

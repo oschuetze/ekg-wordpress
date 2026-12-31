@@ -312,7 +312,7 @@ add_action( 'restrict_manage_posts', static function ( string $typ ): void {
  * @param string $feld   Name in der Adresse.
  */
 function ekg_bereich_zeile_html( array $punkte, string $wahl, string $feld ): string {
-	$adresse = remove_query_arg( array( $feld, 'paged', 'filter_action', 'action', 'action2', '_wpnonce', '_wp_http_referer', 'trashed', 'untrashed', 'deleted', 'updated', 'locked', 'skipped', 'ids', 'message', 'error' ) );
+	$adresse = remove_query_arg( array( $feld, 'paged', 'filter_action', 'action', 'action2', '_wpnonce', '_wp_http_referer', 'trashed', 'untrashed', 'deleted', 'updated', 'locked', 'skipped', 'ids', 'message', 'error', 'ekg_hinweis', 'inhalt' ) );
 	$teile   = array();
 	foreach ( $punkte as $slug => [ $name, $zahl ] ) {
 		$slug    = (string) $slug;

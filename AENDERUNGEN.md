@@ -2,6 +2,10 @@
 
 Neueste Fassung je Paket zuerst. Die Überschrift muss genau „## paket version“ lauten, die Punkte erscheinen in WordPress unter „Details der Version ansehen“ und in der Veröffentlichung auf GitHub.
 
+## ekg-kern 0.45.0
+- Kasten „Für Mitarbeitende“ am Fuß der Website: „Zur Freigabe“ zählt nur noch, was zum Bereich der aufgerufenen Seite gehört. Auf den Seiten einer Kita stehen dort also keine Einträge der Kirchengemeinde mehr. Der Link öffnet die Liste gleich passend gefiltert.
+- Die Liste „Zur Freigabe“ hat oben eine Zeile „Bereiche“. Damit wechseln Sie zwischen allen Einträgen und einem einzelnen Bereich.
+
 ## ekg-kirchenfenster 0.23.1
 - Große Ansicht von Galeriebildern am Handy: Das Bild sitzt jetzt in der Mitte des sichtbaren Bereichs. Copyright und Pfeile verschwinden nicht mehr hinter den Leisten des Browsers.
 

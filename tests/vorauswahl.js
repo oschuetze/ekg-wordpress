@@ -40,6 +40,21 @@ const basis = process.env.EKG_URL || 'http://localhost:8080', bilder = process.a
     ok(await editor(p, basis + '/wp-admin/post-new.php'), 'kirchengemeinde', 'ohne Angabe');
     ok(await editor(p, basis + '/wp-admin/post-new.php?bereich=gibt-es-nicht'), 'kirchengemeinde', 'unbekannter Bereich');
   };
+  // Je ein Eintrag für Gemeinde und Kita: Auf jeder Seite zählt nur der eigene Bereich, die Liste öffnet sich passend gefiltert.
+  const freigaben = async p => {
+    await p.goto(basis + '/wp-admin/post-new.php'); await offen(p);
+    const ids = await p.evaluate(async () => { const l = []; for (const s of ['kirchengemeinde', 'hirtenweg']) l.push((await wp.apiFetch({ path: '/wp/v2/posts', method: 'POST', data: { title: 'Test: Freigabe ' + s, status: 'pending', bereich: [ekgKern.bereiche.find(x => x.slug === s).id] } })).id); return l; });
+    for (const [seite, soll, fremd] of [['/', 'kirchengemeinde', 'hirtenweg'], ['/kita-hirtenweg/', 'hirtenweg', 'kirchengemeinde']]) {
+      await p.goto(basis + seite); const a = p.locator('.abk-gruppen a').filter({ hasText: /^Zur Freigabe: / }); const zahl = (await a.innerText()).match(/\d+/)[0];
+      await a.click(); await p.waitForLoadState();
+      ok(new URL(p.url()).searchParams.get('bereich'), soll, seite + ' „Zur Freigabe“ gefiltert');
+      ok(String(await p.locator('.wp-list-table tbody tr').count()), zahl, seite + ' Zahl passt zur Liste');
+      ok(await p.getByText('Test: Freigabe ' + soll).count() + ' ' + await p.getByText('Test: Freigabe ' + fremd).count(), '1 0', seite + ' nur der eigene Bereich');
+      if (bilder) await p.screenshot({ path: `${bilder}/freigabe-${soll}.png` });
+    }
+    await p.goto(basis + '/kiga-horber-wald/'); ok(await p.locator('.abk-gruppen a').filter({ hasText: /^Zur Freigabe: / }).count(), 0, 'Kita ohne offene Freigaben: keine Zeile');
+    await p.goto(basis + '/wp-admin/post-new.php'); await offen(p); await p.evaluate(async l => { for (const id of l) await wp.apiFetch({ path: `/wp/v2/posts/${id}?force=true`, method: 'DELETE' }); }, ids);
+  };
   const seiten = async p => {
     const neu = basis + '/wp-admin/post-new.php?post_type=page&bereich=kirchengemeinde';
     const unter = async slug => { await p.evaluate(async s => { const [e] = await wp.apiFetch({ path: '/wp/v2/pages?slug=' + s }); wp.data.dispatch('core/editor').editPost({ parent: e.id }); }, slug); await p.waitForTimeout(1500); };
@@ -59,6 +74,7 @@ const basis = process.env.EKG_URL || 'http://localhost:8080', bilder = process.a
   };
   // Nur einmal als admin anmelden: Bei gleichzeitigen Anmeldungen desselben Kontos verliert WordPress eine Sitzung.
   const a = await anmelden('admin', 'admin');
+  await freigaben(a);
   await Promise.all([admin(a), seiten(await a.context().newPage()), konten()]);
   await b.close(); console.log(fehler ? fehler + ' Fehler' : 'alles in Ordnung'); process.exit(fehler ? 1 : 0);
 })();
