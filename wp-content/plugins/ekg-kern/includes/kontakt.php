@@ -32,7 +32,7 @@ function ekg_kontakt_adressen( string $slug ): array {
 	if ( is_email( $mail ) ) {
 		return array( $mail );
 	}
-	return 'homepage' === $slug ? array_values( array_unique( array_filter( get_users( array( 'role' => 'administrator', 'fields' => 'user_email' ) ), 'is_email' ) ) ) : array();
+	return 'homepage' === $slug ? ekg_admin_mails() : array();
 }
 
 /** Formulare und ihre möglichen Empfänger. Bei mehreren wählt die Person im Formular aus. */

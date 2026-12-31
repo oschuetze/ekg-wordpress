@@ -109,17 +109,22 @@ add_action( 'pre_get_posts', static function ( WP_Query $q ): void {
 	$q->set( 'orderby', 'jahr' );
 } );
 
-/** Jahr, für das eine Jahreslosung fehlt, sonst 0. Ab Dezember zählt das kommende Jahr, davor das laufende. Auch ein Entwurf gilt als angelegt. */
-function ekg_jahreslosung_fehlt(): int {
-	$jahr = (int) substr( ekg_heute(), 0, 4 ) + ( '12' === substr( ekg_heute(), 5, 2 ) ? 1 : 0 );
-	return get_posts( array(
+/** Nummer eines Eintrags für dieses Jahr mit einem der Status, sonst 0. */
+function ekg_jahreslosung_eintrag( int $jahr, array $status ): int {
+	return (int) ( get_posts( array(
 		'post_type'   => 'jahreslosung',
-		'post_status' => array( 'publish', 'future', 'draft', 'pending', 'private' ),
+		'post_status' => $status,
 		'numberposts' => 1,
 		'fields'      => 'ids',
 		'meta_key'    => 'ekg_jahr',
 		'meta_value'  => (string) $jahr,
-	) ) ? 0 : $jahr;
+	) )[0] ?? 0 );
+}
+
+/** Jahr, für das eine Jahreslosung fehlt, sonst 0. Ab Dezember zählt das kommende Jahr, davor das laufende. Auch ein Entwurf gilt als angelegt. */
+function ekg_jahreslosung_fehlt(): int {
+	$jahr = (int) substr( ekg_heute(), 0, 4 ) + ( '12' === substr( ekg_heute(), 5, 2 ) ? 1 : 0 );
+	return ekg_jahreslosung_eintrag( $jahr, array( 'publish', 'future', 'draft', 'pending', 'private' ) ) ? 0 : $jahr;
 }
 
 /** Roter Knopf im Schnellzugriff, nur für Zuständige der Kirchengemeinde. @return array<string, string> Beschriftung => Adresse */
@@ -139,3 +144,26 @@ add_action( 'wp_after_insert_post', static function ( int $id, WP_Post $post ): 
 		update_post_meta( $id, 'ekg_jahr', $jahr );
 	}
 }, 10, 2 );
+
+/**
+ * Erinnerung an alle Administratoren, wenn die Jahreslosung am 30. Dezember fehlt oder noch nicht freigegeben ist.
+ * Einmal im Jahr. Der 31. zählt mit, falls der Cronjob am 30. nicht lief oder der Mailserver nicht erreichbar war.
+ */
+add_action( 'ekg_herzschlag', static function (): void {
+	$jahr = (int) substr( ekg_heute(), 0, 4 ) + 1;
+	if ( substr( ekg_heute(), 5 ) < '12-30' || $jahr === (int) get_option( 'ekg_jahreslosung_erinnert' ) || ekg_jahreslosung_eintrag( $jahr, array( 'publish', 'future' ) ) ) {
+		return;
+	}
+	$id   = ekg_jahreslosung_eintrag( $jahr, array( 'pending', 'draft', 'private' ) );
+	$text = $id
+		? sprintf( "die Jahreslosung %d ist angelegt, aber noch nicht freigegeben.\n\nPrüfen und veröffentlichen:\n%s", $jahr, admin_url( 'post.php?post=' . $id . '&action=edit' ) )
+		: sprintf( "für %d ist noch keine Jahreslosung angelegt.\n\nJahreslosung anlegen:\n%s", $jahr, admin_url( 'post-new.php?post_type=jahreslosung&jahr=' . $jahr ) );
+	$text = "Guten Tag,\n\n" . $text . "\n\nOhne sie zeigt die Website ab dem 1. Januar weiter die bisherige Jahreslosung.";
+	$ok   = false;
+	foreach ( ekg_admin_mails() as $adresse ) {
+		$ok = wp_mail( $adresse, 'Erinnerung: Jahreslosung ' . $jahr . ( $id ? ' freigeben' : ' fehlt' ), $text ) || $ok;
+	}
+	if ( $ok ) {
+		update_option( 'ekg_jahreslosung_erinnert', $jahr, false );
+	}
+} );

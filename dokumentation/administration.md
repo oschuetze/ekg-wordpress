@@ -173,7 +173,7 @@ Die Seite **Kirchenjahr** legt das Plugin beim ersten Mal unter „Feste im Jahr
 
 Ab November holt sich die Website den neuen Jahrgang selbst. Klappt das nicht, bekommt die Adresse unter **Erinnerung** eine Mail. Öffnen Sie dann **Gemeinde > Losungen** und wählen Sie **Fehlende Jahrgänge jetzt holen**. Hilft das nicht, laden Sie bei losungen.de das Format „XML“ herunter und die ZIP-Datei hier unverändert hoch.
 
-Die **Jahreslosung** ist etwas anderes, sie wird [von Hand angelegt](autoren.md#jahreslosung).
+Die **Jahreslosung** ist etwas anderes, sie wird [von Hand angelegt](autoren.md#jahreslosung). Fehlt sie am 30. Dezember für das kommende Jahr oder ist sie noch nicht freigegeben, bekommen alle Administratoren einmal eine Mail.
 
 ### YouTube
 

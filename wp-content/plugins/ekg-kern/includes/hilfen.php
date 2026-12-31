@@ -6,6 +6,11 @@ function ekg_heute(): string {
 	return (string) apply_filters( 'ekg_heute', wp_date( 'Y-m-d' ) );
 }
 
+/** @return string[] Mailadressen aller Konten mit der Rolle Administrator */
+function ekg_admin_mails(): array {
+	return array_values( array_unique( array_filter( get_users( array( 'role' => 'administrator', 'fields' => 'user_email' ) ), 'is_email' ) ) );
+}
+
 /** Prüft ein Datum im Format JJJJ-MM-TT, leerer Text bei ungültigem Wert. */
 function ekg_datum( $wert ): string {
 	$wert = is_string( $wert ) ? trim( $wert ) : '';
