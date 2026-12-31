@@ -120,13 +120,15 @@ function ekg_ge_absenderseite( string $token, array $p ): array {
 		return array( $titel, '', '<div class="ekg-gebet">' . ekg_ge_hinweis( 'schlecht', '<strong>Zu diesem Link gibt es kein Anliegen.</strong> Vielleicht ist es schon gelöscht, oder es fehlt ein Teil der Adresse.' ) . $zu . '</div>' );
 	}
 	$url    = ekg_ge_link( 'anliegen', $token );
+	$neu    = isset( $_GET['neu'] ) && 'wartet' === $a->stand;   // Nur nach dem Abschicken steht der Link da, danach hat man ihn ja.
+	$hier   = $neu ? add_query_arg( 'neu', 1, $url ) : $url;     // Er bleibt stehen, wenn man gleich noch die Mail einrichtet.
 	$tun    = is_string( $p['tun'] ?? null ) ? $p['tun'] : '';
 	$fehler = array();
 	$werte  = array( 'dank' => '', 'mail' => '' );
 	$privat = 'pfarrer' === $a->art;
 	$da     = 'sichtbar' === $a->stand;
-	$weiter = static function ( string $ok ) use ( $url ): void {
-		wp_safe_redirect( add_query_arg( 'ok', $ok, $url ) . '#' . $ok, 303 );
+	$weiter = static function ( string $ok ) use ( $hier ): void {
+		wp_safe_redirect( add_query_arg( 'ok', $ok, $hier ) . '#' . $ok, 303 );
 		exit;
 	};
 	if ( 'loeschen' === $tun ) {
@@ -166,7 +168,6 @@ function ekg_ge_absenderseite( string $token, array $p ): array {
 
 	/* Links */
 	$html = '<div class="ekg-gebet zweispaltig"><div class="text stapel">';
-	$neu  = isset( $_GET['neu'] ) && 'wartet' === $a->stand;   // direkt nach dem Abschicken
 	if ( $neu ) {
 		$html .= ekg_ge_hinweis( 'gut', '<strong>Danke, Ihr Anliegen ist angekommen.</strong> Bitte speichern Sie jetzt den geheimen Link.' );
 	}
@@ -189,22 +190,23 @@ function ekg_ge_absenderseite( string $token, array $p ): array {
 			'sichtbar'  => '<p>Ihre Nachricht steht auf der Website:</p><blockquote>' . ekg_ge_text( $a->d['dank'] ) . '</blockquote>',
 			'wartet'    => ekg_ge_hinweis( 'gut', 'Ihre Nachricht ist angekommen. Wir lesen sie kurz und zeigen sie dann unter Ihrem Anliegen.' ),
 			'abgelehnt' => '<p>Danke für Ihre Nachricht. Wir haben sie gelesen. Auf der Website zeigen wir sie nicht, um Sie oder andere zu schützen.</p>',
-			default     => '<form method="post" action="' . esc_url( $url ) . '#dank" novalidate><div class="feld"><label for="gebet-dank">Ihre Nachricht an die Mitbetenden</label><textarea rows="3" maxlength="' . EKG_GE_LAENGE_DANK . '"' . ekg_ge_attr( $fehler, 'dank' ) . '>' . ekg_ge_harmlos( esc_textarea( $werte['dank'] ) ) . '</textarea>' . ekg_ge_fehlertext( $fehler, 'dank' ) . '<p class="klein">Bitte auch hier keine Namen. Wir lesen die Nachricht, bevor sie erscheint.</p></div><p class="knoepfe"><button class="btn" name="tun" value="dank">Nachricht schicken</button></p></form>',
+			default     => '<form method="post" action="' . esc_url( $hier ) . '#dank" novalidate><div class="feld"><label for="gebet-dank">Ihre Nachricht an die Mitbetenden</label><textarea rows="3" maxlength="' . EKG_GE_LAENGE_DANK . '"' . ekg_ge_attr( $fehler, 'dank' ) . '>' . ekg_ge_harmlos( esc_textarea( $werte['dank'] ) ) . '</textarea>' . ekg_ge_fehlertext( $fehler, 'dank' ) . '<p class="klein">Bitte auch hier keine Namen. Wir lesen die Nachricht, bevor sie erscheint.</p></div><p class="knoepfe"><button class="btn" name="tun" value="dank">Nachricht schicken</button></p></form>',
 		} . '</section>';
 	}
 
 	/* Rechts */
-	$html .= '</div><aside class="seitenleiste">' . ( $neu
-		? '<section class="kasten rose"><h2>Ihr geheimer Link</h2><p><strong>Bitte speichern Sie ihn jetzt.</strong> Nur damit kommen Sie auf diese Seite zurück. Er bleibt immer gleich. Wir können ihn nicht noch einmal schicken, weil wir nicht wissen, wer Sie sind.</p>'
-		: '<section class="kasten"><h2>Ihr Link bleibt gleich</h2><p><strong>Das ist kein neuer Link.</strong> Es ist derselbe, den Sie nach dem Abschicken bekommen haben. Haben Sie ihn schon gespeichert, brauchen Sie nichts zu tun. Er gilt, bis Ihr Anliegen gelöscht wird.</p>' ) . '<div class="linkzeile"><code data-link>' . esc_html( $url ) . '</code><button type="button" class="btn klein" data-kopieren hidden>Link kopieren</button></div><p class="klein" role="status" data-kopiert></p></section>';
+	$html .= '</div><aside class="seitenleiste">';
+	if ( $neu ) {
+		$html .= '<section class="kasten rose"><h2>Ihr geheimer Link</h2><p><strong>Bitte speichern Sie ihn jetzt, wir zeigen ihn nur dieses Mal.</strong> Nur damit kommen Sie auf diese Seite zurück. Wir können ihn nicht noch einmal schicken, weil wir nicht wissen, wer Sie sind.</p><div class="linkzeile"><code data-link>' . esc_html( $url ) . '</code><button type="button" class="btn klein" data-kopieren hidden>Link kopieren</button></div><p class="klein" role="status" data-kopiert></p></section>';
+	}
 	if ( ! $privat && 'abgelehnt' !== $a->stand ) {
 		$mail  = '<strong>' . ekg_ge_harmlos( esc_html( $a->d['mail'] ) ) . '</strong>';
 		$html .= '<section class="kasten" id="mail"><h2>Auf Wunsch per E-Mail</h2>';
 		if ( $a->d['mail'] ) {
 			$html .= ( $a->d['mail_ok'] ? '<p>Wir schreiben an ' . $mail . ', wenn Menschen für Sie gebetet haben, höchstens einmal am Tag.</p>' : ekg_ge_hinweis( 'gut', '<strong>Bitte sehen Sie in Ihr Postfach.</strong> Wir haben eine Mail an ' . $mail . ' geschickt. Erst wenn Sie den Link darin bestätigen, bekommen Sie Rückmeldungen.' ) )
-				. '<form method="post" action="' . esc_url( $url ) . '"><button class="link" name="tun" value="mailweg">Keine Mails mehr, Adresse löschen</button></form>';
+				. '<form method="post" action="' . esc_url( $hier ) . '"><button class="link" name="tun" value="mailweg">Keine Mails mehr, Adresse löschen</button></form>';
 		} else {
-			$html .= '<form method="post" action="' . esc_url( $url ) . '#mail" novalidate><p>Wir schreiben Ihnen höchstens einmal am Tag. Die Mitbetenden sehen Ihre Adresse nie. Wir löschen sie zusammen mit dem Anliegen.</p><div class="feld"><label for="gebet-mail">Ihre E-Mail-Adresse</label><input type="email" autocomplete="email" maxlength="200"' . ekg_ge_attr( $fehler, 'mail' ) . ' value="' . ekg_ge_harmlos( esc_attr( $werte['mail'] ) ) . '">' . ekg_ge_fehlertext( $fehler, 'mail' ) . '</div><p class="knoepfe"><button class="btn klein" name="tun" value="mail">Rückmeldung per Mail</button></p></form>';
+			$html .= '<form method="post" action="' . esc_url( $hier ) . '#mail" novalidate><p>Wir schreiben Ihnen höchstens einmal am Tag. Die Mitbetenden sehen Ihre Adresse nie. Wir löschen sie zusammen mit dem Anliegen.</p><div class="feld"><label for="gebet-mail">Ihre E-Mail-Adresse</label><input type="email" autocomplete="email" maxlength="200"' . ekg_ge_attr( $fehler, 'mail' ) . ' value="' . ekg_ge_harmlos( esc_attr( $werte['mail'] ) ) . '">' . ekg_ge_fehlertext( $fehler, 'mail' ) . '</div><p class="knoepfe"><button class="btn klein" name="tun" value="mail">Rückmeldung per Mail</button></p></form>';
 		}
 		$html .= '</section>';
 	}
