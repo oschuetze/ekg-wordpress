@@ -2,6 +2,10 @@
 
 Neueste Fassung je Paket zuerst. Die Überschrift muss genau „## paket version“ lauten, die Punkte erscheinen in WordPress unter „Details der Version ansehen“ und in der Veröffentlichung auf GitHub.
 
+## ekg-kern 0.43.0
+- Die Liste der Jahreslosungen in der Verwaltung zeigt jetzt das Jahr. Ein Klick auf die Überschrift „Jahr“ sortiert danach.
+- Fehlt ab Dezember die Jahreslosung für das kommende Jahr, steht auf dem Dashboard im Schnellzugriff ein roter Knopf „Neue Jahreslosung“ mit der Jahreszahl. Er bleibt auch im neuen Jahr stehen, bis sie angelegt ist. Das Jahr ist beim Anlegen darüber schon eingetragen.
+
 ## ekg-gebet 1.1.1
 - Beim Formular für ein Anliegen steht jetzt „So geht es weiter“ über „Sofort mit jemandem reden“.
 

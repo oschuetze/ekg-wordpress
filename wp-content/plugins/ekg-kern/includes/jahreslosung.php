@@ -85,3 +85,57 @@ add_action( 'init', static function (): void {
 		}
 	);
 } );
+
+/* ---------- Verwaltung ---------- */
+
+/** Spalte „Jahr“ in der Übersicht, rechts vom Titel und sortierbar. */
+add_filter( 'manage_jahreslosung_posts_columns', static fn( array $s ): array => array_slice( $s, 0, 2, true ) + array( 'ekg_jahr' => 'Jahr' ) + $s );
+add_action( 'manage_jahreslosung_posts_custom_column', static function ( string $spalte, int $id ): void {
+	if ( 'ekg_jahr' === $spalte ) {
+		echo esc_html( (int) get_post_meta( $id, 'ekg_jahr', true ) ?: '–' );
+	}
+}, 10, 2 );
+add_filter( 'manage_edit-jahreslosung_sortable_columns', static fn( array $s ): array => $s + array( 'ekg_jahr' => array( 'ekg_jahr', true ) ) );   // erster Klick: neueste zuerst
+add_action( 'pre_get_posts', static function ( WP_Query $q ): void {
+	if ( ! is_admin() || ! $q->is_main_query() || 'jahreslosung' !== $q->get( 'post_type' ) || 'ekg_jahr' !== $q->get( 'orderby' ) ) {
+		return;
+	}
+	// Einträge ohne Jahr bleiben in der Liste.
+	$q->set( 'meta_query', array(
+		'relation' => 'OR',
+		'jahr'     => array( 'key' => 'ekg_jahr', 'compare' => 'EXISTS', 'type' => 'NUMERIC' ),
+		'ohne'     => array( 'key' => 'ekg_jahr', 'compare' => 'NOT EXISTS' ),
+	) );
+	$q->set( 'orderby', 'jahr' );
+} );
+
+/** Jahr, für das eine Jahreslosung fehlt, sonst 0. Ab Dezember zählt das kommende Jahr, davor das laufende. Auch ein Entwurf gilt als angelegt. */
+function ekg_jahreslosung_fehlt(): int {
+	$jahr = (int) substr( ekg_heute(), 0, 4 ) + ( '12' === substr( ekg_heute(), 5, 2 ) ? 1 : 0 );
+	return get_posts( array(
+		'post_type'   => 'jahreslosung',
+		'post_status' => array( 'publish', 'future', 'draft', 'pending', 'private' ),
+		'numberposts' => 1,
+		'fields'      => 'ids',
+		'meta_key'    => 'ekg_jahr',
+		'meta_value'  => (string) $jahr,
+	) ) ? 0 : $jahr;
+}
+
+/** Roter Knopf im Schnellzugriff, nur für Zuständige der Kirchengemeinde. @return array<string, string> Beschriftung => Adresse */
+function ekg_jahreslosung_knopf(): array {
+	$objekt = get_post_type_object( 'jahreslosung' );
+	if ( ! $objekt || ! current_user_can( $objekt->cap->create_posts ) || ! in_array( EKG_HAUPTBEREICH, ekg_bereiche_der_person( get_current_user_id() ), true ) ) {
+		return array();
+	}
+	$jahr = ekg_jahreslosung_fehlt();
+	return $jahr ? array( 'Neue Jahreslosung ' . $jahr => admin_url( 'post-new.php?post_type=jahreslosung&jahr=' . $jahr ) ) : array();
+}
+
+/** Der Knopf gibt das Jahr mit, damit es im Editor schon eingetragen ist. */
+add_action( 'wp_after_insert_post', static function ( int $id, WP_Post $post ): void {
+	$jahr = is_string( $_GET['jahr'] ?? null ) ? absint( $_GET['jahr'] ) : 0;
+	if ( $jahr && 'jahreslosung' === $post->post_type && 'auto-draft' === $post->post_status && is_admin() && 'post-new.php' === ( $GLOBALS['pagenow'] ?? '' ) ) {
+		update_post_meta( $id, 'ekg_jahr', $jahr );
+	}
+}, 10, 2 );
