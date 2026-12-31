@@ -40,6 +40,19 @@ $als( 'admin' ); $behalten = static fn(): array => array(); add_filter( 'ekg_das
 $als( 'dash_red' );  $ok( array( 'Neue Nachricht', 'Neuer Termin', 'Neuer Gemeindebrief', 'Neuer Social-Media-Beitrag' ) === array_keys( ekg_schnellzugriff() ), 'vier Knöpfe', ekg_schnellzugriff() );
 $als( 'dash_kita' ); $ok( array( 'Neue Nachricht', 'Neuer Termin' ) === array_keys( ekg_schnellzugriff() ), 'Kita legt weder Gemeindebrief noch Social-Media-Beitrag an', ekg_schnellzugriff() );
 
+/* Jahreslosung: roter Knopf ab Dezember, wenn die des kommenden Jahres fehlt */
+$heute = '2030-11-30'; $uhr = static function () use ( &$heute ): string { return $heute; }; add_filter( 'ekg_heute', $uhr );
+$losung = static function ( int $jahr, string $status ) use ( &$weg ): int { $id = wp_insert_post( array( 'post_type' => 'jahreslosung', 'post_status' => $status, 'post_title' => "DASH $jahr" ) ); update_post_meta( $id, 'ekg_jahr', $jahr ); $weg[] = $id; return $id; };
+$losung( 2030, 'publish' );
+$als( 'dash_red' ); $ok( ! ekg_jahreslosung_knopf(), 'im November noch kein Knopf', ekg_jahreslosung_knopf() );
+$heute = '2030-12-01'; $ok( array( 'Neue Jahreslosung 2031' ) === array_keys( ekg_jahreslosung_knopf() ) && str_contains( $inhalt( 'schnellzugriff' ), 'ekg-knopf-rot' ), 'ab 1. Dezember roter Knopf', $inhalt( 'schnellzugriff' ) );
+$heute = '2031-01-01'; $ok( array( 'Neue Jahreslosung 2031' ) === array_keys( ekg_jahreslosung_knopf() ), 'nach dem Jahreswechsel bleibt er', ekg_jahreslosung_knopf() );
+$als( 'dash_kita' ); $ok( ! ekg_jahreslosung_knopf(), 'Kita sieht ihn nicht' );
+$heute = '2030-12-01'; $als( 'dash_red' ); $entwurf = $losung( 2031, 'draft' ); $ok( ! ekg_jahreslosung_knopf(), 'ein Entwurf genügt' );
+wp_trash_post( $entwurf ); $ok( (bool) ekg_jahreslosung_knopf(), 'im Papierkorb zählt er nicht' );
+remove_filter( 'ekg_heute', $uhr );
+$ok( array( 'cb', 'title', 'ekg_jahr', 'date' ) === array_keys( apply_filters( 'manage_jahreslosung_posts_columns', array( 'cb' => '', 'title' => 'Titel', 'date' => 'Datum' ) ) ), 'Spalte „Jahr“ rechts vom Titel' );
+
 /* Zur Freigabe */
 $neu( array( 'post_type' => 'post', 'post_status' => 'pending', 'post_title' => 'DASH <b>Eingereicht</b> & mehr', 'post_content' => 'x' ), 'kirchengemeinde' );
 $als( 'dash_frei' ); $ok( str_contains( $inhalt( 'freigabe' ), 'post.php?action=edit&post=' . end( $weg ) ), 'Eingereichtes mit Link', $inhalt( 'freigabe' ) );

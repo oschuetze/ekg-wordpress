@@ -17,7 +17,7 @@ defined( 'ABSPATH' ) || exit;
  */
 function ekg_dashboard_kaesten(): array {
 	$kaesten = (array) apply_filters( 'ekg_dashboard', array(
-		'schnellzugriff'   => array( 'titel' => 'Schnellzugriff', 'darf' => (bool) ekg_schnellzugriff(), 'inhalt' => 'ekg_kasten_schnellzugriff' ),
+		'schnellzugriff'   => array( 'titel' => 'Schnellzugriff', 'darf' => ekg_schnellzugriff() || ekg_jahreslosung_knopf(), 'inhalt' => 'ekg_kasten_schnellzugriff' ),
 		'freigabe'         => array( 'titel' => 'Zur Freigabe', 'darf' => current_user_can( 'edit_posts' ), 'inhalt' => 'ekg_kasten_freigabe' ),
 		'aktualisierungen' => array( 'titel' => 'Aktualisierungen', 'darf' => current_user_can( 'update_plugins' ), 'inhalt' => 'ekg_kasten_aktualisierungen', 'spalte' => 'column3' ),
 	) );
@@ -43,7 +43,7 @@ add_action( 'admin_enqueue_scripts', static function ( string $seite ): void {
 	if ( 'index.php' !== $seite ) {
 		return;
 	}
-	wp_add_inline_style( 'dashboard', '.ekg-liste{margin:0}.ekg-liste li{margin:0;padding:8px 0;border-bottom:1px solid #f0f0f1}.ekg-liste li:last-child{border-bottom:0}.ekg-liste a{font-weight:600}.ekg-liste span{display:block;color:#50575e}.ekg-liste .ekg-warnung{color:#b32d2e}.ekg-knoepfe{display:flex;flex-wrap:wrap;gap:8px}.ekg-fuss{margin:8px 0 0}.ekg-fuss+.description{margin-top:8px}' );
+	wp_add_inline_style( 'dashboard', '.ekg-liste{margin:0}.ekg-liste li{margin:0;padding:8px 0;border-bottom:1px solid #f0f0f1}.ekg-liste li:last-child{border-bottom:0}.ekg-liste a{font-weight:600}.ekg-liste span{display:block;color:#50575e}.ekg-liste .ekg-warnung{color:#b32d2e}.ekg-knoepfe{display:flex;flex-wrap:wrap;gap:8px}.ekg-knoepfe a.button.ekg-knopf-rot,.ekg-knoepfe a.button.ekg-knopf-rot:hover,.ekg-knoepfe a.button.ekg-knopf-rot:focus{background:#b32d2e;border-color:#b32d2e;color:#fff}.ekg-knoepfe a.button.ekg-knopf-rot:hover{background:#8a2424;border-color:#8a2424}.ekg-knoepfe a.button.ekg-knopf-rot:focus{box-shadow:0 0 0 1px #fff,0 0 0 3px #b32d2e}.ekg-fuss{margin:8px 0 0}.ekg-fuss+.description{margin-top:8px}' );
 	if ( current_user_can( 'update_plugins' ) ) {
 		add_thickbox();   // Fenster „Was ist neu?“
 	}
@@ -97,6 +97,9 @@ function ekg_kasten_schnellzugriff(): void {
 	echo '<div class="ekg-knoepfe">';
 	foreach ( ekg_schnellzugriff() as $name => $url ) {
 		echo '<a class="button button-primary" href="' . esc_url( $url ) . '">' . esc_html( $name ) . '</a>';
+	}
+	foreach ( ekg_jahreslosung_knopf() as $name => $url ) {
+		echo '<a class="button button-primary ekg-knopf-rot" href="' . esc_url( $url ) . '">' . esc_html( $name ) . '</a>';
 	}
 	echo '</div>';
 }

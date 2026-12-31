@@ -10,7 +10,7 @@ Ganz unten auf der Website steht **Anmelden**. Danach finden Sie dort den Kasten
 
 Das Dashboard zeigt:
 
-- **Schnellzugriff:** neue Nachricht, neuer Termin, neuer Gemeindebrief, neuer Social-Media-Beitrag
+- **Schnellzugriff:** neue Nachricht, neuer Termin, neuer Gemeindebrief, neuer Social-Media-Beitrag. Fehlt ab Dezember die Jahreslosung für das kommende Jahr, steht hier zusätzlich ein roter Knopf
 - **Zur Freigabe:** was noch wartet
 - **Nächste Termine:** die nächsten 14 Tage, mit rotem Hinweis, wenn Text oder Copyright fehlen (bei Gottesdiensten nur beim Copyright, ein eigener Text ist dort freiwillig)
 - **Anmeldungen** und **Geplante Beiträge**
@@ -159,7 +159,7 @@ Unter **Personen** ist der Titel der Name, dazu kommen Aufgabe und Reihenfolge. 
 
 Einmal im Jahr, am besten im November oder Dezember:
 
-1. **Jahreslosungen > Neue Jahreslosung anlegen**.
+1. **Jahreslosungen > Neue Jahreslosung** oder ab Dezember der rote Knopf auf dem Dashboard. Er trägt das Jahr schon ein und verschwindet, sobald es einen Eintrag für dieses Jahr gibt, auch als Entwurf.
 2. Als Titel den **Text der Losung** eintragen.
 3. Rechts **Jahr** und **Bibelstelle** ausfüllen und ein Beitragsbild wählen.
 4. Der große Textbereich ist für „Gedanken zur Jahreslosung“ da und darf leer bleiben.
