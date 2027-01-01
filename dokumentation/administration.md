@@ -71,7 +71,7 @@ Kommentare sind auf der ganzen Website fest abgeschaltet, auch bei Bildern. Der 
 | Gemeinde > ChurchTools | Abgleich der Gottesdienste |
 | Gemeinde > Losungen, Spenden, YouTube | Tageslosung, Spendenformular und Bankverbindung, Videokanal und [Zusammenfassungen zu Predigten](predigt-zusammenfassungen.md) |
 | Gemeinde > Kirchenjahr | Texte zu Sonntagen und Festen, Sätze „Bei uns“, Farbe an Karfreitag, siehe [Kirchenjahr](#kirchenjahr) |
-| Gemeinde > KI-Zugang | Konto-ID und Token von Cloudflare für Predigt-Zusammenfassungen und Texte auf Social Media, siehe [Zusammenfassungen zu Predigten](predigt-zusammenfassungen.md#einmalig-einrichten) |
+| Gemeinde > KI-Zugang | Konto-ID und Token von Cloudflare für Predigt-Zusammenfassungen und Texte auf Social Media, siehe [Zusammenfassungen zu Predigten](predigt-zusammenfassungen.md#einmalig-einrichten). Dazu [Verbrauch und Warnung](predigt-zusammenfassungen.md#verbrauch-der-ki) |
 | Gemeinde > Push-Nachrichten | Angemeldete Geräte, gesendete Nachrichten, Name auf dem Startbildschirm |
 | Gemeinde > Rollen & Rechte | Abschnitte an andere Rollen geben, siehe [oben](#rollen--rechte) |
 | Personen > Bereiche | Bereiche anlegen und umbenennen |

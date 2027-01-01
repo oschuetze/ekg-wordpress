@@ -58,6 +58,7 @@ Aufrufe gehen nur über `ekg-kern/includes/ki.php`, zurzeit an Cloudflare Worker
 | `ekg_ki_bereit()` | Ist ein Zugang eingetragen? |
 | `ekg_ki_text()`, `ekg_ki_json()` | Text oder strukturierte Antwort |
 | `ekg_ki_bild()` | Bild zu einer Beschreibung |
+| `ekg_ki_stand()` | Verbrauch von heute, siehe `ki-verbrauch.php`. Dort stehen auch Kontingent und Preise je Modell. Wer ein Modell wechselt, trägt den neuen Preis ein. |
 
 Ein Aufruf kann bis zu einer Minute dauern, deshalb nur im Hintergrund über WP-Cron. Bei Fehlern kommt ein `WP_Error` zurück, dessen Code die Art nennt, zum Beispiel `ekg_ki_kontingent`. Was KI schreibt, erscheint erst nach der Freigabe durch einen Menschen.
 
