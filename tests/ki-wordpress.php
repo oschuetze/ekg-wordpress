@@ -27,6 +27,7 @@ update_option( 'ekg_ki', array( 'konto' => str_repeat( 'a', 32 ), 'token' => EKG
 $ok( WordPress\AI\has_ai_credentials() && WordPress\AI\has_valid_ai_credentials() && ! $z['anfragen'], 'mit Zugang: verfügbar, ohne dafür etwas zu senden' );
 $k = wp_get_connector( 'ekg-cloudflare' ); $ok( $k && 'none' === $k['authentication']['method'], 'Konnektor ist da und verlangt keinen eigenen Schlüssel', $k );
 $ok( ! str_contains( (string) wp_json_encode( $k ), 'geheim' ), 'Token steht nicht beim Konnektor' );
+$an = static fn( $x ): bool => (bool) apply_filters( 'wpai_is_ekg-cloudflare_connector_configured', $x ); $ok( $an( false ), 'KI-Status auf dem Dashboard: Cloudflare gilt als verbunden' );
 $t = $los( 'title-generation' ); $a = $z['anfragen'][0] ?? array();
 $ok( array( 'title' => 'Kleidersammlung für Bethel' ) === $t, 'Titel', $t );
 $ok( 1 === count( $z['anfragen'] ) && str_ends_with( $a['url'], '/accounts/' . str_repeat( 'a', 32 ) . '/ai/run/' . EKG_KI_TEXT ) && 'Bearer geheim' === $a['kopf']['Authorization'], 'eine Anfrage mit dem Zugang der Gemeinde', $a );

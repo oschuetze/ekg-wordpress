@@ -21,6 +21,9 @@ add_action( 'init', static function (): void {
 /** Das Plugin sucht sonst nach einem Schlüssel in seinen eigenen Einstellungen. */
 add_filter( 'wpai_has_ai_credentials', static fn( $da ): bool => $da || ekg_ki_bereit() );
 
+/** Sonst zeigt der Kasten „KI-Status“ auf dem Dashboard ein rotes Kreuz, weil der Anbieter keinen eigenen Schlüssel hat. */
+add_filter( 'wpai_is_ekg-cloudflare_connector_configured', static fn(): bool => ekg_ki_bereit() );
+
 add_filter( 'wpai_preferred_text_models', static function ( $modelle ): array {
 	$modelle = (array) $modelle;
 	return ekg_ki_bereit() ? array_merge( array( array( 'ekg-cloudflare', EKG_KI_TEXT ) ), $modelle ) : $modelle;

@@ -2,6 +2,9 @@
 
 Neueste Fassung je Paket zuerst. Die Überschrift muss genau „## paket version“ lauten, die Punkte erscheinen in WordPress unter „Details der Version ansehen“ und in der Veröffentlichung auf GitHub.
 
+## ekg-kern 0.47.1
+- Dashboard, Kasten „KI-Status“: Bei Cloudflare steht jetzt ein grüner Haken, wenn der KI-Zugang eingetragen ist. Das rote Kreuz war falsch, die KI-Hilfen haben trotzdem funktioniert.
+
 ## ekg-kern 0.47.0
 - Das offizielle WordPress-Plugin „AI“ kann jetzt den KI-Zugang der Gemeinde benutzen. Im Editor schlägt es auf Knopfdruck Titel, Auszug und Zusammenfassung vor. Gespeichert wird erst, wenn Sie den Vorschlag übernehmen und speichern.
 - Ohne das Plugin „AI“ ändert sich nichts. Wie man es einschaltet, steht in der Anleitung für die Administration.
