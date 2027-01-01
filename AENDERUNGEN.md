@@ -2,6 +2,11 @@
 
 Neueste Fassung je Paket zuerst. Die Überschrift muss genau „## paket version“ lauten, die Punkte erscheinen in WordPress unter „Details der Version ansehen“ und in der Veröffentlichung auf GitHub.
 
+## ekg-kern 0.47.0
+- Das offizielle WordPress-Plugin „AI“ kann jetzt den KI-Zugang der Gemeinde benutzen. Im Editor schlägt es auf Knopfdruck Titel, Auszug und Zusammenfassung vor. Gespeichert wird erst, wenn Sie den Vorschlag übernehmen und speichern.
+- Ohne das Plugin „AI“ ändert sich nichts. Wie man es einschaltet, steht in der Anleitung für die Administration.
+- Der Verbrauch zählt unter Gemeinde > KI-Zugang mit, auch für die Warnung per Mail.
+
 ## ekg-kern 0.46.0
 - Gemeinde > KI-Zugang zeigt jetzt, wie viel vom kostenlosen Tageskontingent der KI heute verbraucht ist, dazu die letzten sieben Tage.
 - Wird das Kontingent knapp, bekommen alle Administratoren eine Mail, ab Werk bei 80 %. Eine weitere kommt, wenn es ganz verbraucht ist. Beides lässt sich dort ausschalten, die Grenze ist einstellbar.

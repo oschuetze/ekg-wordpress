@@ -60,9 +60,11 @@ Aufrufe gehen nur über `ekg-kern/includes/ki.php`, zurzeit an Cloudflare Worker
 | `ekg_ki_bild()` | Bild zu einer Beschreibung |
 | `ekg_ki_stand()` | Verbrauch von heute, siehe `ki-verbrauch.php`. Dort stehen auch Kontingent und Preise je Modell. Wer ein Modell wechselt, trägt den neuen Preis ein. |
 
-Ein Aufruf kann bis zu einer Minute dauern, deshalb nur im Hintergrund über WP-Cron. Bei Fehlern kommt ein `WP_Error` zurück, dessen Code die Art nennt, zum Beispiel `ekg_ki_kontingent`. Was KI schreibt, erscheint erst nach der Freigabe durch einen Menschen.
+Ein Aufruf kann bis zu einer Minute dauern, deshalb nur im Hintergrund über WP-Cron. Einzige Ausnahme sind Knöpfe im Editor, siehe unten. Bei Fehlern kommt ein `WP_Error` zurück, dessen Code die Art nennt, zum Beispiel `ekg_ki_kontingent`. Was KI schreibt, erscheint erst nach der Freigabe durch einen Menschen.
 
 Als Beispiel dient `ekg-youtube/includes/predigt.php`: Die Arbeit läuft in kleinen Schritten (`EKG_PREDIGT_SCHRITTE`), der Stand steht als Post-Meta `ekg_predigt` am Video. Das Transkript liegt in `ekg_transkript` und darf nie öffentlich ausgegeben werden.
+
+`ki-wordpress.php` meldet Cloudflare bei der KI-Schnittstelle von WordPress als Anbieter `ekg-cloudflare` an (`class-ki-anbieter.php`). Das Plugin „AI“ benutzt ihn für Titel, Auszug und Zusammenfassung. Der Anbieter kann nur Text, ohne Bilder, Gespräche und Werkzeuge. Die Datei ergänzt außerdem die englischen Vorgaben des Plugins um deutsche Regeln, lässt den Namen der schreibenden Person weg und entfernt die Zusammenfassung für ganze Listen, weil sie an der Freigabe vorbei schreibt. Nach einem Update des Plugins `tests/ki-wordpress.php` und `tests/ki-wordpress.js` laufen lassen.
 
 ## PNG-Bilder als WebP
 

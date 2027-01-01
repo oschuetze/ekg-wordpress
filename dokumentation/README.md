@@ -28,6 +28,7 @@ Schritt für Schritt, für Redaktion und Freigabe:
 | Löschen | nur eigene Entwürfe, keine Seiten | im eigenen Bereich | überall |
 | Auf Social Media teilen und planen | nur vorbereiten | ja | ja |
 | Texte für Social Media mit KI schreiben lassen | ja | ja | ja |
+| Titel, Auszug und Zusammenfassung mit KI vorschlagen lassen, wenn das Plugin „AI“ eingeschaltet ist | ja | ja | ja |
 | Wochenvorschlag freigeben | nur eingetragene Personen, über den Link in der Mail | nur eingetragene Personen | nur eingetragene Personen |
 | Bilder in Canva gestalten | ja | ja | ja |
 | Push-Nachricht senden | nein | ja | ja |

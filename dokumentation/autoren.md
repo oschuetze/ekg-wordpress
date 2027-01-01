@@ -40,6 +40,16 @@ Danach bekommen die zuständigen Personen eine Mail. Sie selbst bekommen eine, s
 
 **Stellenanzeigen:** Rechts die Kategorie **Stellenangebot** ankreuzen. Die Anzeige steht dann von selbst auf der Startseite unter „Wir suchen Verstärkung“ und auf der Seite „Stellenangebote“. Mit **Sichtbar bis** endet sie zum gewünschten Tag, ohne Datum bleibt sie stehen. Ist die Stelle früher besetzt, tragen Sie den gestrigen Tag ein. Anzeigen der Kitas erscheinen dort nur, wenn sie zusätzlich in der Kirchengemeinde angezeigt werden.
 
+## Titel, Auszug und Zusammenfassung vorschlagen lassen
+
+Hat die Administration die KI-Hilfen eingeschaltet, finden Sie im Editor drei Knöpfe. Sie gehen ab etwa 250 Zeichen Text.
+
+- **Titel:** In den Titel klicken, dann auf den Knopf darüber. Den Vorschlag ändern oder mit **Einfügen** übernehmen.
+- **Auszug:** Rechts beim **Textauszug** auf die beiden Pfeile klicken. Der Vorschlag ersetzt einen vorhandenen Auszug.
+- **Zusammenfassung:** Der Knopf rechts setzt einen grauen Kasten an den Anfang des Textes. Das lohnt sich nur bei langen Texten.
+
+**Lesen Sie jeden Vorschlag genau**, vor allem Namen, Tage und Uhrzeiten. KI kann sich irren. Gespeichert wird erst, wenn Sie speichern. Benutzen Sie die Knöpfe nicht bei vertraulichen Texten, denn der Text geht an Cloudflare.
+
 ## Termin anlegen
 
 1. Dashboard > **Neuer Termin**.
