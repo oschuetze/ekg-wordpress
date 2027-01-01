@@ -62,6 +62,10 @@ function ekg_nl_seite(): void {
 		ekg_nl_versand_seite( $id );
 		return;
 	}
+	if ( ! empty( $_GET['aus'] ) ) {
+		ekg_nl_aus_seite( (int) $_GET['aus'] );
+		return;
+	}
 	echo '<div class="wrap"><h1>Newsletter</h1>';
 	ekg_admin_hinweis();
 	$listen = ekg_nl_listen();
@@ -181,7 +185,7 @@ function ekg_nl_versand_seite( int $id ): void {
 add_action( 'add_meta_boxes_ekg_ausgabe', static function ( WP_Post $post ): void {
 	add_meta_box( 'ekg-nl-versand', 'Versand', static function () use ( $post ): void {
 		$l = ekg_nl_listen()[ ekg_nl_liste_von( $post->ID ) ] ?? ekg_nl_vorgabe();
-		echo '<p>Liste: <strong>' . esc_html( $l['name'] ) . '</strong><br>Stand: ' . esc_html( ekg_nl_stand_text( $post->ID ) ) . '</p><p>Der Titel ist der Betreff der Mail. Speichern verschickt nichts.</p><p><a class="button" href="' . esc_url( ekg_nl_url( '', array( 'ausgabe' => $post->ID ) ) ) . '">Vorschau und Versand</a></p><p class="description">Bitte vorher speichern.</p>';
+		echo '<p>Liste: <strong>' . esc_html( $l['name'] ) . '</strong><br>Stand: ' . esc_html( ekg_nl_stand_text( $post->ID ) ) . '</p><p>Der Titel ist der Betreff der Mail. Speichern verschickt nichts.</p><p><a class="button" href="' . esc_url( ekg_nl_url( '', array( 'ausgabe' => $post->ID ) ) ) . '">Vorschau und Versand</a></p><p class="description">Bitte vorher speichern.</p>' . ekg_nl_quelle_html( $post->ID );
 	}, 'ekg_ausgabe', 'side', 'high' );
 } );
 

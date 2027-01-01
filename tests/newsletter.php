@@ -95,6 +95,42 @@ $wpdb->query( "UPDATE $tp SET zeit = 1" ); foreach ( array( $a, $b, $c, $d, $e )
 $ok( 1 === count( apply_filters( 'wp_privacy_personal_data_exporters', array() )['ekg-newsletter']['callback']( 'a@example.org' )['data'] ), 'Auskunft' );
 apply_filters( 'wp_privacy_personal_data_erasers', array() )['ekg-newsletter']['callback']( 'a@example.org' ); $ok( ! ekg_nl_abo_nach_mail( 'jugend', 'a@example.org' ), 'Löschung auf Antrag' );
 
+/* Als Newsletter vorbereiten */
+wp_set_current_user( $jugend ); update_post_meta( $bild, '_wp_attachment_image_alt', 'Zelte "am See"' );
+$b = static fn( string $n, string $h = '', array $x = array() ): string => get_comment_delimited_block_content( $n, $x, $h ); $p = static fn( string $t ): string => $b( 'core/paragraph', "<p>$t</p>" );
+$img = static fn( string $src ): string => $b( 'core/image', '<figure class="wp-block-image"><img src="' . $src . '" alt=""/></figure>' );
+$muster = wp_insert_post( array( 'post_type' => 'wp_block', 'post_status' => 'publish', 'post_title' => 'Muster', 'post_content' => $p( 'Aus dem Muster' ) ) );
+$voll = $p( 'Anfang <a href="#ende">zum Ende</a> & 😀' ) . $b( 'core/columns', '<div class="wp-block-columns">' . $b( 'core/column', '<div class="wp-block-column">' . $p( 'Spalte eins' ) . '</div>' ) . $b( 'core/column', '<div class="wp-block-column">' . $p( 'Spalte zwei' ) . '</div>' ) . '</div>' )
+	. $b( 'core/table', '<figure class="wp-block-table"><table><tbody><tr><td>Beginn</td><td>9 Uhr</td></tr><tr><td>a</td><td>b</td><td>c</td></tr></tbody></table></figure>' )
+	. $b( 'core/details', '<details class="wp-block-details"><summary>Was mitbringen?</summary>' . $p( 'Schlafsack' ) . '</details>' )
+	. $b( 'core/gallery', '<figure class="wp-block-gallery">' . $img( 'https://example.org/1.jpg' ) . $img( 'https://example.org/2.jpg' ) . '</figure>' )
+	. $b( 'core/file', '<div class="wp-block-file"><a href="https://example.org/plan.pdf">Plan</a><a href="https://example.org/plan.pdf" class="wp-block-file__button" download>Herunterladen</a></div>' )
+	. $b( 'core/video', '<figure class="wp-block-video"><video src="https://example.org/v.mp4"></video><figcaption>Filmtext</figcaption></figure>' ) . $b( 'ekg/newsletter' ) . $b( 'core/block', '', array( 'ref' => $muster ) )
+	. $b( 'core/paragraph', '<p>Geheim</p>', array( 'metadata' => array( 'blockVisibility' => false ) ) )
+	. $b( 'core/group', '<div class="wp-block-group">' . $b( 'core/paragraph', '<p>Auch geheim</p>', array( 'metadata' => array( 'blockVisibility' => false ) ) ) . '</div>' )
+	. "\n<h1>Alter Text</h1>Erste Zeile\n\n<ul><li>Eins<ul><li>Unter</li></ul></li><li>Zwei</li></ul><div>Im <b>Kasten</b></div><script>alert(1)</script>";
+$q = wp_insert_post( wp_slash( array( 'post_status' => 'publish', 'post_title' => 'Zelten & "mehr"', 'post_content' => $voll ) ) ); update_post_meta( $q, '_thumbnail_id', $bild );
+$n = ekg_nl_aus_inhalt_anlegen( 'jugend', $q ); $c = get_post( $n )->post_content; $link = esc_url( get_permalink( $q ) );
+$ok( 'private' === get_post_status( $n ) && 'jugend' === ekg_nl_liste_von( $n ) && '' === ekg_nl_stand( $n )['stand'] && 'Zelten & "mehr"' === ekg_nl_betreff( get_post( $n ) ), 'Entwurf aus Nachricht, nichts verschickt', get_post( $n ) );
+$arten = array(); $sammeln = static function ( array $l ) use ( &$sammeln, &$arten ): void { foreach ( $l as $x ) { $arten[] = (string) $x['blockName']; $sammeln( $x['innerBlocks'] ); } }; $sammeln( parse_blocks( $c ) );
+$ok( ! array_diff( $arten, ekg_nl_bloecke() ), 'nur erlaubte Blöcke, kein loses HTML', array_diff( $arten, ekg_nl_bloecke() ) );
+$alle = true; foreach ( array( 'Anfang', '😀', 'Spalte eins', 'Spalte zwei', 'Beginn: 9 Uhr', 'a, b, c', 'Was mitbringen?', 'Schlafsack', '1.jpg', 'plan.pdf">Plan</a>', 'Aus dem Muster', 'Alter Text', 'Erste Zeile', 'Unter', 'Zwei', 'Im <b>Kasten</b>' ) as $x ) { $alle = $alle && str_contains( $c, $x ) ? true : $x; if ( true !== $alle ) { break; } }
+$ok( true === $alle, 'Inhalt vollständig umgewandelt', array( $alle, $c ) );
+$ok( ! preg_match( '/2\.jpg|Filmtext|eheim|script|alert|Herunterladen/', $c ), 'Ausgeblendetes, Video und Skript fehlen', $c );
+$ok( str_starts_with( $c, '<!-- wp:image {"id":' . $bild ) && str_contains( $c, 'Zelte &quot;am See&quot;' ) && str_contains( $c, 'href="' . $link . '#ende"' ) && str_contains( $c, 'href="' . $link . '">Auf der Website ansehen' ), 'Beitragsbild oben, Knopf unten, Sprunglink zur Website', $c );
+$fehlt = (array) get_post_meta( $n, EKG_NL_WEGGELASSEN, true ); $ok( 3 === count( $fehlt ) && str_contains( ekg_nl_quelle_html( $n ), 'nur das erste Bild' ), 'Weggelassenes ist genannt', $fehlt );
+wp_update_post( wp_slash( array( 'ID' => $q, 'post_content' => ekg_nl_bild_block( $bild ) . $p( 'x' ) ) ) ); $ok( 1 === substr_count( ekg_nl_aus_inhalt( get_post( $q ) )['inhalt'], '<img' ), 'Beitragsbild nicht doppelt' );
+wp_update_post( array( 'ID' => $q, 'post_content' => '', 'post_excerpt' => 'Nur ein Auszug' ) ); $ok( str_contains( ekg_nl_aus_inhalt( get_post( $q ) )['inhalt'], 'Nur ein Auszug' ), 'ohne Text gilt der Auszug' );
+wp_update_post( array( 'ID' => $q, 'post_password' => 'x' ) ); $ok( 0 === ekg_nl_aus_inhalt_anlegen( 'jugend', $q ), 'nichts Geschütztes' ); wp_update_post( array( 'ID' => $q, 'post_password' => '', 'post_status' => 'draft' ) ); $ok( 0 === ekg_nl_aus_inhalt_anlegen( 'jugend', $q ), 'nichts Unveröffentlichtes' ); wp_update_post( array( 'ID' => $q, 'post_status' => 'publish' ) );
+$links = static fn( int $wer ): bool => wp_set_current_user( $wer ) && isset( apply_filters( 'post_row_actions', array(), get_post( $q ) )['ekg_newsletter'] ); $ok( $links( $jugend ) && $links( $andere ) && ! $links( $admin ) && ! $links( $leser ), 'Link nur für Zuständige' );
+wp_set_current_user( $jugend ); $ok( 1 === count( ekg_nl_ausgaben_aus( $q ) ), 'schon Vorbereitetes wird gefunden' ); wp_set_current_user( $andere ); $ok( ! ekg_nl_ausgaben_aus( $q ), 'aber nicht für fremde Listen' );
+if ( post_type_exists( 'veranstaltung' ) ) {
+	$v = wp_insert_post( array( 'post_type' => 'veranstaltung', 'post_status' => 'publish', 'post_title' => 'Konzert', 'post_content' => $p( 'Mit Chor' ) ) ); $tag = wp_date( 'Y-m-d', time() + 5 * DAY_IN_SECONDS );
+	foreach ( array( 'ekg_beginn' => $tag . 'T19:00', 'ekg_ende' => $tag . 'T20:30', 'ekg_ort' => 'Saal & Hof', 'ekg_eintritt' => '5', 'ekg_abgesagt' => true ) as $k => $w ) { update_post_meta( $v, $k, $w ); } ekg_termin_neu_berechnen( $v );
+	$x = ekg_nl_aus_inhalt( get_post( $v ) ); $ok( 'Abgesagt: Konzert' === $x['titel'] && str_contains( $x['inhalt'], '19.00 bis 20.30' ) && str_contains( $x['inhalt'], 'Saal &amp; Hof' ) && str_contains( $x['inhalt'], '5 €' ) && str_contains( $x['inhalt'], 'fällt aus' ) && str_contains( $x['inhalt'], 'Zum Termin auf der Website' ), 'Termin mit Zeit, Ort, Eintritt und Absage', $x ); wp_delete_post( $v, true );
+}
+wp_delete_post( $q, true ); wp_delete_post( $muster, true );
+
 /* Aufräumen */
 foreach ( get_posts( array( 'post_type' => 'ekg_ausgabe', 'numberposts' => -1, 'post_status' => array( 'private', 'trash' ) ) ) as $p ) { wp_delete_post( $p->ID, true ); }
 wp_delete_attachment( $bild, true ); $wpdb->query( "DELETE FROM $ta" ); delete_option( EKG_NL_LISTEN ); delete_option( 'ekg_newsletter_pro_stunde' );
