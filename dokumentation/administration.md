@@ -183,6 +183,22 @@ Steht das Datum im Titel, ordnet die Website das Video dem Gottesdienst zu. Gab 
 
 Wie aus einer Predigt eine Zusammenfassung mit Bild für Social Media wird, steht unter [Zusammenfassungen zu Predigten](predigt-zusammenfassungen.md).
 
+### KI-Hilfen im Editor
+
+Das offizielle WordPress-Plugin „AI“ schlägt im Editor Titel, Auszug und Zusammenfassung vor. Es benutzt den Zugang aus **Gemeinde > KI-Zugang**.
+
+1. Unter **Gemeinde > KI-Zugang** muss ein Zugang eingetragen sein.
+2. **Plugins > Plugin hinzufügen**, nach „AI“ von WordPress.org suchen, installieren und aktivieren.
+3. Unter **Einstellungen > AI** bei den Editor-Experimenten **nur** Titel, Textauszug und Zusammenfassung einschalten. Alles andere bleibt aus. Manches davon läuft von selbst oder braucht Bilder, das geht mit diesem Zugang nicht.
+4. Wer die Hilfen benutzen darf, lässt sich dort bei jeder Funktion auf Rollen begrenzen. Ohne Auswahl sind es alle, die Inhalte bearbeiten.
+
+Gut zu wissen:
+
+- Unter **Einstellungen > Konnektoren** ist nichts einzutragen. Cloudflare steht dort nicht in der Liste, obwohl es verbunden ist.
+- Ein Klick sendet Text, Titel, Auszug und Kategorien des Inhalts an Cloudflare, nicht aber den Namen der schreibenden Person. Für vertrauliche Texte die Hilfen nicht benutzen.
+- Jeder Klick verbraucht etwas vom [Tageskontingent](predigt-zusammenfassungen.md#verbrauch-der-ki).
+- WordPress nennt diese Funktionen Experimente. Ein Update des Plugins kann sie ändern oder entfernen.
+
 ### Newsletter
 
 Legen Sie unter **Newsletter > Listen** eine Liste an und tragen Sie die Zuständigen ein. Auch Administratoren dürfen nur schreiben und senden, wenn sie dort stehen. Alle Schritte, auch das Übernehmen bisheriger Abonnenten, stehen unter [Newsletter schreiben und verwalten](newsletter.md).
@@ -213,7 +229,8 @@ Solange der **Testmodus** an ist, wird nichts gesendet. Wie Facebook, Instagram,
 | Werkzeuge > Theme- und Plugin-Dateieditor | Nicht benutzen. Ein Fehler legt die Website lahm, und das nächste Update überschreibt die Änderung. |
 | Einstellungen > Allgemein | Titel der Website und die Mailadresse der Administration, an die Warnungen gehen. |
 | Einstellungen > Lesen | Dort steht der Haken, der Suchmaschinen fernhält. Auf der echten Website muss er aus sein. |
-| Einstellungen > Konnektoren | Verbindungen von WordPress zu KI-Diensten. Die Website braucht sie nicht, Claude wird unter **Gemeinde > Claude** verbunden. |
+| Einstellungen > Konnektoren | Verbindungen von WordPress zu KI-Diensten. Hier ist nichts einzutragen. Claude wird unter **Gemeinde > Claude** verbunden, Cloudflare unter **Gemeinde > KI-Zugang**. |
+| Einstellungen > AI | Nur mit dem Plugin „AI“, siehe [KI-Hilfen im Editor](#ki-hilfen-im-editor). |
 
 ## Updates
 

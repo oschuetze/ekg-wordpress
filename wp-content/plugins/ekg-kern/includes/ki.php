@@ -3,6 +3,7 @@
  * Zentraler KI-Zugang für alle Plugins, zurzeit Cloudflare Workers AI. Ein anderer Anbieter müsste nur hier ausgetauscht werden.
  *
  * Aufrufe dauern bis zu einer Minute. Deshalb nur im Hintergrund (WP-Cron) benutzen, nie beim Aufruf einer Seite.
+ * Ausnahme: Hilfen im Editor, bei denen jemand auf einen Knopf drückt und auf die Antwort wartet (ki-wordpress.php).
  */
 defined( 'ABSPATH' ) || exit;
 
@@ -122,7 +123,7 @@ function ekg_seite_ki(): void {
 	if ( $grund ) {
 		echo '<div class="notice notice-error inline"><p>' . esc_html( $grund ) . '</p></div>';
 	}
-	echo '<p style="max-width:46rem">Mit diesem Zugang lässt die Website Texte zusammenfassen und Bilder erzeugen, zurzeit für die Zusammenfassungen der Predigten (Gemeinde &gt; YouTube) und für Social Media (Texte je Kanal und Wochenvorschlag). Benutzt wird „Workers AI“ von Cloudflare. Das kostenlose Tageskontingent reicht für mehrere Predigten am Tag. Ist es verbraucht, macht die Website am nächsten Tag weiter. Kosten entstehen nur, wenn Sie bei Cloudflare selbst einen kostenpflichtigen Tarif wählen.</p>';
+	echo '<p style="max-width:46rem">Mit diesem Zugang lässt die Website Texte zusammenfassen und Bilder erzeugen, zurzeit für die Zusammenfassungen der Predigten (Gemeinde &gt; YouTube) und für Social Media (Texte je Kanal und Wochenvorschlag). Ist das WordPress-Plugin „AI“ eingeschaltet, schlägt sie damit auch im Editor Titel, Auszug und Zusammenfassung vor (Einstellungen &gt; AI). Benutzt wird „Workers AI“ von Cloudflare. Das kostenlose Tageskontingent reicht für mehrere Predigten am Tag. Ist es verbraucht, macht die Website am nächsten Tag weiter. Kosten entstehen nur, wenn Sie bei Cloudflare selbst einen kostenpflichtigen Tarif wählen.</p>';
 	ekg_ki_verbrauch_anzeigen();
 	echo '<h2>Zugang und Warnung</h2><ol style="max-width:46rem"><li>Bei <a href="https://dash.cloudflare.com/" target="_blank" rel="noopener">dash.cloudflare.com</a> anmelden und links <strong>Workers AI</strong> öffnen.</li><li><strong>Use REST API</strong> wählen, dort ein Token für Workers AI anlegen. Damit die Website auch den genauen Verbrauch lesen kann, beim Token zusätzlich <strong>Account</strong>, <strong>Account Analytics</strong>, <strong>Read</strong> wählen.</li><li>Konto-ID („Account ID“) und Token hier eintragen.</li></ol>';
 	echo '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '"><input type="hidden" name="action" value="ekg_ki">';

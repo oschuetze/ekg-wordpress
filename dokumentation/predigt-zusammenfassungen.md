@@ -41,7 +41,7 @@ YouTube braucht nach dem Hochladen eines Videos oft einige Stunden für die Unte
 
 ### Verbrauch der KI
 
-**Gemeinde > KI-Zugang** zeigt, wie viel vom kostenlosen Tageskontingent heute verbraucht ist, und die letzten sieben Tage. Das gilt für Predigten und Social Media zusammen. Cloudflare rechnet dabei in „Neuronen“, 10.000 sind am Tag kostenlos. Um 1 Uhr nachts, im Sommer um 2 Uhr, beginnt das Kontingent neu.
+**Gemeinde > KI-Zugang** zeigt, wie viel vom kostenlosen Tageskontingent heute verbraucht ist, und die letzten sieben Tage. Das gilt für Predigten, Social Media und die [KI-Hilfen im Editor](administration.md#ki-hilfen-im-editor) zusammen. Cloudflare rechnet dabei in „Neuronen“, 10.000 sind am Tag kostenlos. Um 1 Uhr nachts, im Sommer um 2 Uhr, beginnt das Kontingent neu.
 
 - **Warnung:** Ab 80 % bekommen alle Administratoren eine Mail, höchstens eine am Tag. Eine weitere kommt, wenn nichts mehr übrig ist. Ausschalten und Grenze ändern geht auf derselben Seite.
 - **Genaue Zahlen:** Das Token braucht dafür bei Cloudflare zusätzlich das Recht **Account > Account Analytics > Read**. Es lässt sich am vorhandenen Token ergänzen, neu eintragen müssen Sie es nicht. Ohne das Recht schätzt die Website den Verbrauch aus ihren eigenen Anfragen.
