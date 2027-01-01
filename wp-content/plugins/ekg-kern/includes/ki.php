@@ -11,7 +11,7 @@ const EKG_KI_ORDNEN = '@cf/mistralai/mistral-small-3.1-24b-instruct';   // finde
 const EKG_KI_BILD   = '@cf/black-forest-labs/flux-2-klein-4b';
 
 function ekg_ki_optionen(): array {
-	return (array) get_option( 'ekg_ki', array() ) + array( 'konto' => '', 'token' => '' );
+	return (array) get_option( 'ekg_ki', array() ) + array( 'konto' => '', 'token' => '', 'warnen' => true, 'schwelle' => 80 );
 }
 
 /** Ist ein Zugang eingetragen? Ob er stimmt, zeigt erst der Test. */
@@ -48,6 +48,7 @@ function ekg_ki_senden( string $modell, string $inhalt, string $art, int $zeit =
 	$grund  = mb_substr( wp_strip_all_tags( (string) ( $d['errors'][0]['message'] ?? '' ) ), 0, 200 );
 	$zusatz = $grund ? ' Meldung: ' . $grund : '';
 	if ( 4006 === (int) ( $d['errors'][0]['code'] ?? 0 ) || str_contains( $grund, 'daily free allocation' ) ) {
+		ekg_ki_leer_merken();
 		return new WP_Error( 'ekg_ki_kontingent', 'Das kostenlose Tageskontingent der KI ist für heute verbraucht. Ab 1 oder 2 Uhr nachts geht es weiter.' );
 	}
 	if ( in_array( $code, array( 401, 403 ), true ) ) {
@@ -70,6 +71,7 @@ function ekg_ki_text( string $vorgabe, string $text, string $modell = EKG_KI_TEX
 	if ( is_wp_error( $r ) ) {
 		return $r;
 	}
+	ekg_ki_text_zaehlen( $modell, $r, $vorgabe . $text );
 	$t = $r['response'] ?? $r['choices'][0]['message']['content'] ?? '';
 	$t = is_array( $t ) ? (string) wp_json_encode( $t ) : trim( (string) $t );
 	return '' !== $t ? $t : new WP_Error( 'ekg_ki_antwort', 'Die KI hat eine leere Antwort geschickt.' );
@@ -96,6 +98,7 @@ function ekg_ki_bild( string $beschreibung, int $breite, int $hoehe ) {
 	if ( is_wp_error( $r ) ) {
 		return $r;
 	}
+	ekg_ki_zaehlen( EKG_KI_PREIS_BILD * ceil( $breite * $hoehe / 1048576 ) );
 	$bild = base64_decode( (string) ( $r['image'] ?? '' ), true );
 	return $bild && ( str_starts_with( $bild, "\xFF\xD8\xFF" ) || str_starts_with( $bild, "\x89PNG" ) ) ? $bild : new WP_Error( 'ekg_ki_antwort', 'Die KI hat kein Bild geliefert.' );
 }
@@ -120,11 +123,13 @@ function ekg_seite_ki(): void {
 		echo '<div class="notice notice-error inline"><p>' . esc_html( $grund ) . '</p></div>';
 	}
 	echo '<p style="max-width:46rem">Mit diesem Zugang lässt die Website Texte zusammenfassen und Bilder erzeugen, zurzeit für die Zusammenfassungen der Predigten (Gemeinde &gt; YouTube) und für Social Media (Texte je Kanal und Wochenvorschlag). Benutzt wird „Workers AI“ von Cloudflare. Das kostenlose Tageskontingent reicht für mehrere Predigten am Tag. Ist es verbraucht, macht die Website am nächsten Tag weiter. Kosten entstehen nur, wenn Sie bei Cloudflare selbst einen kostenpflichtigen Tarif wählen.</p>';
-	echo '<ol style="max-width:46rem"><li>Bei <a href="https://dash.cloudflare.com/" target="_blank" rel="noopener">dash.cloudflare.com</a> anmelden und links <strong>Workers AI</strong> öffnen.</li><li><strong>Use REST API</strong> wählen, dort ein Token für Workers AI anlegen.</li><li>Konto-ID („Account ID“) und Token hier eintragen.</li></ol>';
+	ekg_ki_verbrauch_anzeigen();
+	echo '<h2>Zugang und Warnung</h2><ol style="max-width:46rem"><li>Bei <a href="https://dash.cloudflare.com/" target="_blank" rel="noopener">dash.cloudflare.com</a> anmelden und links <strong>Workers AI</strong> öffnen.</li><li><strong>Use REST API</strong> wählen, dort ein Token für Workers AI anlegen. Damit die Website auch den genauen Verbrauch lesen kann, beim Token zusätzlich <strong>Account</strong>, <strong>Account Analytics</strong>, <strong>Read</strong> wählen.</li><li>Konto-ID („Account ID“) und Token hier eintragen.</li></ol>';
 	echo '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '"><input type="hidden" name="action" value="ekg_ki">';
 	wp_nonce_field( 'ekg_ki' );
 	echo '<table class="form-table"><tr><th><label for="ki-konto">Konto-ID</label></th><td><input type="text" class="regular-text" id="ki-konto" name="konto" value="' . esc_attr( $o['konto'] ) . '" autocomplete="off"><p class="description">32 Zeichen aus Ziffern und den Buchstaben a bis f.</p></td></tr>';
-	echo '<tr><th><label for="ki-token">Token</label></th><td><input type="password" class="regular-text" id="ki-token" name="token" value="" autocomplete="new-password" placeholder="' . ( $o['token'] ? 'gespeichert, zum Ändern neu eintragen' : '' ) . '"><p class="description">Wird verschlüsselt gespeichert und hier nie angezeigt.</p>' . ( $o['token'] ? '<label><input type="checkbox" name="token_weg" value="1"> Token löschen</label>' : '' ) . '</td></tr></table>';
+	echo '<tr><th><label for="ki-token">Token</label></th><td><input type="password" class="regular-text" id="ki-token" name="token" value="" autocomplete="new-password" placeholder="' . ( $o['token'] ? 'gespeichert, zum Ändern neu eintragen' : '' ) . '"><p class="description">Wird verschlüsselt gespeichert und hier nie angezeigt.</p>' . ( $o['token'] ? '<label><input type="checkbox" name="token_weg" value="1"> Token löschen</label>' : '' ) . '</td></tr>';
+	echo '<tr><th>Warnung</th><td><label><input type="checkbox" name="warnen" value="1"' . checked( $o['warnen'], true, false ) . '> Mail an alle Administratoren, wenn das Tageskontingent knapp wird</label><p><label for="ki-schwelle">Ab</label> <input type="number" class="small-text" id="ki-schwelle" name="schwelle" min="10" max="95" value="' . (int) $o['schwelle'] . '"> % Verbrauch</p><p class="description">Höchstens eine Mail am Tag, dazu eine, wenn nichts mehr übrig ist.</p></td></tr></table>';
 	submit_button( 'Speichern und testen' );
 	echo '</form></div>';
 }
@@ -138,6 +143,9 @@ add_action( 'admin_post_ekg_ki', static function (): void {
 	$o     = ekg_ki_optionen();
 	$token = trim( sanitize_text_field( $p['token'] ?? '' ) );
 	$konto = strtolower( trim( sanitize_text_field( $p['konto'] ?? '' ) ) );
+	$vorher        = $o['konto'];
+	$o['warnen']   = ! empty( $p['warnen'] );
+	$o['schwelle'] = min( 95, max( 10, absint( $p['schwelle'] ?? 80 ) ) );
 	$o['konto'] = preg_match( '/^[a-f0-9]{32}$/', $konto ) ? $konto : '';
 	if ( $token ) {
 		$o['token'] = EKG_Krypt::verschluesseln( $token );
@@ -146,6 +154,11 @@ add_action( 'admin_post_ekg_ki', static function (): void {
 	}
 	update_option( 'ekg_ki', $o, false );
 	delete_transient( 'ekg_ki_test' );
+	if ( $vorher !== $o['konto'] ) {
+		delete_option( 'ekg_ki_verbrauch' );   // gehört zum alten Konto
+	} else {
+		update_option( 'ekg_ki_verbrauch', array( 'cf_versuch' => 0 ) + ekg_ki_verbrauch(), false );   // gleich neu abrufen
+	}
 	if ( $konto && ! $o['konto'] ) {
 		set_transient( 'ekg_ki_test', 'Die Konto-ID hat nicht 32 Zeichen aus Ziffern und den Buchstaben a bis f.', MINUTE_IN_SECONDS );
 		ekg_zurueck( 'ekg-ki', 'ki_fehler' );
