@@ -41,17 +41,17 @@ add_filter( 'wp_insert_post_data', static function ( array $daten ): array {
 	return $daten;
 } );
 
-/** Legt eine Ausgabe an, auf Wunsch mit dem Inhalt einer früheren. */
-function ekg_nl_ausgabe_anlegen( string $liste, int $vorlage = 0 ): int {
+/** Legt eine Ausgabe an, auf Wunsch mit dem Inhalt einer früheren oder mit eigenen Angaben, siehe uebernehmen.php. */
+function ekg_nl_ausgabe_anlegen( string $liste, int $vorlage = 0, array $eigen = array() ): int {
 	$alt = $vorlage ? get_post( $vorlage ) : null;
-	return (int) wp_insert_post( wp_slash( array(
+	return (int) wp_insert_post( wp_slash( array_replace_recursive( array(
 		'post_type'    => 'ekg_ausgabe',
 		'post_status'  => 'private',
 		'post_title'   => $alt ? $alt->post_title . ' (Kopie)' : ( ekg_nl_listen()[ $liste ]['name'] ?? '' ) . ', ' . wp_date( 'F Y' ),
 		'post_content' => $alt->post_content ?? '',
 		'post_author'  => get_current_user_id(),
 		'meta_input'   => array( EKG_NL_LISTE => $liste ),
-	) ) );
+	), $eigen ) ) );
 }
 
 /** Nur Blöcke, die auch in Mailprogrammen funktionieren. */

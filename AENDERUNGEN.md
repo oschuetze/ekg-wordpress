@@ -2,6 +2,12 @@
 
 Neueste Fassung je Paket zuerst. Die Überschrift muss genau „## paket version“ lauten, die Punkte erscheinen in WordPress unter „Details der Version ansehen“ und in der Veröffentlichung auf GitHub.
 
+## ekg-newsletter 1.1.0
+- Neuer Knopf „Als Newsletter vorbereiten“ bei veröffentlichten Nachrichten und Terminen. Er legt einen Newsletter-Entwurf mit Titel, Bild, Text und Link zur Website an. Bei Terminen stehen auch Zeit, Ort und Eintritt dabei.
+- Verschickt wird dabei nichts. Sie prüfen den Entwurf, ändern ihn bei Bedarf und verschicken ihn wie jede andere Ausgabe.
+- Den Knopf sehen nur die Zuständigen einer Newsletter-Liste. Wer für mehrere Listen zuständig ist, wählt vorher die passende.
+- Was in Mailprogrammen nicht funktioniert, zum Beispiel Videos, bleibt weg. Der Entwurf nennt es rechts im Kasten „Versand“.
+
 ## ekg-kern 0.47.1
 - Dashboard, Kasten „KI-Status“: Bei Cloudflare steht jetzt ein grüner Haken, wenn der KI-Zugang eingetragen ist. Das rote Kreuz war falsch, die KI-Hilfen haben trotzdem funktioniert.
 

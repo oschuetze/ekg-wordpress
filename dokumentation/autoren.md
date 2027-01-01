@@ -129,7 +129,7 @@ Steht beim Gottesdienst eine **Bibelstelle**, können Besucher den Bibeltext auf
 
 ## Newsletter
 
-Schreiben und verschicken können nur Personen, die für eine Liste eingetragen sind, auch mit der Rolle Redaktion. Alle Schritte stehen unter [Newsletter schreiben und verwalten](newsletter.md).
+Schreiben und verschicken können nur Personen, die für eine Liste eingetragen sind, auch mit der Rolle Redaktion. Sie finden bei veröffentlichten Nachrichten und Terminen den Knopf **Als Newsletter vorbereiten**. Alle Schritte stehen unter [Newsletter schreiben und verwalten](newsletter.md).
 
 ## Entwurf herumzeigen
 

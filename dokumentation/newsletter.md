@@ -53,6 +53,21 @@ Bilder brauchen auch hier ein Copyright. Schreiben Sie das Wichtigste als Text, 
 
 **Nächste Ausgabe:** Bei einer früheren Ausgabe **Als Vorlage nehmen** wählen. Inhalt und Betreff werden kopiert, den Betreff bitte ändern.
 
+### Aus einer Nachricht oder einem Termin
+
+Was schon auf der Website steht, müssen Sie nicht abschreiben.
+
+1. Die veröffentlichte Nachricht oder den Termin im Editor öffnen und rechts auf **Als Newsletter vorbereiten** klicken. Der Link steht auch in den Listen **Beiträge** und **Termine**, wenn Sie mit der Maus auf eine Zeile zeigen.
+2. Sind Sie für mehrere Listen zuständig, die passende wählen.
+3. Der Entwurf öffnet sich: Titel als Betreff, Beitragsbild, Text und unten ein Knopf zur Website. Bei Terminen stehen Zeit, Ort und Eintritt dabei, bei wiederkehrenden der nächste Termin.
+4. Prüfen, bei Bedarf kürzen oder ergänzen, dann weiter wie bei jeder Ausgabe. **Verschickt ist noch nichts.**
+
+Gut zu wissen:
+
+- Spalten stehen in der Mail untereinander, Tabellen werden zu einfachen Zeilen. Aus einer Galerie kommt nur das erste Bild mit. Videos und Gemeinde-Blöcke bleiben weg. Was fehlt, steht rechts im Kasten **Versand**.
+- Der Entwurf ist eine Kopie. Ändern Sie danach die Nachricht, müssen Sie den Entwurf selbst anpassen.
+- Jeder Klick legt einen neuen Entwurf an. Schon vorbereitete nennt der Editor unter dem Knopf.
+
 ## Testen und verschicken
 
 Öffnen Sie bei der Ausgabe **Vorschau und Versand**. Vorher speichern.
@@ -97,6 +112,7 @@ Für Personen, die den Newsletter schon bekommen, zum Beispiel über eine frühe
 | --- | --- |
 | Das Menü „Newsletter“ fehlt | Sie sind bei keiner Liste als zuständig eingetragen. |
 | „Neue Ausgabe schreiben“ fehlt | Auch als Administrator müssen Sie bei der Liste als zuständig eingetragen sein. |
+| „Als Newsletter vorbereiten“ fehlt oder ist grau | Sie müssen bei einer Liste zuständig sein. Die Nachricht oder der Termin muss ohne Passwort veröffentlicht und gespeichert sein. |
 | Auf der Seite „Newsletter“ fehlt das Formular | Ist eine Liste eingeschaltet? Steht der Block **Newsletter bestellen** auf der Seite? |
 | Die Mail zum Bestätigen kommt nicht an | Spam-Ordner prüfen. Dieselbe Adresse bekommt frühestens nach zehn Minuten eine neue. Hilft das nicht: **Gemeinde > Formulare & Mail**, Testmail senden. |
 | „Noch nicht bereit“ | Die Meldung nennt den Grund: Betreff, Inhalt, Copyright eines Bildes oder bestätigte Abonnenten fehlen, oder die Liste ist ausgeschaltet. |
