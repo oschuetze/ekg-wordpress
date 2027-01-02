@@ -2,6 +2,13 @@
 
 Neueste Fassung je Paket zuerst. Die Überschrift muss genau „## paket version“ lauten, die Punkte erscheinen in WordPress unter „Details der Version ansehen“ und in der Veröffentlichung auf GitHub.
 
+## ekg-termine 0.18.0
+- Auf der Seite eines Gottesdienstes steht die Bibelstelle nur noch als Link. Der Bibeltext zum Aufklappen entfällt, ebenso das Feld „Bibeltext“ beim Bearbeiten.
+- Bereits eingefügte Texte werden nicht gelöscht, sie erscheinen nur nicht mehr.
+
+## ekg-youtube 1.5.0
+- Beim Prüfen einer Predigt entfällt das Feld „Bibeltext“. Die Bibelstelle lässt sich weiterhin ändern. Sie steht beim Gottesdienst als Link.
+
 ## ekg-newsletter 1.1.0
 - Neuer Knopf „Als Newsletter vorbereiten“ bei veröffentlichten Nachrichten und Terminen. Er legt einen Newsletter-Entwurf mit Titel, Bild, Text und Link zur Website an. Bei Terminen stehen auch Zeit, Ort und Eintritt dabei.
 - Verschickt wird dabei nichts. Sie prüfen den Entwurf, ändern ihn bei Bedarf und verschicken ihn wie jede andere Ausgabe.

@@ -4,7 +4,7 @@
 	const el = wp.element.createElement;
 	const { useState, useEffect, Fragment } = wp.element;
 	const { useSelect, useDispatch } = wp.data;
-	const { TextControl, TextareaControl, ToggleControl, SelectControl, CheckboxControl, Button, Notice, Spinner } = wp.components;
+	const { TextControl, ToggleControl, SelectControl, CheckboxControl, Button, Notice, Spinner } = wp.components;
 	const Panel = wp.editor.PluginDocumentSettingPanel;
 
 	const TAGE = [ [ 'MO', 'Mo' ], [ 'TU', 'Di' ], [ 'WE', 'Mi' ], [ 'TH', 'Do' ], [ 'FR', 'Fr' ], [ 'SA', 'Sa' ], [ 'SU', 'So' ] ];
@@ -63,28 +63,6 @@
 		);
 	}
 
-	/** Zeigt den Text von 1912 schon an. Gespeichert wird nur, was davon abweicht, daran erkennt die Website auch die Copyright-Angabe. */
-	function Bibeltext() {
-		const [ meta, set ] = useMeta();
-		const stelle = ( meta.ekg_bibelstelle || '' ).trim();
-		const [ da, setDa ] = useState( { text: '', links: [] } );
-		const [ geleert, setGeleert ] = useState( false );
-		useEffect( () => {
-			let gilt = true;
-			if ( ! stelle ) { setDa( { text: '', links: [] } ); return; }
-			const warten = setTimeout( () => wp.apiFetch( { path: '/ekg/v1/bibeltext?stelle=' + encodeURIComponent( stelle ) } ).then( ( d ) => gilt && setDa( d ), () => gilt && setDa( { text: '', links: [] } ) ), 500 );
-			return () => { gilt = false; clearTimeout( warten ); };
-		}, [ stelle ] );
-		const glatt = ( t ) => t.replace( /\s+/g, '' );
-		const eigen = meta.ekg_bibeltext || '';
-		return el( 'div', { style: { marginBottom: 12 } },
-			el( TextareaControl, { __nextHasNoMarginBottom: true, label: 'Bibeltext', rows: 6, value: eigen || ( geleert ? '' : da.text ),
-				onChange: ( t ) => { setGeleert( ! t ); set( 'ekg_bibeltext' )( glatt( t ) === glatt( da.text ) ? '' : t ); }, onBlur: () => setGeleert( false ),
-				help: eigen ? 'Angabe auf der Website: Lutherbibel 2017, © Deutsche Bibelgesellschaft. Ändert sich die Bibelstelle, bitte auch diesen Text ändern. Feld leeren: wieder Text von 1912.' : ( da.text ? 'Das ist die Lutherbibel von 1912. Sie können den Text ganz durch den der Lutherbibel 2017 ersetzen, die Copyright-Angabe wechselt von selbst.' : 'Hier können Sie den Text der Lutherbibel 2017 einfügen, die Copyright-Angabe setzt die Website.' ) } ),
-			da.links.map( ( l, i ) => el( 'p', { key: l, style: { margin: '4px 0 0' } }, el( 'a', { href: l, target: '_blank', rel: 'noopener noreferrer' }, 'Lutherbibel 2017 öffnen' + ( da.links.length > 1 ? ' (' + ( i + 1 ) + '. Stelle)' : '' ) ) ) )
-		);
-	}
-
 	function Gottesdienst() {
 		const [ meta, set ] = useMeta();
 		return el( Panel, { name: 'ekg-gottesdienst', title: 'Gottesdienst' },
@@ -94,8 +72,7 @@
 			meta.ekg_orgel && el( Feld, { label: 'Name an der Orgel', value: meta.ekg_orgel_name || '', onChange: set( 'ekg_orgel_name' ) } ),
 			el( Schalter, { label: 'Mit Musikteam', checked: !! meta.ekg_musikteam, onChange: set( 'ekg_musikteam' ) } ),
 			el( Feld, { label: 'Weitere Musik', value: meta.ekg_musik || '', onChange: set( 'ekg_musik' ), help: 'Mit Komma getrennt, z. B. Kirchenchor, Violine' } ),
-			el( Feld, { label: 'Bibelstelle', value: meta.ekg_bibelstelle || '', onChange: set( 'ekg_bibelstelle' ), help: 'z. B. 1. Könige 8,22-28' } ),
-			el( Bibeltext ),
+			el( Feld, { label: 'Bibelstelle', value: meta.ekg_bibelstelle || '', onChange: set( 'ekg_bibelstelle' ), help: 'z. B. 1. Könige 8,22-28. Auf der Website führt sie als Link zum Text der Lutherbibel.' } ),
 			el( Schalter, { label: 'Abendmahl', checked: !! meta.ekg_abendmahl, onChange: set( 'ekg_abendmahl' ) } ),
 			el( Schalter, { label: 'Taufe', checked: !! meta.ekg_taufe, onChange: set( 'ekg_taufe' ) } ),
 			el( Schalter, { label: 'Kinderkirche parallel', checked: !! meta.ekg_kinderkirche, onChange: set( 'ekg_kinderkirche' ) } ),
