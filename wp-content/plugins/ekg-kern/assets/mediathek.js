@@ -49,5 +49,10 @@
 			}
 			return setzen.apply( this, arguments );
 		};
+		// Ist schon ein Bild gewählt (Beitragsbild), hat WordPress die Felder eben bereits unten angelegt: noch einmal in der richtigen Reihenfolge.
+		if ( leiste.get( 'compat' ) ) {
+			this.disposeSingle();
+			this.createSingle();
+		}
 	};
 }( window.wp ) );

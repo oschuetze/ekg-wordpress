@@ -2,6 +2,11 @@
 
 Neueste Fassung je Paket zuerst. Die Überschrift muss genau „## paket version“ lauten, die Punkte erscheinen in WordPress unter „Details der Version ansehen“ und in der Veröffentlichung auf GitHub.
 
+## ekg-kern 0.49.0
+- Neuer Knopf „Bilddaten bearbeiten“ unter dem Beitragsbild: Alle Angaben zum Bild lassen sich direkt ändern, auch am Handy: Copyright, „Nicht beschneiden“, Ausschnitt für Teaser, wichtigster Bildbereich, Alternativtext und Titel. Das Bild muss dafür nicht mehr in der Mediathek gesucht werden.
+- Wählen Sie im Editor ein Bild ohne Copyright aus, öffnet sich dasselbe Fenster. Nach dem Eintragen setzen Sie das Bild mit einem Knopf ein.
+- Am Rechner stehen die Copyright-Felder im Auswahlfenster jetzt auch dann oben, wenn schon ein Beitragsbild gesetzt ist. Bisher rutschten sie dort ganz nach unten.
+
 ## ekg-kern 0.48.1
 - Vor dem Copyright eines Bildes steht jetzt überall auf der Website das Zeichen ©. So wirkt der Name am Foto nicht mehr wie der Name der gezeigten Person.
 - In der Mediathek müssen Sie dafür nichts ändern. Steht dort schon ein ©, kommt kein zweites dazu. Bei „KI-generiert“ und gemeinfreien Bildern bleibt es weg.
