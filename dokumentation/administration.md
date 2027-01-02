@@ -63,7 +63,7 @@ Kommentare sind auf der ganzen Website fest abgeschaltet, auch bei Bildern. Der 
 
 | Wo | Wofür |
 | --- | --- |
-| Gemeinde > Einrichtung | Angaben zur Gemeinde, Logo, Platz der Startseiten-Box (ganz oben oder unter dem Kirchenfenster) |
+| Gemeinde > Einrichtung | Angaben zur Gemeinde, Logo, Platz der Startseiten-Box (ganz oben oder unter dem Kirchenfenster), [Kirche und Personen auf der Startseite](#kirche-und-personen-auf-der-startseite) |
 | Gemeinde > Formulare & Mail | Empfänger des Kontaktformulars, Mailversand |
 | Gemeinde > Räume & Adressen | Räume, Adressen, Karten |
 | Gemeinde > Gottesdienst-Texte | Textbausteine, Platzhalter `{ankommen}`, `{telefon}`, `{mail}` |
@@ -88,6 +88,16 @@ Kommentare sind auf der ganzen Website fest abgeschaltet, auch bei Bildern. Der 
 - **Versand:** Tragen Sie ein echtes Postfach der Gemeinde mit Mailserver, Port, Benutzername und Passwort ein. Ohne diese Angaben landen Mails leicht im Spam oder kommen gar nicht an, obwohl die Website keinen Fehler meldet. Das Passwort wird verschlüsselt gespeichert und nicht mehr angezeigt.
 
 Alle Mails der Website gehen über dieses Postfach: Formulare, Freigaben, Anmeldungen und Newsletter.
+
+### Kirche und Personen auf der Startseite
+
+Unter „Was als Nächstes kommt“ können ein Foto der Kirche und daneben bis zu drei Personen stehen. Ohne Auswahl bleibt der Abschnitt unsichtbar.
+
+1. In der Mediathek am Foto der Kirche das Copyright eintragen. Ohne diese Angabe wird das Foto nicht übernommen. Am besten ist es mindestens 1200 Pixel breit.
+2. **Gemeinde > Einrichtung**, Abschnitt „Kirche und Personen auf der Startseite“: Foto, Seite und bei „Personen daneben“ die Funktion wählen, zum Beispiel „Pfarramt“.
+3. **Startseite speichern** und die Startseite ansehen.
+
+Eine Person erscheint nur mit Beitragsbild und dem Haken bei der Einwilligung. Fehlt jemand, unter **Personen** beides nachtragen. Welcher Teil eines Fotos zu sehen ist, bestimmen in der Mediathek der Fokuspunkt oder der Ausschnitt für Teaser.
 
 ### Bereiche
 

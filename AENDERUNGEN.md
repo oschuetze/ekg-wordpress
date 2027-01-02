@@ -2,6 +2,14 @@
 
 Neueste Fassung je Paket zuerst. Die Überschrift muss genau „## paket version“ lauten, die Punkte erscheinen in WordPress unter „Details der Version ansehen“ und in der Veröffentlichung auf GitHub.
 
+## ekg-kern 0.48.0
+- Die Startseite kann jetzt ein Foto der Kirche und daneben Personen mit Foto zeigen, zum Beispiel das Pfarramt. Ausgewählt wird beides unter Gemeinde > Einrichtung im Abschnitt „Kirche und Personen auf der Startseite“. Bis dahin ändert sich nichts.
+- Personen erscheinen dort nur mit Beitragsbild und festgehaltener Einwilligung. Wer noch kein Foto hat, kommt von selbst dazu, sobald eines eingetragen ist.
+- Bitte zusammen mit „EKG Kirchenfenster“ 0.24.0 aktualisieren.
+
+## ekg-kirchenfenster 0.24.0
+- Startseite: neuer Abschnitt mit einem Foto der Kirche und Personen unter „Was als Nächstes kommt“. Er erscheint, sobald unter Gemeinde > Einrichtung etwas ausgewählt ist. Dafür ist „EKG Kern“ ab 0.48.0 nötig.
+
 ## ekg-newsletter 1.1.0
 - Neuer Knopf „Als Newsletter vorbereiten“ bei veröffentlichten Nachrichten und Terminen. Er legt einen Newsletter-Entwurf mit Titel, Bild, Text und Link zur Website an. Bei Terminen stehen auch Zeit, Ort und Eintritt dabei.
 - Verschickt wird dabei nichts. Sie prüfen den Entwurf, ändern ihn bei Bedarf und verschicken ihn wie jede andere Ausgabe.
