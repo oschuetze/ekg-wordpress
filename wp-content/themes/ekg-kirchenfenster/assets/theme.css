@@ -172,6 +172,27 @@ header.wp-block-template-part:has(>.menueleiste){display:contents}
 .hl2 p{max-width:none} .hl2 .hl-text{display:flex;flex-wrap:wrap;align-items:baseline;gap:.1rem 1.2rem} .hl2 h2{font-size:1.25rem} .hl2 p{margin:0}
 h2.titel{font-size:clamp(1.7rem,3vw,2.4rem);font-weight:700;color:var(--tafel)}
 
+/* ---------- Startseite: Kirche und Personen ---------- */
+.wp-block-ekg-startfoto{padding-top:clamp(2.2rem,4.5vw,4rem)}
+.startfoto{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:var(--fuge)}
+/* Foto und Text liegen in gemeinsamen Zeilen, damit alle Fotos gleich hoch sind, auch wenn ein Text länger ist. */
+.startfoto>li{position:relative;grid-column:span 4;grid-row:span 2;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:subgrid;row-gap:0;background:var(--ruhig);color:var(--tafel)}
+.startfoto .bild{position:relative;min-height:20rem;overflow:hidden} .startfoto .kirche .bild{grid-row:1/3} .startfoto .bild img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover} .startfoto.hoch .kirche img{object-position:50% 15%}
+.startfoto .bildnachweis{position:absolute;z-index:1;right:0;top:0;max-width:100%;margin:0;font-size:.75rem;line-height:1.3;color:var(--weiss);background:rgba(25,6,22,.8);padding:.1rem .4rem}
+.startfoto .feld{padding:1rem 1.1rem 1.1rem} .startfoto .feld p{margin:.25rem 0 0;line-height:1.35;hyphens:auto} .startfoto h3{margin:0;color:inherit;font-size:1.5rem;line-height:1.12;font-weight:700;hyphens:auto}
+.startfoto .kirche .feld{position:absolute;left:0;bottom:0;max-width:85%;background:var(--weiss)}
+.startfoto h3 a{color:inherit;text-decoration:none} .startfoto h3 a::after{content:"";position:absolute;inset:0;z-index:1} .startfoto li:hover h3 a{text-decoration:underline} .startfoto .bildnachweis a{position:relative;z-index:2;color:inherit}
+.startfoto>li:has(h3 a:focus-visible){outline:3px solid var(--tafel);outline-offset:3px;z-index:3} .startfoto h3 a:focus-visible{outline:0}
+.startfoto>li::after{content:"";position:absolute;inset:0;z-index:2;border:1px solid var(--grau);pointer-events:none}
+/* Ein Querformat der Kirche bekommt mehr Breite, ein Hochformat steht gleich breit neben den Personen. */
+@media (min-width:901px){
+  .personen-0>.kirche{grid-column:1/-1} .personen-1>.kirche{grid-column:span 8} .personen-2>.kirche:not(:only-child){grid-column:span 6} .personen-2.mit-kirche:not(.hoch)>.mensch,.personen-3.mit-kirche>li{grid-column:span 3}
+  .personen-2.hoch>.kirche{grid-column:span 4} .personen-1.hoch>li{grid-column:span 6}
+}
+.startfoto .bild:has(>.nicht-beschneiden){background:var(--weiss)} .startfoto .bild img.nicht-beschneiden{object-fit:contain}
+@media (max-width:900px){.startfoto>li{grid-column:1/-1} .personen-2>.mensch{grid-column:span 6} .personen-2>.mensch .bild{min-height:12rem} .startfoto h3{font-size:1.3rem}}
+@media (min-width:561px) and (max-width:900px){.personen-3>.mensch{grid-column:span 4} .personen-3>.mensch .bild{min-height:13rem}}
+
 /* ---------- Glasscheiben: Termine und Nachrichten ----------
    Die Aufteilung richtet sich nach der Breite des Blocks, nicht des Bildschirms. So passt sie auch in schmale Spalten. */
 .glasrahmen{container-type:inline-size}
