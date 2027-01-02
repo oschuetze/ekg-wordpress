@@ -1,4 +1,4 @@
-/** EKG Kern – Kästen in der Dokument-Seitenleiste und Prüfung des Copyrights. Ohne Build-Schritt. */
+/** EKG Kern – Kästen in der Dokument-Seitenleiste. Ohne Build-Schritt. */
 ( function ( wp ) {
 	'use strict';
 	const el = wp.element.createElement;
@@ -268,23 +268,4 @@
 	if ( K.vorschau ) { kaesten.push( VorschauLink ); }
 	kaesten.push( Kopieren );
 	wp.plugins.registerPlugin( 'ekg-kern', { render: () => el( wp.element.Fragment, {}, kaesten.map( ( T, i ) => el( T, { key: i } ) ) ) } );
-
-	/* Bilder ohne Copyright gar nicht erst einfügen. Der Server prüft beim Veröffentlichen noch einmal. */
-	wp.hooks.addFilter( 'editor.MediaUpload', 'ekg/copyright', ( Original ) => function ( props ) {
-		const onSelect = ( auswahl ) => {
-			const liste = Array.isArray( auswahl ) ? auswahl : [ auswahl ];
-			// Fehlt die Angabe im Objekt, entscheidet der Server beim Veröffentlichen.
-			const ohne = liste.filter( ( b ) => b && 'image' === b.type && '' === b.ekgCopyright );
-			if ( ohne.length ) {
-				dispatch( 'core/notices' ).createErrorNotice(
-					'Bild nicht eingefügt: Bei ' + ohne.map( ( b ) => '„' + ( b.title || b.filename ) + '“' ).join( ', ' ) + ' fehlt das Copyright. Bitte im Auswahlfenster rechts oben unter „Copyright“ eintragen und das Bild noch einmal wählen.',
-					{ id: 'ekg-copyright' }
-				);
-				return;
-			}
-			dispatch( 'core/notices' ).removeNotice( 'ekg-copyright' );
-			props.onSelect( auswahl );
-		};
-		return el( Original, Object.assign( {}, props, { onSelect } ) );
-	}, 20 );
 }( window.wp ) );

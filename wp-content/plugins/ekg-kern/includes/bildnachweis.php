@@ -78,6 +78,15 @@ add_action( 'wp_enqueue_media', static function (): void {
 	wp_enqueue_style( 'ekg-kern-mediathek', EKG_KERN_URL . 'assets/mediathek.css', array(), EKG_KERN_VERSION );
 } );
 
+/** Editor: Knopf „Bilddaten bearbeiten“ beim Beitragsbild und Nachfrage bei Bildern ohne Copyright. */
+add_action( 'enqueue_block_editor_assets', static function (): void {
+	if ( empty( get_current_screen()->post_type ) ) {
+		return;
+	}
+	wp_enqueue_script( 'ekg-kern-bilddaten', EKG_KERN_URL . 'assets/bilddaten.js', array( 'wp-plugins', 'wp-editor', 'wp-element', 'wp-components', 'wp-data', 'wp-core-data', 'wp-hooks', 'wp-notices' ), EKG_KERN_VERSION, true );
+	wp_add_inline_script( 'ekg-kern-bilddaten', 'window.ekgBilddaten = ' . wp_json_encode( array( 'mediathek' => admin_url( 'upload.php?item=' ) ) ) . ';', 'before' );
+} );
+
 /** Alle Mediathek-Bilder, die ein Inhalt verwendet: Beitragsbild und Bilder in Blöcken. */
 function ekg_bilder_in( string $inhalt, int $beitragsbild = 0 ): array {
 	$ids    = $beitragsbild ? array( $beitragsbild ) : array();
@@ -109,7 +118,7 @@ function ekg_copyright_fehler( array $ids, ?string $inhalt = null, int $beitrags
 		$orte = array_filter( array( $id === $beitragsbild ? 'Beitragsbild' : '', in_array( $id, $im_text, true ) ? 'Bild im Text' : '' ) );
 		return '„' . ( get_the_title( $id ) ?: basename( (string) get_attached_file( $id ) ) ) . '“' . ( $orte ? ' (' . implode( ' und ', $orte ) . ')' : '' );
 	}, $ids );
-	return 'Bitte zuerst das Copyright eintragen für: ' . implode( ', ', $namen ) . '. Das Feld steht in der Mediathek beim Bild.'
+	return 'Bitte zuerst das Copyright eintragen für: ' . implode( ', ', $namen ) . '. Das Feld steht in der Mediathek beim Bild' . ( in_array( $beitragsbild, $ids, true ) ? ', beim Beitragsbild auch im Editor unter „Bilddaten bearbeiten“.' : '.' )
 		. ( array_intersect( $ids, $im_text ) ? ' Wird ein Bild im Text nicht mehr gebraucht, können Sie es dort auch löschen.' : '' );
 }
 
