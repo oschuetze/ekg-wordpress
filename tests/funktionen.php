@@ -208,6 +208,9 @@ $gut = (int) wp_insert_attachment( array( 'post_title' => 'Bild mit Copyright', 
 [ $s, $d ] = $rest( 'frei_kita', '/wp/v2/veranstaltung/' . $neu, array( 'featured_media' => $gut, 'content' => $im_text ) );
 $ok( 400 === $s && str_contains( $d['message'], '“ (Bild im Text).' ) && ! str_contains( $d['message'], 'Bild mit Copyright' ), 'neues Beitragsbild mit Copyright: Meldung nennt nur das Bild im Text', $d['message'] ?? $s );
 [ $s ] = $rest( 'frei_kita', '/wp/v2/veranstaltung/' . $neu, array( 'featured_media' => $gut, 'content' => '' ) ); $ok( 200 === $s, 'ohne das Bild im Text lässt sich speichern', $s );
+update_post_meta( $gut, 'ekg_copyright_url', 'https://example.org/foto' ); $ok( str_contains( ekg_bildnachweis_html( $gut ), ">©\u{00A0}Beispiel</a></small>" ) && 'Beispiel' === get_post_meta( $gut, 'ekg_copyright', true ), 'Zeichen © vor dem Nachweis, Eingabe unverändert', ekg_bildnachweis_html( $gut ) );
+foreach ( array( '© Beispiel', '(C) Beispiel', 'Copyright Beispiel', 'Aquarell von Beispiel © Verlag', 'KI-generiert', 'Beispiel, CC0', 'gemeinfrei', '' ) as $t ) { $ok( $t === ekg_copyright_text( $t ), 'kein zusätzliches ©: ' . $t, ekg_copyright_text( $t ) ); }
+foreach ( array( 'Foto: Beispiel', 'Kirche', 'Canva', 'Beispiel, CC BY-SA 3.0' ) as $t ) { $ok( "©\u{00A0}" . $t === ekg_copyright_text( $t ), '© davor: ' . $t, ekg_copyright_text( $t ) ); }
 wp_delete_attachment( $gut, true );
 update_post_meta( $bild, 'ekg_copyright', $alt );
 [ $s ] = $rest( 'frei_kita', '/wp/v2/veranstaltung/' . $neu, array( 'featured_media' => $bild ) ); $ok( 200 === $s, 'mit Copyright geht es', $s );

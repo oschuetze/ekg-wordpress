@@ -99,7 +99,7 @@ Nicht möglich auf diesem Weg: die Adresse der Seite ändern oder eine Änderung
 
 ## Bilder
 
-- **Copyright ist Pflicht.** Tragen Sie beim Bild ein, von wem es ist, zum Beispiel „Foto: Kirchengemeinde“. Ohne Angabe lässt sich nichts einreichen. Die Meldung sagt, ob es am Beitragsbild oder an einem Bild im Text liegt.
+- **Copyright ist Pflicht.** Tragen Sie beim Bild ein, von wem es ist, zum Beispiel „Kirchengemeinde“. Das Zeichen © setzt die Website davor. Ohne Angabe lässt sich nichts einreichen. Die Meldung sagt, ob es am Beitragsbild oder an einem Bild im Text liegt.
 - **Copyright-Link** nur ausfüllen, wenn die Lizenz ihn verlangt.
 - Laden Sie nur Bilder hoch, die Sie benutzen dürfen. Bei erkennbaren Personen brauchen Sie deren Einwilligung, bei Kindern die der Sorgeberechtigten.
 - **Alternativtext:** Beschreiben Sie in einem Satz, was zu sehen ist. Das hilft Menschen, die das Bild nicht sehen.
