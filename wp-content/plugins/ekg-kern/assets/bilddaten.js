@@ -1,14 +1,14 @@
 /**
- * EKG Kern – Copyright und Alternativtext eines Bildes direkt im Editor bearbeiten. Ohne Build-Schritt.
+ * EKG Kern – alle Angaben eines Bildes (Copyright, Ausschnitt, Bildbereich, Texte) direkt im Editor bearbeiten. Ohne Build-Schritt.
  * Knopf „Bilddaten bearbeiten“ unter dem Beitragsbild. Wer ein Bild ohne Copyright auswählt, bekommt dasselbe Fenster.
  * Am Handy ist das der einzige Weg: WordPress blendet die Felder im Auswahlfenster für Beitragsbilder dort aus.
  */
 ( function ( wp, cfg ) {
 	'use strict';
 	const el = wp.element.createElement;
-	const { Fragment, useState, useEffect } = wp.element;
+	const { Fragment, useState, useEffect, useRef } = wp.element;
 	const { useSelect, resolveSelect, dispatch } = wp.data;
-	const { Modal, TextControl, TextareaControl, Button, Notice, Spinner } = wp.components;
+	const { Modal, TextControl, TextareaControl, Button, Spinner } = wp.components;
 	const BILD = [ 'postType', 'attachment' ];
 	const darf = ( s, id ) => s( 'core' ).canUser( 'update', { kind: BILD[ 0 ], name: BILD[ 1 ], id } );
 
@@ -17,59 +17,111 @@
 	/** „dann“ läuft nach dem Speichern, zum Beispiel um das gewählte Bild einzusetzen. */
 	const oeffnen = ( id, dann ) => zeige( { id, dann } );
 
-	function Formular( { id, dann, zu } ) {
-		const bild = useSelect( ( s ) => s( 'core' ).getEntityRecord( ...BILD, id ), [ id ] );
-		const [ neu, setNeu ] = useState( {} );
-		const [ laeuft, setLaeuft ] = useState( false );
+	/** Die Felder aus der Mediathek (Copyright, „Nicht beschneiden“, Ausschnitt, Bildbereich und was Plugins ergänzen). Sie speichern wie dort bei jeder Änderung. */
+	function mediathekFelder( bild, merken ) {
+		const ansicht = new ( wp.media.view.AttachmentCompat.extend( {
+			save( e ) {
+				if ( e ) {
+					e.preventDefault();
+				}
+				const daten = {};
+				this.$el.serializeArray().forEach( ( f ) => { daten[ f.name ] = f.value; } );
+				merken( this.model.saveCompat( daten ) );
+			}
+		} ) )( { model: bild } );
+		ansicht.render();
+		// Das geschlossene Auswahlfenster bleibt in der Seite und kann dieselben Felder enthalten. Beschriftungen brauchen eindeutige Ziele.
+		[ 'id', 'for', 'aria-labelledby', 'aria-describedby' ].forEach( ( a ) => ansicht.el.querySelectorAll( '[' + a + ']' ).forEach( ( e ) => e.setAttribute( a, e.getAttribute( a ).split( /\s+/ ).map( ( t ) => 'ekg-bilddaten-' + t ).join( ' ' ) ) ) );
+		return ansicht;
+	}
+
+	const TEXTE = [
+		[ 'alt', 'Alternativtext', 'Was ist auf dem Bild zu sehen? Für Menschen, die es nicht sehen können.' ],
+		[ 'title', 'Titel', 'Nur für die Suche in der Mediathek.' ],
+		[ 'caption', 'Bildbeschriftung' ],
+		[ 'description', 'Beschreibung' ]
+	];
+
+	function Formular( { id, dann, zu, schliesser } ) {
+		const bild = wp.media.attachment( id );
+		const [ da, setDa ] = useState( false );
+		const [ texte, setTexte ] = useState( {} );
+		const [ stand, setStand ] = useState( '' );
 		const [ fehler, setFehler ] = useState( '' );
-		if ( ! bild ) {
-			return el( Spinner );
-		}
-		const wert = Object.assign( { copyright: bild.meta.ekg_copyright || '', link: bild.meta.ekg_copyright_url || '', alt: bild.alt_text || '' }, neu );
-		const feld = ( name ) => ( { __nextHasNoMarginBottom: true, value: wert[ name ], onChange: ( v ) => setNeu( Object.assign( {}, neu, { [ name ]: v } ) ) } );
-		const fehlt = ! wert.copyright.trim();
-		const speichern = ( e ) => {
-			e.preventDefault();
-			if ( laeuft || ( dann && fehlt ) ) {
+		const platz = useRef( null ), offen = useRef( new Set() ), misslungen = useRef( false );
+		const merken = ( anfrage ) => {
+			offen.current.add( anfrage );
+			misslungen.current = false;
+			setFehler( '' );
+			setStand( 'Wird gespeichert …' );
+			anfrage.done( () => setStand( 'Gespeichert.' ) ).fail( () => {
+				misslungen.current = true;
+				setStand( '' );
+				setFehler( 'Nicht gespeichert. Bitte noch einmal ändern.' );
+			} ).always( () => offen.current.delete( anfrage ) );
+		};
+		useEffect( () => {
+			let ansicht = null, weg = false;
+			bild.fetch().done( () => {
+				if ( weg ) {
+					return;
+				}
+				setTexte( Object.fromEntries( TEXTE.map( ( [ n ] ) => [ n, bild.get( n ) || '' ] ) ) );
+				setDa( true );
+				ansicht = mediathekFelder( bild, merken );
+				platz.current.append( ansicht.el );
+			} ).fail( () => ! weg && setFehler( 'Die Bilddaten lassen sich gerade nicht laden.' ) );
+			return () => {
+				weg = true;
+				if ( ansicht ) {
+					ansicht.remove();
+				}
+				// Der Hinweis „Copyright fehlt“ beim Beitragsbild soll den neuen Stand zeigen.
+				dispatch( 'core' ).invalidateResolution( 'getEntityRecord', [ ...BILD, id ] );
+			};
+		}, [] );
+		/** Erst verlassene Felder speichern lassen, dann weiter. Nach einem Fehler bleibt das Fenster offen. */
+		const fertig = ( weiter ) => {
+			if ( document.activeElement ) {
+				document.activeElement.blur();
+			}
+			Promise.allSettled( [ ...offen.current ] ).then( () => ! misslungen.current && weiter() );
+		};
+		const schliessen = () => fertig( zu );
+		schliesser.current = () => ( misslungen.current ? zu() : schliessen() );
+		const einsetzen = () => fertig( () => {
+			if ( ! ( bild.get( 'ekgCopyright' ) || '' ).trim() ) {
+				setFehler( 'Bitte zuerst das Copyright eintragen.' );
+				const feld = platz.current.querySelector( '[id$="-ekg_copyright"]' );
+				if ( feld ) {
+					feld.focus();
+				}
 				return;
 			}
-			setLaeuft( true );
-			setFehler( '' );
-			// Nur Geändertes schicken, damit nichts überschrieben wird, was inzwischen jemand anders eingetragen hat.
-			const meta = {};
-			if ( 'copyright' in neu ) { meta.ekg_copyright = neu.copyright.trim(); }
-			if ( 'link' in neu ) { meta.ekg_copyright_url = neu.link.trim(); }
-			const daten = Object.assign( { id }, Object.keys( meta ).length ? { meta } : {}, 'alt' in neu ? { alt_text: neu.alt.trim() } : {} );
-			dispatch( 'core' ).saveEntityRecord( ...BILD, daten, { throwOnError: true } ).then( () => {
-				if ( wp.media && wp.media.attachment ) {
-					wp.media.attachment( id ).fetch();   // das Auswahlfenster merkt sich sonst den alten Stand
-				}
-				dispatch( 'core/notices' ).removeNotice( 'ekg-copyright' );
-				dispatch( 'core/notices' ).createSuccessNotice( 'Die Bilddaten sind gespeichert.', { type: 'snackbar' } );
-				zu();
-				if ( dann ) {
-					dann( wert );
-				}
-			}, ( f ) => {
-				setFehler( ( f && f.message ) || 'Speichern hat nicht geklappt. Bitte noch einmal versuchen.' );
-				setLaeuft( false );
-			} );
-		};
-		const groessen = ( bild.media_details && bild.media_details.sizes ) || {};
-		return el( 'form', { onSubmit: speichern, className: 'ekg-bilddaten' },
-			el( 'img', { src: ( groessen.medium || {} ).source_url || bild.source_url, alt: '', style: { display: 'block', maxWidth: '100%', maxHeight: 160, marginBottom: 16 } } ),
-			dann && el( 'p', {}, el( 'strong', {}, 'Bei diesem Bild fehlt noch das Copyright. Nach dem Speichern wird es eingesetzt.' ) ),
-			fehler && el( Notice, { status: 'error', isDismissible: false }, fehler ),
-			el( 'div', { style: { display: 'grid', gap: 16, margin: '0 0 16px' } },
-				el( TextControl, Object.assign( feld( 'copyright' ), { __next40pxDefaultSize: true, label: 'Copyright (Pflicht)', help: 'Wer hat das Bild gemacht? Zum Beispiel „Kirchengemeinde“. Das Zeichen © ergänzt die Website.' } ) ),
-				el( TextControl, Object.assign( feld( 'link' ), { __next40pxDefaultSize: true, type: 'url', label: 'Copyright-Link', help: 'Nur wenn die Lizenz einen Link verlangt.' } ) ),
-				el( TextareaControl, Object.assign( feld( 'alt' ), { rows: 2, label: 'Alternativtext', help: 'Was ist auf dem Bild zu sehen? Für Menschen, die es nicht sehen können.' } ) )
-			),
-			el( 'p', { style: { color: '#50575e' } }, 'Die Angaben gehören zum Bild. Sie gelten sofort und überall, wo es auf der Website steht.' ),
-			el( 'p', {}, el( 'a', { href: cfg.mediathek + id, target: '_blank', rel: 'noopener' }, 'Alle Angaben in der Mediathek öffnen (neuer Tab)' ) ),
-			el( 'div', { style: { display: 'flex', gap: 8, flexWrap: 'wrap' } },
-				el( Button, { variant: 'primary', type: 'submit', isBusy: laeuft, disabled: laeuft || ( !! dann && fehlt ), __next40pxDefaultSize: true }, dann ? 'Speichern und einsetzen' : 'Speichern' ),
-				el( Button, { variant: 'tertiary', onClick: zu, disabled: laeuft, __next40pxDefaultSize: true }, 'Abbrechen' )
+			dispatch( 'core/notices' ).removeNotice( 'ekg-copyright' );
+			zu();
+			dann( { ekgCopyright: bild.get( 'ekgCopyright' ), alt: bild.get( 'alt' ), title: bild.get( 'title' ), caption: bild.get( 'caption' ) } );
+		} );
+		const groessen = bild.get( 'sizes' ) || {};
+		return el( 'div', { className: 'ekg-bilddaten' },
+			! da && ! fehler && el( Spinner ),
+			da && el( 'img', { src: ( groessen.medium || {} ).url || bild.get( 'url' ), alt: '', className: 'ekg-bilddaten-bild' } ),
+			dann && el( 'p', {}, el( 'strong', {}, 'Bei diesem Bild fehlt noch das Copyright. Danach können Sie es einsetzen.' ) ),
+			da && el( 'p', { className: 'ekg-bilddaten-hinweis' }, 'Änderungen werden sofort gespeichert und gelten überall, wo das Bild auf der Website steht.' ),
+			el( 'div', { ref: platz } ),
+			da && TEXTE.map( ( [ name, label, help ] ) => el( 'div', { key: name, className: 'ekg-bilddaten-text' }, el( 'title' === name ? TextControl : TextareaControl, {
+				__nextHasNoMarginBottom: true, label, help, value: texte[ name ], ...( 'title' === name ? { __next40pxDefaultSize: true } : { rows: 2 } ),
+				onChange: ( v ) => setTexte( ( t ) => Object.assign( {}, t, { [ name ]: v } ) ),
+				onBlur: () => texte[ name ] !== ( bild.get( name ) || '' ) && merken( bild.save( name, texte[ name ] ) )
+			} ) ) ),
+			da && el( 'p', {}, el( 'a', { href: cfg.mediathek + id, target: '_blank', rel: 'noopener' }, 'In der Mediathek öffnen, zum Beispiel zum Drehen (neuer Tab)' ) ),
+			el( 'div', { className: 'ekg-bilddaten-fuss' },
+				// Feste Zeile über den Knöpfen: Sonst springen sie beim Speichern unter dem Finger weg.
+				el( 'p', { role: 'status', className: fehler ? 'ist-fehler' : '' }, fehler || stand ),
+				el( 'div', {},
+					el( Button, { variant: 'primary', onClick: dann ? einsetzen : schliessen, disabled: ! da, __next40pxDefaultSize: true }, dann ? 'Bild einsetzen' : 'Fertig' ),
+					dann && el( Button, { variant: 'tertiary', onClick: zu, __next40pxDefaultSize: true }, 'Nicht einsetzen' )
+				)
 			)
 		);
 	}
@@ -80,8 +132,9 @@
 			zeige = setOffen;
 			return () => { zeige = () => {}; };
 		}, [] );
+		const schliesser = useRef( null );   // Kreuz und Escape speichern das gerade bearbeitete Feld noch
 		const zu = () => setOffen( null );
-		return offen && el( Modal, { title: 'Bilddaten bearbeiten', onRequestClose: zu, size: 'medium' }, el( Formular, { key: offen.id, id: offen.id, dann: offen.dann, zu } ) );
+		return offen && el( Modal, { title: 'Bilddaten bearbeiten', onRequestClose: () => schliesser.current(), size: 'medium' }, el( Formular, { key: offen.id, id: offen.id, dann: offen.dann, zu, schliesser } ) );
 	}
 	wp.plugins.registerPlugin( 'ekg-bilddaten', { render: Fenster } );
 
@@ -124,7 +177,7 @@
 					meldung();
 					return;
 				}
-				oeffnen( auswahl.id, ( wert ) => props.onSelect( Object.assign( {}, auswahl, { ekgCopyright: wert.copyright, alt: wert.alt } ) ) );
+				oeffnen( auswahl.id, ( neu ) => props.onSelect( Object.assign( {}, auswahl, neu ) ) );
 			}, meldung );
 		};
 		return el( Original, Object.assign( {}, props, { onSelect } ) );

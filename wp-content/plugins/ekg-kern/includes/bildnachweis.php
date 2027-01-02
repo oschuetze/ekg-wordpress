@@ -83,7 +83,8 @@ add_action( 'enqueue_block_editor_assets', static function (): void {
 	if ( empty( get_current_screen()->post_type ) ) {
 		return;
 	}
-	wp_enqueue_script( 'ekg-kern-bilddaten', EKG_KERN_URL . 'assets/bilddaten.js', array( 'wp-plugins', 'wp-editor', 'wp-element', 'wp-components', 'wp-data', 'wp-core-data', 'wp-hooks', 'wp-notices' ), EKG_KERN_VERSION, true );
+	wp_enqueue_media();
+	wp_enqueue_script( 'ekg-kern-bilddaten', EKG_KERN_URL . 'assets/bilddaten.js', array( 'wp-plugins', 'wp-editor', 'wp-element', 'wp-components', 'wp-data', 'wp-core-data', 'wp-hooks', 'wp-notices', 'media-views' ), EKG_KERN_VERSION, true );
 	wp_add_inline_script( 'ekg-kern-bilddaten', 'window.ekgBilddaten = ' . wp_json_encode( array( 'mediathek' => admin_url( 'upload.php?item=' ) ) ) . ';', 'before' );
 } );
 

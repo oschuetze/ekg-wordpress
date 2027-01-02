@@ -100,7 +100,7 @@ Nicht möglich auf diesem Weg: die Adresse der Seite ändern oder eine Änderung
 ## Bilder
 
 - **Copyright ist Pflicht.** Tragen Sie beim Bild ein, von wem es ist, zum Beispiel „Kirchengemeinde“. Das Zeichen © setzt die Website davor. Ohne Angabe lässt sich nichts einreichen. Die Meldung sagt, ob es am Beitragsbild oder an einem Bild im Text liegt.
-- **Schnell ändern:** Unter dem Beitragsbild öffnet **Bilddaten bearbeiten** ein Fenster für Copyright, Copyright-Link und Alternativtext, auch am Handy. Die Änderung gilt sofort und überall, wo das Bild steht. Wählen Sie ein Bild ohne Copyright aus, kommt das Fenster von selbst.
+- **Schnell ändern:** Unter dem Beitragsbild öffnet **Bilddaten bearbeiten** ein Fenster mit allen Angaben zum Bild, auch am Handy: Copyright, Ausschnitt, Bildbereich und Texte. Änderungen werden sofort gespeichert und gelten überall, wo das Bild steht. Wählen Sie ein Bild ohne Copyright aus, kommt das Fenster von selbst.
 - **Copyright-Link** nur ausfüllen, wenn die Lizenz ihn verlangt.
 - Laden Sie nur Bilder hoch, die Sie benutzen dürfen. Bei erkennbaren Personen brauchen Sie deren Einwilligung, bei Kindern die der Sorgeberechtigten.
 - **Alternativtext:** Beschreiben Sie in einem Satz, was zu sehen ist. Das hilft Menschen, die das Bild nicht sehen.

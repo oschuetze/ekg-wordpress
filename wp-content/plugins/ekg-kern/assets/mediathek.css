@@ -21,3 +21,20 @@
 	.media-modal .media-sidebar .setting select { max-width: min( 65%, 100% - 116px ); }
 	.media-modal :is( .media-sidebar, .attachment-details ) .copy-to-clipboard-container { margin-left: calc( max( 35%, 116px ) - 1px ); }
 }
+/* Fenster „Bilddaten bearbeiten“ im Editor: Beschriftung über dem Feld, damit es am Handy passt. Der Knopf bleibt beim Blättern sichtbar. Ohne position ragt der Punkt im Bildbereich aus dem Rollbereich und schiebt den Fensterkopf weg. */
+.ekg-bilddaten { position: relative; line-height: 1.5; }
+.ekg-bilddaten-bild { display: block; max-width: 100%; max-height: 160px; margin-bottom: 16px; }
+.ekg-bilddaten-hinweis { color: #50575e; }
+.ekg-bilddaten-text { margin-bottom: 16px; }
+.ekg-bilddaten .compat-item { float: none; display: flow-root; width: 100%; }
+.ekg-bilddaten .compat-item :is( table, tbody, tr, th, td ) { display: block; float: none; width: auto; max-width: none; margin: 0; padding: 0; text-align: left; }
+.ekg-bilddaten .compat-item tr { margin-bottom: 16px; }
+.ekg-bilddaten .compat-item :is( .label, .label label, .label label span ) { display: block; float: none; width: auto; min-width: 0; max-width: none; margin: 0 0 4px; padding: 0; text-align: left; font-weight: 600; color: #1d2327; }
+.ekg-bilddaten .compat-item .label br { display: none; }
+.ekg-bilddaten .compat-item .field input[type="text"] { float: none; width: 100%; min-height: 40px; margin: 0; }
+.ekg-bilddaten .compat-item .help { margin: 4px 0 0; color: #50575e; font-size: 12px; }
+.ekg-bilddaten-fuss { position: sticky; bottom: 0; z-index: 1; margin: 0 -8px; padding: 8px 8px 16px; border-top: 1px solid #dcdcde; background: #fff; }
+.ekg-bilddaten-fuss > div:last-child { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.ekg-bilddaten-fuss p { min-height: 1.5em; margin: 0 0 4px; }
+.ekg-bilddaten-fuss .ist-fehler { color: #b32d2e; font-weight: 600; }
+.components-modal__content:has( .ekg-bilddaten ) { padding-bottom: 0; }
