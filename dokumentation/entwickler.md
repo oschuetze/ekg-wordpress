@@ -9,7 +9,7 @@ Ein Block-Theme und mehrere Plugins, ohne Build-Schritt: PHP, JavaScript und CSS
 | Paket | Aufgabe |
 | --- | --- |
 | `ekg-kern` | Grundlage: Bereiche, Rollen, Freigabe, Personen, Öffnungszeiten, Startseiten-Boxen, Formulare, Dashboard, Updates, Blöcke, KI-Zugang |
-| `ekg-termine` | Termine, Serien, Räume, Kalender, ICS, Bibeltext zum Gottesdienst |
+| `ekg-termine` | Termine, Serien, Räume, Kalender, ICS |
 | `ekg-churchtools` | Liest Gottesdienste aus ChurchTools |
 | `ekg-anmeldung` | Anmeldungen zu Terminen |
 | `ekg-newsletter` | Listen, Ausgaben, Versand |
@@ -116,7 +116,6 @@ Die Funktion steht in `ekg-kern/includes/hilfen.php`. Blöcke werden auf dem Ser
 | --- | --- |
 | `ekg/v1/vorschau/{id}` | Vorschau-Links |
 | `ekg/v1/raumpruefung` | Belegung eines Raums |
-| `ekg/v1/bibeltext` | Text der Lutherbibel 1912 zu einer Bibelstelle |
 | `ekg-push/v1/*` | Geräte an- und abmelden |
 | `ekg-gebet/v1/geraet` | Push bei neuen Gebetsanliegen an- und abmelden |
 | `ekg-social/v1/*` | Teilen und Planen, KI-Texte, Canva |

@@ -2,6 +2,13 @@
 
 Neueste Fassung je Paket zuerst. Die Überschrift muss genau „## paket version“ lauten, die Punkte erscheinen in WordPress unter „Details der Version ansehen“ und in der Veröffentlichung auf GitHub.
 
+## ekg-termine 0.18.0
+- Auf der Seite eines Gottesdienstes steht die Bibelstelle nur noch als Link. Der Bibeltext zum Aufklappen entfällt, ebenso das Feld „Bibeltext“ beim Bearbeiten.
+- Bereits eingefügte Texte werden nicht gelöscht, sie erscheinen nur nicht mehr.
+
+## ekg-youtube 1.5.0
+- Beim Prüfen einer Predigt entfällt das Feld „Bibeltext“. Die Bibelstelle lässt sich weiterhin ändern. Sie steht beim Gottesdienst als Link.
+
 ## ekg-kern 0.48.0
 - Die Startseite kann jetzt ein Foto der Kirche und daneben Personen mit Foto zeigen, zum Beispiel das Pfarramt. Ausgewählt wird beides unter Gemeinde > Einrichtung im Abschnitt „Kirche und Personen auf der Startseite“. Bis dahin ändert sich nichts.
 - Personen erscheinen dort nur mit Beitragsbild und festgehaltener Einwilligung. Wer noch kein Foto hat, kommt von selbst dazu, sobald eines eingetragen ist.

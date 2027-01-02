@@ -24,13 +24,8 @@ function ekg_predigt_eingaben( array $e, array $p ): array {
 		'instagram'       => array_key_exists( 'instagram', $e ) ? mb_substr( ekg_predigt_absatz( $e['instagram'] ), 0, 1500 ) : $p['instagram'],
 		'wahl'            => in_array( $wahl, $erlaubt, true ) ? $wahl : ( $p['karten'] && ! $p['social'] ? '' : 'ohne' ),
 	);
-	foreach ( array( 'bibelstelle' => 100, 'bibeltext' => 20000 ) as $feld => $laenge ) {
-		if ( is_string( $e[ $feld ] ?? null ) ) {
-			$neu[ $feld ] = mb_substr( 'bibeltext' === $feld ? ekg_predigt_absatz( $e[ $feld ] ) : sanitize_text_field( $e[ $feld ] ), 0, $laenge );
-		}
-	}
-	if ( isset( $neu['bibeltext'] ) && function_exists( 'ekg_bibeltext_eigen' ) ) {   // unverändert vorausgefüllt: nichts speichern, dann erscheint 1912 von selbst
-		$neu['bibeltext'] = ekg_bibeltext_eigen( $neu['bibeltext'], $neu['bibelstelle'] ?? '', is_string( $e['bibel_vor'] ?? null ) ? mb_substr( $e['bibel_vor'], 0, 100 ) : '' );
+	if ( is_string( $e['bibelstelle'] ?? null ) ) {
+		$neu['bibelstelle'] = mb_substr( sanitize_text_field( $e['bibelstelle'] ), 0, 100 );
 	}
 	$fehler = '';
 	if ( mb_strlen( $neu['zusammenfassung'] ) < 20 ) {
@@ -41,21 +36,19 @@ function ekg_predigt_eingaben( array $e, array $p ): array {
 	return array( $neu, $fehler );
 }
 
-/** Gottesdienst, bei dem Bibelstelle und Bibeltext stehen. 0 ohne bestätigte Zuordnung und bei Reihen, dort gälte der Text für alle Tage. */
+/** Gottesdienst, bei dem die Bibelstelle steht. 0 ohne bestätigte Zuordnung und bei Reihen, dort gälte sie für alle Tage. */
 function ekg_predigt_bibel_termin( int $video ): int {
 	$termin = in_array( get_post_meta( $video, 'ekg_zuordnung', true ), array( 'auto', 'hand' ), true ) ? (int) get_post_meta( $video, 'ekg_termin', true ) : 0;
-	return $termin && function_exists( 'ekg_bibeltext_html' ) && 'veranstaltung' === get_post_type( $termin ) && ! get_post_meta( $termin, 'ekg_serie', true ) ? $termin : 0;
+	return $termin && 'veranstaltung' === get_post_type( $termin ) && ! get_post_meta( $termin, 'ekg_serie', true ) ? $termin : 0;
 }
 
 /** Gibt frei: Die Zusammenfassung erscheint sofort, der Beitrag für Social Media wartet im Vorrat. */
 function ekg_predigt_freigeben( int $video, array $neu, string $wer ): void {
 	$termin = ekg_predigt_bibel_termin( $video );
-	foreach ( array( 'bibelstelle', 'bibeltext' ) as $feld ) {
-		if ( $termin && isset( $neu[ $feld ] ) && (string) get_post_meta( $termin, 'ekg_' . $feld, true ) !== $neu[ $feld ] ) {
-			update_post_meta( $termin, 'ekg_' . $feld, wp_slash( $neu[ $feld ] ) );
-		}
-		unset( $neu[ $feld ] );   // gehört zum Gottesdienst, nicht zum Video
+	if ( $termin && isset( $neu['bibelstelle'] ) && (string) get_post_meta( $termin, 'ekg_bibelstelle', true ) !== $neu['bibelstelle'] ) {
+		update_post_meta( $termin, 'ekg_bibelstelle', wp_slash( $neu['bibelstelle'] ) );
 	}
+	unset( $neu['bibelstelle'] );   // gehört zum Gottesdienst, nicht zum Video
 	$p = ekg_predigt_setzen( $video, $neu + array( 'stand' => 'frei', 'frei_am' => time(), 'frei_von' => $wer, 'fehler' => '', 'halt' => false ) );
 	wp_update_post( wp_slash( array( 'ID' => $video, 'post_excerpt' => $p['zusammenfassung'] ) ) );
 	if ( ! $p['social'] ) {
@@ -71,22 +64,6 @@ function ekg_predigt_ablehnen( int $video, string $wer ): void {
 	wp_update_post( array( 'ID' => $video, 'post_excerpt' => '' ) );
 }
 
-/** Feld für den Bibeltext. Vorausgefüllt mit der Lutherbibel 1912, daneben der Link zum Text von 2017. */
-function ekg_predigt_bibelfeld( string $stelle, string $text ): string {
-	if ( ! function_exists( 'ekg_bibeltext_eigen' ) ) {   // EKG Termine vor 0.17.0
-		return '<p class="feld"><label for="p-bibel">Bibeltext aus der Lutherbibel 2017 (freiwillig)</label><span class="klein" id="p-bibel-h">Steht beim Gottesdienst zum Aufklappen, die Copyright-Angabe setzt die Website. Bleibt das Feld leer, erscheint der Text der Lutherbibel von 1912.</span><textarea id="p-bibel" name="bibeltext" rows="6" maxlength="20000" aria-describedby="p-bibel-h">' . esc_textarea( $text ) . '</textarea></p>';
-	}
-	wp_enqueue_script( 'ekg-predigt-bibel' );
-	$eigen = ekg_bibeltext_eigen( $text, $stelle );
-	$links = '';
-	$ziele = ekg_bibel_2017_links( $stelle );
-	foreach ( $ziele as $i => $ziel ) {
-		$links .= ( $i ? ' · ' : '' ) . '<a href="' . esc_url( $ziel ) . '" target="_blank" rel="noopener noreferrer">Lutherbibel 2017 öffnen' . ( count( $ziele ) > 1 ? ' (' . ( $i + 1 ) . '. Stelle)' : '' ) . '</a>';
-	}
-	return '<p class="feld" id="p-bibelfeld" data-weg="' . esc_url( rest_url( 'ekg/v1/bibeltext' ) ) . '"><label for="p-bibel">Bibeltext</label><span class="klein" id="p-bibel-h">Steht beim Gottesdienst zum Aufklappen. Vorausgefüllt ist die Lutherbibel von 1912. Sie können den Text ganz durch den der Lutherbibel 2017 ersetzen, die Copyright-Angabe wechselt von selbst.</span><span class="klein" id="p-bibel-links">' . $links . '</span>'
-		. '<textarea id="p-bibel" name="bibeltext" rows="8" maxlength="20000" aria-describedby="p-bibel-h">' . esc_textarea( $eigen ?: ekg_bibel_1912_text( $stelle ) ) . '</textarea><input type="hidden" id="p-bibel-vor" name="bibel_vor" value="' . esc_attr( $stelle ) . '"><span class="klein" id="p-bibel-quelle" aria-live="polite"></span></p>';
-}
-
 /** Felder des Formulars, ohne <form>. */
 function ekg_predigt_felder( int $video, array $p, string $fehler = '' ): string {
 	wp_enqueue_style( 'ekg-youtube' );
@@ -95,8 +72,7 @@ function ekg_predigt_felder( int $video, array $p, string $fehler = '' ): string
 	$termin = ekg_predigt_bibel_termin( $video );
 	if ( $termin ) {
 		$stelle = $p['bibelstelle'] ?? ( get_post_meta( $termin, 'ekg_bibelstelle', true ) ?: ekg_predigt_titel( ekg_video_titel( $video ) )['stelle'] );
-		$html  .= '<p class="feld"><label for="p-stelle">Bibelstelle</label><input type="text" id="p-stelle" name="bibelstelle" maxlength="100" placeholder="1. Könige 8,22-28" value="' . esc_attr( $stelle ) . '"></p>';
-		$html  .= ekg_predigt_bibelfeld( (string) $stelle, $p['bibeltext'] ?? (string) get_post_meta( $termin, 'ekg_bibeltext', true ) );
+		$html  .= '<p class="feld"><label for="p-stelle">Bibelstelle</label><span class="klein" id="p-stelle-h">Steht beim Gottesdienst als Link zum Text der Lutherbibel.</span><input type="text" id="p-stelle" name="bibelstelle" maxlength="100" placeholder="1. Könige 8,22-28" aria-describedby="p-stelle-h" value="' . esc_attr( $stelle ) . '"></p>';
 	}
 	if ( $p['karten'] ) {
 		$html .= '<fieldset><legend>Hauptpunkte</legend><p class="klein">Stehen im Bild für Social Media. Leere Zeilen fallen weg.</p>';

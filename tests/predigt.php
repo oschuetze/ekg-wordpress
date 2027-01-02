@@ -97,10 +97,10 @@ $ok( 0 === ekg_predigt_video_zum_link( $a . '-' . str_repeat( '0', 40 ) ) && 0 =
 [ $titel, $seite ] = ekg_predigt_pruefseite( $schl, false ); $ok( str_contains( $seite, 'Freigeben' ) && 'wartet' === ekg_predigt( $a )['stand'], 'Öffnen des Links gibt nichts frei' );
 $_POST = array( 'antwort' => 'ja', 'zusammenfassung' => ' ', 'wahl' => '1' ); $s = ekg_predigt_pruefseite( $schl, true ); $ok( str_contains( $s[1], 'role="alert"' ) && 'wartet' === ekg_predigt( $a )['stand'], 'leere Zusammenfassung abgelehnt' );
 $_POST = array( 'antwort' => 'ja', 'zusammenfassung' => 'Wir warten geduldig wie ein Gärtner.', 'wahl' => '9' ); $s = ekg_predigt_pruefseite( $schl, true ); $ok( str_contains( $s[1], 'wählen Sie ein Bild' ), 'unbekanntes Bild abgelehnt' );
-$_POST = wp_slash( array( 'antwort' => 'ja', 'zusammenfassung' => "Wir warten \"geduldig\" wie ein Gärtner.\n\n<script>x</script>Zweiter Absatz \\ Ende.", 'punkte' => array( 'Warten', '', 'Wachsen & Reifen' ), 'instagram' => 'Kommt mit.', 'wahl' => '2', 'bibelstelle' => 'Psalm 23', 'bibeltext' => "Erfundene \"Zeile\" \\ eins\nZeile zwei" ) ); $n = count( $mails ); $s = ekg_predigt_pruefseite( $schl, true ); $p = ekg_predigt( $a );
+$_POST = wp_slash( array( 'antwort' => 'ja', 'zusammenfassung' => "Wir warten \"geduldig\" wie ein Gärtner.\n\n<script>x</script>Zweiter Absatz \\ Ende.", 'punkte' => array( 'Warten', '', 'Wachsen & Reifen' ), 'instagram' => 'Kommt mit.', 'wahl' => '2', 'bibelstelle' => 'Psalm 23' ) ); $n = count( $mails ); $s = ekg_predigt_pruefseite( $schl, true ); $p = ekg_predigt( $a );
 $ok( 'frei' === $p['stand'] && array( 'Warten', 'Wachsen & Reifen' ) === $p['punkte'] && str_contains( $s[1], 'jetzt online' ), 'freigegeben mit Änderungen', $p );
 $ok( ! glob( wp_upload_dir()['basedir'] . "/ekg-predigt/$a-*.jpg" ), 'Entwürfe der Bilder sind weg' );
-$ok( 'Psalm 23' === get_post_meta( $t1, 'ekg_bibelstelle', true ) && "Erfundene \"Zeile\" \\ eins\nZeile zwei" === get_post_meta( $t1, 'ekg_bibeltext', true ) && ! isset( ekg_predigt( $a )['bibeltext'] ), 'Bibelstelle und Bibeltext stehen am Gottesdienst', get_post_meta( $t1, 'ekg_bibeltext', true ) );
+$ok( 'Psalm 23' === get_post_meta( $t1, 'ekg_bibelstelle', true ) && ! isset( ekg_predigt( $a )['bibelstelle'] ), 'Bibelstelle steht am Gottesdienst', get_post_meta( $t1, 'ekg_bibelstelle', true ) );
 
 /* Anzeige */
 $h = $html( $a ); $ok( str_contains( $h, '<div class="ekg-predigt"><p>Wir warten' ) && ! str_contains( $h, '<script' ) && str_contains( $h, 'Zweiter Absatz \\ Ende' ) && ! str_contains( $h, 'ranskript' ), 'Gottesdienst: Zusammenfassung lesbar, kein Transkript für Gäste', $h );
@@ -143,8 +143,6 @@ $ok( 'social-id' === ( $anfrage['client_id'] ?? '' ) && 'social-geheim' === ( $a
 ob_start(); ekg_predigt_einstellungen(); $h = ob_get_clean(); $ok( str_contains( $h, 'schon da' ) && ! str_contains( $h, 'social-geheim' ), 'die Seite sagt es und zeigt den Schlüssel nicht' );
 update_option( 'ekg_youtube_google', array( 'id' => 'eigen', 'geheim' => EKG_Krypt::verschluesseln( 'y' ) ) ); $ok( 'eigen' === ekg_google_client()['id'], 'eigene Angaben gehen vor' );
 $social ? update_option( 'ekg_social_settings', $social ) : delete_option( 'ekg_social_settings' );
-$e1912 = static fn( string $st, string $vor, string $txt ) => ekg_predigt_eingaben( array( 'zusammenfassung' => str_repeat( 'Text ', 9 ), 'wahl' => 'ohne', 'bibelstelle' => $st, 'bibel_vor' => $vor, 'bibeltext' => $txt ), ekg_predigt( $a ) )[0]['bibeltext'];
-$ok( '' === $e1912( 'Psalm 23', 'Psalm 23', str_replace( "\n", "\r\n", ekg_bibel_1912_text( 'Psalm 23' ) ) ) && '' === $e1912( 'Joh 3,16', 'Psalm 23', ekg_bibel_1912_text( 'Psalm 23' ) ) && 'Neu' === $e1912( 'Joh 3,16', 'Joh 3,16', 'Neu' ), 'vorausgefüllter Bibeltext wird nicht gespeichert, eigener schon' );
 ekg_video_loeschen( $b ); $ok( ! glob( wp_upload_dir()['basedir'] . "/ekg-predigt/$b-*.jpg" ), 'mit dem Video verschwinden seine Bilder' );
 $_POST = array(); wp_delete_post( $person, true ); foreach ( array( 'ekg_predigt', 'ekg_youtube_google', 'ekg_ki' ) as $o ) { delete_option( $o ); } delete_transient( 'ekg_youtube_google' ); update_option( 'ekg_youtube', $vorher );
 echo $f ? "$f FEHLER\n" : "alles in Ordnung\n"; exit( $f ? 1 : 0 );
