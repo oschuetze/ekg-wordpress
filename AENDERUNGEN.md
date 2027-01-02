@@ -2,6 +2,10 @@
 
 Neueste Fassung je Paket zuerst. Die Überschrift muss genau „## paket version“ lauten, die Punkte erscheinen in WordPress unter „Details der Version ansehen“ und in der Veröffentlichung auf GitHub.
 
+## ekg-kern 0.48.1
+- Vor dem Copyright eines Bildes steht jetzt überall auf der Website das Zeichen ©. So wirkt der Name am Foto nicht mehr wie der Name der gezeigten Person.
+- In der Mediathek müssen Sie dafür nichts ändern. Steht dort schon ein ©, kommt kein zweites dazu. Bei „KI-generiert“ und gemeinfreien Bildern bleibt es weg.
+
 ## ekg-termine 0.18.0
 - Auf der Seite eines Gottesdienstes steht die Bibelstelle nur noch als Link. Der Bibeltext zum Aufklappen entfällt, ebenso das Feld „Bibeltext“ beim Bearbeiten.
 - Bereits eingefügte Texte werden nicht gelöscht, sie erscheinen nur nicht mehr.

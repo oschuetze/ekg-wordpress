@@ -14,8 +14,14 @@ add_action( 'init', static function (): void {
 	}
 } );
 
+/** Setzt „©“ vor die Angabe, damit ein Name am Porträt nicht wie der Name der gezeigten Person wirkt. Gespeichert bleibt die Eingabe. Ohne Zeichen: wenn es schon dasteht oder niemand ein Recht am Bild hat (KI, gemeinfrei). */
+function ekg_copyright_text( string $text ): string {
+	$text = trim( $text );
+	return '' === $text || preg_match( '~©|\(c\)|^copyright\b|^KI\b|\bCC0\b|\bgemeinfrei|\bpublic domain\b~iu', $text ) ? $text : "©\u{00A0}" . $text;
+}
+
 function ekg_bildnachweis_html( int $id ): string {
-	$text = trim( (string) get_post_meta( $id, 'ekg_copyright', true ) );
+	$text = ekg_copyright_text( (string) get_post_meta( $id, 'ekg_copyright', true ) );
 	if ( '' === $text ) {
 		return '';
 	}
@@ -32,7 +38,7 @@ add_filter( 'attachment_fields_to_edit', static function ( array $felder, WP_Pos
 			// Eigenes Feld statt der Vorgabe: Am leeren Platzhalter erkennt das CSS, dass die Angabe fehlt.
 			'input' => 'html',
 			'html'  => sprintf( '<input type="text" class="text" id="attachments-%1$d-ekg_copyright" name="attachments[%1$d][ekg_copyright]" value="%2$s" placeholder=" " aria-required="true">', $bild->ID, esc_attr( (string) get_post_meta( $bild->ID, 'ekg_copyright', true ) ) ),
-			'helps' => 'Pflicht, z. B. „Foto: Kirchengemeinde“.',
+			'helps' => 'Pflicht: Wer hat das Bild gemacht? Zum Beispiel „Kirchengemeinde“. Das Zeichen © ergänzt die Website.',
 		);
 		$felder['ekg_copyright_url'] = array(
 			'label' => 'Copyright-Link',
